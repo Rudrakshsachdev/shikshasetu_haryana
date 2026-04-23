@@ -177,7 +177,8 @@ export const adminInsights = [
   },
   {
     title: "Resource Allocation",
-    detail: "Rohtak and Karnal districts require faculty-data reconciliation support.",
+    detail:
+      "Rohtak and Karnal districts require faculty-data reconciliation support.",
     tone: "neutral",
   },
 ];
