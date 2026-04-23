@@ -1,3 +1,7 @@
+"""
+This module defines forms for creating and changing user instances in a Django application. The `UserCreationForm` is used for creating new users, ensuring that the password is entered correctly and securely. The `UserChangeForm` is used for updating existing user information, displaying the password as a read-only field to prevent accidental changes. Both forms are designed to work with a custom user model that includes fields such as email, phone number, college, role, first name, and last name. The forms also include validation logic to ensure data integrity and proper handling of user credentials.
+"""
+
 from django import forms
 from django.contrib.auth.forms import ReadOnlyPasswordHashField
 

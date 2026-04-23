@@ -1,3 +1,7 @@
+"""
+This module defines serializers for a Django REST Framework application that manages user registration, authentication, and profile information. The `CollegeSerializer` is a simple serializer for the College model, while the `UserProfileSerializer` provides a detailed representation of the User model, including related college information. The `UserRegistrationSerializer` handles the validation and creation of new user accounts, ensuring that passwords meet specific criteria and that email addresses are unique. The `LoginSerializer` validates user credentials during the login process, authenticating users and ensuring their accounts are active before allowing access.
+"""
+
 import re
 
 from django.contrib.auth import authenticate

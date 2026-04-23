@@ -5,6 +5,9 @@ from .forms import UserChangeForm, UserCreationForm
 from .models import College, User
 
 
+"""
+This module registers the College and User models with the Django admin site, allowing administrators to manage these entities through the admin interface. The CollegeAdmin class defines how the College model is displayed and filtered in the admin, while the UserAdmin class extends Django's built-in UserAdmin to customize the display and management of the User model, including fields, filters, search capabilities, and form handling for creating and changing user instances.
+"""
 @admin.register(College)
 class CollegeAdmin(admin.ModelAdmin):
 	list_display = ('name', 'code', 'is_active', 'sort_order')
@@ -13,6 +16,9 @@ class CollegeAdmin(admin.ModelAdmin):
 	ordering = ('sort_order', 'name')
 
 
+"""
+This class customizes the admin interface for the User model. It specifies the fields to display in the list view, filters for easy navigation, search capabilities, and the forms to use for creating and changing user instances. The fieldsets define how the user information is organized in the admin interface, separating personal info, permissions, and important dates for better clarity and management.
+"""
 @admin.register(User)
 class UserAdmin(DjangoUserAdmin):
 	model = User
