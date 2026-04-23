@@ -40,6 +40,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     confirm_password = serializers.CharField(write_only=True, min_length=8)
     college = serializers.PrimaryKeyRelatedField(queryset=College.objects.filter(is_active=True))
     password = serializers.CharField(write_only=True, min_length=8)
+    role = serializers.ChoiceField(choices=User.Role.choices, required=True)
 
     class Meta:
         model = User
@@ -49,6 +50,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             'confirm_password',
             'phone_number',
             'college',
+            'role',
             'first_name',
             'last_name',
         )

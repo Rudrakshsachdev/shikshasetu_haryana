@@ -20,6 +20,7 @@ const Signup = () => {
 
   const [formData, setFormData] = useState({
     collegeName: "",
+    role: "",
     email: "",
     phone: "",
     password: "",
@@ -78,6 +79,9 @@ const Signup = () => {
     if (!formData.collegeName) {
       newErrors.collegeName = "Please select your institution";
     }
+    if (!formData.role) {
+      newErrors.role = "Please select your role";
+    }
     if (!formData.email) {
       newErrors.email = "Official college email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
@@ -118,6 +122,7 @@ const Signup = () => {
         confirm_password: formData.confirmPassword,
         phone_number: formData.phone,
         college: parseInt(formData.collegeName, 10), // Backend expects the college ID
+        role: formData.role,
       };
 
       const data = await registerUser(payload);
@@ -137,6 +142,7 @@ const Signup = () => {
           confirm_password: "confirmPassword",
           phone_number: "phone",
           college: "collegeName",
+          role: "role",
         };
         const fieldErrors = {};
         for (const [key, value] of Object.entries(err.errors)) {
@@ -186,6 +192,23 @@ const Signup = () => {
               {college.name}
             </option>
           ))}
+        </InputField>
+
+        <InputField
+          label="Role"
+          type="select"
+          name="role"
+          value={formData.role}
+          onChange={handleChange}
+          error={errors.role}
+          required
+        >
+          <option value="" disabled>
+            Select your role
+          </option>
+          <option value="student">Student</option>
+          <option value="authority">Authority</option>
+          <option value="admin">Admin</option>
         </InputField>
 
         {/* Email + Phone row */}
