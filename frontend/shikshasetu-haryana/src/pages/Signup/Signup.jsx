@@ -125,8 +125,6 @@ const Signup = () => {
       localStorage.setItem('refresh_token', data.tokens.refresh);
       localStorage.setItem('user', JSON.stringify(data.user));
 
-      console.log('Registration successful:', data.user);
-      // TODO: Navigate to the dashboard once it's built
       // navigate('/dashboard');
     } catch (err) {
       if (err.errors && typeof err.errors === 'object') {
@@ -195,6 +193,7 @@ const Signup = () => {
             onChange={handleChange}
             placeholder="principal@college.edu.in"
             error={errors.email}
+            autoComplete="username"
             required
           />
           <InputField
@@ -205,6 +204,7 @@ const Signup = () => {
             onChange={handleChange}
             placeholder="10-digit mobile"
             error={errors.phone}
+            autoComplete="tel"
             required
           />
         </div>
@@ -218,6 +218,7 @@ const Signup = () => {
           onChange={handleChange}
           placeholder="Minimum 8 characters"
           error={errors.password}
+          autoComplete="new-password"
           required
         />
 
@@ -250,6 +251,7 @@ const Signup = () => {
           onChange={handleChange}
           placeholder="Repeat your password"
           error={errors.confirmPassword}
+          autoComplete="new-password"
           required
         />
 
