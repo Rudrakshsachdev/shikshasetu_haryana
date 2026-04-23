@@ -3,6 +3,18 @@
   flex-direction: column;
 }
 
+.apiError {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: var(--error-color);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 6px;
+  margin-bottom: var(--space-5);
+  text-align: center;
+}
+
 /* ── Options row (remember me + forgot) ── */
 .formOptions {
   display: flex;

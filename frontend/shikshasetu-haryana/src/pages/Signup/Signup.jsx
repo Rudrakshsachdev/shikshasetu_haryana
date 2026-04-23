@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import styles from './Signup.module.css';
 import InputField from '../../components/InputField/InputField';
 import Button from '../../components/Button/Button';
 import AuthLayout from '../../components/AuthLayout/AuthLayout';
+import { registerUser, fetchColleges } from '../../services/api';
 
 const STRENGTH_LEVELS = [
   { label: 'Weak',   color: '#DC2626' },
@@ -13,6 +14,10 @@ const STRENGTH_LEVELS = [
 ];
 
 const Signup = () => {
+  const navigate = useNavigate();
+  const [colleges, setColleges] = useState([]);
+  const [collegesLoading, setCollegesLoading] = useState(true);
+
   const [formData, setFormData] = useState({
     collegeName: '',
     email: '',
@@ -23,6 +28,24 @@ const Signup = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const [apiError, setApiError] = useState('');
+
+  // Fetch colleges from the backend on mount
+  useEffect(() => {
+    let cancelled = false;
+    const loadColleges = async () => {
+      try {
+        const data = await fetchColleges();
+        if (!cancelled) setColleges(data);
+      } catch (err) {
+        console.error('Failed to fetch colleges:', err);
+      } finally {
+        if (!cancelled) setCollegesLoading(false);
+      }
+    };
+    loadColleges();
+    return () => { cancelled = true; };
+  }, []);
 
   const calculatePasswordStrength = (password) => {
     let score = 0;
@@ -36,6 +59,7 @@ const Signup = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setApiError('');
 
     if (name === 'password') {
       setPasswordStrength(calculatePasswordStrength(value));
@@ -77,16 +101,54 @@ const Signup = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
     setIsSubmitting(true);
-    // TODO: Replace with actual API call
-    setTimeout(() => {
+    setApiError('');
+
+    try {
+      // Map frontend field names to backend expected payload
+      const payload = {
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+        confirm_password: formData.confirmPassword,
+        phone_number: formData.phone,
+        college: parseInt(formData.collegeName, 10), // Backend expects the college ID
+      };
+
+      const data = await registerUser(payload);
+
+      // Store tokens in localStorage
+      localStorage.setItem('access_token', data.tokens.access);
+      localStorage.setItem('refresh_token', data.tokens.refresh);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      console.log('Registration successful:', data.user);
+      // TODO: Navigate to the dashboard once it's built
+      // navigate('/dashboard');
+    } catch (err) {
+      if (err.errors && typeof err.errors === 'object') {
+        // Map backend field names back to frontend field names
+        const fieldMap = {
+          email: 'email',
+          password: 'password',
+          confirm_password: 'confirmPassword',
+          phone_number: 'phone',
+          college: 'collegeName',
+        };
+        const fieldErrors = {};
+        for (const [key, value] of Object.entries(err.errors)) {
+          const frontendKey = fieldMap[key] || key;
+          fieldErrors[frontendKey] = Array.isArray(value) ? value[0] : value;
+        }
+        setErrors(fieldErrors);
+      }
+      setApiError(err.message || 'Registration failed. Please try again.');
+    } finally {
       setIsSubmitting(false);
-      console.log('Registration submitted:', formData);
-    }, 2000);
+    }
   };
 
   const strengthLevel = passwordStrength > 0 ? STRENGTH_LEVELS[passwordStrength - 1] : null;
@@ -97,7 +159,13 @@ const Signup = () => {
       subtitle="Create an account to access the official portal"
     >
       <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        {/* Institution selector */}
+        {apiError && (
+          <div className={styles.apiError} role="alert">
+            {apiError}
+          </div>
+        )}
+
+        {/* Institution selector — dynamic from backend */}
         <InputField
           label="College / Institution Name"
           type="select"
@@ -107,11 +175,14 @@ const Signup = () => {
           error={errors.collegeName}
           required
         >
-          <option value="" disabled>Select your institution</option>
-          <option value="govt-pg-college">Govt. P.G. College, Sector-1, Panchkula</option>
-          <option value="govt-college-ambala">Govt. College, Ambala Cantt</option>
-          <option value="kurukshetra-university">Kurukshetra University</option>
-          <option value="mdu-rohtak">Maharshi Dayanand University, Rohtak</option>
+          <option value="" disabled>
+            {collegesLoading ? 'Loading institutions...' : 'Select your institution'}
+          </option>
+          {colleges.map((college) => (
+            <option key={college.id} value={college.id}>
+              {college.name}
+            </option>
+          ))}
         </InputField>
 
         {/* Email + Phone row */}
