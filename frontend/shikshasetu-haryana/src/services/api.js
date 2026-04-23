@@ -5,16 +5,16 @@
  * All responses follow the shape: { success, message, data?, errors? }
  */
 
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = "http://localhost:8000/api";
 
 /**
  * Low-level fetch wrapper with JSON handling and error normalization.
  */
-async function request(endpoint, { method = 'GET', body, token } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+async function request(endpoint, { method = "GET", body, token } = {}) {
+  const headers = { "Content-Type": "application/json" };
 
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers["Authorization"] = `Bearer ${token}`;
   }
 
   const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -27,7 +27,7 @@ async function request(endpoint, { method = 'GET', body, token } = {}) {
 
   if (!res.ok) {
     // Backend always returns { success, message, errors }
-    const error = new Error(json.message || 'Something went wrong');
+    const error = new Error(json.message || "Something went wrong");
     error.status = res.status;
     error.errors = json.errors || null;
     throw error;
@@ -43,7 +43,7 @@ async function request(endpoint, { method = 'GET', body, token } = {}) {
  * @returns {Promise<Array<{id: number, name: string, code: string}>>}
  */
 export async function fetchColleges() {
-  const json = await request('/colleges/');
+  const json = await request("/colleges/");
   return json.data;
 }
 
@@ -53,7 +53,10 @@ export async function fetchColleges() {
  * @returns {Promise<{ user: object, tokens: { access: string, refresh: string } }>}
  */
 export async function registerUser(payload) {
-  const json = await request('/auth/register/', { method: 'POST', body: payload });
+  const json = await request("/auth/register/", {
+    method: "POST",
+    body: payload,
+  });
   return json.data;
 }
 
@@ -63,7 +66,10 @@ export async function registerUser(payload) {
  * @returns {Promise<{ user: object, tokens: { access: string, refresh: string } }>}
  */
 export async function loginUser(credentials) {
-  const json = await request('/auth/login/', { method: 'POST', body: credentials });
+  const json = await request("/auth/login/", {
+    method: "POST",
+    body: credentials,
+  });
   return json.data;
 }
 
@@ -73,8 +79,8 @@ export async function loginUser(credentials) {
  * @returns {Promise<{ access: string }>}
  */
 export async function refreshToken(refreshToken) {
-  const json = await request('/auth/token/refresh/', {
-    method: 'POST',
+  const json = await request("/auth/token/refresh/", {
+    method: "POST",
     body: { refresh: refreshToken },
   });
   return json.data;
@@ -86,6 +92,26 @@ export async function refreshToken(refreshToken) {
  * @returns {Promise<object>}
  */
 export async function fetchProfile(token) {
-  const json = await request('/auth/profile/', { token });
+  const json = await request("/auth/profile/", { token });
+  return json.data;
+}
+
+/**
+ * Get college dashboard payload.
+ * @param {string} token
+ * @returns {Promise<object>}
+ */
+export async function fetchCollegeDashboard(token) {
+  const json = await request("/dashboard/college/", { token });
+  return json.data;
+}
+
+/**
+ * Get admin dashboard payload.
+ * @param {string} token
+ * @returns {Promise<object>}
+ */
+export async function fetchAdminDashboard(token) {
+  const json = await request("/dashboard/admin/", { token });
   return json.data;
 }

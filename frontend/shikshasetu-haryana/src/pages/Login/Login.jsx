@@ -1,40 +1,40 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import styles from './Login.module.css';
-import InputField from '../../components/InputField/InputField';
-import Button from '../../components/Button/Button';
-import AuthLayout from '../../components/AuthLayout/AuthLayout';
-import { loginUser } from '../../services/api';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import styles from "./Login.module.css";
+import InputField from "../../components/InputField/InputField";
+import Button from "../../components/Button/Button";
+import AuthLayout from "../../components/AuthLayout/AuthLayout";
+import { loginUser } from "../../services/api";
 
 const Login = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [apiError, setApiError] = useState('');
+  const [apiError, setApiError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    setApiError('');
+    setApiError("");
 
     if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
   const validate = () => {
     const newErrors = {};
     if (!formData.email) {
-      newErrors.email = 'Email address is required';
+      newErrors.email = "Email address is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid official email address';
+      newErrors.email = "Please enter a valid official email address";
     }
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = "Password is required";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -45,7 +45,7 @@ const Login = () => {
     if (!validate()) return;
 
     setIsSubmitting(true);
-    setApiError('');
+    setApiError("");
 
     try {
       const data = await loginUser({
@@ -54,13 +54,16 @@ const Login = () => {
       });
 
       // Store tokens in localStorage
-      localStorage.setItem('access_token', data.tokens.access);
-      localStorage.setItem('refresh_token', data.tokens.refresh);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem("access_token", data.tokens.access);
+      localStorage.setItem("refresh_token", data.tokens.refresh);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
-      // navigate('/dashboard');
+      navigate(
+        data.user?.role === "admin" ? "/admin/dashboard" : "/dashboard",
+        { replace: true },
+      );
     } catch (err) {
-      if (err.errors && typeof err.errors === 'object') {
+      if (err.errors && typeof err.errors === "object") {
         // Map field-level errors from the backend
         const fieldErrors = {};
         for (const [key, value] of Object.entries(err.errors)) {
@@ -68,7 +71,9 @@ const Login = () => {
         }
         setErrors(fieldErrors);
       }
-      setApiError(err.message || 'Login failed. Please check your credentials.');
+      setApiError(
+        err.message || "Login failed. Please check your credentials.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -115,7 +120,9 @@ const Login = () => {
             <input type="checkbox" className={styles.checkbox} />
             <span>Remember this device</span>
           </label>
-          <Link to="#" className={styles.forgotLink}>Forgot Password?</Link>
+          <Link to="#" className={styles.forgotLink}>
+            Forgot Password?
+          </Link>
         </div>
 
         <Button

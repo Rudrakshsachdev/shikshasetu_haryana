@@ -1,22 +1,84 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Navbar from './components/Navbar/Navbar';
-import Login from './pages/Login/Login';
-import Signup from './pages/Signup/Signup';
+import React from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
+import Navbar from "./components/Navbar/Navbar";
+import Login from "./pages/Login/Login";
+import Signup from "./pages/Signup/Signup";
+import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
+import AdminDashboard from "./pages/AdminDashboard/AdminDashboard";
+import {
+  getDefaultDashboardPath,
+  getStoredUser,
+  isAuthenticated,
+} from "./utils/auth";
+
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  if (!isAuthenticated()) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles || allowedRoles.length === 0) {
+    return children;
+  }
+
+  const user = getStoredUser();
+  if (!user || !allowedRoles.includes(user.role)) {
+    return <Navigate to={getDefaultDashboardPath()} replace />;
+  }
+
+  return children;
+};
+
+const AppRoutes = () => {
+  const location = useLocation();
+  const showAuthNavbar =
+    location.pathname === "/login" || location.pathname === "/signup";
+
+  const rootRedirect = isAuthenticated() ? getDefaultDashboardPath() : "/login";
+
+  return (
+    <div className="app-container">
+      {showAuthNavbar ? <Navbar /> : null}
+      <main>
+        <Routes>
+          <Route path="/" element={<Navigate to={rootRedirect} replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["student", "authority"]}>
+                <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="*" element={<Navigate to={rootRedirect} replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+};
 
 function App() {
   return (
     <Router>
-      <div className="app-container">
-        <Navbar />
-        <main>
-          <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-          </Routes>
-        </main>
-      </div>
+      <AppRoutes />
     </Router>
   );
 }

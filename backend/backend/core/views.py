@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenRefreshView
@@ -13,6 +13,20 @@ from .serializers import (
 	UserRegistrationSerializer,
 )
 from .models import College
+
+
+class IsAdminRole(BasePermission):
+	def has_permission(self, request, view):
+		return bool(request.user and request.user.is_authenticated and request.user.role == 'admin')
+
+
+class IsCollegeRole(BasePermission):
+	def has_permission(self, request, view):
+		return bool(
+			request.user
+			and request.user.is_authenticated
+			and request.user.role in {'student', 'authority'}
+		)
 
 
 class CollegeListView(APIView):
@@ -98,3 +112,66 @@ class ProfileView(APIView):
 
 	def get(self, request):
 		return success_response('Profile retrieved successfully.', UserProfileSerializer(request.user).data)
+
+
+class CollegeDashboardAPIView(APIView):
+	permission_classes = [IsAuthenticated, IsCollegeRole]
+
+	def get(self, request):
+		data = {
+			'summary': {
+				'total_students': 6240,
+				'total_faculty': 312,
+				'programs': 24,
+				'research_activities': 68,
+			},
+			'charts': {
+				'students_per_program': [
+					{'name': 'B.Sc', 'students': 1420},
+					{'name': 'B.A', 'students': 1280},
+					{'name': 'B.Com', 'students': 980},
+					{'name': 'B.Tech', 'students': 1160},
+					{'name': 'M.Sc', 'students': 620},
+					{'name': 'M.A', 'students': 780},
+				],
+				'category_distribution': [
+					{'name': 'General', 'value': 42},
+					{'name': 'OBC', 'value': 31},
+					{'name': 'SC', 'value': 20},
+					{'name': 'ST', 'value': 7},
+				],
+			},
+			'recent_activity': [
+				{'title': 'Annual Enrollment Report Submitted', 'status': 'Submitted', 'time': '2 hours ago'},
+				{'title': 'Faculty Qualification Data Updated', 'status': 'Updated', 'time': 'Yesterday'},
+			],
+		}
+		return success_response('College dashboard data retrieved successfully.', data)
+
+
+class AdminDashboardAPIView(APIView):
+	permission_classes = [IsAuthenticated, IsAdminRole]
+
+	def get(self, request):
+		data = {
+			'summary': {
+				'total_colleges': 132,
+				'total_students': 218450,
+				'total_faculty': 9840,
+				'eligible_colleges': 104,
+			},
+			'colleges': [
+				{'name': 'Government College Ambala', 'students': 4260, 'programs': 18, 'status': 'Eligible'},
+				{'name': 'Pt. NRS Govt College Rohtak', 'students': 3890, 'programs': 14, 'status': 'Review'},
+				{'name': 'Govt College Hisar', 'students': 5120, 'programs': 22, 'status': 'Eligible'},
+				{'name': 'Govt College Karnal', 'students': 2980, 'programs': 12, 'status': 'Pending'},
+			],
+			'trends': [
+				{'year': '2021', 'colleges': 112, 'students': 182500},
+				{'year': '2022', 'colleges': 118, 'students': 194200},
+				{'year': '2023', 'colleges': 124, 'students': 203800},
+				{'year': '2024', 'colleges': 128, 'students': 210450},
+				{'year': '2025', 'colleges': 132, 'students': 218450},
+			],
+		}
+		return success_response('Admin dashboard data retrieved successfully.', data)
