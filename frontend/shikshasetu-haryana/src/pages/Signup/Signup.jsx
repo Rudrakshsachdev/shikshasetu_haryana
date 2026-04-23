@@ -122,9 +122,6 @@ const Signup = () => {
 
       const data = await registerUser(payload);
 
-      // Store tokens in localStorage
-      localStorage.setItem("access_token", data.tokens.access);
-      localStorage.setItem("refresh_token", data.tokens.refresh);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       navigate(

@@ -7,19 +7,55 @@
 
 const API_BASE = "http://localhost:8000/api";
 
+function getCookie(name) {
+  const cookies = document.cookie ? document.cookie.split(";") : [];
+  for (const cookie of cookies) {
+    const [key, ...rest] = cookie.trim().split("=");
+    if (key === name) {
+      return decodeURIComponent(rest.join("="));
+    }
+  }
+  return "";
+}
+
+let csrfInitialized = false;
+
+export async function ensureCsrfCookie() {
+  if (csrfInitialized && getCookie("csrftoken")) {
+    return;
+  }
+
+  await fetch(`${API_BASE}/auth/csrf/`, {
+    method: "GET",
+    credentials: "include",
+  });
+  csrfInitialized = true;
+}
+
 /**
  * Low-level fetch wrapper with JSON handling and error normalization.
  */
-async function request(endpoint, { method = "GET", body, token } = {}) {
+async function request(endpoint, { method = "GET", body } = {}) {
+  const upperMethod = method.toUpperCase();
+  const isUnsafe = !["GET", "HEAD", "OPTIONS", "TRACE"].includes(upperMethod);
+
+  if (isUnsafe) {
+    await ensureCsrfCookie();
+  }
+
   const headers = { "Content-Type": "application/json" };
 
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+  if (isUnsafe) {
+    const csrfToken = getCookie("csrftoken");
+    if (csrfToken) {
+      headers["X-CSRFToken"] = csrfToken;
+    }
   }
 
   const res = await fetch(`${API_BASE}${endpoint}`, {
-    method,
+    method: upperMethod,
     headers,
+    credentials: "include",
     body: body ? JSON.stringify(body) : undefined,
   });
 
@@ -79,11 +115,17 @@ export async function loginUser(credentials) {
  * @returns {Promise<{ access: string }>}
  */
 export async function refreshToken(refreshToken) {
-  const json = await request("/auth/token/refresh/", {
-    method: "POST",
-    body: { refresh: refreshToken },
-  });
+  const body = refreshToken ? { refresh: refreshToken } : undefined;
+  const json = await request("/auth/token/refresh/", { method: "POST", body });
   return json.data;
+}
+
+/**
+ * Log out and clear server-side JWT cookies.
+ * @returns {Promise<void>}
+ */
+export async function logoutUser() {
+  await request("/auth/logout/", { method: "POST" });
 }
 
 /**
@@ -91,8 +133,8 @@ export async function refreshToken(refreshToken) {
  * @param {string} token — JWT access token
  * @returns {Promise<object>}
  */
-export async function fetchProfile(token) {
-  const json = await request("/auth/profile/", { token });
+export async function fetchProfile() {
+  const json = await request("/auth/profile/");
   return json.data;
 }
 
@@ -101,8 +143,8 @@ export async function fetchProfile(token) {
  * @param {string} token
  * @returns {Promise<object>}
  */
-export async function fetchCollegeDashboard(token) {
-  const json = await request("/dashboard/college/", { token });
+export async function fetchCollegeDashboard() {
+  const json = await request("/dashboard/college/");
   return json.data;
 }
 
@@ -111,7 +153,7 @@ export async function fetchCollegeDashboard(token) {
  * @param {string} token
  * @returns {Promise<object>}
  */
-export async function fetchAdminDashboard(token) {
-  const json = await request("/dashboard/admin/", { token });
+export async function fetchAdminDashboard() {
+  const json = await request("/dashboard/admin/");
   return json.data;
 }

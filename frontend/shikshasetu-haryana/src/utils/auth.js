@@ -7,21 +7,11 @@ export function getStoredUser() {
   }
 }
 
-export function getAccessToken() {
-  return localStorage.getItem("access_token");
-}
-
-export function getRefreshToken() {
-  return localStorage.getItem("refresh_token");
-}
-
 export function isAuthenticated() {
-  return Boolean(getAccessToken());
+  return Boolean(getStoredUser());
 }
 
 export function clearSession() {
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
   localStorage.removeItem("user");
 }
 

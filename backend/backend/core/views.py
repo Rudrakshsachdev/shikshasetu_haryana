@@ -1,11 +1,18 @@
+from django.conf import settings
+from django.middleware.csrf import CsrfViewMiddleware
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from .responses import success_response
-from .services import build_token_pair
+from .services import build_token_pair, clear_auth_cookies, set_auth_cookies
 from .serializers import (
 	CollegeSerializer,
 	LoginSerializer,
@@ -29,6 +36,14 @@ class IsCollegeRole(BasePermission):
 		)
 
 
+def _enforce_csrf(request):
+	check = CsrfViewMiddleware(lambda req: None)
+	check.process_request(request)
+	reason = check.process_view(request, None, (), {})
+	if reason:
+		raise PermissionDenied(f'CSRF Failed: {reason}')
+
+
 class CollegeListView(APIView):
 	"""
 	This class defines an API view for retrieving a list of active colleges. It allows any user to access the endpoint without authentication. The view queries the College model for active colleges, serializes the data using the CollegeSerializer, and returns a success response with the serialized data. This endpoint is useful for providing clients with a list of colleges that they can choose from when registering or updating their profile.
@@ -50,19 +65,19 @@ class RegisterView(APIView):
 	throttle_scope = 'auth'
 
 	def post(self, request):
+		_enforce_csrf(request)
 		serializer = UserRegistrationSerializer(data=request.data, context={'request': request})
 		serializer.is_valid(raise_exception=True)
 		user = serializer.save()
 		tokens = build_token_pair(user)
-
-		return success_response(
+		response = success_response(
 			'Account created successfully.',
 			{
 				'user': UserProfileSerializer(user).data,
-				'tokens': tokens,
 			},
 			status_code=status.HTTP_201_CREATED,
 		)
+		return set_auth_cookies(response, tokens['access'], tokens['refresh'])
 
 
 class LoginView(APIView):
@@ -75,18 +90,26 @@ class LoginView(APIView):
 	throttle_scope = 'auth'
 
 	def post(self, request):
+		_enforce_csrf(request)
 		serializer = LoginSerializer(data=request.data, context={'request': request})
 		serializer.is_valid(raise_exception=True)
 		user = serializer.validated_data['user']
 		tokens = build_token_pair(user)
-
-		return success_response(
+		response = success_response(
 			'Login successful.',
 			{
 				'user': UserProfileSerializer(user).data,
-				'tokens': tokens,
 			},
 		)
+		return set_auth_cookies(response, tokens['access'], tokens['refresh'])
+
+
+@method_decorator(ensure_csrf_cookie, name='dispatch')
+class CsrfTokenView(APIView):
+	permission_classes = [AllowAny]
+
+	def get(self, request):
+		return success_response('CSRF cookie set successfully.')
 
 
 class RefreshTokenAPIView(TokenRefreshView):
@@ -99,8 +122,37 @@ class RefreshTokenAPIView(TokenRefreshView):
 	throttle_scope = 'auth'
 
 	def post(self, request, *args, **kwargs):
-		response = super().post(request, *args, **kwargs)
-		return success_response('Token refreshed successfully.', response.data)
+		_enforce_csrf(request)
+		refresh_value = request.data.get('refresh') or request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+		if not refresh_value:
+			raise PermissionDenied('Refresh token not provided.')
+
+		serializer = self.get_serializer(data={'refresh': refresh_value})
+		serializer.is_valid(raise_exception=True)
+		new_access = serializer.validated_data.get('access')
+		new_refresh = serializer.validated_data.get('refresh', refresh_value)
+
+		wrapped = success_response('Token refreshed successfully.')
+		if new_access and new_refresh:
+			return set_auth_cookies(wrapped, new_access, new_refresh)
+		return wrapped
+
+
+class LogoutView(APIView):
+	permission_classes = [IsAuthenticated]
+
+	def post(self, request):
+		refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME) or request.data.get('refresh')
+
+		if refresh_token:
+			try:
+				token = RefreshToken(refresh_token)
+				token.blacklist()
+			except TokenError:
+				pass
+
+		response = success_response('Logout successful.')
+		return clear_auth_cookies(response)
 
 
 class ProfileView(APIView):

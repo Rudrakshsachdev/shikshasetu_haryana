@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/dashboard/Sidebar/Sidebar";
 import Topbar from "../components/dashboard/Topbar/Topbar";
+import { logoutUser } from "../services/api";
 import { clearSession } from "../utils/auth";
 import styles from "./DashboardLayout.module.css";
 
@@ -30,9 +31,15 @@ const DashboardLayout = ({
     }
   };
 
-  const handleLogout = () => {
-    clearSession();
-    navigate("/login");
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch {
+      // Clear client session even if server logout fails.
+    } finally {
+      clearSession();
+      navigate("/login", { replace: true });
+    }
   };
 
   return (
