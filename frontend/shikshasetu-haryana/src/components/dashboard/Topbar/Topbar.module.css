@@ -1,7 +1,8 @@
 .topbar {
   height: 72px;
-  background: #fff;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border-subtle);
   padding: 0 var(--space-6);
   display: flex;
   align-items: center;
@@ -18,12 +19,13 @@
 }
 
 .left h1 {
-  font-size: 1.05rem;
-  color: #111;
+  font-size: 1.04rem;
+  color: var(--secondary-color);
+  letter-spacing: -0.01em;
 }
 
 .menuBtn {
-  border: 1px solid #d9dde3;
+  border: 1px solid var(--border-subtle);
   background: #fff;
   border-radius: 8px;
   width: 34px;
@@ -42,13 +44,21 @@
 
 .searchWrap {
   min-width: 330px;
-  border: 1px solid #d9dde3;
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: 0.55rem 0.8rem;
   color: #555;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.searchWrap:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus);
 }
 
 .searchWrap input {
@@ -60,7 +70,7 @@
 
 .iconBtn {
   position: relative;
-  border: 1px solid #d9dde3;
+  border: 1px solid var(--border-subtle);
   background: #fff;
   border-radius: 10px;
   width: 40px;
@@ -83,7 +93,7 @@
 
 .logoutBtn {
   border: 0;
-  background: #c8102e;
+  background: var(--primary-color);
   color: #fff;
   border-radius: 10px;
   padding: 0.58rem 0.9rem;
@@ -95,7 +105,7 @@
 }
 
 .logoutBtn:hover {
-  background: #a60d26;
+  background: var(--primary-hover);
 }
 
 @media (max-width: 980px) {

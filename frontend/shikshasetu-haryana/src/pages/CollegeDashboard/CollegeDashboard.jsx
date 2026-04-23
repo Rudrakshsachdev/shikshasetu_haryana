@@ -33,6 +33,24 @@ const CollegeDashboard = () => {
       topbarTitle="Government College, Karnal"
       topbarMode="college"
     >
+      <section className={styles.pageHeaderCard}>
+        <div>
+          <p className={styles.pageKicker}>Institution Compliance Workspace</p>
+          <h2>Academic Reporting and Institutional Overview</h2>
+          <p>
+            Monitor submissions, enrollment distribution, and operational
+            updates in one place.
+          </p>
+        </div>
+        <div className={styles.headerMetrics}>
+          <span className={styles.metricChip}>Session: 2025-26</span>
+          <span className={styles.metricChip}>Status: In Progress</span>
+          <span className={`${styles.metricChip} ${styles.metricChipAccent}`}>
+            Submission Window Open
+          </span>
+        </div>
+      </section>
+
       <section className={styles.summaryGrid}>
         {collegeSummary.map((card) => (
           <SummaryCard key={card.title} {...card} />

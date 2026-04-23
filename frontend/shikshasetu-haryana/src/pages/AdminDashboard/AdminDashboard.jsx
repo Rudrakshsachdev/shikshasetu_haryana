@@ -34,7 +34,7 @@ import {
 } from "../../data/dashboardData";
 import styles from "./AdminDashboard.module.css";
 
-const STATUS_COLORS = ["#15803d", "#d97706", "#b91c1c"];
+const STATUS_COLORS = ["#c8102e", "#1f2937", "#9ca3af"];
 
 const columns = [
   { key: "name", label: "Name" },
@@ -88,6 +88,24 @@ const AdminDashboard = () => {
       topbarTitle="Directorate Admin"
       topbarMode="admin"
     >
+      <section className={styles.pageHeaderCard}>
+        <div>
+          <p className={styles.pageKicker}>State Compliance Control Room</p>
+          <h2>Higher Education Institutional Performance Dashboard</h2>
+          <p>
+            Unified oversight for compliance, reporting discipline, and
+            district-level progress.
+          </p>
+        </div>
+        <div className={styles.headerMetrics}>
+          <span className={styles.metricChip}>Cycle: Q2 2026</span>
+          <span className={styles.metricChip}>Last Updated: 09:40 AM</span>
+          <span className={`${styles.metricChip} ${styles.metricChipAccent}`}>
+            Compliance Watch Active
+          </span>
+        </div>
+      </section>
+
       <section className={styles.summaryGrid}>
         {adminSummary.map((card) => (
           <SummaryCard key={card.title} {...card} />

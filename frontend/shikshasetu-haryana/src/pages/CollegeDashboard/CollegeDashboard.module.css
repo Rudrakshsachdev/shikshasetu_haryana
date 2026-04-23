@@ -1,3 +1,59 @@
+.pageHeaderCard {
+  background: linear-gradient(140deg, #ffffff 0%, #f9fafb 100%);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--primary-color);
+  border-radius: 14px;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-6);
+  align-items: flex-start;
+  margin-bottom: var(--space-5);
+  box-shadow: 0 12px 30px -22px rgba(0, 0, 0, 0.35);
+}
+
+.pageKicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-color);
+  margin-bottom: 0.25rem;
+}
+
+.pageHeaderCard h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.3rem;
+}
+
+.pageHeaderCard p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.headerMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.metricChip {
+  border: 1px solid #d8dce3;
+  border-radius: 999px;
+  padding: 0.28rem 0.66rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: #fff;
+  color: #4b5563;
+}
+
+.metricChipAccent {
+  border-color: rgba(200, 16, 46, 0.25);
+  background: rgba(200, 16, 46, 0.08);
+  color: #9b0f25;
+}
+
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -13,10 +69,12 @@
 }
 
 .activityPanel {
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.07);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid rgba(200, 16, 46, 0.72);
   border-radius: 14px;
   padding: var(--space-4);
+  box-shadow: 0 12px 24px -18px rgba(26, 26, 26, 0.32);
 }
 
 .activityHeader {
@@ -38,14 +96,14 @@
 }
 
 .activityItem {
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 0.85rem 1rem;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
 }
 
 .activityItem h3 {
@@ -80,6 +138,15 @@
 }
 
 @media (max-width: 1200px) {
+  .pageHeaderCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .headerMetrics {
+    justify-content: flex-start;
+  }
+
   .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
