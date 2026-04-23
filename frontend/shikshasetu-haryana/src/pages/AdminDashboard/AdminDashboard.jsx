@@ -1,9 +1,14 @@
 import React, { useMemo, useState } from "react";
 import {
+  Area,
+  AreaChart,
+  Cell,
   CartesianGrid,
   Legend,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -17,13 +22,19 @@ import SummaryCard from "../../components/dashboard/SummaryCard/SummaryCard";
 import DataTable from "../../components/dashboard/DataTable/DataTable";
 import {
   adminSidebarItems,
+  adminInsights,
+  adminMonthlyReportsData,
   adminSummary,
+  adminStatusDistribution,
   collegesTable,
   collegeComparisonData,
+  districtPerformanceData,
   filterOptions,
   growthTrendsData,
 } from "../../data/dashboardData";
 import styles from "./AdminDashboard.module.css";
+
+const STATUS_COLORS = ["#15803d", "#d97706", "#b91c1c"];
 
 const columns = [
   { key: "name", label: "Name" },
@@ -146,6 +157,84 @@ const AdminDashboard = () => {
         </aside>
       </section>
 
+      <section className={styles.insightGrid}>
+        <ChartCard
+          title="Compliance Status Mix"
+          subtitle="Overall college eligibility split"
+        >
+          <ResponsiveContainer width="100%" height={250}>
+            <PieChart>
+              <Pie
+                data={adminStatusDistribution}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={56}
+                outerRadius={92}
+                paddingAngle={2}
+              >
+                {adminStatusDistribution.map((item, index) => (
+                  <Cell
+                    key={item.name}
+                    fill={STATUS_COLORS[index % STATUS_COLORS.length]}
+                  />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard
+          title="Monthly Report Processing"
+          subtitle="Submitted vs approved reports"
+        >
+          <ResponsiveContainer width="100%" height={250}>
+            <AreaChart data={adminMonthlyReportsData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Area
+                type="monotone"
+                dataKey="submitted"
+                stroke="#c8102e"
+                fill="rgba(200, 16, 46, 0.18)"
+                strokeWidth={2}
+              />
+              <Area
+                type="monotone"
+                dataKey="approved"
+                stroke="#111827"
+                fill="rgba(17, 24, 39, 0.14)"
+                strokeWidth={2}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <section className={styles.insightPanel}>
+          <header className={styles.insightHeader}>
+            <h3>Executive Insights</h3>
+            <p>Actionable highlights for this cycle</p>
+          </header>
+          <div className={styles.insightList}>
+            {adminInsights.map((item) => (
+              <article
+                key={item.title}
+                className={`${styles.insightItem} ${styles[item.tone]}`}
+              >
+                <h4>{item.title}</h4>
+                <p>{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </section>
+
       <section className={styles.chartGrid}>
         <ChartCard
           title="Inter-College Comparison"
@@ -191,6 +280,21 @@ const AdminDashboard = () => {
                 dot={{ r: 3 }}
               />
             </LineChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard
+          title="District Compliance Performance"
+          subtitle="Composite compliance score by district"
+        >
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={districtPerformanceData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="district" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 12 }} domain={[0, 100]} />
+              <Tooltip />
+              <Bar dataKey="score" fill="#7f1d1d" radius={[5, 5, 0, 0]} />
+            </BarChart>
           </ResponsiveContainer>
         </ChartCard>
       </section>

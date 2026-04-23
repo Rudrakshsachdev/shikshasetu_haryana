@@ -141,6 +141,47 @@ export const growthTrendsData = [
   { year: "2025", colleges: 132, students: 218450 },
 ];
 
+export const adminStatusDistribution = [
+  { name: "Eligible", value: 104 },
+  { name: "Review", value: 18 },
+  { name: "Pending", value: 10 },
+];
+
+export const adminMonthlyReportsData = [
+  { month: "Jan", submitted: 96, approved: 82 },
+  { month: "Feb", submitted: 102, approved: 89 },
+  { month: "Mar", submitted: 111, approved: 95 },
+  { month: "Apr", submitted: 119, approved: 103 },
+  { month: "May", submitted: 121, approved: 106 },
+  { month: "Jun", submitted: 126, approved: 110 },
+];
+
+export const districtPerformanceData = [
+  { district: "Hisar", score: 91 },
+  { district: "Rohtak", score: 88 },
+  { district: "Karnal", score: 84 },
+  { district: "Ambala", score: 86 },
+  { district: "Gurugram", score: 93 },
+];
+
+export const adminInsights = [
+  {
+    title: "High Priority",
+    detail: "10 colleges are pending compliance verification for this quarter.",
+    tone: "critical",
+  },
+  {
+    title: "Positive Trend",
+    detail: "Approved reports increased by 12.4% compared to last quarter.",
+    tone: "positive",
+  },
+  {
+    title: "Resource Allocation",
+    detail: "Rohtak and Karnal districts require faculty-data reconciliation support.",
+    tone: "neutral",
+  },
+];
+
 export const filterOptions = {
   studentStrength: ["Under 3000", "3000-5000", "Above 5000"],
   programs: ["Below 15", "15-20", "Above 20"],
