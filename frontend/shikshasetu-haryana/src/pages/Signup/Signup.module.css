@@ -1,0 +1,79 @@
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Two-column row ── */
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* ── Password strength indicator ── */
+.strengthRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: calc(-1 * var(--space-2));
+  margin-bottom: var(--space-5);
+  padding: 0 var(--space-1);
+}
+
+.strengthTrack {
+  flex: 1;
+  height: 5px;
+  background-color: var(--border-subtle);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.strengthFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width var(--transition-normal), background-color var(--transition-normal);
+}
+
+.strengthLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 48px;
+  text-align: right;
+  letter-spacing: 0.03em;
+}
+
+/* ── Submit button ── */
+.submitBtn {
+  margin-top: var(--space-4);
+  height: 3rem;
+}
+
+/* ── Switch auth ── */
+.switchAuth {
+  text-align: center;
+  padding-top: var(--space-5);
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.switchAuth p {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.switchAuth a {
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+.switchAuth a:hover {
+  text-decoration: underline;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .formRow {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

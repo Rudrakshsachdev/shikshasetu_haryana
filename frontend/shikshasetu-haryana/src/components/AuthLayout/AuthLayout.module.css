@@ -1,0 +1,250 @@
+/* ═══════════════════════════════════════════
+   AuthLayout — Government Portal Split View
+   ═══════════════════════════════════════════ */
+
+.container {
+  display: flex;
+  min-height: calc(100vh - 4.5rem);
+  width: 100%;
+}
+
+/* ─────────────────────────────────────────
+   LEFT PANEL — Government Red Branding
+   ───────────────────────────────────────── */
+.leftPanel {
+  flex: 0 0 42%;
+  max-width: 540px;
+  background: linear-gradient(160deg, #C8102E 0%, #9B0C23 100%);
+  color: var(--text-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-12) var(--space-8);
+  position: relative;
+  overflow: hidden;
+}
+
+.brandingContent {
+  position: relative;
+  z-index: 2;
+  max-width: 380px;
+  text-align: center;
+}
+
+/* Emblem circle */
+.emblemWrapper {
+  width: 110px;
+  height: 110px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-8);
+  backdrop-filter: blur(4px);
+}
+
+.emblem {
+  height: 72px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
+}
+
+/* Title block */
+.portalName {
+  color: var(--text-light);
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-3);
+}
+
+.divider {
+  width: 48px;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.4);
+  margin: 0 auto var(--space-4);
+  border-radius: 2px;
+}
+
+.portalTagline {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  margin-bottom: var(--space-8);
+}
+
+.portalDescription {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: var(--space-10);
+  max-width: 340px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Trust badges */
+.trustRow {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.trustItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 100px;
+}
+
+/* Background watermark */
+.bgWatermark {
+  position: absolute;
+  bottom: -40px;
+  right: -40px;
+  width: 320px;
+  height: auto;
+  opacity: 0.06;
+  filter: brightness(0) invert(1);
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ─────────────────────────────────────────
+   RIGHT PANEL — Form Area
+   ───────────────────────────────────────── */
+.rightPanel {
+  flex: 1;
+  background-color: var(--bg-app);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-10);
+  overflow-y: auto;
+}
+
+.formWrapper {
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Mobile header (hidden on desktop) */
+.mobileHeader {
+  display: none;
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.mobileLogo {
+  height: 52px;
+  margin: 0 auto var(--space-3);
+}
+
+.mobileTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Card */
+.card {
+  background-color: var(--surface-card);
+  padding: var(--space-10);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-subtle);
+  border-top: 4px solid var(--primary-color);
+  transition: box-shadow var(--transition-normal);
+}
+
+.card:hover {
+  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.12), 0 6px 12px -4px rgba(0, 0, 0, 0.06);
+}
+
+.cardHeader {
+  margin-bottom: var(--space-8);
+}
+
+.cardTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--secondary-color);
+  margin-bottom: var(--space-2);
+}
+
+.cardSubtitle {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Footer */
+.pageFooter {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ─────────────────────────────────────────
+   RESPONSIVE
+   ───────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .container {
+    min-height: calc(100vh - 3.75rem);
+  }
+
+  .leftPanel {
+    display: none;
+  }
+
+  .mobileHeader {
+    display: block;
+  }
+
+  .rightPanel {
+    padding: var(--space-6) var(--space-4);
+    align-items: flex-start;
+    padding-top: var(--space-8);
+  }
+
+  .card {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .formWrapper {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rightPanel {
+    padding: var(--space-4) var(--space-3);
+    padding-top: var(--space-6);
+  }
+
+  .card {
+    padding: var(--space-6) var(--space-5);
+    border-radius: 10px;
+  }
+
+  .cardTitle {
+    font-size: 1.375rem;
+  }
+}
