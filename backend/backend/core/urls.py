@@ -5,11 +5,14 @@ from .views import (
 	CsrfTokenView,
 	CollegeDashboardAPIView,
 	CollegeListView,
+	ForgotPasswordView,
 	LoginView,
 	LogoutView,
 	ProfileView,
 	RefreshTokenAPIView,
 	RegisterView,
+	ResetPasswordView,
+	ValidateResetTokenView,
 )
 
 urlpatterns = [
@@ -20,6 +23,9 @@ urlpatterns = [
 	path('auth/logout/', LogoutView.as_view(), name='logout'),
 	path('auth/token/refresh/', RefreshTokenAPIView.as_view(), name='token-refresh'),
 	path('auth/profile/', ProfileView.as_view(), name='profile'),
+	path('auth/forgot-password/', ForgotPasswordView.as_view(), name='forgot-password'),
+	path('auth/reset-password/', ResetPasswordView.as_view(), name='reset-password'),
+	path('auth/reset-password/validate-token/', ValidateResetTokenView.as_view(), name='validate-reset-token'),
 	path('dashboard/college/', CollegeDashboardAPIView.as_view(), name='college-dashboard'),
 	path('dashboard/admin/', AdminDashboardAPIView.as_view(), name='admin-dashboard'),
 ]

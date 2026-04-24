@@ -118,3 +118,42 @@ class LoginSerializer(serializers.Serializer):
         attrs['user'] = user
         attrs['email'] = email
         return attrs
+
+
+class ForgotPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        normalized_email = value.strip().lower()
+        # Silently accept all emails for security (no email enumeration)
+        return normalized_email
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    uid = serializers.CharField(required=True)
+    token = serializers.CharField(required=True)
+    password = serializers.CharField(write_only=True, min_length=8)
+    confirm_password = serializers.CharField(write_only=True, min_length=8)
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(list(error.messages)) from error
+
+        if len(value) < 10:
+            raise serializers.ValidationError('Password must be at least 10 characters long.')
+        if not re.search(r'[A-Z]', value):
+            raise serializers.ValidationError('Password must contain at least one uppercase letter.')
+        if not re.search(r'[a-z]', value):
+            raise serializers.ValidationError('Password must contain at least one lowercase letter.')
+        if not re.search(r'\d', value):
+            raise serializers.ValidationError('Password must contain at least one digit.')
+        if not re.search(r'[^A-Za-z0-9]', value):
+            raise serializers.ValidationError('Password must contain at least one special character.')
+        return value
+
+    def validate(self, attrs):
+        if attrs['password'] != self.initial_data.get('confirm_password'):
+            raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
+        return attrs

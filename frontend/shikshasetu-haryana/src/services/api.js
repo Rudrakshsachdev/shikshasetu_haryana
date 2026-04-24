@@ -157,3 +157,40 @@ export async function fetchAdminDashboard() {
   const json = await request("/dashboard/admin/");
   return json.data;
 }
+
+/**
+ * Request a password reset link for the given email.
+ * Returns a generic success message for security (no email enumeration).
+ * @param {{ email: string }} payload
+ * @returns {Promise<void>}
+ */
+export async function forgotPassword(payload) {
+  await request("/auth/forgot-password/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+/**
+ * Reset password using a valid reset token.
+ * @param {{ uid: string, token: string, password: string, confirm_password: string }} payload
+ * @returns {Promise<void>}
+ */
+export async function resetPassword(payload) {
+  await request("/auth/reset-password/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+/**
+ * Validate a password reset token before showing the reset form.
+ * @param {{ uid: string, token: string }} payload
+ * @returns {Promise<void>}
+ */
+export async function validateResetToken(payload) {
+  await request("/auth/reset-password/validate-token/", {
+    method: "POST",
+    body: payload,
+  });
+}

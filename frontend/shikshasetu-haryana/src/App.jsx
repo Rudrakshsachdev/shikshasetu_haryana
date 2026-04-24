@@ -9,6 +9,8 @@ import {
 import Navbar from "./components/Navbar/Navbar";
 import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
+import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import AdminDashboard from "./pages/AdminDashboard/AdminDashboard";
 import {
@@ -37,7 +39,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 const AppRoutes = () => {
   const location = useLocation();
   const showAuthNavbar =
-    location.pathname === "/login" || location.pathname === "/signup";
+    location.pathname === "/login" ||
+    location.pathname === "/signup" ||
+    location.pathname === "/forgot-password" ||
+    location.pathname === "/reset-password";
 
   const rootRedirect = isAuthenticated() ? getDefaultDashboardPath() : "/login";
 
@@ -49,6 +54,8 @@ const AppRoutes = () => {
           <Route path="/" element={<Navigate to={rootRedirect} replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           <Route
             path="/dashboard"

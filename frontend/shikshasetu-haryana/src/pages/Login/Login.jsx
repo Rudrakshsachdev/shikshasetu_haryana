@@ -117,7 +117,7 @@ const Login = () => {
             <input type="checkbox" className={styles.checkbox} />
             <span>Remember this device</span>
           </label>
-          <Link to="#" className={styles.forgotLink}>
+          <Link to="/forgot-password" className={styles.forgotLink}>
             Forgot Password?
           </Link>
         </div>

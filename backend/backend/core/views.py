@@ -11,13 +11,23 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .responses import success_response
-from .services import build_token_pair, clear_auth_cookies, set_auth_cookies
+from .responses import success_response, error_response
+from .services import (
+	build_token_pair,
+	clear_auth_cookies,
+	set_auth_cookies,
+	generate_password_reset_token,
+	validate_password_reset_token,
+	send_password_reset_email,
+	invalidate_user_tokens,
+)
 from .serializers import (
 	CollegeSerializer,
 	LoginSerializer,
 	UserProfileSerializer,
 	UserRegistrationSerializer,
+	ForgotPasswordSerializer,
+	ResetPasswordSerializer,
 )
 from .models import College
 
@@ -227,3 +237,93 @@ class AdminDashboardAPIView(APIView):
 			],
 		}
 		return success_response('Admin dashboard data retrieved successfully.', data)
+
+
+class ForgotPasswordView(APIView):
+	"""
+	View for handling forgot password requests.
+	Accepts an email address and sends a password reset link if the user exists.
+	Always returns a generic success message for security (no email enumeration).
+	"""
+	permission_classes = [AllowAny]
+	throttle_classes = [ScopedRateThrottle]
+	throttle_scope = 'auth_forgot'
+
+	def post(self, request):
+		_enforce_csrf(request)
+		serializer = ForgotPasswordSerializer(data=request.data)
+		serializer.is_valid(raise_exception=True)
+
+		email = serializer.validated_data['email']
+
+		# Always return success for security, but only send email if user exists
+		try:
+			user = User.objects.get(email__iexact=email)
+			uid, token = generate_password_reset_token(user)
+			reset_url = f"{settings.FRONTEND_RESET_PASSWORD_URL}?uid={uid}&token={token}"
+			send_password_reset_email(user, reset_url)
+		except User.DoesNotExist:
+			# Silently ignore - don't reveal if email exists
+			pass
+
+		return success_response(
+			'If an account exists with this email, you will receive a password reset link shortly.',
+		)
+
+
+class ResetPasswordView(APIView):
+	"""
+	View for handling password reset with a valid reset token.
+	Validates the token, updates the password, invalidates all user tokens, and clears cookies.
+	"""
+	permission_classes = [AllowAny]
+	throttle_classes = [ScopedRateThrottle]
+	throttle_scope = 'auth_reset'
+
+	def post(self, request):
+		_enforce_csrf(request)
+		serializer = ResetPasswordSerializer(data=request.data)
+		serializer.is_valid(raise_exception=True)
+
+		uid = serializer.validated_data['uid']
+		token = serializer.validated_data['token']
+		password = serializer.validated_data['password']
+
+		try:
+			user = validate_password_reset_token(uid, token)
+		except ValueError as e:
+			return error_response(str(e), status_code=status.HTTP_400_BAD_REQUEST)
+
+		# Update password
+		user.set_password(password)
+		user.save()
+
+		# Invalidate all refresh tokens for this user
+		invalidate_user_tokens(user)
+
+		# Clear auth cookies
+		response = success_response('Password reset successful. Please log in with your new password.')
+		return clear_auth_cookies(response)
+
+
+class ValidateResetTokenView(APIView):
+	"""
+	Optional view to pre-validate a reset token before showing the reset password form.
+	Returns 200 if valid, 400 if invalid/expired.
+	"""
+	permission_classes = [AllowAny]
+	throttle_classes = [ScopedRateThrottle]
+	throttle_scope = 'auth'
+
+	def post(self, request):
+		uid = request.data.get('uid')
+		token = request.data.get('token')
+
+		if not uid or not token:
+			return error_response('Missing uid or token.', status_code=status.HTTP_400_BAD_REQUEST)
+
+		try:
+			validate_password_reset_token(uid, token)
+			return success_response('Token is valid.')
+		except ValueError as e:
+			return error_response(str(e), status_code=status.HTTP_400_BAD_REQUEST)
