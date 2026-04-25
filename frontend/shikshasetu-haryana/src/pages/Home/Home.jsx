@@ -1,6 +1,7 @@
 import React from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Hero from "../../components/Hero/Hero";
+import LeadershipMessages from "../../components/LeadershipMessages/LeadershipMessages";
 import styles from "./Home.module.css";
 
 const Home = () => {
@@ -9,8 +10,8 @@ const Home = () => {
       <Navbar />
       <main className={styles.mainContent}>
         <Hero />
+        <LeadershipMessages />
       </main>
-      {/* We can add a Footer component later if needed */}
     </div>
   );
 };
