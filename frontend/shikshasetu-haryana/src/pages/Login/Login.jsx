@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { User, Lock, Fingerprint } from "lucide-react";
 import styles from "./Login.module.css";
 import InputField from "../../components/InputField/InputField";
-import Button from "../../components/Button/Button";
-import AuthLayout from "../../components/AuthLayout/AuthLayout";
 import { loginUser } from "../../services/api";
+import haryanaLogo from "../../assets/haryana-logo.png";
+import hshecLogo from "../../assets/hshec_logo.png";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -29,9 +30,7 @@ const Login = () => {
   const validate = () => {
     const newErrors = {};
     if (!formData.email) {
-      newErrors.email = "Email address is required";
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Please enter a valid official email address";
+      newErrors.email = "Email or User ID is required";
     }
     if (!formData.password) {
       newErrors.password = "Password is required";
@@ -61,7 +60,6 @@ const Login = () => {
       );
     } catch (err) {
       if (err.errors && typeof err.errors === "object") {
-        // Map field-level errors from the backend
         const fieldErrors = {};
         for (const [key, value] of Object.entries(err.errors)) {
           fieldErrors[key] = Array.isArray(value) ? value[0] : value;
@@ -77,68 +75,84 @@ const Login = () => {
   };
 
   return (
-    <AuthLayout
-      title="Portal Login"
-      subtitle="Sign in with your institutional credentials to continue"
-    >
-      <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        {apiError && (
-          <div className={styles.apiError} role="alert">
-            {apiError}
+    <div className={styles.pageContainer}>
+      <div className={styles.formCard}>
+        <header className={styles.cardHeader}>
+          <div className={styles.emblemsWrapper}>
+            <img
+              src={haryanaLogo}
+              alt="Haryana Government Emblem"
+              className={styles.sealIcon}
+            />
+            <span className={styles.emblemDivider}></span>
+            <img
+              src={hshecLogo}
+              alt="HSHEC Logo"
+              className={styles.sealIcon}
+            />
           </div>
-        )}
-
-        <InputField
-          label="Official Email Address"
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          placeholder="e.g. principal@college.edu.in"
-          error={errors.email}
-          autoComplete="username"
-          required
-        />
-
-        <InputField
-          label="Password"
-          type="password"
-          name="password"
-          value={formData.password}
-          onChange={handleChange}
-          placeholder="Enter your security password"
-          error={errors.password}
-          autoComplete="current-password"
-          required
-        />
-
-        <div className={styles.formOptions}>
-          <label className={styles.rememberMe}>
-            <input type="checkbox" className={styles.checkbox} />
-            <span>Remember this device</span>
-          </label>
-          <Link to="/forgot-password" className={styles.forgotLink}>
-            Forgot Password?
-          </Link>
-        </div>
-
-        <Button
-          type="submit"
-          variant="primary"
-          fullWidth
-          loading={isSubmitting}
-          className={styles.submitBtn}
-        >
-          Sign In to Portal
-        </Button>
-
-        <div className={styles.switchAuth}>
-          <p>
-            Institution not registered? <Link to="/signup">Register Now</Link>
+          <h2 className={styles.cardTitle}>Sign In to Your Account</h2>
+          <p className={styles.cardSubtitle}>
+            Access your portal dashboard using your registered credentials.
           </p>
-        </div>
-      </form>
-    </AuthLayout>
+        </header>
+
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
+          {apiError && (
+            <div className={styles.apiError} role="alert">
+              {apiError}
+            </div>
+          )}
+
+          <InputField
+            label="Email Address or User ID"
+            type="text"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="e.g. principal@college.edu.in"
+            error={errors.email}
+            autoComplete="username"
+            leftIcon={User}
+            required
+          />
+
+          <InputField
+            label="Password"
+            type="password"
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+            placeholder="Enter your password"
+            error={errors.password}
+            autoComplete="current-password"
+            leftIcon={Lock}
+            required
+          />
+
+          <div className={styles.formOptions}>
+            <Link to="/forgot-password" className={styles.forgotLink}>
+              Forgot Password?
+            </Link>
+          </div>
+
+          <button
+            type="submit"
+            className={styles.submitBtn}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "SIGNING IN..." : "SIGN IN"}
+          </button>
+
+          <div className={styles.switchAuth}>
+            <p>
+              Don't have an account? 
+              <Link to="/signup">Register Here</Link>
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 };
 
