@@ -2,8 +2,8 @@ import React from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import Hero from "../../components/Hero/Hero";
 import LeadershipMessages from "../../components/LeadershipMessages/LeadershipMessages";
-
 import LatestNews from "../../components/LatestNews/LatestNews";
+import Footer from "../../components/Footer/Footer";
 import styles from "./Home.module.css";
 
 const Home = () => {
@@ -15,6 +15,7 @@ const Home = () => {
         <LeadershipMessages />
         <LatestNews />
       </main>
+      <Footer />
     </div>
   );
 };
