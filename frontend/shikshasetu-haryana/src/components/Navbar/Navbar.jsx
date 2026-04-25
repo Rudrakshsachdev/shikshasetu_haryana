@@ -1,43 +1,228 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styles from './Navbar.module.css';
+import hshecLogo from '../../assets/hshec_logo.png';
 import haryanaLogo from '../../assets/haryana-logo.png';
-import Button from '../Button/Button';
+
+const NAV_LINKS = [
+  { label: 'HOME', path: '/' },
+  { label: 'ABOUT', path: '/about' },
+  { label: 'SCHEMES', path: '/schemes' },
+  { label: 'COLLEGES', path: '/colleges' },
+  { label: 'NOTICES', path: '/notices' },
+  { label: 'DASHBOARD', path: '/dashboard' },
+  { label: 'CONTACT', path: '/contact' },
+];
 
 const Navbar = () => {
   const location = useLocation();
+  const [fontSize, setFontSize] = useState(100); // percentage
+  const [highContrast, setHighContrast] = useState(false);
+  const [lang, setLang] = useState('en');
+
+  const handleFontDecrease = useCallback(() => {
+    setFontSize((prev) => Math.max(80, prev - 10));
+    document.documentElement.style.fontSize = `${Math.max(80, fontSize - 10)}%`;
+  }, [fontSize]);
+
+  const handleFontReset = useCallback(() => {
+    setFontSize(100);
+    document.documentElement.style.fontSize = '100%';
+  }, []);
+
+  const handleFontIncrease = useCallback(() => {
+    setFontSize((prev) => Math.min(130, prev + 10));
+    document.documentElement.style.fontSize = `${Math.min(130, fontSize + 10)}%`;
+  }, [fontSize]);
+
+  const toggleContrast = useCallback(() => {
+    setHighContrast((prev) => !prev);
+    document.body.classList.toggle('high-contrast');
+  }, []);
+
+  const isActive = (path) => {
+    if (path === '/') return location.pathname === '/' || location.pathname === '/login' || location.pathname === '/signup';
+    return location.pathname.startsWith(path);
+  };
 
   return (
-    <nav className={styles.navbar}>
-      <div className={`container ${styles.navContainer}`}>
-        <Link to="/" className={styles.logoLink}>
-          <div className={styles.logoContainer}>
-            <img src={haryanaLogo} alt="Haryana Government Logo" className={styles.logo} />
-            <div className={styles.brandText}>
-              <h1 className={styles.brandTitle}>Shiksha Setu</h1>
-              <p className={styles.brandSubtitle}>Department of Higher Education</p>
-            </div>
+    <header className={styles.govHeader} id="gov-navbar">
+      {/* ════════════ TIER 1 — Utility Bar ════════════ */}
+      <div className={styles.utilityBar}>
+        <div className={`container ${styles.utilityInner}`}>
+          {/* Left: Contact Info */}
+          <div className={styles.utilityLeft}>
+            <span className={styles.utilityItem}>
+              <svg className={styles.utilityIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              0172-2560888
+            </span>
+
+            <span className={styles.utilityDivider} aria-hidden="true" />
+
+            <span className={styles.utilityItem}>
+              <svg className={styles.utilityIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              info@hshec.gov.in
+            </span>
+
+            <span className={styles.utilityDivider} aria-hidden="true" />
+
+            <span className={styles.utilityItem}>
+              Government of Haryana
+            </span>
           </div>
-        </Link>
-        
-        <div className={styles.navActions}>
-          <Link 
-            to="/login" 
-            className={`${styles.navLink} ${location.pathname === '/login' ? styles.active : ''}`}
-          >
-            Sign In
-          </Link>
-          <Link to="/signup">
-            <Button 
-              variant={location.pathname === '/signup' ? 'primary' : 'secondary'}
-              className={styles.registerBtn}
+
+          {/* Right: Accessibility Controls */}
+          <div className={styles.utilityRight}>
+            {/* Text Size */}
+            <div className={styles.utilityGroup} role="group" aria-label="Text size controls">
+              <span className={styles.utilityLabel}>T</span>
+              <button
+                className={styles.utilityBtn}
+                onClick={handleFontDecrease}
+                aria-label="Decrease text size"
+                title="Decrease text size"
+              >
+                A-
+              </button>
+              <button
+                className={styles.utilityBtn}
+                onClick={handleFontReset}
+                aria-label="Reset text size"
+                title="Default text size"
+              >
+                A
+              </button>
+              <button
+                className={styles.utilityBtn}
+                onClick={handleFontIncrease}
+                aria-label="Increase text size"
+                title="Increase text size"
+              >
+                A+
+              </button>
+            </div>
+
+            <span className={styles.utilityDivider} aria-hidden="true" />
+
+            {/* High Contrast */}
+            <button
+              className={`${styles.utilityBtn} ${highContrast ? styles.utilityBtnActive : ''}`}
+              onClick={toggleContrast}
+              aria-label="Toggle high contrast"
+              title="High Contrast"
             >
-              Register Institution
-            </Button>
-          </Link>
+              <svg className={styles.utilityIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              High Contrast
+            </button>
+
+            <span className={styles.utilityDivider} aria-hidden="true" />
+
+            {/* Language Switcher */}
+            <div className={styles.utilityGroup} role="group" aria-label="Language selection">
+              <button
+                className={`${styles.utilityBtn} ${lang === 'en' ? styles.utilityBtnActive : ''}`}
+                onClick={() => setLang('en')}
+                aria-label="Switch to English"
+              >
+                English
+              </button>
+              <button
+                className={`${styles.utilityBtn} ${lang === 'hi' ? styles.utilityBtnActive : ''}`}
+                onClick={() => setLang('hi')}
+                aria-label="Switch to Hindi"
+                style={{ fontFamily: 'var(--font-devanagari)' }}
+              >
+                हिन्दी
+              </button>
+            </div>
+
+            <span className={styles.utilityDivider} aria-hidden="true" />
+
+            {/* Skip to Content */}
+            <a href="#main-content" className={styles.utilityBtn}>
+              Skip to Main Content
+            </a>
+          </div>
         </div>
       </div>
-    </nav>
+
+      {/* ════════════ TIER 2 — Header / Branding ════════════ */}
+      <div className={styles.headerBar}>
+        <div className={`container ${styles.headerInner}`}>
+          {/* Left: Emblem + Branding */}
+          <Link to="/" className={styles.brandingLink}>
+            <div className={styles.emblemsWrapper}>
+              <img
+                src={haryanaLogo}
+                alt="Haryana Government Emblem"
+                className={styles.emblem}
+              />
+              <span className={styles.emblemDivider}></span>
+              <img
+                src={hshecLogo}
+                alt="HSHEC Official Emblem"
+                className={styles.emblem}
+              />
+            </div>
+            <div className={styles.brandingText}>
+              <span className={styles.deptName}>GOVERNMENT OF HARYANA</span>
+              <h1 className={styles.councilName}>
+                Haryana State Higher Education Council
+              </h1>
+              <span className={styles.tagline}>
+                <span style={{ fontFamily: 'var(--font-devanagari)' }}>
+                  हरियाणा राज्य उच्चतर शिक्षा परिषद
+                </span>
+                {' · '}NEP 2020 Implementation Cell
+              </span>
+            </div>
+          </Link>
+
+          {/* Right: Search + Sign In */}
+          <div className={styles.headerActions}>
+            <div className={styles.searchWrapper}>
+              <svg className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                type="search"
+                className={styles.searchInput}
+                placeholder="Search portal..."
+                aria-label="Search portal"
+                id="portal-search"
+              />
+            </div>
+            <Link to="/login" className={styles.signInBtn} id="sign-in-btn">
+              Sign in
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* ════════════ TIER 3 — Primary Navigation ════════════ */}
+      <nav className={styles.primaryNav} aria-label="Primary navigation">
+        <div className={`container ${styles.navInner}`}>
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={`${styles.navLink} ${isActive(link.path) ? styles.navLinkActive : ''}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+    </header>
   );
 };
 
