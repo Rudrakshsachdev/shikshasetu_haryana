@@ -13,6 +13,7 @@ import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import AdminDashboard from "./pages/AdminDashboard/AdminDashboard";
+import Home from "./pages/Home/Home";
 import {
   getDefaultDashboardPath,
   getStoredUser,
@@ -51,7 +52,7 @@ const AppRoutes = () => {
       {showAuthNavbar ? <Navbar /> : null}
       <main>
         <Routes>
-          <Route path="/" element={<Navigate to={rootRedirect} replace />} />
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

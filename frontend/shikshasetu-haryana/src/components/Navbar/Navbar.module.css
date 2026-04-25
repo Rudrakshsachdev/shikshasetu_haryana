@@ -396,13 +396,85 @@
 }
 
 /* ═══════════════════════════════════════════════
-   RESPONSIVE — Mobile
+   Mobile Menu Button & Drawer (Hidden on Desktop)
    ═══════════════════════════════════════════════ */
-@media (max-width: 768px) {
-  .utilityBar {
-    display: none;
+.mobileMenuBtn {
+  display: none;
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  padding: 0.5rem;
+  margin-left: auto; /* Push to right */
+}
+
+.mobileDrawer {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background-color: var(--gov-navy);
+  flex-direction: column;
+  z-index: 50;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.mobileDrawerOpen {
+  display: flex;
+}
+
+.mobileNavLink {
+  padding: 1rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mobileNavLinkActive {
+  color: #FFFFFF;
+  border-left: 4px solid var(--gov-saffron);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — Tablet & Mobile
+   ═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .navLink {
+    display: none; /* Hide desktop links on tablet/mobile */
   }
 
+  .mobileMenuBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px; /* Touch target */
+  }
+
+  .navInner {
+    position: relative; /* Anchor for the drawer */
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Simplify Utility Bar */
+  .utilityLeft {
+    display: none; /* Hide contact info to save space */
+  }
+  
+  .utilityRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Simplify Header */
   .headerInner {
     height: auto;
     padding-top: 0.75rem;
@@ -431,35 +503,28 @@
   .headerActions {
     width: 100%;
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
 
   .searchWrapper {
     flex: 1;
+    min-width: 100%; /* Force search to its own line on very small screens if needed */
   }
 
   .searchInput {
     width: 100%;
+    height: 44px; /* Touch target */
   }
 
-  .navInner {
-    height: auto;
-    flex-wrap: wrap;
-  }
-
-  .navLink {
-    padding: 0.6rem 0.75rem;
-    font-size: 0.7rem;
+  .signInBtn, .registerBtn, .ghostOrangeBtn {
+    flex: 1;
+    justify-content: center;
+    height: 44px; /* Touch target */
   }
 }
 
 @media (max-width: 480px) {
   .brandingText {
-    display: none;
-  }
-
-  .navLink {
-    padding: 0.5rem 0.5rem;
-    font-size: 0.65rem;
-    letter-spacing: 0.02em;
+    display: none; /* Hide heavy text on very small screens, keep emblems */
   }
 }

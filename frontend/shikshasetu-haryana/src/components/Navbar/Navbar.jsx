@@ -1,5 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import styles from './Navbar.module.css';
 import hshecLogo from '../../assets/hshec_logo.png';
 import haryanaLogo from '../../assets/haryana-logo.png';
@@ -19,6 +20,12 @@ const Navbar = () => {
   const [fontSize, setFontSize] = useState(100); // percentage
   const [highContrast, setHighContrast] = useState(false);
   const [lang, setLang] = useState('en');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const handleFontDecrease = useCallback(() => {
     setFontSize((prev) => Math.max(80, prev - 10));
@@ -41,7 +48,7 @@ const Navbar = () => {
   }, []);
 
   const isActive = (path) => {
-    if (path === '/') return location.pathname === '/' || location.pathname === '/login' || location.pathname === '/signup';
+    if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
   };
 
@@ -201,12 +208,24 @@ const Navbar = () => {
                 id="portal-search"
               />
             </div>
-            <Link to="/login" className={styles.signInBtn} id="sign-in-btn">
-              Sign In
-            </Link>
-            <Link to="/signup" className={styles.registerBtn} id="register-btn">
-              Register Now
-            </Link>
+            {location.pathname === '/login' ? (
+              <Link to="/signup" className={styles.ghostOrangeBtn} id="nav-signup-btn">
+                Sign Up
+              </Link>
+            ) : location.pathname === '/signup' ? (
+              <Link to="/login" className={styles.ghostOrangeBtn} id="nav-signin-btn">
+                Sign In
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className={styles.signInBtn} id="sign-in-btn">
+                  Sign In
+                </Link>
+                <Link to="/signup" className={styles.registerBtn} id="register-btn">
+                  Register Now
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -219,6 +238,29 @@ const Navbar = () => {
               key={link.path}
               to={link.path}
               className={`${styles.navLink} ${isActive(link.path) ? styles.navLinkActive : ''}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          
+          {/* Mobile Hamburger Button */}
+          <button 
+            className={styles.mobileMenuBtn} 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle mobile menu"
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* Mobile Drawer */}
+        <div className={`${styles.mobileDrawer} ${isMobileMenuOpen ? styles.mobileDrawerOpen : ''}`}>
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.path}
+              to={link.path}
+              className={`${styles.mobileNavLink} ${isActive(link.path) ? styles.mobileNavLinkActive : ''}`}
             >
               {link.label}
             </Link>
