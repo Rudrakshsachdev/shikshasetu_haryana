@@ -15,6 +15,7 @@ const InputField = ({
   required = false,
   className = '',
   helperText,
+  leftIcon: LeftIcon,
   ...props
 }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -36,6 +37,11 @@ const InputField = ({
       )}
       
       <div className={styles.inputWrapper}>
+        {LeftIcon && (
+          <div className={styles.leftIconWrapper}>
+            <LeftIcon size={18} className={styles.leftIcon} />
+          </div>
+        )}
         {type === 'select' ? (
           <select
             id={id || name}
@@ -49,6 +55,7 @@ const InputField = ({
               ${error ? styles.inputError : ''} 
               ${success ? styles.inputSuccess : ''}
               ${styles.select}
+              ${LeftIcon ? styles.inputWithLeftIcon : ''}
             `}
             required={required}
             {...props}
@@ -70,6 +77,7 @@ const InputField = ({
               ${error ? styles.inputError : ''} 
               ${success ? styles.inputSuccess : ''}
               ${isPassword ? styles.inputWithIcon : ''}
+              ${LeftIcon ? styles.inputWithLeftIcon : ''}
             `}
             required={required}
             {...props}

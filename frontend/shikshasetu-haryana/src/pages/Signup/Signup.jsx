@@ -1,37 +1,32 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { User, Mail, Phone, MapPin, Grid, Lock, Building2 } from "lucide-react";
 import styles from "./Signup.module.css";
 import InputField from "../../components/InputField/InputField";
-import Button from "../../components/Button/Button";
-import AuthLayout from "../../components/AuthLayout/AuthLayout";
 import { registerUser, fetchColleges } from "../../services/api";
-
-const STRENGTH_LEVELS = [
-  { label: "Weak", color: "#DC2626" },
-  { label: "Fair", color: "#F59E0B" },
-  { label: "Good", color: "#10B981" },
-  { label: "Strong", color: "#059669" },
-];
+import haryanaLogo from "../../assets/haryana-logo.png";
 
 const Signup = () => {
   const navigate = useNavigate();
+
   const [colleges, setColleges] = useState([]);
   const [collegesLoading, setCollegesLoading] = useState(true);
 
   const [formData, setFormData] = useState({
-    collegeName: "",
-    role: "",
+    fullName: "",
     email: "",
     phone: "",
+    collegeName: "",
+    role: "",
     password: "",
     confirmPassword: "",
+    termsAccepted: false,
   });
+
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [passwordStrength, setPasswordStrength] = useState(0);
   const [apiError, setApiError] = useState("");
 
-  // Fetch colleges from the backend on mount
   useEffect(() => {
     let cancelled = false;
     const loadColleges = async () => {
@@ -50,23 +45,13 @@ const Signup = () => {
     };
   }, []);
 
-  const calculatePasswordStrength = (password) => {
-    let score = 0;
-    if (password.length > 7) score += 1;
-    if (/[A-Z]/.test(password)) score += 1;
-    if (/[0-9]/.test(password)) score += 1;
-    if (/[^A-Za-z0-9]/.test(password)) score += 1;
-    return score;
-  };
-
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
     setApiError("");
-
-    if (name === "password") {
-      setPasswordStrength(calculatePasswordStrength(value));
-    }
 
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -76,21 +61,24 @@ const Signup = () => {
   const validate = () => {
     const newErrors = {};
 
-    if (!formData.collegeName) {
-      newErrors.collegeName = "Please select your institution";
-    }
-    if (!formData.role) {
-      newErrors.role = "Please select your role";
+    if (!formData.fullName) {
+      newErrors.fullName = "Full Name is required";
     }
     if (!formData.email) {
-      newErrors.email = "Official college email is required";
+      newErrors.email = "Email Address is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
     if (!formData.phone) {
-      newErrors.phone = "Contact number is required";
+      newErrors.phone = "Mobile Number is required";
     } else if (!/^\d{10}$/.test(formData.phone)) {
       newErrors.phone = "Must be a valid 10-digit number";
+    }
+    if (!formData.collegeName) {
+      newErrors.collegeName = "Please select your institution";
+    }
+    if (!formData.role) {
+      newErrors.role = "Please select a Role";
     }
     if (!formData.password) {
       newErrors.password = "Password is required";
@@ -101,6 +89,9 @@ const Signup = () => {
       newErrors.confirmPassword = "Please confirm your password";
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
+    }
+    if (!formData.termsAccepted) {
+      newErrors.termsAccepted = "You must accept the Terms & Conditions";
     }
 
     setErrors(newErrors);
@@ -115,18 +106,16 @@ const Signup = () => {
     setApiError("");
 
     try {
-      // Map frontend field names to backend expected payload
       const payload = {
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         confirm_password: formData.confirmPassword,
         phone_number: formData.phone,
-        college: parseInt(formData.collegeName, 10), // Backend expects the college ID
+        college: parseInt(formData.collegeName, 10),
         role: formData.role,
       };
 
       const data = await registerUser(payload);
-
       localStorage.setItem("user", JSON.stringify(data.user));
 
       navigate(
@@ -135,7 +124,6 @@ const Signup = () => {
       );
     } catch (err) {
       if (err.errors && typeof err.errors === "object") {
-        // Map backend field names back to frontend field names
         const fieldMap = {
           email: "email",
           password: "password",
@@ -157,150 +145,168 @@ const Signup = () => {
     }
   };
 
-  const strengthLevel =
-    passwordStrength > 0 ? STRENGTH_LEVELS[passwordStrength - 1] : null;
-
   return (
-    <AuthLayout
-      title="Institution Registration"
-      subtitle="Create an account to access the official portal"
-    >
-      <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        {apiError && (
-          <div className={styles.apiError} role="alert">
-            {apiError}
-          </div>
-        )}
-
-        {/* Institution selector — dynamic from backend */}
-        <InputField
-          label="College / Institution Name"
-          type="select"
-          name="collegeName"
-          value={formData.collegeName}
-          onChange={handleChange}
-          error={errors.collegeName}
-          required
-        >
-          <option value="" disabled>
-            {collegesLoading
-              ? "Loading institutions..."
-              : "Select your institution"}
-          </option>
-          {colleges.map((college) => (
-            <option key={college.id} value={college.id}>
-              {college.name}
-            </option>
-          ))}
-        </InputField>
-
-        <InputField
-          label="Role"
-          type="select"
-          name="role"
-          value={formData.role}
-          onChange={handleChange}
-          error={errors.role}
-          required
-        >
-          <option value="" disabled>
-            Select your role
-          </option>
-          <option value="student">Student</option>
-          <option value="authority">Authority</option>
-          <option value="admin">Admin</option>
-        </InputField>
-
-        {/* Email + Phone row */}
-        <div className={styles.formRow}>
-          <InputField
-            label="Official Email"
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="principal@college.edu.in"
-            error={errors.email}
-            autoComplete="username"
-            required
+    <div className={styles.pageContainer}>
+      <div className={styles.formCard}>
+        <header className={styles.cardHeader}>
+          <img
+            src={haryanaLogo}
+            alt="Haryana Government Emblem"
+            className={styles.sealIcon}
           />
-          <InputField
-            label="Phone Number"
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            placeholder="10-digit mobile"
-            error={errors.phone}
-            autoComplete="tel"
-            required
-          />
-        </div>
-
-        {/* Password + Strength */}
-        <InputField
-          label="Password"
-          type="password"
-          name="password"
-          value={formData.password}
-          onChange={handleChange}
-          placeholder="Minimum 8 characters"
-          error={errors.password}
-          autoComplete="new-password"
-          required
-        />
-
-        {formData.password.length > 0 && strengthLevel && (
-          <div className={styles.strengthRow}>
-            <div className={styles.strengthTrack}>
-              <div
-                className={styles.strengthFill}
-                style={{
-                  width: `${(passwordStrength / 4) * 100}%`,
-                  backgroundColor: strengthLevel.color,
-                }}
-              />
-            </div>
-            <span
-              className={styles.strengthLabel}
-              style={{ color: strengthLevel.color }}
-            >
-              {strengthLevel.label}
-            </span>
-          </div>
-        )}
-
-        {/* Confirm Password */}
-        <InputField
-          label="Confirm Password"
-          type="password"
-          name="confirmPassword"
-          value={formData.confirmPassword}
-          onChange={handleChange}
-          placeholder="Repeat your password"
-          error={errors.confirmPassword}
-          autoComplete="new-password"
-          required
-        />
-
-        {/* Submit */}
-        <Button
-          type="submit"
-          variant="primary"
-          fullWidth
-          loading={isSubmitting}
-          className={styles.submitBtn}
-        >
-          Complete Registration
-        </Button>
-
-        <div className={styles.switchAuth}>
-          <p>
-            Already have an account? <Link to="/login">Sign In</Link>
+          <h2 className={styles.cardTitle}>Applicant Registration</h2>
+          <p className={styles.cardSubtitle}>
+            Please fill in the details below to register on the portal.
           </p>
-        </div>
-      </form>
-    </AuthLayout>
+        </header>
+
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
+          {apiError && (
+            <div className={styles.apiError} role="alert">
+              {apiError}
+            </div>
+          )}
+
+          <InputField
+            label="Full Name"
+            type="text"
+            name="fullName"
+            value={formData.fullName}
+            onChange={handleChange}
+            placeholder="Enter your full name"
+            error={errors.fullName}
+            leftIcon={User}
+            required
+          />
+
+          <div className={styles.formRow}>
+            <InputField
+              label="Email Address"
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="name@example.com"
+              error={errors.email}
+              autoComplete="username"
+              leftIcon={Mail}
+              required
+            />
+            <InputField
+              label="Mobile Number"
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="10-digit mobile"
+              error={errors.phone}
+              autoComplete="tel"
+              leftIcon={Phone}
+              required
+            />
+          </div>
+
+          <div className={styles.formRow}>
+            <InputField
+              label="Institution"
+              type="select"
+              name="collegeName"
+              value={formData.collegeName}
+              onChange={handleChange}
+              error={errors.collegeName}
+              leftIcon={Building2}
+              required
+            >
+              <option value="" disabled>
+                {collegesLoading ? "Loading institutions..." : "Select Institution"}
+              </option>
+              {colleges.map((college) => (
+                <option key={college.id} value={college.id}>
+                  {college.name}
+                </option>
+              ))}
+            </InputField>
+            <InputField
+              label="Role"
+              type="select"
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              error={errors.role}
+              leftIcon={Grid}
+              required
+            >
+              <option value="" disabled>
+                Select Role
+              </option>
+              <option value="student">Student</option>
+              <option value="authority">Authority</option>
+              <option value="admin">Admin</option>
+            </InputField>
+          </div>
+
+          <div className={styles.formRow}>
+            <InputField
+              label="Password"
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="Minimum 8 characters"
+              error={errors.password}
+              autoComplete="new-password"
+              leftIcon={Lock}
+              required
+            />
+            <InputField
+              label="Confirm Password"
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              placeholder="Repeat password"
+              error={errors.confirmPassword}
+              autoComplete="new-password"
+              leftIcon={Lock}
+              required
+            />
+          </div>
+
+          <div className={styles.termsRow}>
+            <input
+              type="checkbox"
+              id="termsAccepted"
+              name="termsAccepted"
+              className={styles.checkbox}
+              checked={formData.termsAccepted}
+              onChange={handleChange}
+            />
+            <label htmlFor="termsAccepted" className={styles.termsLabel}>
+              I agree to the <Link to="/terms" className={styles.termsLink}>Terms & Conditions</Link> and acknowledge that my details are correct.
+            </label>
+          </div>
+          {errors.termsAccepted && (
+            <div className={styles.apiError} style={{marginTop: '-1rem', padding: '0.25rem'}}>{errors.termsAccepted}</div>
+          )}
+
+          <button
+            type="submit"
+            className={styles.submitBtn}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Registering..." : "REGISTER"}
+          </button>
+
+          <div className={styles.switchAuth}>
+            <p>
+              Already have an account? 
+              <Link to="/login">Sign In</Link>
+            </p>
+          </div>
+        </form>
+      </div>
+
+    </div>
   );
 };
 
