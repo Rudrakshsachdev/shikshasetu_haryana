@@ -16,6 +16,12 @@ from .models import User
 def build_token_pair(user):
     """
     This function generates a pair of JWT tokens (refresh and access) for a given user. It utilizes the `RefreshToken` class from the `rest_framework_simplejwt` library to create a refresh token, which can then be used to generate an access token. The function returns a dictionary containing both the refresh and access tokens as strings, allowing the application to manage user authentication securely and efficiently.
+
+    Args:
+        user: The user object for which tokens are to be generated.
+
+    Returns:
+        A dictionary containing the refresh and access tokens.
     """
 
     refresh = RefreshToken.for_user(user)
@@ -26,6 +32,19 @@ def build_token_pair(user):
 
 
 def set_auth_cookies(response, access_token, refresh_token):
+    """
+    This function sets the access and refresh tokens in the response cookies.
+
+    Args:
+        response: The response object.
+        access_token: The access token.
+        refresh_token: The refresh token.
+    
+    Returns:
+        The response object with the cookies set.
+    """
+
+    # Set access token cookie
     response.set_cookie(
         key=settings.JWT_ACCESS_COOKIE_NAME,
         value=access_token,
@@ -34,6 +53,8 @@ def set_auth_cookies(response, access_token, refresh_token):
         samesite=settings.JWT_COOKIE_SAMESITE,
         path=settings.JWT_COOKIE_PATH,
     )
+
+    # Set refresh token cookie
     response.set_cookie(
         key=settings.JWT_REFRESH_COOKIE_NAME,
         value=refresh_token,
@@ -46,11 +67,24 @@ def set_auth_cookies(response, access_token, refresh_token):
 
 
 def clear_auth_cookies(response):
+    """
+    This function clears the access and refresh tokens from the response cookies.
+
+    Args:
+        response: The response object.
+    
+    Returns:
+        The response object with the cookies cleared.
+    """
+
+    # Delete access token cookie
     response.delete_cookie(
         key=settings.JWT_ACCESS_COOKIE_NAME,
         path=settings.JWT_COOKIE_PATH,
         samesite=settings.JWT_COOKIE_SAMESITE,
     )
+
+    # Delete refresh token cookie
     response.delete_cookie(
         key=settings.JWT_REFRESH_COOKIE_NAME,
         path=settings.JWT_COOKIE_PATH,
