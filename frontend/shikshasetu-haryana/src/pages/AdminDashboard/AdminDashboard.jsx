@@ -34,7 +34,7 @@ import {
 } from "../../data/dashboardData";
 import styles from "./AdminDashboard.module.css";
 
-const STATUS_COLORS = ["#c8102e", "#1f2937", "#9ca3af"];
+const STATUS_COLORS = ["#f47920", "#0d1b2a", "#9ca3af"];
 
 const columns = [
   { key: "name", label: "Name" },
@@ -219,15 +219,15 @@ const AdminDashboard = () => {
               <Area
                 type="monotone"
                 dataKey="submitted"
-                stroke="#c8102e"
-                fill="rgba(200, 16, 46, 0.18)"
+                stroke="#f47920"
+                fill="rgba(244, 121, 32, 0.18)"
                 strokeWidth={2}
               />
               <Area
                 type="monotone"
                 dataKey="approved"
-                stroke="#111827"
-                fill="rgba(17, 24, 39, 0.14)"
+                stroke="#0d1b2a"
+                fill="rgba(13, 27, 42, 0.14)"
                 strokeWidth={2}
               />
             </AreaChart>
@@ -265,8 +265,8 @@ const AdminDashboard = () => {
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="students" fill="#c8102e" radius={[5, 5, 0, 0]} />
-              <Bar dataKey="faculty" fill="#111827" radius={[5, 5, 0, 0]} />
+              <Bar dataKey="students" fill="#f47920" radius={[5, 5, 0, 0]} />
+              <Bar dataKey="faculty" fill="#0d1b2a" radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -286,14 +286,14 @@ const AdminDashboard = () => {
               <Line
                 yAxisId="left"
                 dataKey="colleges"
-                stroke="#c8102e"
+                stroke="#f47920"
                 strokeWidth={3}
                 dot={{ r: 3 }}
               />
               <Line
                 yAxisId="right"
                 dataKey="students"
-                stroke="#1f2937"
+                stroke="#0d1b2a"
                 strokeWidth={3}
                 dot={{ r: 3 }}
               />
@@ -311,7 +311,7 @@ const AdminDashboard = () => {
               <XAxis dataKey="district" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} domain={[0, 100]} />
               <Tooltip />
-              <Bar dataKey="score" fill="#7f1d1d" radius={[5, 5, 0, 0]} />
+              <Bar dataKey="score" fill="#0d1b2a" radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>

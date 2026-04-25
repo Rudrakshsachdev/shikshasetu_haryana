@@ -1,10 +1,10 @@
 :root {
   /* ── Government-grade color palette ── */
-  --primary-color: #C8102E;
-  --primary-hover: #A00C24;
-  --primary-light: rgba(200, 16, 46, 0.08);
+  --primary-color: #f47920;
+  --primary-hover: #d86a1a;
+  --primary-light: rgba(244, 121, 32, 0.08);
 
-  --secondary-color: #1A1A1A;
+  --secondary-color: #0d1b2a;
   --text-main: #2D2D2D;
   --text-secondary: #4A4A4A;
   --text-muted: #717171;
@@ -22,7 +22,7 @@
   --bg-app: #F5F6F8;
   --surface-card: #FFFFFF;
   --border-subtle: #E5E7EB;
-  --border-focus: #C8102E;
+  --border-focus: #f47920;
 
   /* ── Functional colors ── */
   --error-color: #DC2626;
@@ -32,7 +32,7 @@
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-  --shadow-focus: 0 0 0 4px rgba(200, 16, 46, 0.1);
+  --shadow-focus: 0 0 0 4px rgba(244, 121, 32, 0.1);
 
   /* ── Spacing (8px grid, all values defined) ── */
   --space-1: 0.25rem;  /*  4px */

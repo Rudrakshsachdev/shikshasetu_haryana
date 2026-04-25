@@ -1,7 +1,7 @@
 .card {
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  border-top: 3px solid rgba(200, 16, 46, 0.72);
+  border-top: 3px solid rgba(244, 121, 32, 0.72);
   border-radius: 14px;
   padding: var(--space-4);
   box-shadow: 0 10px 24px -16px rgba(26, 26, 26, 0.28);

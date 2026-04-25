@@ -23,7 +23,7 @@ import {
 } from "../../data/dashboardData";
 import styles from "./CollegeDashboard.module.css";
 
-const PIE_COLORS = ["#c8102e", "#0f172a", "#f59e0b", "#9ca3af"];
+const PIE_COLORS = ["#f47920", "#0d1b2a", "#f59e0b", "#9ca3af"];
 
 const CollegeDashboard = () => {
   return (
@@ -67,7 +67,7 @@ const CollegeDashboard = () => {
               <XAxis dataKey="name" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip />
-              <Bar dataKey="students" fill="#c8102e" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="students" fill="#f47920" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>

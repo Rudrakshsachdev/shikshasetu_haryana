@@ -49,9 +49,9 @@
 }
 
 .metricChipAccent {
-  border-color: rgba(200, 16, 46, 0.25);
-  background: rgba(200, 16, 46, 0.08);
-  color: #9b0f25;
+  border-color: rgba(244, 121, 32, 0.25);
+  background: rgba(244, 121, 32, 0.08);
+  color: #c25300;
 }
 
 .summaryGrid {
@@ -88,7 +88,7 @@
 .filterPanel {
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  border-top: 3px solid rgba(200, 16, 46, 0.72);
+  border-top: 3px solid rgba(244, 121, 32, 0.72);
   border-radius: 14px;
   padding: var(--space-4);
   height: fit-content;
@@ -144,7 +144,7 @@
 .insightPanel {
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  border-top: 3px solid rgba(200, 16, 46, 0.72);
+  border-top: 3px solid rgba(244, 121, 32, 0.72);
   border-radius: 14px;
   padding: var(--space-4);
   box-shadow: 0 12px 24px -18px rgba(26, 26, 26, 0.3);
