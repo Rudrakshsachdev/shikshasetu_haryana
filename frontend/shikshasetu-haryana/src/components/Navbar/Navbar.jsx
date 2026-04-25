@@ -181,7 +181,7 @@ const Navbar = () => {
                 <span style={{ fontFamily: 'var(--font-devanagari)' }}>
                   हरियाणा राज्य उच्चतर शिक्षा परिषद
                 </span>
-                {' · '}NEP 2020 Implementation Cell
+                {' · '}Shiksha Setu
               </span>
             </div>
           </Link>
@@ -202,7 +202,10 @@ const Navbar = () => {
               />
             </div>
             <Link to="/login" className={styles.signInBtn} id="sign-in-btn">
-              Sign in
+              Sign In
+            </Link>
+            <Link to="/signup" className={styles.registerBtn} id="register-btn">
+              Register Now
             </Link>
           </div>
         </div>
