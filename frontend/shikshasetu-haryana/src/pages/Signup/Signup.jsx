@@ -5,6 +5,7 @@ import styles from "./Signup.module.css";
 import InputField from "../../components/InputField/InputField";
 import { registerUser, fetchColleges } from "../../services/api";
 import haryanaLogo from "../../assets/haryana-logo.png";
+import hshecLogo from "../../assets/hshec_logo.png";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -149,11 +150,19 @@ const Signup = () => {
     <div className={styles.pageContainer}>
       <div className={styles.formCard}>
         <header className={styles.cardHeader}>
-          <img
-            src={haryanaLogo}
-            alt="Haryana Government Emblem"
-            className={styles.sealIcon}
-          />
+          <div className={styles.emblemsWrapper}>
+            <img
+              src={haryanaLogo}
+              alt="Haryana Government Emblem"
+              className={styles.sealIcon}
+            />
+            <span className={styles.emblemDivider}></span>
+            <img
+              src={hshecLogo}
+              alt="HSHEC Logo"
+              className={styles.sealIcon}
+            />
+          </div>
           <h2 className={styles.cardTitle}>Applicant Registration</h2>
           <p className={styles.cardSubtitle}>
             Please fill in the details below to register on the portal.
