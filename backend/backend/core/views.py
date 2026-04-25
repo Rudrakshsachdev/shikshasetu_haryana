@@ -29,7 +29,7 @@ from .serializers import (
 	ForgotPasswordSerializer,
 	ResetPasswordSerializer,
 )
-from .models import College
+from .models import College, User
 
 
 class IsAdminRole(BasePermission):

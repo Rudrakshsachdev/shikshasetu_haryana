@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Lock, ShieldCheck } from "lucide-react";
 import styles from "./ResetPassword.module.css";
 import InputField from "../../components/InputField/InputField";
-import Button from "../../components/Button/Button";
-import AuthLayout from "../../components/AuthLayout/AuthLayout";
 import { resetPassword, validateResetToken } from "../../services/api";
+import haryanaLogo from "../../assets/haryana-logo.png";
+import hshecLogo from "../../assets/hshec_logo.png";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -127,116 +128,133 @@ const ResetPassword = () => {
     }
   };
 
+  // Helper function to wrap the layout
+  const renderLayout = (title, subtitle, content) => (
+    <div className={styles.pageContainer}>
+      <div className={styles.formCard}>
+        <header className={styles.cardHeader}>
+          <div className={styles.emblemsWrapper}>
+            <img
+              src={haryanaLogo}
+              alt="Haryana Government Emblem"
+              className={styles.sealIcon}
+            />
+            <span className={styles.emblemDivider}></span>
+            <img
+              src={hshecLogo}
+              alt="HSHEC Logo"
+              className={styles.sealIcon}
+            />
+          </div>
+          <h2 className={styles.cardTitle}>{title}</h2>
+          <p className={styles.cardSubtitle}>{subtitle}</p>
+        </header>
+        {content}
+      </div>
+    </div>
+  );
+
   if (isValidating) {
-    return (
-      <AuthLayout
-        title="Verifying Reset Link"
-        subtitle="Please wait while we verify your reset link..."
-      >
-        <div className={styles.loadingContainer}>
-          <div className={styles.spinner}></div>
-          <p>Validating your reset link...</p>
-        </div>
-      </AuthLayout>
+    return renderLayout(
+      "Verifying Reset Link",
+      "Please wait while we verify your reset link...",
+      <div className={styles.loadingContainer}>
+        <div className={styles.spinner}></div>
+        <p style={{ color: "var(--text-muted)", marginTop: "1rem" }}>
+          Validating your reset link...
+        </p>
+      </div>
     );
   }
 
   if (!tokenValid) {
-    return (
-      <AuthLayout
-        title="Invalid Reset Link"
-        subtitle="Unable to verify your password reset request"
-      >
-        <div className={styles.errorContainer}>
-          <div className={styles.apiError} role="alert">
-            {apiError}
-          </div>
-          <Button
-            type="button"
-            variant="primary"
-            fullWidth
-            onClick={() => navigate("/forgot-password")}
-            className={styles.submitBtn}
-          >
-            Request New Reset Link
-          </Button>
+    return renderLayout(
+      "Invalid Reset Link",
+      "Unable to verify your password reset request",
+      <div className={styles.errorContainer}>
+        <div className={styles.apiError} role="alert">
+          {apiError}
         </div>
-      </AuthLayout>
+        <button
+          type="button"
+          onClick={() => navigate("/forgot-password")}
+          className={styles.submitBtn}
+        >
+          Request New Reset Link
+        </button>
+      </div>
     );
   }
 
-  return (
-    <AuthLayout
-      title="Create New Password"
-      subtitle="Enter your new password below"
-    >
-      <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        {apiError && (
-          <div className={styles.apiError} role="alert">
-            {apiError}
-          </div>
-        )}
-
-        <InputField
-          label="New Password"
-          type="password"
-          name="password"
-          value={formData.password}
-          onChange={handleChange}
-          placeholder="Enter your new security password"
-          error={errors.password}
-          autoComplete="new-password"
-          required
-        />
-
-        <InputField
-          label="Confirm Password"
-          type="password"
-          name="confirm_password"
-          value={formData.confirm_password}
-          onChange={handleChange}
-          placeholder="Re-enter your new password"
-          error={errors.confirm_password}
-          autoComplete="new-password"
-          required
-        />
-
-        <div className={styles.passwordRequirements}>
-          <p className={styles.requirementsTitle}>Password must contain:</p>
-          <ul>
-            <li className={/[A-Z]/.test(formData.password) ? styles.met : ""}>
-              At least one uppercase letter
-            </li>
-            <li className={/[a-z]/.test(formData.password) ? styles.met : ""}>
-              At least one lowercase letter
-            </li>
-            <li className={/\d/.test(formData.password) ? styles.met : ""}>
-              At least one digit (0-9)
-            </li>
-            <li
-              className={
-                /[^A-Za-z0-9]/.test(formData.password) ? styles.met : ""
-              }
-            >
-              At least one special character (!@#$%^&*)
-            </li>
-            <li className={formData.password.length >= 10 ? styles.met : ""}>
-              Minimum 10 characters
-            </li>
-          </ul>
+  return renderLayout(
+    "Create New Password",
+    "Enter your new security password below.",
+    <form onSubmit={handleSubmit} className={styles.form} noValidate>
+      {apiError && (
+        <div className={styles.apiError} role="alert">
+          {apiError}
         </div>
+      )}
 
-        <Button
-          type="submit"
-          variant="primary"
-          fullWidth
-          loading={isSubmitting}
-          className={styles.submitBtn}
-        >
-          Reset Password
-        </Button>
-      </form>
-    </AuthLayout>
+      <InputField
+        label="New Password"
+        type="password"
+        name="password"
+        value={formData.password}
+        onChange={handleChange}
+        placeholder="Enter your new password"
+        error={errors.password}
+        autoComplete="new-password"
+        leftIcon={Lock}
+        required
+      />
+
+      <InputField
+        label="Confirm Password"
+        type="password"
+        name="confirm_password"
+        value={formData.confirm_password}
+        onChange={handleChange}
+        placeholder="Re-enter your new password"
+        error={errors.confirm_password}
+        autoComplete="new-password"
+        leftIcon={ShieldCheck}
+        required
+      />
+
+      <div className={styles.passwordRequirements}>
+        <p className={styles.requirementsTitle}>Password must contain:</p>
+        <ul>
+          <li className={/[A-Z]/.test(formData.password) ? styles.met : ""}>
+            At least one uppercase letter
+          </li>
+          <li className={/[a-z]/.test(formData.password) ? styles.met : ""}>
+            At least one lowercase letter
+          </li>
+          <li className={/\d/.test(formData.password) ? styles.met : ""}>
+            At least one digit (0-9)
+          </li>
+          <li
+            className={
+              /[^A-Za-z0-9]/.test(formData.password) ? styles.met : ""
+            }
+          >
+            At least one special character (!@#$%^&*)
+          </li>
+          <li className={formData.password.length >= 10 ? styles.met : ""}>
+            Minimum 10 characters
+          </li>
+        </ul>
+      </div>
+
+      <button
+        type="submit"
+        className={styles.submitBtn}
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "UPDATING PASSWORD..." : "RESET PASSWORD"}
+      </button>
+    </form>
   );
 };
 

@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Mail } from "lucide-react";
 import styles from "./ForgotPassword.module.css";
 import InputField from "../../components/InputField/InputField";
-import Button from "../../components/Button/Button";
-import AuthLayout from "../../components/AuthLayout/AuthLayout";
 import { forgotPassword } from "../../services/api";
+import haryanaLogo from "../../assets/haryana-logo.png";
+import hshecLogo from "../../assets/hshec_logo.png";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -69,52 +70,70 @@ const ForgotPassword = () => {
   };
 
   return (
-    <AuthLayout
-      title="Reset Password"
-      subtitle="Enter your email address to receive a password reset link"
-    >
-      <form onSubmit={handleSubmit} className={styles.form} noValidate>
-        {successMessage && (
-          <div className={styles.successMessage} role="alert">
-            {successMessage}
+    <div className={styles.pageContainer}>
+      <div className={styles.formCard}>
+        <header className={styles.cardHeader}>
+          <div className={styles.emblemsWrapper}>
+            <img
+              src={haryanaLogo}
+              alt="Haryana Government Emblem"
+              className={styles.sealIcon}
+            />
+            <span className={styles.emblemDivider}></span>
+            <img
+              src={hshecLogo}
+              alt="HSHEC Logo"
+              className={styles.sealIcon}
+            />
           </div>
-        )}
-
-        {apiError && (
-          <div className={styles.apiError} role="alert">
-            {apiError}
-          </div>
-        )}
-
-        <InputField
-          label="Official Email Address"
-          type="email"
-          name="email"
-          value={email}
-          onChange={handleChange}
-          placeholder="e.g. principal@college.edu.in"
-          error={errors.email}
-          autoComplete="email"
-          required
-        />
-
-        <Button
-          type="submit"
-          variant="primary"
-          fullWidth
-          loading={isSubmitting}
-          className={styles.submitBtn}
-        >
-          Send Reset Link
-        </Button>
-
-        <div className={styles.switchAuth}>
-          <p>
-            Remember your password? <Link to="/login">Sign In</Link>
+          <h2 className={styles.cardTitle}>Reset Password</h2>
+          <p className={styles.cardSubtitle}>
+            Enter your official email to receive a password reset link.
           </p>
-        </div>
-      </form>
-    </AuthLayout>
+        </header>
+
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
+          {successMessage && (
+            <div className={styles.successMessage} role="alert">
+              {successMessage}
+            </div>
+          )}
+
+          {apiError && (
+            <div className={styles.apiError} role="alert">
+              {apiError}
+            </div>
+          )}
+
+          <InputField
+            label="Official Email Address"
+            type="email"
+            name="email"
+            value={email}
+            onChange={handleChange}
+            placeholder="e.g. principal@college.edu.in"
+            error={errors.email}
+            autoComplete="email"
+            leftIcon={Mail}
+            required
+          />
+
+          <button
+            type="submit"
+            className={styles.submitBtn}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "SENDING LINK..." : "SEND RESET LINK"}
+          </button>
+
+          <div className={styles.switchAuth}>
+            <p>
+              Remember your password? <Link to="/login">Sign In Here</Link>
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 };
 
