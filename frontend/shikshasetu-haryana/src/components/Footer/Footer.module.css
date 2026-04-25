@@ -1,24 +1,24 @@
 /* ═══════════════════════════════════════════════════════
-   ShikshaSetu — Government Portal Mega Footer
-   6 Tiers: Utility · Branding · Links · Stats · Copyright · Disclaimer
+   ShikshaSetu — Government Portal Footer (White Theme)
    ═══════════════════════════════════════════════════════ */
 
-/* ── CSS Variables (local) ── */
 .footer {
   --ft-navy:        #0d1b2a;
-  --ft-navy-deep:   #0a1520;
-  --ft-navy-dark:   #060e17;
   --ft-saffron:     #f47920;
   --ft-saffron-hov: #d86a1a;
   --ft-white:       #ffffff;
-  --ft-gray:        #9ca3af;
-  --ft-border:      rgba(255,255,255,0.07);
-  --ft-font:        'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  --ft-bg:          #ffffff;
+  --ft-bg-alt:      #f8f9fa;
+  --ft-text:        #374151;
+  --ft-text-muted:  #6b7280;
+  --ft-border:      #e5e7eb;
+  --ft-font:        'Inter', 'Helvetica Neue', Arial, sans-serif;
 
   width: 100%;
   font-family: var(--ft-font);
-  color: var(--ft-gray);
+  color: var(--ft-text);
   line-height: 1.5;
+  border-top: 4px solid var(--ft-saffron);
 }
 
 .container {
@@ -28,72 +28,12 @@
 }
 
 /* ═══════════════════════════════════════════════
-   TIER 1 — UTILITY BAR
-   ═══════════════════════════════════════════════ */
-.utilityBar {
-  background-color: var(--ft-navy-deep);
-  border-bottom: 1px solid var(--ft-border);
-  padding: 0 1.5rem;
-  height: 38px;
-}
-
-.utilityInner {
-  max-width: 1140px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-}
-
-.utilityLinks {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.utilityLinks li {
-  display: flex;
-  align-items: center;
-}
-
-.utilityLinks li + li::before {
-  content: '|';
-  color: rgba(255,255,255,0.2);
-  margin: 0 0.625rem;
-  font-size: 10px;
-}
-
-.utilityLinks a {
-  font-size: 11px;
-  color: var(--ft-gray);
-  text-decoration: none;
-  transition: color 200ms ease;
-}
-
-.utilityLinks a:hover {
-  color: var(--ft-saffron);
-}
-
-.utilityDate {
-  font-size: 11px;
-  color: var(--ft-gray);
-}
-
-.utilityDate strong {
-  color: rgba(255,255,255,0.5);
-  font-weight: 600;
-}
-
-/* ═══════════════════════════════════════════════
-   TIER 2 — BRANDING BLOCK
+   TIER 1 — BRANDING + ABOUT ROW
    ═══════════════════════════════════════════════ */
 .brandingBar {
-  background-color: var(--ft-navy);
-  padding: 28px 1.5rem;
+  background-color: var(--ft-bg);
+  padding: 40px 1.5rem 32px;
+  border-bottom: 1px solid var(--ft-border);
 }
 
 .brandingInner {
@@ -101,105 +41,97 @@
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1.5rem;
 }
 
-/* Seal */
-.sealWrap {
-  flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 2px solid var(--ft-saffron);
-  background: rgba(244,121,32,0.06);
+/* Logo cluster */
+.logoCluster {
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  gap: 0.875rem;
+  flex-shrink: 0;
 }
 
-.sealWrap img {
-  width: 40px;
-  height: 40px;
+.logoImg {
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   display: block;
+}
+
+.logoDivider {
+  width: 1px;
+  height: 36px;
+  background-color: var(--ft-border);
 }
 
 /* Center text */
 .brandingText {
   flex: 1;
-  text-align: center;
   min-width: 0;
 }
 
-.brandingGov {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--ft-gray);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin: 0;
-}
-
 .brandingName {
-  font-size: 21px;
+  font-size: 1.25rem;
   font-weight: 800;
-  color: var(--ft-white);
-  margin: 2px 0 0;
+  color: var(--ft-navy);
+  letter-spacing: -0.01em;
+  margin: 0;
+  line-height: 1.2;
 }
 
 .brandingCouncil {
-  font-size: 11px;
-  font-style: italic;
-  color: var(--ft-gray);
-  margin: 2px 0 6px;
+  font-size: 0.75rem;
+  color: var(--ft-text-muted);
+  margin: 2px 0 0;
+  font-weight: 400;
+}
+
+.brandingHindi {
+  font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+  font-size: 0.6875rem;
+  color: var(--ft-text-muted);
+  margin: 1px 0 0;
+  opacity: 0.8;
+}
+
+/* Right side badges */
+.brandingRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .nepBadge {
   display: inline-block;
   background-color: var(--ft-saffron);
   color: var(--ft-white);
-  font-size: 10px;
+  font-size: 0.5625rem;
   font-weight: 800;
   text-transform: uppercase;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 9999px;
-  letter-spacing: 0.04em;
-}
-
-/* Compliance badges */
-.complianceBadges {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex-shrink: 0;
+  letter-spacing: 0.06em;
 }
 
 .compBadge {
-  font-size: 10px;
-  color: var(--ft-gray);
-  padding: 4px 10px;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  color: var(--ft-text-muted);
+  padding: 4px 8px;
   border: 1px solid var(--ft-border);
   border-radius: 4px;
-  background: rgba(0,0,0,0.25);
-  text-align: center;
+  background: var(--ft-bg-alt);
   white-space: nowrap;
 }
 
-/* Orange strip */
-.orangeStrip {
-  height: 3px;
-  background-color: var(--ft-saffron);
-  width: 100%;
-}
-
 /* ═══════════════════════════════════════════════
-   TIER 3 — MAIN LINK COLUMNS
+   TIER 2 — MAIN LINK COLUMNS
    ═══════════════════════════════════════════════ */
 .mainArea {
-  background-color: var(--ft-navy);
-  padding: 40px 1.5rem 32px;
+  background-color: var(--ft-bg);
+  padding: 36px 1.5rem 32px;
   border-bottom: 1px solid var(--ft-border);
 }
 
@@ -207,27 +139,28 @@
   max-width: 1140px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr 1.1fr;
   gap: 2.5rem;
 }
 
-/* Column Heading */
+/* Column heading */
 .colHeading {
-  font-size: 12px;
+  font-size: 0.6875rem;
   font-weight: 800;
-  color: var(--ft-saffron);
+  color: var(--ft-navy);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.08em;
   margin: 0 0 1rem;
   padding-bottom: 0.625rem;
-  border-bottom: 1px solid rgba(244,121,32,0.3);
+  border-bottom: 2px solid var(--ft-saffron);
+  display: inline-block;
 }
 
 /* About column */
 .aboutText {
-  font-size: 12px;
-  color: var(--ft-gray);
-  line-height: 1.75;
+  font-size: 0.8125rem;
+  color: var(--ft-text-muted);
+  line-height: 1.7;
   margin: 0 0 1.25rem;
 }
 
@@ -235,23 +168,26 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  margin-bottom: 0.625rem;
-  font-size: 12px;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ft-text-muted);
 }
 
 .contactIcon {
   flex-shrink: 0;
   color: var(--ft-saffron);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .contactRow a {
   color: var(--ft-saffron);
   text-decoration: none;
+  font-weight: 600;
   transition: color 200ms ease;
 }
 
 .contactRow a:hover {
+  color: var(--ft-saffron-hov);
   text-decoration: underline;
 }
 
@@ -259,19 +195,19 @@
 .socialRow {
   display: flex;
   gap: 8px;
-  margin-top: 1rem;
+  margin-top: 1.125rem;
 }
 
 .socialBtn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 6px;
   border: 1px solid var(--ft-border);
-  background: rgba(0,0,0,0.25);
-  color: var(--ft-gray);
+  background: var(--ft-bg-alt);
+  color: var(--ft-text-muted);
   text-decoration: none;
   transition: all 200ms ease;
 }
@@ -294,13 +230,14 @@
 }
 
 .linkList a {
-  font-size: 12px;
-  color: var(--ft-gray);
+  font-size: 0.8125rem;
+  color: var(--ft-text-muted);
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   transition: color 200ms ease;
+  font-weight: 500;
 }
 
 .linkList a:hover {
@@ -308,11 +245,16 @@
 }
 
 .bulletDot {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background-color: var(--ft-saffron);
   flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.linkList a:hover .bulletDot {
+  opacity: 1;
 }
 
 /* Notices column */
@@ -334,18 +276,21 @@
   flex-shrink: 0;
   width: 36px;
   text-align: center;
+  background-color: var(--ft-bg-alt);
+  border-radius: 6px;
+  padding: 4px 0;
 }
 
 .noticeDay {
-  font-size: 15px;
+  font-size: 0.875rem;
   font-weight: 800;
-  color: var(--ft-white);
+  color: var(--ft-navy);
   line-height: 1.2;
   display: block;
 }
 
 .noticeMonth {
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   color: var(--ft-saffron);
   text-transform: uppercase;
@@ -353,11 +298,12 @@
 }
 
 .noticeTitle {
-  font-size: 11px;
-  color: var(--ft-gray);
+  font-size: 0.6875rem;
+  color: var(--ft-text-muted);
   line-height: 1.5;
   transition: color 200ms ease;
   cursor: pointer;
+  font-weight: 500;
 }
 
 .noticeTitle:hover {
@@ -368,7 +314,7 @@
   display: inline-block;
   background-color: #DC2626;
   color: var(--ft-white);
-  font-size: 9px;
+  font-size: 0.5rem;
   font-weight: 800;
   padding: 1px 5px;
   border-radius: 3px;
@@ -381,7 +327,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--ft-saffron);
   text-decoration: none;
@@ -394,12 +340,12 @@
 }
 
 /* ═══════════════════════════════════════════════
-   TIER 4 — STATISTICS STRIP
+   TIER 3 — STATISTICS STRIP
    ═══════════════════════════════════════════════ */
 .statsStrip {
-  background-color: var(--ft-navy);
+  background-color: var(--ft-bg-alt);
   border-bottom: 1px solid var(--ft-border);
-  padding: 24px 1.5rem;
+  padding: 20px 1.5rem;
 }
 
 .statsGrid {
@@ -427,16 +373,17 @@
 }
 
 .statLabel {
-  font-size: 11px;
-  color: var(--ft-gray);
+  font-size: 0.6875rem;
+  color: var(--ft-text-muted);
   margin-top: 2px;
+  font-weight: 500;
 }
 
 /* ═══════════════════════════════════════════════
-   TIER 5 — COPYRIGHT BAR
+   TIER 4 — COPYRIGHT BAR (Dark Navy)
    ═══════════════════════════════════════════════ */
 .copyrightBar {
-  background-color: var(--ft-navy-deep);
+  background-color: var(--ft-navy);
   padding: 16px 1.5rem;
 }
 
@@ -450,13 +397,15 @@
 }
 
 .copyrightText {
-  font-size: 11px;
-  color: var(--ft-gray);
+  font-size: 0.6875rem;
+  color: rgba(255,255,255,0.55);
   margin: 0;
+  font-weight: 400;
 }
 
 .copyrightText span {
   color: var(--ft-saffron);
+  font-weight: 600;
 }
 
 .policyLinks {
@@ -475,16 +424,17 @@
 
 .policyLinks li + li::before {
   content: '|';
-  color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.15);
   margin: 0 0.5rem;
   font-size: 10px;
 }
 
 .policyLinks a {
-  font-size: 11px;
-  color: var(--ft-gray);
+  font-size: 0.6875rem;
+  color: rgba(255,255,255,0.5);
   text-decoration: none;
   transition: color 200ms ease;
+  font-weight: 500;
 }
 
 .policyLinks a:hover {
@@ -492,18 +442,18 @@
 }
 
 /* ═══════════════════════════════════════════════
-   TIER 6 — DISCLAIMER BAR
+   TIER 5 — DISCLAIMER BAR
    ═══════════════════════════════════════════════ */
 .disclaimerBar {
-  background-color: var(--ft-navy-dark);
-  padding: 12px 1.5rem;
+  background-color: #060e17;
+  padding: 10px 1.5rem;
 }
 
 .disclaimerText {
   max-width: 1140px;
   margin: 0 auto;
-  font-size: 10px;
-  color: rgba(156,163,175,0.7);
+  font-size: 0.5625rem;
+  color: rgba(255,255,255,0.35);
   text-align: center;
   line-height: 1.6;
 }
@@ -514,10 +464,10 @@
 @media (prefers-reduced-motion: reduce) {
   .linkList a,
   .socialBtn,
-  .utilityLinks a,
   .policyLinks a,
   .noticeTitle,
-  .viewAllLink {
+  .viewAllLink,
+  .contactRow a {
     transition: none;
   }
 }
@@ -533,12 +483,11 @@
 
   .brandingInner {
     flex-wrap: wrap;
-    justify-content: center;
-    text-align: center;
   }
 
-  .complianceBadges {
-    flex-direction: row;
+  .brandingRight {
+    flex-basis: 100%;
+    justify-content: flex-start;
   }
 }
 
@@ -546,36 +495,25 @@
    RESPONSIVE — Mobile (≤ 640px)
    ═══════════════════════════════════════════════ */
 @media (max-width: 640px) {
-  .utilityBar {
-    height: auto;
-    padding: 10px 1rem;
-  }
-
-  .utilityInner {
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .utilityLinks {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .utilityDate {
-    text-align: center;
-  }
-
   .brandingBar {
-    padding: 20px 1rem;
+    padding: 28px 1rem;
   }
 
   .brandingInner {
     flex-direction: column;
     text-align: center;
+    align-items: center;
   }
 
-  .complianceBadges {
-    flex-direction: row;
+  .logoCluster {
+    justify-content: center;
+  }
+
+  .brandingText {
+    text-align: center;
+  }
+
+  .brandingRight {
     justify-content: center;
   }
 
@@ -588,11 +526,10 @@
     gap: 0;
   }
 
-  /* Stacked columns with orange separator */
   .mainGrid > div {
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
-    border-top: 1px solid rgba(244,121,32,0.2);
+    border-top: 1px solid var(--ft-border);
   }
 
   .mainGrid > div:first-child {

@@ -5,10 +5,10 @@ import {
   Mail,
   MapPin,
   ArrowRight,
-  ExternalLink,
 } from "lucide-react";
 import styles from "./Footer.module.css";
 import haryanaLogo from "../../assets/haryana-logo.png";
+import hshecLogo from "../../assets/hshec_logo.png";
 
 /* ═══════════════════════════════════════════════
    DATA
@@ -52,23 +52,15 @@ const STATS = [
   { number: "22", label: "Districts of Haryana" },
 ];
 
-const UTILITY_LINKS = [
-  { label: "Screen Reader Access", to: "#" },
-  { label: "Skip to Main Content", to: "#main" },
-  { label: "Sitemap", to: "/sitemap" },
-  { label: "Feedback", to: "/feedback" },
-  { label: "Help", to: "/help" },
-];
-
 const POLICY_LINKS = [
   { label: "Privacy Policy", to: "/privacy" },
   { label: "Terms of Use", to: "/terms" },
-  { label: "Accessibility Statement", to: "/accessibility" },
+  { label: "Accessibility", to: "/accessibility" },
   { label: "Website Policy", to: "/website-policy" },
   { label: "Disclaimer", to: "/disclaimer" },
 ];
 
-/* Simple inline SVG icons for social media */
+/* Social SVG Icons */
 const TwitterIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 4l11.733 16h4.267l-11.733 -16z" /><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
@@ -96,61 +88,40 @@ const LinkedinIcon = () => (
    COMPONENT
    ═══════════════════════════════════════════════ */
 const Footer = () => {
-  const currentDate = new Date().toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-
   return (
     <footer className={styles.footer}>
 
-      {/* ── TIER 1: Utility Bar ── */}
-      <div className={styles.utilityBar}>
-        <div className={styles.utilityInner}>
-          <ul className={styles.utilityLinks}>
-            {UTILITY_LINKS.map((link) => (
-              <li key={link.label}>
-                <Link to={link.to}>{link.label}</Link>
-              </li>
-            ))}
-          </ul>
-          <span className={styles.utilityDate}>
-            <strong>Last Updated:</strong> {currentDate}
-          </span>
-        </div>
-      </div>
-
-      {/* ── TIER 2: Branding Block ── */}
+      {/* ── TIER 1: Branding Bar ── */}
       <div className={styles.brandingBar}>
         <div className={styles.brandingInner}>
-          {/* Seal */}
-          <div className={styles.sealWrap}>
-            <img src={haryanaLogo} alt="Haryana Government Emblem" />
+          {/* Logo Cluster */}
+          <div className={styles.logoCluster}>
+            <img src={haryanaLogo} alt="Haryana Government Emblem" className={styles.logoImg} />
+            <span className={styles.logoDivider} />
+            <img src={hshecLogo} alt="HSHEC Logo" className={styles.logoImg} />
           </div>
 
           {/* Center Text */}
           <div className={styles.brandingText}>
-            <p className={styles.brandingGov}>Government of Haryana</p>
             <p className={styles.brandingName}>ShikshaSetu</p>
             <p className={styles.brandingCouncil}>
-              Haryana State Higher Education Council · हरियाणा राज्य उच्चतर शिक्षा परिषद्
+              Haryana State Higher Education Council · Government of Haryana
             </p>
-            <span className={styles.nepBadge}>NEP 2020 Implementation Cell</span>
+            <p className={styles.brandingHindi}>
+              हरियाणा राज्य उच्चतर शिक्षा परिषद्
+            </p>
           </div>
 
-          {/* Compliance Badges */}
-          <div className={styles.complianceBadges}>
-            <span className={styles.compBadge}>GIGW Compliant</span>
-            <span className={styles.compBadge}>WCAG 2.1 AA</span>
+          {/* Right Badges */}
+          <div className={styles.brandingRight}>
+            <span className={styles.nepBadge}>NEP 2020</span>
+            <span className={styles.compBadge}>GIGW</span>
+            <span className={styles.compBadge}>WCAG 2.1</span>
           </div>
         </div>
       </div>
 
-      {/* Orange Strip */}
-      <div className={styles.orangeStrip} aria-hidden="true" />
-
-      {/* ── TIER 3: Main Link Columns ── */}
+      {/* ── TIER 2: Main Link Columns ── */}
       <div className={styles.mainArea}>
         <div className={styles.mainGrid}>
 
@@ -158,10 +129,10 @@ const Footer = () => {
           <div>
             <h3 className={styles.colHeading}>About ShikshaSetu</h3>
             <p className={styles.aboutText}>
-              ShikshaSetu is the Haryana State Higher Education Council's official
-              digital platform for academic compliance, institutional data submission,
-              and NEP 2020 evaluation — enabling structured governance across all
-              affiliated colleges in 22 districts of Haryana.
+              ShikshaSetu is the official digital platform of the Haryana State
+              Higher Education Council for academic compliance, institutional data
+              submission, and NEP 2020 evaluation — enabling structured governance
+              across all affiliated colleges in 22 districts of Haryana.
             </p>
 
             <div className={styles.contactRow}>
@@ -238,7 +209,7 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* ── TIER 4: Statistics Strip ── */}
+      {/* ── TIER 3: Statistics Strip ── */}
       <div className={styles.statsStrip}>
         <div className={styles.statsGrid}>
           {STATS.map((stat, idx) => (
@@ -250,7 +221,7 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* ── TIER 5: Copyright Bar ── */}
+      {/* ── TIER 4: Copyright Bar (Navy) ── */}
       <div className={styles.copyrightBar}>
         <div className={styles.copyrightInner}>
           <p className={styles.copyrightText}>
@@ -267,7 +238,7 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* ── TIER 6: Disclaimer Bar ── */}
+      {/* ── TIER 5: Disclaimer Bar ── */}
       <div className={styles.disclaimerBar}>
         <p className={styles.disclaimerText}>
           This is the official portal of the Haryana State Higher Education Council
