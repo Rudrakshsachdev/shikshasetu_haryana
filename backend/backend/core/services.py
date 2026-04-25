@@ -2,6 +2,8 @@
 This module contains core services for a Django application, specifically related to user authentication and token generation. The `build_token_pair` function generates a pair of JWT tokens (refresh and access) for a given user using the `RefreshToken` class from the `rest_framework_simplejwt` library. This allows the application to manage user sessions securely by providing tokens that can be used for authentication in subsequent API requests. The refresh token can be used to obtain new access tokens without requiring the user to log in again, enhancing the user experience while maintaining security.
 """
 
+import os
+
 from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.mail import send_mail
@@ -89,31 +91,69 @@ def validate_password_reset_token(uid, token):
 def send_password_reset_email(user, reset_link):
     """
     Send a password reset email to the user with the reset link.
+    Uses a rich HTML template matching the ShikshaSetu portal design language,
+    with a plain-text fallback for email clients that don't render HTML.
     """
-    subject = 'Reset Your Password - ShikshaSetu Haryana'
-    
-    message = f"""Hello {user.first_name or user.email},
+    from django.template.loader import render_to_string
 
-We received a request to reset the password for your ShikshaSetu Haryana account.
+    subject = 'Reset Your Password — ShikshaSetu Portal'
 
-Click the link below to reset your password:
-{reset_link}
+    # Build display name
+    user_name = user.first_name or user.email.split('@')[0]
+    if user.first_name and user.last_name:
+        user_name = f"{user.first_name} {user.last_name}"
 
-This link will expire in 24 hours.
+    # College name (if associated)
+    college_name = user.college.name if user.college else 'your affiliated institution'
 
-If you did not request a password reset, please ignore this email. Your account remains secure.
+    # Portal base URL
+    portal_url = settings.FRONTEND_RESET_PASSWORD_URL.rsplit('/', 1)[0]
 
-For support, please contact our team at support@shikshasetu.haryana.gov.in
+    # Backend static files base URL (for logo images in email)
+    # In development: http://localhost:8000, in production: your domain
+    backend_url = os.getenv(
+        'BACKEND_BASE_URL',
+        'http://localhost:8000'
+    )
 
-Best regards,
-ShikshaSetu Haryana Team"""
+    # Template context
+    context = {
+        'user_name': user_name,
+        'user_email': user.email,
+        'college_name': college_name,
+        'reset_link': reset_link,
+        'portal_url': portal_url,
+        'haryana_logo_url': f"{backend_url}/static/emails/haryana-logo.png",
+        'hshec_logo_url': f"{backend_url}/static/emails/hshec-logo.png",
+    }
+
+    # Render HTML template
+    html_message = render_to_string('emails/password_reset.html', context)
+
+    # Plain-text fallback
+    plain_message = (
+        f"Dear {user_name},\n\n"
+        f"We received a request to reset the password for your ShikshaSetu account "
+        f"registered under {college_name}.\n\n"
+        f"Click the link below to reset your password:\n"
+        f"{reset_link}\n\n"
+        f"This link is valid for 30 minutes.\n\n"
+        f"If you did not request this reset, please ignore this email — "
+        f"your account remains secure.\n\n"
+        f"For assistance, contact our helpdesk at support@shikshasetu.haryana.gov.in "
+        f"or call 0172-2560888.\n\n"
+        f"Regards,\n"
+        f"ShikshaSetu Portal Administration Team\n"
+        f"Haryana State Higher Education Council, Government of Haryana"
+    )
 
     try:
         send_mail(
             subject=subject,
-            message=message,
+            message=plain_message,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],
+            html_message=html_message,
             fail_silently=False,
         )
         return True
