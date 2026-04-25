@@ -29,11 +29,10 @@ const LEADERS = [
   },
 ];
 
-const AUTO_SCROLL_DELAY = 15000; // 15 seconds
+const AUTO_SCROLL_DELAY = 8000; // 8 seconds
 
 const LeadershipMessages = () => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef(null);
 
   const goTo = useCallback((index) => {
@@ -50,17 +49,12 @@ const LeadershipMessages = () => {
 
   // Auto-scroll timer
   useEffect(() => {
-    if (isPaused) return;
-
     timerRef.current = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % LEADERS.length);
     }, AUTO_SCROLL_DELAY);
 
     return () => clearInterval(timerRef.current);
-  }, [isPaused, activeIndex]);
-
-  const handlePause = useCallback(() => setIsPaused(true), []);
-  const handleResume = useCallback(() => setIsPaused(false), []);
+  }, [activeIndex]);
 
   const leader = LEADERS[activeIndex];
 
@@ -68,10 +62,6 @@ const LeadershipMessages = () => {
     <section
       className={styles.section}
       aria-label="Messages from Leadership"
-      onMouseEnter={handlePause}
-      onMouseLeave={handleResume}
-      onTouchStart={handlePause}
-      onTouchEnd={handleResume}
     >
       {/* ── Section Header ── */}
       <div className={styles.sectionHeader}>
