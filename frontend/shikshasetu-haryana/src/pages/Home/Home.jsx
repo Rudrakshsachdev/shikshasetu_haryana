@@ -5,6 +5,7 @@ import LeadershipMessages from "../../components/LeadershipMessages/LeadershipMe
 import LatestNews from "../../components/LatestNews/LatestNews";
 import Footer from "../../components/Footer/Footer";
 import styles from "./Home.module.css";
+import Schemes from "../Schemes/Schemes";
 
 const Home = () => {
   return (
@@ -14,6 +15,7 @@ const Home = () => {
         <Hero />
         <LeadershipMessages />
         <LatestNews />
+        <Schemes isPage={false} />
       </main>
       <Footer />
     </div>

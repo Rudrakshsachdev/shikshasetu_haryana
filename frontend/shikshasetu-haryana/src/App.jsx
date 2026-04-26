@@ -14,6 +14,7 @@ import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import AdminDashboard from "./pages/AdminDashboard/AdminDashboard";
 import Home from "./pages/Home/Home";
+import Schemes from "./pages/Schemes/Schemes";
 import {
   getDefaultDashboardPath,
   getStoredUser,
@@ -57,6 +58,7 @@ const AppRoutes = () => {
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/schemes" element={<Schemes />} />
 
           <Route
             path="/dashboard"
