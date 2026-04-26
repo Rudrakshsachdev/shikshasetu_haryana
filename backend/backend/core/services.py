@@ -157,8 +157,8 @@ def send_password_reset_email(user, reset_link):
         'college_name': college_name,
         'reset_link': reset_link,
         'portal_url': portal_url,
-        'haryana_logo_url': f"{backend_url}/static/emails/haryana-logo.png",
-        'hshec_logo_url': f"{backend_url}/static/emails/hshec-logo.png",
+        'haryana_logo_url': "https://res.cloudinary.com/da5qvjbmw/image/upload/v1777172052/haryana-logo_nik8mu.png",
+        'hshec_logo_url': "https://res.cloudinary.com/da5qvjbmw/image/upload/v1777172014/hshec_logo_sbxgs5.png",
     }
 
     # Render HTML template
