@@ -6,6 +6,7 @@ import LatestNews from "../../components/LatestNews/LatestNews";
 import Footer from "../../components/Footer/Footer";
 import styles from "./Home.module.css";
 import Schemes from "../Schemes/Schemes";
+import HaryanaMapSection from "../../components/HaryanaMap/HaryanaMapSection";
 
 const Home = () => {
   return (
@@ -16,6 +17,7 @@ const Home = () => {
         <LeadershipMessages />
         <LatestNews />
         <Schemes isPage={false} />
+        <HaryanaMapSection />
       </main>
       <Footer />
     </div>
