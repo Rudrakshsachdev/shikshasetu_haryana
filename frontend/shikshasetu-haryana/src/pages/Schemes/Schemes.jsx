@@ -443,20 +443,22 @@ const Schemes = ({ isPage = true }) => {
 
         {/* Assistance Strip */}
         <section className={styles.assistanceStrip}>
-          <div className={styles.container}>
-            <h2 className={styles.assistanceTitle}>Need Help Finding the Right Scheme?</h2>
-            <p className={styles.assistanceText}>
-              Contact the ShikshaSetu Helpdesk for personalized guidance on scheme eligibility and application processes.
-            </p>
+          <div className={styles.assistanceInner}>
+            <div className={styles.assistanceContent}>
+              <h2 className={styles.assistanceTitle}>Need Help Finding the Right Scheme?</h2>
+              <p className={styles.assistanceText}>
+                Contact the ShikshaSetu Helpdesk for personalized guidance on scheme eligibility and application processes.
+              </p>
+            </div>
             <div className={styles.assistanceButtons}>
-              <button className={styles.primaryBtn} style={{ maxWidth: '200px' }}>Contact Helpdesk</button>
-              <button className={styles.secondaryBtn} style={{ maxWidth: '240px' }}>Download Scheme Catalogue</button>
+              <button className={styles.assistancePrimaryBtn}>Contact Helpdesk</button>
+              <button className={styles.assistanceSecondaryBtn}>Download Scheme Catalogue</button>
             </div>
           </div>
         </section>
       </main>
 
-      <Footer />
+      {isPage && <Footer />}
     </div>
   );
 };
