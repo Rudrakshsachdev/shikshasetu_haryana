@@ -1,0 +1,349 @@
+/* ── Screening Committee Dashboard ── */
+
+/* ── Page Header ── */
+.pageHeader {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2a4f7a 60%, #345e8a 100%);
+  border-radius: 12px;
+  padding: 1.75rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(30, 58, 95, 0.2);
+}
+
+.pageHeader::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -8%;
+  width: 240px;
+  height: 240px;
+  border: 2px solid rgba(249, 115, 22, 0.15);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.headerKicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f97316;
+  margin-bottom: 0.35rem;
+}
+
+.headerTitle {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.3rem;
+}
+
+.headerSub {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.headerMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.metaChip {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.metaChipAccent {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(249, 115, 22, 0.2);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.35);
+}
+
+/* ── Stats Row ── */
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.statCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(30, 58, 95, 0.06);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.statCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(30, 58, 95, 0.1);
+}
+
+.statAccent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 12px 12px 0 0;
+}
+
+.statTitle {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.statValue {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #1e3a5f;
+}
+
+/* ── Table Section ── */
+.tableSection {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: var(--space-5);
+  box-shadow: 0 1px 3px rgba(30, 58, 95, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.tableSection::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1e3a5f, #2a4f7a);
+}
+
+.tableSectionHeader {
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid #f0f1f3;
+}
+
+.tableSectionHeader h2 { font-size: 0.95rem; font-weight: 700; color: #1e3a5f; }
+.tableSectionHeader p { font-size: 0.82rem; color: #6b7280; margin-top: 0.1rem; }
+
+.tableWrap { overflow-x: auto; }
+
+.table { width: 100%; border-collapse: collapse; min-width: 740px; }
+
+.table th, .table td {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f0f1f3;
+  font-size: 0.88rem;
+}
+
+.table th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #ffffff;
+  background: #1e3a5f;
+  font-weight: 600;
+}
+
+.table tbody tr:nth-child(even) { background: #f9fafb; }
+.table tbody tr:hover { background: #fff7ed; }
+.table tbody tr:last-child td { border-bottom: none; }
+
+.collegeName { font-weight: 600; color: #1e3a5f; }
+.scoreCell { font-weight: 700; color: #1e3a5f; font-variant-numeric: tabular-nums; }
+
+/* ── Status Badges ── */
+.cBadge {
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.cBadgePending { color: #d97706; background: rgba(217,119,6,0.1); border: 1px solid rgba(217,119,6,0.2); }
+.cBadgeReviewed { color: #2563eb; background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.2); }
+.cBadgeRecommended { color: #16a34a; background: rgba(22,163,74,0.1); border: 1px solid rgba(22,163,74,0.2); }
+.cBadgeNotRecommended { color: #dc2626; background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.2); }
+
+.reviewBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1e3a5f;
+  background: transparent;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.reviewBtn:hover { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+
+/* ── Bottom Grid ── */
+.bottomGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: var(--space-4);
+}
+
+.cardTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid #f0f1f3;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Quick Actions */
+.quickActionsCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(30, 58, 95, 0.06);
+}
+
+.qaList { display: grid; gap: 0.65rem; }
+
+.qaBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafbfc;
+  color: #1e3a5f;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.qaBtn:hover {
+  background: #fff7ed;
+  border-color: rgba(249,115,22,0.3);
+  color: #f97316;
+  transform: translateX(3px);
+}
+
+/* ── KPI Card ── */
+.kpiCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(30, 58, 95, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpiCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f97316, rgba(249,115,22,0.4));
+}
+
+.kpiSubtitle {
+  font-size: 0.82rem;
+  color: #6b7280;
+  margin-bottom: var(--space-4);
+  line-height: 1.5;
+}
+
+.kpiList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.kpiItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #f0f1f3;
+  border-radius: 8px;
+  background: #fafbfc;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #374151;
+  transition: background var(--transition-fast);
+}
+
+.kpiItem:hover { background: #fff7ed; }
+
+.kpiNumber {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1e3a5f;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  .pageHeader { flex-direction: column; }
+  .headerMeta { flex-direction: row; align-items: center; }
+  .bottomGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .statsRow { grid-template-columns: 1fr; }
+  .pageHeader { padding: 1.25rem; }
+  .headerTitle { font-size: 1.1rem; }
+}

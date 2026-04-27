@@ -1,125 +1,165 @@
 import React from "react";
 import {
-  Bar,
-  BarChart,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+  FileText,
+  Upload,
+  ClipboardCheck,
+  Send,
+  CheckCircle2,
+  Circle,
+  Clock,
+  AlertCircle,
+  Calendar,
+  Download,
+  Phone,
+} from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import ChartCard from "../../components/dashboard/ChartCard/ChartCard";
-import SummaryCard from "../../components/dashboard/SummaryCard/SummaryCard";
 import {
-  collegeSidebarItems,
-  collegeSummary,
-  recentActivity,
-  studentCategoryDistribution,
-  studentsPerProgram,
-} from "../../data/dashboardData";
+  principalSidebarItems,
+  principalProfile,
+  applicationSteps,
+  principalNotices,
+} from "../../data/mockSchemeData";
 import styles from "./CollegeDashboard.module.css";
 
-const PIE_COLORS = ["#f47920", "#0d1b2a", "#f59e0b", "#9ca3af"];
+const STATUS_CONFIG = {
+  Draft: { className: "statusDraft", label: "Draft" },
+  Submitted: { className: "statusSubmitted", label: "Submitted" },
+  "Under Review": { className: "statusReview", label: "Under Review" },
+  Approved: { className: "statusApproved", label: "Approved" },
+  Rejected: { className: "statusRejected", label: "Rejected" },
+};
+
+const STEP_ICONS = {
+  complete: <CheckCircle2 size={20} />,
+  incomplete: <Circle size={20} />,
+  pending: <Clock size={20} />,
+};
+
+const NOTICE_ICONS = {
+  deadline: <Calendar size={18} />,
+  download: <Download size={18} />,
+  contact: <Phone size={18} />,
+};
+
+const ACTION_BUTTONS = [
+  { label: "Fill College Profile", icon: FileText, disabled: false },
+  { label: "Fill Self Assessment", icon: ClipboardCheck, disabled: false },
+  { label: "Upload Documents", icon: Upload, disabled: false },
+  { label: "Submit Application", icon: Send, disabled: true },
+];
+
+const completedSteps = applicationSteps.filter(
+  (s) => s.status === "complete"
+).length;
+const completionPercent = Math.round(
+  (completedSteps / applicationSteps.length) * 100
+);
 
 const CollegeDashboard = () => {
+  const statusConf =
+    STATUS_CONFIG[principalProfile.applicationStatus] || STATUS_CONFIG.Draft;
+
   return (
     <DashboardLayout
-      sidebarItems={collegeSidebarItems}
+      sidebarItems={principalSidebarItems}
       sidebarTitle="College Portal"
-      topbarTitle="Government College, Karnal"
+      topbarTitle={principalProfile.college}
       topbarMode="college"
     >
-      <section className={styles.pageHeaderCard}>
-        <div>
-          <p className={styles.pageKicker}>Institution Compliance Workspace</p>
-          <h2>Academic Reporting and Institutional Overview</h2>
-          <p>
-            Monitor submissions, enrollment distribution, and operational
-            updates in one place.
-          </p>
+      {/* ── Welcome Banner ── */}
+      <section className={styles.welcomeBanner}>
+        <div className={styles.welcomeContent}>
+          <p className={styles.welcomeKicker}>Model Sanskiti College Scheme</p>
+          <h1 className={styles.welcomeTitle}>
+            Welcome, {principalProfile.name}
+          </h1>
+          <p className={styles.welcomeCollege}>{principalProfile.college}</p>
         </div>
-        <div className={styles.headerMetrics}>
-          <span className={styles.metricChip}>Session: 2025-26</span>
-          <span className={styles.metricChip}>Status: In Progress</span>
-          <span className={`${styles.metricChip} ${styles.metricChipAccent}`}>
-            Submission Window Open
+        <div className={styles.welcomeMeta}>
+          <span
+            className={`${styles.statusBadge} ${styles[statusConf.className]}`}
+          >
+            {statusConf.label}
           </span>
+          <span className={styles.sessionChip}>Session 2025–26</span>
         </div>
       </section>
 
-      <section className={styles.summaryGrid}>
-        {collegeSummary.map((card) => (
-          <SummaryCard key={card.title} {...card} />
-        ))}
+      {/* ── Application Progress ── */}
+      <section className={styles.progressCard}>
+        <div className={styles.progressHeader}>
+          <h2>Application Progress</h2>
+          <span className={styles.progressPercent}>{completionPercent}%</span>
+        </div>
+
+        <div className={styles.progressBarTrack}>
+          <div
+            className={styles.progressBarFill}
+            style={{ width: `${completionPercent}%` }}
+          />
+        </div>
+
+        <div className={styles.stepsList}>
+          {applicationSteps.map((step) => (
+            <div
+              key={step.id}
+              className={`${styles.stepItem} ${styles[`step_${step.status}`]}`}
+            >
+              <span className={styles.stepIcon}>
+                {STEP_ICONS[step.status]}
+              </span>
+              <div className={styles.stepInfo}>
+                <span className={styles.stepNumber}>Step {step.id}</span>
+                <span className={styles.stepLabel}>{step.label}</span>
+              </div>
+              <span className={styles.stepStatus}>
+                {step.status === "complete"
+                  ? "Complete"
+                  : step.status === "incomplete"
+                  ? "Incomplete"
+                  : "Pending"}
+              </span>
+            </div>
+          ))}
+        </div>
       </section>
 
-      <section className={styles.chartGrid}>
-        <ChartCard
-          title="Students Per Program"
-          subtitle="Current academic session"
-        >
-          <ResponsiveContainer width="100%" height={270}>
-            <BarChart data={studentsPerProgram}>
-              <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip />
-              <Bar dataKey="students" fill="#f47920" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard
-          title="Student Distribution"
-          subtitle="Category-wise breakdown"
-        >
-          <ResponsiveContainer width="100%" height={270}>
-            <PieChart>
-              <Pie
-                data={studentCategoryDistribution}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                outerRadius={95}
-                innerRadius={48}
-                paddingAngle={3}
+      {/* ── Quick Actions ── */}
+      <section className={styles.quickActions}>
+        <h2 className={styles.sectionTitle}>Quick Actions</h2>
+        <div className={styles.actionsGrid}>
+          {ACTION_BUTTONS.map((btn) => {
+            const Icon = btn.icon;
+            return (
+              <button
+                key={btn.label}
+                className={`${styles.actionBtn} ${
+                  btn.disabled ? styles.actionBtnDisabled : ""
+                }`}
+                disabled={btn.disabled}
               >
-                {studentCategoryDistribution.map((entry, index) => (
-                  <Cell
-                    key={entry.name}
-                    fill={PIE_COLORS[index % PIE_COLORS.length]}
-                  />
-                ))}
-              </Pie>
-              <Tooltip />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartCard>
+                <Icon size={20} />
+                <span>{btn.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
-      <section className={styles.activityPanel}>
-        <div className={styles.activityHeader}>
-          <h2>Recent Activity</h2>
-          <p>Latest submission and update timeline</p>
-        </div>
-
-        <div className={styles.activityList}>
-          {recentActivity.map((activity) => (
-            <article key={activity.title} className={styles.activityItem}>
+      {/* ── Notice Board ── */}
+      <section className={styles.noticeBoard}>
+        <h2 className={styles.sectionTitle}>Notice Board</h2>
+        <div className={styles.noticeList}>
+          {principalNotices.map((notice) => (
+            <div key={notice.id} className={styles.noticeItem}>
+              <span className={styles.noticeIcon}>
+                {NOTICE_ICONS[notice.type]}
+              </span>
               <div>
-                <h3>{activity.title}</h3>
-                <p>{activity.detail}</p>
+                <p className={styles.noticeTitle}>{notice.title}</p>
+                <p className={styles.noticeDetail}>{notice.detail}</p>
               </div>
-              <div className={styles.activityMeta}>
-                <span className={styles.badge}>{activity.status}</span>
-                <small>{activity.time}</small>
-              </div>
-            </article>
+            </div>
           ))}
         </div>
       </section>

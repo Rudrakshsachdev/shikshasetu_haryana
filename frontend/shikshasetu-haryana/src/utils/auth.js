@@ -22,7 +22,7 @@ export function getDefaultDashboardPath(role) {
     case "admin":
       return "/admin/dashboard";
     case "principal":
-      return "/dashboard";
+      return "/college/dashboard";
     case "committee":
       return "/committee/dashboard";
     default:

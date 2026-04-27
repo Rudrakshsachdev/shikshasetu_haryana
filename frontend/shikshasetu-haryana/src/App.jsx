@@ -13,6 +13,7 @@ import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import AdminDashboard from "./pages/AdminDashboard/AdminDashboard";
+import CommitteeDashboard from "./pages/CommitteeDashboard/CommitteeDashboard";
 import Home from "./pages/Home/Home";
 import Schemes from "./pages/Schemes/Schemes";
 import Colleges from "./pages/Colleges/Colleges";
@@ -67,7 +68,7 @@ const AppRoutes = () => {
           <Route path="/unauthorized" element={<Unauthorized />} />
 
           <Route
-            path="/dashboard"
+            path="/college/dashboard"
             element={
               <ProtectedRoute allowedRoles={["principal"]}>
                 <CollegeDashboard />
@@ -88,10 +89,7 @@ const AppRoutes = () => {
             path="/committee/dashboard"
             element={
               <ProtectedRoute allowedRoles={["committee"]}>
-                <div style={{ padding: "4rem", textAlign: "center" }}>
-                  <h2>Screening Committee Dashboard</h2>
-                  <p>Coming soon...</p>
-                </div>
+                <CommitteeDashboard />
               </ProtectedRoute>
             }
           />

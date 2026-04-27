@@ -1,171 +1,401 @@
-.pageHeaderCard {
-  background: linear-gradient(140deg, #ffffff 0%, #f9fafb 100%);
-  border: 1px solid var(--border-subtle);
-  border-left: 4px solid var(--primary-color);
-  border-radius: 14px;
-  padding: var(--space-4) var(--space-5);
+/* ── College Principal Dashboard ── */
+
+/* ── Welcome Banner ── */
+.welcomeBanner {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2a4f7a 60%, #345e8a 100%);
+  border-radius: 12px;
+  padding: 1.75rem 2rem;
   display: flex;
   justify-content: space-between;
-  gap: var(--space-6);
   align-items: flex-start;
+  gap: var(--space-5);
   margin-bottom: var(--space-5);
-  box-shadow: 0 12px 30px -22px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(30, 58, 95, 0.2);
 }
 
-.pageKicker {
-  font-size: 0.75rem;
+.welcomeBanner::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -8%;
+  width: 240px;
+  height: 240px;
+  border: 2px solid rgba(249, 115, 22, 0.15);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.welcomeBanner::after {
+  content: '';
+  position: absolute;
+  bottom: -50%;
+  right: 4%;
+  width: 180px;
+  height: 180px;
+  border: 2px solid rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.welcomeKicker {
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--primary-color);
+  color: #f97316;
+  margin-bottom: 0.35rem;
+}
+
+.welcomeTitle {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
   margin-bottom: 0.25rem;
+  letter-spacing: -0.01em;
 }
 
-.pageHeaderCard h2 {
-  font-size: 1.25rem;
-  margin-bottom: 0.3rem;
+.welcomeCollege {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.6);
 }
 
-.pageHeaderCard p {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
-.headerMetrics {
+.welcomeMeta {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.sessionChip {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ── Status Badges ── */
+.statusBadge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.3rem 0.8rem;
+  border-radius: 6px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.statusDraft {
+  background: rgba(156, 163, 175, 0.2);
+  color: #d1d5db;
+  border: 1px solid rgba(156, 163, 175, 0.3);
+}
+.statusSubmitted {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93bbfd;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+.statusReview {
+  background: rgba(249, 115, 22, 0.2);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.3);
+}
+.statusApproved {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+.statusRejected {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* ── Section Title ── */
+.sectionTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid #f0f1f3;
+}
+
+/* ── Application Progress Card ── */
+.progressCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: var(--space-5);
+  box-shadow: 0 1px 3px rgba(30, 58, 95, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.progressCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1e3a5f 0%, #2a4f7a 100%);
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.progressHeader h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.progressPercent {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #f97316;
+}
+
+.progressBarTrack {
+  width: 100%;
+  height: 8px;
+  background: #f0f1f3;
+  border-radius: 999px;
+  margin-bottom: var(--space-5);
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, #f97316 0%, #fb923c 100%);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.stepsList {
+  display: grid;
   gap: 0.5rem;
 }
 
-.metricChip {
-  border: 1px solid #d8dce3;
-  border-radius: 999px;
-  padding: 0.28rem 0.66rem;
-  font-size: 0.76rem;
+.stepItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #f0f1f3;
+  background: #fafbfc;
+  transition: background var(--transition-fast);
+}
+
+.stepIcon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.step_complete .stepIcon {
+  color: #22c55e;
+}
+
+.step_incomplete .stepIcon {
+  color: #9ca3af;
+}
+
+.step_pending .stepIcon {
+  color: #f97316;
+}
+
+.stepInfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.stepNumber {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+}
+
+.stepLabel {
+  font-size: 0.88rem;
   font-weight: 600;
-  background: #fff;
-  color: #4b5563;
+  color: #1e3a5f;
 }
 
-.metricChipAccent {
-  border-color: rgba(244, 121, 32, 0.25);
-  background: rgba(244, 121, 32, 0.08);
-  color: #c25300;
+.stepStatus {
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
 }
 
-.summaryGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
+.step_complete .stepStatus {
+  color: #166534;
+  background: rgba(34, 197, 94, 0.1);
 }
-
-.chartGrid {
-  display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-
-.activityPanel {
-  background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  border-top: 3px solid rgba(244, 121, 32, 0.72);
-  border-radius: 14px;
-  padding: var(--space-4);
-  box-shadow: 0 12px 24px -18px rgba(26, 26, 26, 0.32);
-}
-
-.activityHeader {
-  margin-bottom: var(--space-3);
-}
-
-.activityHeader h2 {
-  font-size: 1rem;
-}
-
-.activityHeader p {
+.step_incomplete .stepStatus {
   color: #6b7280;
-  font-size: 0.9rem;
+  background: rgba(107, 114, 128, 0.1);
+}
+.step_pending .stepStatus {
+  color: #9a3412;
+  background: rgba(249, 115, 22, 0.1);
 }
 
-.activityList {
+/* ── Quick Actions ── */
+.quickActions {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: var(--space-5);
+  box-shadow: 0 1px 3px rgba(30, 58, 95, 0.06);
+}
+
+.actionsGrid {
   display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-3);
 }
 
-.activityItem {
-  border: 1px solid var(--border-subtle);
+.actionBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 1.25rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafbfc;
+  color: #1e3a5f;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.actionBtn:hover {
+  background: #fff7ed;
+  border-color: rgba(249, 115, 22, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.1);
+  color: #f97316;
+}
+
+.actionBtnDisabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── Notice Board ── */
+.noticeBoard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 0.85rem 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(30, 58, 95, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.noticeBoard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f97316 0%, rgba(249, 115, 22, 0.4) 100%);
+}
+
+.noticeList {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.noticeItem {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--space-3);
-  background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
+  padding: 0.85rem 1rem;
+  border: 1px solid #f0f1f3;
+  border-radius: 10px;
+  background: #fafbfc;
+  transition: background var(--transition-fast);
 }
 
-.activityItem h3 {
-  font-size: 0.95rem;
-  margin-bottom: 0.2rem;
+.noticeItem:hover {
+  background: #fff7ed;
 }
 
-.activityItem p {
-  font-size: 0.86rem;
-  color: #6b7280;
+.noticeIcon {
+  color: #f97316;
+  display: flex;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
-.activityMeta {
-  display: grid;
-  justify-items: end;
-  gap: 0.3rem;
-}
-
-.badge {
-  background: rgba(244, 121, 32, 0.1);
-  color: #c25300;
-  border: 1px solid rgba(244, 121, 32, 0.23);
-  border-radius: 999px;
-  padding: 0.23rem 0.58rem;
-  font-size: 0.75rem;
+.noticeTitle {
+  font-size: 0.82rem;
   font-weight: 700;
+  color: #1e3a5f;
+  margin-bottom: 0.15rem;
 }
 
-.activityMeta small {
+.noticeDetail {
+  font-size: 0.8rem;
   color: #6b7280;
-  font-size: 0.78rem;
+  line-height: 1.45;
 }
 
-@media (max-width: 1200px) {
-  .pageHeaderCard {
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .welcomeBanner {
     flex-direction: column;
-    align-items: flex-start;
   }
-
-  .headerMetrics {
-    justify-content: flex-start;
+  .welcomeMeta {
+    flex-direction: row;
+    align-items: center;
   }
-
-  .summaryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .chartGrid {
-    grid-template-columns: 1fr;
+  .actionsGrid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 768px) {
-  .summaryGrid {
+@media (max-width: 640px) {
+  .welcomeBanner {
+    padding: 1.25rem;
+  }
+  .welcomeTitle {
+    font-size: 1.15rem;
+  }
+  .actionsGrid {
     grid-template-columns: 1fr;
   }
-
-  .activityItem {
-    flex-direction: column;
-  }
-
-  .activityMeta {
-    justify-items: start;
+  .stepItem {
+    flex-wrap: wrap;
   }
 }

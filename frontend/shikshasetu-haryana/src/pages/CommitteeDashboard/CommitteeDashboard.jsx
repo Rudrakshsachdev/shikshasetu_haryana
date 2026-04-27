@@ -1,0 +1,126 @@
+import React from "react";
+import { Eye, Send, FileText, ClipboardList, Star } from "lucide-react";
+import DashboardLayout from "../../layouts/DashboardLayout";
+import {
+  committeeSidebarItems,
+  committeeStats,
+  committeeAssignments,
+  evaluationKPIs,
+} from "../../data/mockSchemeData";
+import styles from "./CommitteeDashboard.module.css";
+
+const STAT_COLORS = ["#1e3a5f", "#22c55e", "#f97316"];
+
+const STATUS_CLASS = {
+  "Pending Review": "cBadgePending",
+  Reviewed: "cBadgeReviewed",
+  Recommended: "cBadgeRecommended",
+  "Not Recommended": "cBadgeNotRecommended",
+};
+
+const CommitteeDashboard = () => {
+  return (
+    <DashboardLayout
+      sidebarItems={committeeSidebarItems}
+      sidebarTitle="Committee"
+      topbarTitle="Screening Committee"
+      topbarMode="college"
+    >
+      {/* Page Header */}
+      <section className={styles.pageHeader}>
+        <div>
+          <p className={styles.headerKicker}>Model Sanskiti College Scheme</p>
+          <h1 className={styles.headerTitle}>Screening & Evaluation Panel</h1>
+          <p className={styles.headerSub}>Review assigned applications and submit evaluation recommendations.</p>
+        </div>
+        <div className={styles.headerMeta}>
+          <span className={styles.metaChip}>Cycle: 2025–26</span>
+          <span className={styles.metaChipAccent}>Evaluation Active</span>
+        </div>
+      </section>
+
+      {/* Stats Row */}
+      <section className={styles.statsRow}>
+        {committeeStats.map((stat, i) => (
+          <article key={stat.title} className={styles.statCard}>
+            <div className={styles.statAccent} style={{ background: STAT_COLORS[i] }} />
+            <p className={styles.statTitle}>{stat.title}</p>
+            <h3 className={styles.statValue}>{stat.value}</h3>
+          </article>
+        ))}
+      </section>
+
+      {/* Assigned Applications Table */}
+      <section className={styles.tableSection}>
+        <div className={styles.tableSectionHeader}>
+          <h2>Assigned Applications</h2>
+          <p>Applications assigned to you for evaluation</p>
+        </div>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>College Name</th>
+                <th>District</th>
+                <th>Submitted On</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {committeeAssignments.map((app) => (
+                <tr key={app.collegeName}>
+                  <td className={styles.collegeName}>{app.collegeName}</td>
+                  <td>{app.district}</td>
+                  <td>{app.submittedOn}</td>
+                  <td className={styles.scoreCell}>{app.score}</td>
+                  <td>
+                    <span className={`${styles.cBadge} ${styles[STATUS_CLASS[app.status]]}`}>
+                      {app.status}
+                    </span>
+                  </td>
+                  <td>
+                    <button className={styles.reviewBtn}>
+                      <Eye size={14} />
+                      <span>Review</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Bottom Grid: Quick Actions + KPI Card */}
+      <div className={styles.bottomGrid}>
+        <section className={styles.quickActionsCard}>
+          <h2 className={styles.cardTitle}>Quick Actions</h2>
+          <div className={styles.qaList}>
+            <button className={styles.qaBtn}><ClipboardList size={18} /><span>Start Review</span></button>
+            <button className={styles.qaBtn}><Send size={18} /><span>Submit Recommendations</span></button>
+            <button className={styles.qaBtn}><FileText size={18} /><span>View Final Report</span></button>
+          </div>
+        </section>
+
+        <section className={styles.kpiCard}>
+          <h2 className={styles.cardTitle}>
+            <Star size={16} /> Evaluation Criteria
+          </h2>
+          <p className={styles.kpiSubtitle}>Assess each college on the following 6 key performance indicators:</p>
+          <ol className={styles.kpiList}>
+            {evaluationKPIs.map((kpi, i) => (
+              <li key={i} className={styles.kpiItem}>
+                <span className={styles.kpiNumber}>{i + 1}</span>
+                <span>{kpi}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default CommitteeDashboard;
