@@ -46,9 +46,9 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
 	class Role(models.TextChoices):
-		STUDENT = 'student', 'Student'
-		ADMIN = 'admin', 'Admin'
-		AUTHORITY = 'authority', 'Authority'
+		PRINCIPAL = 'principal', 'College Principal'
+		ADMIN = 'admin', 'DHE Admin'
+		COMMITTEE = 'committee', 'Screening Committee'
 
 	email_validator = RegexValidator(
 		regex=r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
@@ -71,7 +71,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 		blank=True,
 	)
 	phone_number = models.CharField(max_length=15, validators=[phone_validator])
-	role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
+	role = models.CharField(max_length=20, choices=Role.choices, default=Role.PRINCIPAL)
 	is_active = models.BooleanField(default=True)
 	is_staff = models.BooleanField(default=False)
 	date_joined = models.DateTimeField(auto_now_add=True)

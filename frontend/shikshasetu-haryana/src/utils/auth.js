@@ -15,8 +15,17 @@ export function clearSession() {
   localStorage.removeItem("user");
 }
 
-export function getDefaultDashboardPath() {
-  const user = getStoredUser();
-  if (!user) return "/login";
-  return user.role === "admin" ? "/admin/dashboard" : "/dashboard";
+export function getDefaultDashboardPath(role) {
+  if (!role) return "/login";
+  
+  switch (role) {
+    case "admin":
+      return "/admin/dashboard";
+    case "principal":
+      return "/dashboard";
+    case "committee":
+      return "/committee/dashboard";
+    default:
+      return "/dashboard";
+  }
 }

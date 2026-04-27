@@ -1,0 +1,67 @@
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { getStoredUser, clearSession } from "../utils/auth";
+import { loginUser, logoutUser, registerUser } from "../services/api";
+
+const AuthContext = createContext();
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Initialize state from local storage on mount
+    const storedUser = getStoredUser();
+    if (storedUser) {
+      setUser(storedUser);
+    }
+    setLoading(false);
+  }, []);
+
+  const login = async (credentials) => {
+    const data = await loginUser(credentials);
+    setUser(data.user);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    return data.user;
+  };
+
+  const register = async (userData) => {
+    const data = await registerUser(userData);
+    setUser(data.user);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    return data.user;
+  };
+
+  const logout = async () => {
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error("Logout failed on server, but clearing local session", error);
+    } finally {
+      setUser(null);
+      clearSession();
+    }
+  };
+
+  const value = {
+    user,
+    loading,
+    login,
+    logout,
+    register,
+    isAuthenticated: !!user,
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {!loading && children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+};

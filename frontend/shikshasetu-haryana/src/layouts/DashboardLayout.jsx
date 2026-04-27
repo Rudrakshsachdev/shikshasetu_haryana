@@ -2,8 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../components/dashboard/Sidebar/Sidebar";
 import Topbar from "../components/dashboard/Topbar/Topbar";
-import { logoutUser } from "../services/api";
-import { clearSession } from "../utils/auth";
+import { useAuth } from "../context/AuthContext";
 import styles from "./DashboardLayout.module.css";
 
 const DashboardLayout = ({
@@ -16,6 +15,7 @@ const DashboardLayout = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const activeItem = useMemo(
     () =>
@@ -32,14 +32,8 @@ const DashboardLayout = ({
   };
 
   const handleLogout = async () => {
-    try {
-      await logoutUser();
-    } catch {
-      // Clear client session even if server logout fails.
-    } finally {
-      clearSession();
-      navigate("/login", { replace: true });
-    }
+    await logout();
+    navigate("/login", { replace: true });
   };
 
   return (

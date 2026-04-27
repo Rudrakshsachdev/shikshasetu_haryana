@@ -3,12 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { User, Lock, Fingerprint } from "lucide-react";
 import styles from "./Login.module.css";
 import InputField from "../../components/InputField/InputField";
-import { loginUser } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
+import { getDefaultDashboardPath } from "../../utils/auth";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -47,15 +49,13 @@ const Login = () => {
     setApiError("");
 
     try {
-      const data = await loginUser({
+      const user = await login({
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
       });
 
-      localStorage.setItem("user", JSON.stringify(data.user));
-
       navigate(
-        data.user?.role === "admin" ? "/admin/dashboard" : "/dashboard",
+        getDefaultDashboardPath(user?.role),
         { replace: true },
       );
     } catch (err) {

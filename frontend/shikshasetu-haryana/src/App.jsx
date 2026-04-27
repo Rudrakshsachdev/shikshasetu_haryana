@@ -17,14 +17,14 @@ import Home from "./pages/Home/Home";
 import Schemes from "./pages/Schemes/Schemes";
 import Colleges from "./pages/Colleges/Colleges";
 import CollegeProfile from "./pages/Colleges/CollegeProfile";
-import {
-  getDefaultDashboardPath,
-  getStoredUser,
-  isAuthenticated,
-} from "./utils/auth";
+import Unauthorized from "./pages/Unauthorized/Unauthorized";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { getDefaultDashboardPath } from "./utils/auth";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
-  if (!isAuthenticated()) {
+  const { user, isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
@@ -32,9 +32,8 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return children;
   }
 
-  const user = getStoredUser();
   if (!user || !allowedRoles.includes(user.role)) {
-    return <Navigate to={getDefaultDashboardPath()} replace />;
+    return <Navigate to="/unauthorized" replace />;
   }
 
   return children;
@@ -42,13 +41,15 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 const AppRoutes = () => {
   const location = useLocation();
+  const { user, isAuthenticated } = useAuth();
+
   const showAuthNavbar =
     location.pathname === "/login" ||
     location.pathname === "/signup" ||
     location.pathname === "/forgot-password" ||
     location.pathname === "/reset-password";
 
-  const rootRedirect = isAuthenticated() ? getDefaultDashboardPath() : "/login";
+  const rootRedirect = isAuthenticated ? getDefaultDashboardPath(user?.role) : "/login";
 
   return (
     <div className="app-container">
@@ -63,11 +64,12 @@ const AppRoutes = () => {
           <Route path="/schemes" element={<Schemes />} />
           <Route path="/colleges" element={<Colleges />} />
           <Route path="/colleges/:id" element={<CollegeProfile />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
 
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute allowedRoles={["student", "authority"]}>
+              <ProtectedRoute allowedRoles={["principal"]}>
                 <CollegeDashboard />
               </ProtectedRoute>
             }
@@ -82,6 +84,18 @@ const AppRoutes = () => {
             }
           />
 
+          <Route
+            path="/committee/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["committee"]}>
+                <div style={{ padding: "4rem", textAlign: "center" }}>
+                  <h2>Screening Committee Dashboard</h2>
+                  <p>Coming soon...</p>
+                </div>
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="*" element={<Navigate to={rootRedirect} replace />} />
         </Routes>
       </main>
@@ -91,9 +105,11 @@ const AppRoutes = () => {
 
 function App() {
   return (
-    <Router>
-      <AppRoutes />
-    </Router>
+    <AuthProvider>
+      <Router>
+        <AppRoutes />
+      </Router>
+    </AuthProvider>
   );
 }
 

@@ -3,12 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { User, Mail, Phone, MapPin, Grid, Lock, Building2 } from "lucide-react";
 import styles from "./Signup.module.css";
 import InputField from "../../components/InputField/InputField";
-import { registerUser, fetchColleges } from "../../services/api";
+import { fetchColleges } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
+import { getDefaultDashboardPath } from "../../utils/auth";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const [colleges, setColleges] = useState([]);
   const [collegesLoading, setCollegesLoading] = useState(true);
@@ -116,11 +119,10 @@ const Signup = () => {
         role: formData.role,
       };
 
-      const data = await registerUser(payload);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      const user = await register(payload);
 
       navigate(
-        data.user?.role === "admin" ? "/admin/dashboard" : "/dashboard",
+        getDefaultDashboardPath(user?.role),
         { replace: true },
       );
     } catch (err) {
@@ -248,9 +250,9 @@ const Signup = () => {
               <option value="" disabled>
                 Select Role
               </option>
-              <option value="student">Student</option>
-              <option value="authority">Authority</option>
-              <option value="admin">Admin</option>
+              <option value="principal">College Principal</option>
+              <option value="admin">DHE Admin</option>
+              <option value="committee">Screening Committee</option>
             </InputField>
           </div>
 
