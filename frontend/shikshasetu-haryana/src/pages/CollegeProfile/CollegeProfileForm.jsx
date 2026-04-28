@@ -63,13 +63,70 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
   
   const autoSaveTimerRef = useRef(null);
 
+  // Evaluate which tabs have actual required data filled
+  const evaluateCompletedTabs = (profileData) => {
+    const completed = new Set();
+    if (!profileData) return completed;
+    
+    // 0: Basic Info
+    if (profileData.college_name && profileData.address && profileData.city && profileData.pin) {
+      completed.add(0);
+    }
+    
+    // 1: Communication
+    const p = profileData.communication?.principal;
+    if (p?.name && p?.mobile && p?.email) {
+      completed.add(1);
+    }
+    
+    // 2: Institutional
+    if (profileData.established_date || profileData.affiliated_university || profileData.statutory_recognitions?.length > 0) {
+      completed.add(2);
+    }
+    
+    // 3: Location
+    if (profileData.location_type || profileData.campus_area || profileData.built_up_area) {
+      completed.add(3);
+    }
+    
+    // 4: Programmes
+    if (profileData.programmes_offered?.length > 0) {
+      completed.add(4);
+    }
+    
+    // 5: Departments
+    if (profileData.departments?.length > 0) {
+      completed.add(5);
+    }
+    
+    // 6: Staff Positions
+    if (profileData.staff_positions && Object.keys(profileData.staff_positions).length > 0) {
+      completed.add(6);
+    }
+    
+    // 7: Staff Qualifications
+    if (profileData.staff_qualifications && Object.keys(profileData.staff_qualifications).length > 0) {
+      completed.add(7);
+    }
+    
+    // 8: Student Admissions
+    if (profileData.student_admissions?.some(a => a.year && Object.keys(a).length > 1)) {
+      completed.add(8);
+    }
+    
+    // 9: Student Enrollment
+    if (profileData.student_enrollment && Object.keys(profileData.student_enrollment).length > 0) {
+      completed.add(9);
+    }
+    
+    return completed;
+  };
+
   // Fetch data
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        // If an ID is passed in the URL (Admin/Committee view), use that.
-        // Otherwise, fetch the profile for the logged-in principal.
         const res = await getCollegeProfile(id);
         
         if (res.data) {
@@ -79,13 +136,14 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
           
           if (res.data.status === "submitted") {
             setReadOnly(true);
+            setSavedTabs(new Set(TABS.map((_, i) => i)));
+          } else {
+            // Evaluate progress based on actual populated data
+            setSavedTabs(evaluateCompletedTabs(res.data));
           }
-          
-          // Mark all tabs as saved if data exists
-          setSavedTabs(new Set(TABS.map((_, i) => i)));
         }
       } catch (err) {
-        if (err.status !== 404) { // 404 is fine for a new profile
+        if (err.status !== 404) {
           showToast(err.message || "Failed to load profile", "error");
         }
       } finally {
@@ -149,10 +207,10 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
         setProfileId(res.data.id);
       }
       
+      // Update completion progress
+      setSavedTabs(evaluateCompletedTabs(data));
+      
       if (!isAutoSave) {
-        const newSavedTabs = new Set(savedTabs);
-        newSavedTabs.add(activeTab);
-        setSavedTabs(newSavedTabs);
         showToast("Draft saved successfully");
       } else {
         showToast("Auto-saved draft", "success");
