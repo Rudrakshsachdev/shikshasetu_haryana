@@ -18,6 +18,7 @@ import Home from "./pages/Home/Home";
 import Schemes from "./pages/Schemes/Schemes";
 import Colleges from "./pages/Colleges/Colleges";
 import CollegeProfile from "./pages/Colleges/CollegeProfile";
+import CollegeProfileForm from "./pages/CollegeProfile/CollegeProfileForm";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { getDefaultDashboardPath } from "./utils/auth";
@@ -72,6 +73,24 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute allowedRoles={["principal"]}>
                 <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/college/profile"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <CollegeProfileForm />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/college-profile/:id"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+                <CollegeProfileForm readOnly={true} />
               </ProtectedRoute>
             }
           />

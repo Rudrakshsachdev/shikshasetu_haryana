@@ -13,6 +13,10 @@ from .views import (
 	RegisterView,
 	ResetPasswordView,
 	ValidateResetTokenView,
+	# College Profile (Annexure I)
+	CollegeProfileCreateView,
+	CollegeProfileDetailView,
+	CollegeProfileSubmitView,
 )
 
 urlpatterns = [
@@ -28,4 +32,8 @@ urlpatterns = [
 	path('auth/reset-password/validate-token/', ValidateResetTokenView.as_view(), name='validate-reset-token'),
 	path('dashboard/college/', CollegeDashboardAPIView.as_view(), name='college-dashboard'),
 	path('dashboard/admin/', AdminDashboardAPIView.as_view(), name='admin-dashboard'),
+	# College Profile (Annexure I)
+	path('college/profile/', CollegeProfileCreateView.as_view(), name='college-profile-create'),
+	path('college/profile/<int:pk>/', CollegeProfileDetailView.as_view(), name='college-profile-detail'),
+	path('college/profile/<int:pk>/submit/', CollegeProfileSubmitView.as_view(), name='college-profile-submit'),
 ]

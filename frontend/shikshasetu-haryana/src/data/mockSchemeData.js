@@ -4,7 +4,7 @@
 
 export const principalSidebarItems = [
   { id: "dashboard", label: "Dashboard", path: "/college/dashboard", icon: "LayoutDashboard" },
-  { id: "profile", label: "College Profile", path: "#", icon: "Building2" },
+  { id: "profile", label: "College Profile", path: "/college/profile", icon: "Building2" },
   { id: "assessment", label: "Self Assessment", path: "#", icon: "FileText" },
   { id: "documents", label: "Documents", path: "#", icon: "Upload" },
   { id: "myprofile", label: "My Profile", path: "#", icon: "UserCircle" },

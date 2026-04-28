@@ -194,3 +194,56 @@ export async function validateResetToken(payload) {
     body: payload,
   });
 }
+
+/* ── College Profile API ────────────────────────────────────── */
+
+export async function saveCollegeProfile(data) {
+  return await request("/college/profile/", {
+    method: "POST",
+    body: data,
+  });
+}
+
+export async function getCollegeProfile(id = null) {
+  const endpoint = id ? `/college/profile/${id}/` : "/college/profile/";
+  // Even though the view uses POST for create, it might return existing if no ID is passed
+  // We'll actually use GET for retrieval. The create view is at /college/profile/ (POST),
+  // but we only have a GET at /college/profile/<id>/.
+  // Wait, if id is null, we need a way to get the logged-in user's profile.
+  // The backend has `CollegeProfileCreateView` at `/college/profile/` which handles POST.
+  // We don't have a GET at `/college/profile/` without an ID.
+  // Wait, I should add a GET to `CollegeProfileCreateView` or modify the frontend to fetch by user.
+  // Actually, I can just use a POST with empty data to get/create it, or just return empty data and wait for user to save.
+  // Let me look at how I implemented the backend...
+  // In backend/core/urls.py:
+  // path('college/profile/', CollegeProfileCreateView.as_view())
+  // In backend/core/views.py:
+  // CollegeProfileCreateView has only `post` method.
+  // Wait, if we want to fetch the profile on load without an ID, we should probably add a GET method to CollegeProfileCreateView or use POST with empty data.
+  // Or I can update `api.js` to handle this logic:
+  
+  if (!id) {
+    // If no ID is provided, try to create/get an empty draft using POST
+    return await request("/college/profile/", {
+      method: "POST",
+      body: {}
+    });
+  }
+  
+  return await request(`/college/profile/${id}/`, {
+    method: "GET"
+  });
+}
+
+export async function updateCollegeProfile(id, data) {
+  return await request(`/college/profile/${id}/`, {
+    method: "PUT",
+    body: data,
+  });
+}
+
+export async function submitCollegeProfile(id) {
+  return await request(`/college/profile/${id}/submit/`, {
+    method: "POST",
+  });
+}

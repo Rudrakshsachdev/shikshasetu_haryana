@@ -10,7 +10,11 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
-from .models import College, User
+from .models import (
+	College, User,
+	CollegeProfile, StatutoryRecognition, ProgrammeOffered,
+	Department, StudentAdmission,
+)
 
 
 class CollegeSerializer(serializers.ModelSerializer):
@@ -157,3 +161,139 @@ class ResetPasswordSerializer(serializers.Serializer):
         if attrs['password'] != self.initial_data.get('confirm_password'):
             raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
         return attrs
+
+
+# ──────────────────────────────────────────────────────────────────
+# College Profile (Annexure I) Serializers
+# ──────────────────────────────────────────────────────────────────
+
+class StatutoryRecognitionSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = StatutoryRecognition
+		fields = (
+			'id', 'sr_no', 'authority', 'recognition_details',
+			'institution', 'programme', 'date', 'validity', 'remarks',
+		)
+
+
+class ProgrammeOfferedSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = ProgrammeOffered
+		fields = (
+			'id', 'sr_no', 'programme_level', 'programme_name',
+			'duration', 'entry_qualification', 'medium_of_instruction',
+			'sanctioned_strength', 'students_admitted',
+		)
+
+
+class DepartmentSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = Department
+		fields = (
+			'id', 'faculty', 'department_name',
+			'has_ug', 'has_pg', 'has_research',
+		)
+
+
+class StudentAdmissionSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = StudentAdmission
+		fields = ('id', 'year', 'sc', 'st', 'obc', 'general', 'others')
+
+
+class CollegeProfileSerializer(serializers.ModelSerializer):
+	"""
+	Main serializer for Annexure I.  Handles nested create / update of
+	child records (recognitions, programmes, departments, admissions).
+	"""
+
+	statutory_recognitions = StatutoryRecognitionSerializer(many=True, required=False)
+	programmes_offered = ProgrammeOfferedSerializer(many=True, required=False)
+	departments = DepartmentSerializer(many=True, required=False)
+	student_admissions = StudentAdmissionSerializer(many=True, required=False)
+
+	class Meta:
+		model = CollegeProfile
+		fields = (
+			'id',
+			# meta
+			'college_user', 'status', 'last_saved', 'submitted_at',
+			'created_at', 'updated_at',
+			# basic info
+			'college_name', 'address', 'city', 'pin', 'state', 'website',
+			# communication
+			'communication',
+			# institutional
+			'established_date', 'affiliated_university',
+			# location
+			'location_type', 'campus_area', 'built_up_area',
+			# staff
+			'staff_positions', 'staff_qualifications',
+			# enrollment
+			'student_enrollment',
+			# nested
+			'statutory_recognitions', 'programmes_offered',
+			'departments', 'student_admissions',
+		)
+		read_only_fields = ('id', 'college_user', 'status', 'last_saved',
+						    'submitted_at', 'created_at', 'updated_at')
+
+	# ── Helpers ──
+
+	def _sync_children(self, profile, child_model, child_serializer_cls, items_data):
+		"""
+		Replace-all strategy: delete existing children and bulk-create
+		from the incoming payload.  Simple and reliable for form-style
+		data where the entire list is sent on every save.
+		"""
+		child_model.objects.filter(profile=profile).delete()
+		children = []
+		for item in items_data:
+			item.pop('id', None)  # ignore client-side IDs
+			children.append(child_model(profile=profile, **item))
+		if children:
+			child_model.objects.bulk_create(children)
+
+	# ── Create ──
+
+	@transaction.atomic
+	def create(self, validated_data):
+		recognitions = validated_data.pop('statutory_recognitions', [])
+		programmes = validated_data.pop('programmes_offered', [])
+		departments = validated_data.pop('departments', [])
+		admissions = validated_data.pop('student_admissions', [])
+
+		profile = CollegeProfile.objects.create(**validated_data)
+
+		self._sync_children(profile, StatutoryRecognition, StatutoryRecognitionSerializer, recognitions)
+		self._sync_children(profile, ProgrammeOffered, ProgrammeOfferedSerializer, programmes)
+		self._sync_children(profile, Department, DepartmentSerializer, departments)
+		self._sync_children(profile, StudentAdmission, StudentAdmissionSerializer, admissions)
+
+		return profile
+
+	# ── Update ──
+
+	@transaction.atomic
+	def update(self, instance, validated_data):
+		recognitions = validated_data.pop('statutory_recognitions', None)
+		programmes = validated_data.pop('programmes_offered', None)
+		departments = validated_data.pop('departments', None)
+		admissions = validated_data.pop('student_admissions', None)
+
+		# Update scalar fields
+		for attr, value in validated_data.items():
+			setattr(instance, attr, value)
+		instance.save()
+
+		# Sync children only if provided
+		if recognitions is not None:
+			self._sync_children(instance, StatutoryRecognition, StatutoryRecognitionSerializer, recognitions)
+		if programmes is not None:
+			self._sync_children(instance, ProgrammeOffered, ProgrammeOfferedSerializer, programmes)
+		if departments is not None:
+			self._sync_children(instance, Department, DepartmentSerializer, departments)
+		if admissions is not None:
+			self._sync_children(instance, StudentAdmission, StudentAdmissionSerializer, admissions)
+
+		return instance

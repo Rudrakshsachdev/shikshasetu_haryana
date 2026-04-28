@@ -87,3 +87,231 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 	def __str__(self):
 		return self.email
+
+
+# ──────────────────────────────────────────────────────────────────
+# College Profile (Annexure I) Models
+# ──────────────────────────────────────────────────────────────────
+
+class CollegeProfile(models.Model):
+	"""
+	Main profile record for the Model Sanskiti College Scheme application.
+	One profile per principal user. Contains basic info, location, and
+	JSONFields for deeply nested fixed-shape sections.
+	"""
+
+	class Status(models.TextChoices):
+		DRAFT = 'draft', 'Draft'
+		SUBMITTED = 'submitted', 'Submitted'
+
+	class LocationType(models.TextChoices):
+		URBAN = 'Urban', 'Urban'
+		SEMI_URBAN = 'Semi-urban', 'Semi-urban'
+		RURAL = 'Rural', 'Rural'
+		TRIBAL = 'Tribal', 'Tribal'
+		HILLY = 'Hilly', 'Hilly'
+
+	# ── Ownership & Meta ──
+	college_user = models.OneToOneField(
+		User,
+		on_delete=models.CASCADE,
+		related_name='college_profile',
+		help_text='The principal user who owns this profile.',
+	)
+	status = models.CharField(
+		max_length=20,
+		choices=Status.choices,
+		default=Status.DRAFT,
+	)
+	last_saved = models.DateTimeField(auto_now=True)
+	submitted_at = models.DateTimeField(null=True, blank=True)
+
+	# ── Section 1: Basic Information ──
+	college_name = models.CharField(max_length=300, blank=True, default='')
+	address = models.TextField(blank=True, default='')
+	city = models.CharField(max_length=100, blank=True, default='')
+	pin = models.CharField(max_length=10, blank=True, default='')
+	state = models.CharField(max_length=100, blank=True, default='')
+	website = models.URLField(max_length=300, blank=True, default='')
+
+	# ── Section 2: Communication Details (fixed shape → JSON) ──
+	communication = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='{ principal: {name,telephone,mobile,email}, vicePrincipal: {…} }',
+	)
+
+	# ── Section 3: Institutional Details ──
+	established_date = models.DateField(null=True, blank=True)
+	affiliated_university = models.CharField(max_length=300, blank=True, default='')
+
+	# ── Section 5: Location & Area ──
+	location_type = models.CharField(
+		max_length=20,
+		choices=LocationType.choices,
+		blank=True,
+		default='',
+	)
+	campus_area = models.DecimalField(
+		max_digits=12, decimal_places=2, null=True, blank=True,
+		help_text='Campus area in sq. metres',
+	)
+	built_up_area = models.DecimalField(
+		max_digits=12, decimal_places=2, null=True, blank=True,
+		help_text='Built-up area in sq. metres',
+	)
+
+	# ── Section 8: Staff Positions (fixed grid → JSON) ──
+	staff_positions = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='{ sanctioned: {…}, recruited: {…}, vacant: N }',
+	)
+
+	# ── Section 9: Staff Qualifications (fixed grid → JSON) ──
+	staff_qualifications = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='{ permanent: {phd:{…},…}, temporary: {…} }',
+	)
+
+	# ── Section 11: Student Enrollment (fixed shape → JSON) ──
+	student_enrollment = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='{ diploma, ug, pg, phd, sameState, otherStates, nri, foreign }',
+	)
+
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-updated_at',)
+		verbose_name = 'College Profile'
+		verbose_name_plural = 'College Profiles'
+
+	def __str__(self):
+		return f'{self.college_name or "Untitled"} — {self.get_status_display()}'
+
+
+class StatutoryRecognition(models.Model):
+	"""Section 4: Statutory recognitions — dynamic list attached to a profile."""
+
+	profile = models.ForeignKey(
+		CollegeProfile,
+		on_delete=models.CASCADE,
+		related_name='statutory_recognitions',
+	)
+	sr_no = models.PositiveIntegerField(default=1)
+	authority = models.CharField(max_length=300, blank=True, default='')
+	recognition_details = models.TextField(blank=True, default='')
+	institution = models.CharField(max_length=300, blank=True, default='')
+	programme = models.CharField(max_length=300, blank=True, default='')
+	date = models.DateField(null=True, blank=True)
+	validity = models.CharField(max_length=100, blank=True, default='')
+	remarks = models.TextField(blank=True, default='')
+
+	class Meta:
+		ordering = ('sr_no',)
+
+	def __str__(self):
+		return f'{self.authority} — {self.recognition_details[:50]}'
+
+
+class ProgrammeOffered(models.Model):
+	"""Section 6: Programmes offered — dynamic list attached to a profile."""
+
+	class Level(models.TextChoices):
+		UG = 'UG', 'UG'
+		PG = 'PG', 'PG'
+		INTEGRATED = 'Integrated', 'Integrated'
+		DIPLOMA = 'Diploma', 'Diploma'
+		PG_DIPLOMA = 'PG Diploma', 'PG Diploma'
+		CERTIFICATE = 'Certificate', 'Certificate'
+		PHD = 'PhD', 'PhD'
+		MPHIL = 'MPhil', 'MPhil'
+
+	profile = models.ForeignKey(
+		CollegeProfile,
+		on_delete=models.CASCADE,
+		related_name='programmes_offered',
+	)
+	sr_no = models.PositiveIntegerField(default=1)
+	programme_level = models.CharField(
+		max_length=20,
+		choices=Level.choices,
+		blank=True,
+		default='',
+	)
+	programme_name = models.CharField(max_length=300, blank=True, default='')
+	duration = models.CharField(max_length=50, blank=True, default='')
+	entry_qualification = models.CharField(max_length=300, blank=True, default='')
+	medium_of_instruction = models.CharField(max_length=100, blank=True, default='')
+	sanctioned_strength = models.PositiveIntegerField(null=True, blank=True)
+	students_admitted = models.PositiveIntegerField(null=True, blank=True)
+
+	class Meta:
+		ordering = ('sr_no',)
+		verbose_name_plural = 'Programmes Offered'
+
+	def __str__(self):
+		return f'{self.programme_name} ({self.programme_level})'
+
+
+class Department(models.Model):
+	"""Section 7: Departments — dynamic list attached to a profile."""
+
+	class Faculty(models.TextChoices):
+		SCIENCE = 'Science', 'Science'
+		ARTS = 'Arts', 'Arts'
+		COMMERCE = 'Commerce', 'Commerce'
+		OTHER = 'Any Other', 'Any Other'
+
+	profile = models.ForeignKey(
+		CollegeProfile,
+		on_delete=models.CASCADE,
+		related_name='departments',
+	)
+	faculty = models.CharField(
+		max_length=20,
+		choices=Faculty.choices,
+		blank=True,
+		default='',
+	)
+	department_name = models.CharField(max_length=300, blank=True, default='')
+	has_ug = models.BooleanField(default=False)
+	has_pg = models.BooleanField(default=False)
+	has_research = models.BooleanField(default=False)
+
+	class Meta:
+		ordering = ('faculty', 'department_name')
+
+	def __str__(self):
+		return f'{self.department_name} ({self.faculty})'
+
+
+class StudentAdmission(models.Model):
+	"""
+	Section 10: Student admissions for a specific academic year.
+	Each category stores {male, female} counts as JSON.
+	Always 3 entries per profile (last 3 years).
+	"""
+
+	profile = models.ForeignKey(
+		CollegeProfile,
+		on_delete=models.CASCADE,
+		related_name='student_admissions',
+	)
+	year = models.CharField(max_length=20, blank=True, default='', help_text='e.g. 2022-23')
+	sc = models.JSONField(default=dict, blank=True, help_text='{ male: N, female: N }')
+	st = models.JSONField(default=dict, blank=True, help_text='{ male: N, female: N }')
+	obc = models.JSONField(default=dict, blank=True, help_text='{ male: N, female: N }')
+	general = models.JSONField(default=dict, blank=True, help_text='{ male: N, female: N }')
+	others = models.JSONField(default=dict, blank=True, help_text='{ male: N, female: N }')
+
+	class Meta:
+		ordering = ('-year',)
+		verbose_name_plural = 'Student Admissions'
+
+	def __str__(self):
+		return f'Admissions {self.year}'

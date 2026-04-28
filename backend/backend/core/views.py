@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.middleware.csrf import CsrfViewMiddleware
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
@@ -28,8 +29,9 @@ from .serializers import (
 	UserRegistrationSerializer,
 	ForgotPasswordSerializer,
 	ResetPasswordSerializer,
+	CollegeProfileSerializer,
 )
-from .models import College, User
+from .models import College, User, CollegeProfile
 
 
 class IsAdminRole(BasePermission):
@@ -327,3 +329,120 @@ class ValidateResetTokenView(APIView):
 			return success_response('Token is valid.')
 		except ValueError as e:
 			return error_response(str(e), status_code=status.HTTP_400_BAD_REQUEST)
+
+
+# ──────────────────────────────────────────────────────────────────
+# College Profile (Annexure I) Views
+# ──────────────────────────────────────────────────────────────────
+
+class IsPrincipalRole(BasePermission):
+	"""Allow write operations only for the College Principal role."""
+	def has_permission(self, request, view):
+		return bool(
+			request.user
+			and request.user.is_authenticated
+			and request.user.role == User.Role.PRINCIPAL
+		)
+
+
+class CollegeProfileCreateView(APIView):
+	"""
+	POST /api/college/profile/
+	Create a new draft profile for the authenticated principal.
+	If one already exists, return it instead.
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def post(self, request):
+		# Idempotent: return existing if already created
+		existing = CollegeProfile.objects.filter(college_user=request.user).first()
+		if existing:
+			serializer = CollegeProfileSerializer(existing)
+			return success_response('Profile already exists.', serializer.data)
+
+		serializer = CollegeProfileSerializer(data=request.data)
+		serializer.is_valid(raise_exception=True)
+		serializer.save(college_user=request.user)
+		return success_response(
+			'Profile created successfully.',
+			serializer.data,
+			status_code=status.HTTP_201_CREATED,
+		)
+
+
+class CollegeProfileDetailView(APIView):
+	"""
+	GET  /api/college/profile/<pk>/   → Retrieve profile
+	PUT  /api/college/profile/<pk>/   → Update draft profile
+	"""
+	permission_classes = [IsAuthenticated]
+
+	def get_object(self, pk):
+		try:
+			return CollegeProfile.objects.get(pk=pk)
+		except CollegeProfile.DoesNotExist:
+			return None
+
+	def get(self, request, pk):
+		profile = self.get_object(pk)
+		if not profile:
+			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		# All 3 roles can view
+		serializer = CollegeProfileSerializer(profile)
+		return success_response('Profile retrieved successfully.', serializer.data)
+
+	def put(self, request, pk):
+		# Only principals can update
+		if request.user.role != User.Role.PRINCIPAL:
+			raise PermissionDenied('Only College Principals can update profiles.')
+
+		profile = self.get_object(pk)
+		if not profile:
+			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		# Only the owner can update
+		if profile.college_user_id != request.user.id:
+			raise PermissionDenied('You can only update your own profile.')
+
+		# Cannot update a submitted profile
+		if profile.status == CollegeProfile.Status.SUBMITTED:
+			return error_response(
+				'Cannot update a submitted profile.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		serializer = CollegeProfileSerializer(profile, data=request.data, partial=True)
+		serializer.is_valid(raise_exception=True)
+		serializer.save()
+		return success_response('Profile saved successfully.', serializer.data)
+
+
+class CollegeProfileSubmitView(APIView):
+	"""
+	POST /api/college/profile/<pk>/submit/
+	Mark the profile as submitted. Only the owning principal can submit.
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def post(self, request, pk):
+		try:
+			profile = CollegeProfile.objects.get(pk=pk)
+		except CollegeProfile.DoesNotExist:
+			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		if profile.college_user_id != request.user.id:
+			raise PermissionDenied('You can only submit your own profile.')
+
+		if profile.status == CollegeProfile.Status.SUBMITTED:
+			return error_response(
+				'Profile has already been submitted.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		profile.status = CollegeProfile.Status.SUBMITTED
+		profile.submitted_at = timezone.now()
+		profile.save(update_fields=['status', 'submitted_at'])
+
+		serializer = CollegeProfileSerializer(profile)
+		return success_response('Profile submitted successfully.', serializer.data)
