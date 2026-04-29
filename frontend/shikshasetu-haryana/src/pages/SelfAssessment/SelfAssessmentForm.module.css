@@ -1,0 +1,546 @@
+/* ── College Profile Form Premium CSS ── */
+
+.pageContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 1400px;
+  margin: 0 auto;
+  font-family: var(--font-family);
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Progress Bar ── */
+.progressContainer {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  position: relative;
+  overflow: hidden;
+}
+
+.progressContainer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gov-saffron) 0%, var(--gov-navy) 100%);
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.progressTitle {
+  font-weight: 600;
+  color: var(--gov-navy);
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.progressPercent {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--gov-saffron);
+}
+
+.progressBar {
+  height: 10px;
+  background: #f1f5f9;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.3);
+}
+
+/* ── Read-Only Banner ── */
+.readOnlyBanner {
+  background: linear-gradient(to right, #fffbeb, #fef3c7);
+  border-left: 4px solid #f59e0b;
+  color: #92400e;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Layout Grid ── */
+.layout {
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+/* ── Sidebar Tabs ── */
+.sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem 1rem;
+  box-shadow: 0 4px 25px -5px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 100px;
+}
+
+.tabBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.125rem;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 0.95rem;
+  font-weight: 500;
+  position: relative;
+}
+
+.tabBtn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  width: 3px;
+  height: 60%;
+  background: var(--gov-saffron);
+  border-radius: 0 4px 4px 0;
+  transition: transform 0.2s ease;
+}
+
+.tabBtn:hover {
+  background: #f8fafc;
+  color: var(--gov-navy);
+}
+
+.activeTab {
+  background: #f1f5f9;
+  color: var(--gov-navy);
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.activeTab::before {
+  transform: translateY(-50%) scaleY(1);
+}
+
+.tabIcon {
+  opacity: 0.8;
+  color: inherit;
+}
+
+.activeTab .tabIcon {
+  opacity: 1;
+  color: var(--gov-saffron);
+}
+
+.tabLabel {
+  flex: 1;
+}
+
+.checkIcon {
+  color: #10b981; /* emerald-500 */
+}
+
+/* ── Main Content Area ── */
+.mainContent {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 25px -5px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.tabTitle {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--gov-navy);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.tabSubtitle {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin-bottom: 2.5rem;
+  line-height: 1.5;
+}
+
+/* ── Form Elements ── */
+.formGroup {
+  margin-bottom: 1.75rem;
+}
+
+.formGroup label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0.625rem;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+.input, .textarea, .tableInput, .tableSelect {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  color: #0f172a;
+  background: #fff;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+
+.input:focus, .textarea:focus, .tableInput:focus, .tableSelect:focus {
+  outline: none;
+  border-color: var(--gov-saffron);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1);
+  background: #fff;
+}
+
+.input:disabled, .textarea:disabled, .tableInput:disabled, .tableSelect:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+  border-color: #e2e8f0;
+  box-shadow: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+}
+
+/* ── Table Layouts ── */
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2.5rem 0 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #f1f5f9;
+}
+
+.sectionHeader h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--gov-navy);
+  letter-spacing: -0.01em;
+}
+
+.addBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: white;
+  color: var(--gov-navy);
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.addBtn:hover {
+  background: #f8fafc;
+  border-color: var(--gov-navy);
+  color: var(--gov-navy-light);
+}
+
+.tableContainer {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 2.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+}
+
+.dataTable th, .dataTable td {
+  padding: 0.875rem 1.125rem;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #f1f5f9;
+  font-size: 0.9rem;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.dataTable th {
+  background: var(--gov-navy);
+  color: white;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dataTable th.textCenter {
+  text-align: center;
+}
+
+.dataTable tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.dataTable tbody tr:hover {
+  background-color: #f1f5f9;
+}
+
+.dataTable th:last-child, .dataTable td:last-child {
+  border-right: none;
+}
+
+.tdLabel {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.textCenter {
+  text-align: center !important;
+}
+
+.emptyRow {
+  text-align: center;
+  padding: 3rem !important;
+  color: #64748b;
+  font-style: italic;
+  background: white !important;
+}
+
+.sectionSubhead {
+  background: #e2e8f0 !important;
+  color: var(--gov-navy) !important;
+  padding: 0.75rem 1.125rem !important;
+  font-size: 1rem !important;
+}
+
+.iconBtn {
+  background: white;
+  border: 1px solid #fecaca;
+  color: #ef4444;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+}
+
+.iconBtn:hover {
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gov-saffron);
+  cursor: pointer;
+}
+
+/* ── Specific Adjustments ── */
+.tableInput {
+  padding: 0.5rem 0.625rem;
+  border-color: #e2e8f0;
+}
+
+.yearBlock {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.yearHeader {
+  background: #f8fafc;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.yearHeader h3 {
+  font-weight: 700;
+  color: var(--gov-navy);
+}
+
+/* ── Actions (Footer) ── */
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.saveDraftBtn, .nextBtn, .submitBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.saveDraftBtn {
+  background: white;
+  border: 2px solid #cbd5e1;
+  color: #475569;
+}
+
+.saveDraftBtn:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #1e293b;
+}
+
+.nextBtn {
+  background: var(--gov-navy);
+  border: 2px solid var(--gov-navy);
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(30, 58, 95, 0.2);
+}
+
+.nextBtn:hover:not(:disabled) {
+  background: var(--gov-navy-light);
+  border-color: var(--gov-navy-light);
+  transform: translateY(-1px);
+}
+
+.submitBtn {
+  background: var(--gov-saffron);
+  border: 2px solid var(--gov-saffron);
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.2);
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--gov-saffron-hover);
+  border-color: var(--gov-saffron-hover);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 60vh;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--gov-navy);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 1rem;
+    position: static;
+  }
+  .tabBtn {
+    white-space: nowrap;
+    padding: 0.625rem 1rem;
+  }
+  .tabBtn::before {
+    bottom: 0;
+    left: 50%;
+    top: auto;
+    width: 60%;
+    height: 3px;
+    transform: translateX(-50%) scaleX(0);
+    border-radius: 4px 4px 0 0;
+  }
+  .activeTab::before {
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .mainContent {
+    padding: 1.5rem;
+  }
+  .formActions {
+    flex-direction: column-reverse;
+  }
+  .saveDraftBtn, .nextBtn, .submitBtn {
+    width: 100%;
+  }
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+  .tabTitle {
+    font-size: 1.5rem;
+  }
+}

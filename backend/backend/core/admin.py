@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
 from .forms import UserChangeForm, UserCreationForm
-from .models import College, User
+from .models import College, User, SelfAssessment
 
 
 """
@@ -46,3 +46,9 @@ class UserAdmin(DjangoUserAdmin):
 			},
 		),
 	)
+
+@admin.register(SelfAssessment)
+class SelfAssessmentAdmin(admin.ModelAdmin):
+	list_display = ('__str__', 'college_user', 'status', 'updated_at')
+	list_filter = ('status',)
+	search_fields = ('college_user__email',)

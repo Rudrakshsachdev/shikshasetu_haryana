@@ -17,6 +17,10 @@ from .views import (
 	CollegeProfileCreateView,
 	CollegeProfileDetailView,
 	CollegeProfileSubmitView,
+	# Self-Assessment (Annexure II)
+	SelfAssessmentCreateView,
+	SelfAssessmentDetailView,
+	SelfAssessmentSubmitView,
 )
 
 urlpatterns = [
@@ -36,4 +40,8 @@ urlpatterns = [
 	path('college/profile/', CollegeProfileCreateView.as_view(), name='college-profile-create'),
 	path('college/profile/<int:pk>/', CollegeProfileDetailView.as_view(), name='college-profile-detail'),
 	path('college/profile/<int:pk>/submit/', CollegeProfileSubmitView.as_view(), name='college-profile-submit'),
+	# Self-Assessment (Annexure II)
+	path('college/self-assessment/', SelfAssessmentCreateView.as_view(), name='self-assessment-create'),
+	path('college/self-assessment/<int:pk>/', SelfAssessmentDetailView.as_view(), name='self-assessment-detail'),
+	path('college/self-assessment/<int:pk>/submit/', SelfAssessmentSubmitView.as_view(), name='self-assessment-submit'),
 ]

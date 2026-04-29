@@ -315,3 +315,58 @@ class StudentAdmission(models.Model):
 
 	def __str__(self):
 		return f'Admissions {self.year}'
+
+
+# ──────────────────────────────────────────────────────────────────
+# Self-Assessment (Annexure II) Model
+# ──────────────────────────────────────────────────────────────────
+
+class SelfAssessment(models.Model):
+	"""
+	Self-Assessment sheet for the Model Sanskiti College Scheme (Annexure II).
+	One record per principal user.  All 50 NAAC criteria values are stored
+	in the `criteria_data` JSONField as a flat key-value map, e.g.:
+		{
+			"c1": "100%",
+			"c2": {"y1":"","y2":"","y3":"","y4":"","y5":""},
+			"c12": "Yes",
+			"c23_ncc": {"y1":"","y2":"","y3":""},
+			"c23_nss": {"y1":"","y2":"","y3":""},
+			"c28": {"y1":"","y2":"","y3":"","note":""},
+			"c47_sub1": {"y1":"","y2":"","y3":"","y4":"","y5":""},
+			...
+		}
+	"""
+
+	class Status(models.TextChoices):
+		DRAFT = 'draft', 'Draft'
+		SUBMITTED = 'submitted', 'Submitted'
+
+	college_user = models.OneToOneField(
+		User,
+		on_delete=models.CASCADE,
+		related_name='self_assessment',
+		help_text='The principal user who owns this assessment.',
+	)
+	status = models.CharField(
+		max_length=20,
+		choices=Status.choices,
+		default=Status.DRAFT,
+	)
+	criteria_data = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='All 50 criteria values keyed as c1..c50 with year-wise sub-objects.',
+	)
+	last_saved = models.DateTimeField(auto_now=True)
+	submitted_at = models.DateTimeField(null=True, blank=True)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-updated_at',)
+		verbose_name = 'Self Assessment'
+		verbose_name_plural = 'Self Assessments'
+
+	def __str__(self):
+		return f'Self-Assessment — {self.college_user.email} — {self.get_status_display()}'

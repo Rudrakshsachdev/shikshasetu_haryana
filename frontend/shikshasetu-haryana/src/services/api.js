@@ -247,3 +247,37 @@ export async function submitCollegeProfile(id) {
     method: "POST",
   });
 }
+
+/* ── Self-Assessment (Annexure II) API ──────────────────────── */
+
+export async function saveSelfAssessment(data) {
+  return await request("/college/self-assessment/", {
+    method: "POST",
+    body: data,
+  });
+}
+
+export async function getSelfAssessment(id = null) {
+  if (!id) {
+    return await request("/college/self-assessment/", {
+      method: "POST",
+      body: {}
+    });
+  }
+  return await request(`/college/self-assessment/${id}/`, {
+    method: "GET"
+  });
+}
+
+export async function updateSelfAssessment(id, data) {
+  return await request(`/college/self-assessment/${id}/`, {
+    method: "PUT",
+    body: data,
+  });
+}
+
+export async function submitSelfAssessment(id) {
+  return await request(`/college/self-assessment/${id}/submit/`, {
+    method: "POST",
+  });
+}

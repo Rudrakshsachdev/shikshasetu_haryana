@@ -1,0 +1,140 @@
+import React from "react";
+import styles from "../SelfAssessmentForm.module.css";
+
+const CriterionTab2 = ({ data, onChange, readOnly }) => {
+  const handleChange = (key, value) => {
+    onChange({ ...data, [key]: value });
+  };
+
+  const handleObjChange = (key, subKey, value) => {
+    const obj = data[key] || {};
+    onChange({ ...data, [key]: { ...obj, [subKey]: value } });
+  };
+
+  const render3YearInput = (criterion, placeholder = "", isText = false) => (
+    <div className={styles.row}>
+      {[3, 4, 5].map(y => (
+        <div key={y}>
+          <small>Year {y}</small>
+          <input 
+            type={isText ? "text" : "number"} 
+            value={data[criterion]?.[`y${y}`] || ""} 
+            onChange={(e) => handleObjChange(criterion, `y${y}`, e.target.value)} 
+            disabled={readOnly}
+            className={styles.tableInput}
+            placeholder={placeholder}
+          />
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className={styles.tabContent}>
+      <h2 className={styles.tabTitle}>CRITERION 2 — Teaching-Learning and Evaluation</h2>
+      
+      <div className={styles.tableContainer}>
+        <table className={styles.dataTable}>
+          <thead>
+            <tr>
+              <th style={{ width: "5%" }}>S.No.</th>
+              <th style={{ width: "45%" }}>Description</th>
+              <th>Data Input</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className={styles.textCenter}>5</td>
+              <td>Percentage of students completed internships (For last 3 Academic Sessions)</td>
+              <td>{render3YearInput("c5", "%", true)}</td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>6</td>
+              <td>Enrolment percentage of last three Academic Sessions</td>
+              <td>{render3YearInput("c6", "%", true)}</td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>7</td>
+              <td>Percentage of seats filled against seats reserved for various categories (SC, ST, OBC etc.) during last three years</td>
+              <td>{render3YearInput("c7", "%", true)}</td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>8</td>
+              <td>Student – Full time Teacher Ratio (Data for the latest completed academic year)</td>
+              <td>{render3YearInput("c8", "Ratio", true)}</td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>9</td>
+              <td>Number of courses offered via national platforms such as SWAYAM, DIKSHA, and other e-learning tools</td>
+              <td>
+                <div className={styles.row}>
+                  {[1, 2, 3, 4, 5].map(y => (
+                    <div key={y}>
+                      <small>Year {y}</small>
+                      <input 
+                        type="number" 
+                        value={data.c9?.[`y${y}`] || ""} 
+                        onChange={(e) => handleObjChange("c9", `y${y}`, e.target.value)} 
+                        disabled={readOnly}
+                        className={styles.tableInput}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>10</td>
+              <td>Percentage of full-time teachers against sanctioned posts during the last three years</td>
+              <td>{render3YearInput("c10", "%", true)}</td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>11</td>
+              <td>Percentage of full time teachers with NET/SET/SLET/Ph.D./D.Sc./D.Litt. during last three years</td>
+              <td>{render3YearInput("c11", "%", true)}</td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>12</td>
+              <td>Have Programme Outcomes (POs) and Course Outcomes (COs) for all Programmes offered by the institution been stated and displayed</td>
+              <td>
+                <select 
+                  value={data.c12 || ""} 
+                  onChange={(e) => handleChange("c12", e.target.value)}
+                  disabled={readOnly}
+                  className={styles.tableSelect}
+                >
+                  <option value="">Select...</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>13</td>
+              <td>Does the institution have a mechanism to evaluate attainment of POs and COs?</td>
+              <td>
+                <select 
+                  value={data.c13 || ""} 
+                  onChange={(e) => handleChange("c13", e.target.value)}
+                  disabled={readOnly}
+                  className={styles.tableSelect}
+                >
+                  <option value="">Select...</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td className={styles.textCenter}>14</td>
+              <td>Pass percentage of Students during last three years</td>
+              <td>{render3YearInput("c14", "%", true)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+export default CriterionTab2;

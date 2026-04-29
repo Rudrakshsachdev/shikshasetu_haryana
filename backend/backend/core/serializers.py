@@ -14,6 +14,7 @@ from .models import (
 	College, User,
 	CollegeProfile, StatutoryRecognition, ProgrammeOffered,
 	Department, StudentAdmission,
+	SelfAssessment,
 )
 
 
@@ -296,4 +297,28 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 		if admissions is not None:
 			self._sync_children(instance, StudentAdmission, StudentAdmissionSerializer, admissions)
 
-		return instance
+		return instance
+
+
+# ──────────────────────────────────────────────────────────────────
+# Self-Assessment (Annexure II) Serializer
+# ──────────────────────────────────────────────────────────────────
+
+class SelfAssessmentSerializer(serializers.ModelSerializer):
+	"""
+	Serializer for the Self-Assessment sheet (Annexure II).
+	criteria_data is a flat JSONField — the frontend owns the shape.
+	"""
+
+	class Meta:
+		model = SelfAssessment
+		fields = (
+			'id',
+			'college_user', 'status', 'last_saved', 'submitted_at',
+			'created_at', 'updated_at',
+			'criteria_data',
+		)
+		read_only_fields = (
+			'id', 'college_user', 'status', 'last_saved',
+			'submitted_at', 'created_at', 'updated_at',
+		)

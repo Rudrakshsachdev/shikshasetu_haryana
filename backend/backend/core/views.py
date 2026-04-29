@@ -30,8 +30,9 @@ from .serializers import (
 	ForgotPasswordSerializer,
 	ResetPasswordSerializer,
 	CollegeProfileSerializer,
+	SelfAssessmentSerializer,
 )
-from .models import College, User, CollegeProfile
+from .models import College, User, CollegeProfile, SelfAssessment
 
 
 class IsAdminRole(BasePermission):
@@ -446,3 +447,105 @@ class CollegeProfileSubmitView(APIView):
 
 		serializer = CollegeProfileSerializer(profile)
 		return success_response('Profile submitted successfully.', serializer.data)
+
+
+# ──────────────────────────────────────────────────────────────────
+# Self-Assessment (Annexure II) Views
+# ──────────────────────────────────────────────────────────────────
+
+class SelfAssessmentCreateView(APIView):
+	"""
+	POST /api/college/self-assessment/
+	Create a new draft self-assessment for the authenticated principal.
+	If one already exists, return it instead (idempotent).
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def post(self, request):
+		existing = SelfAssessment.objects.filter(college_user=request.user).first()
+		if existing:
+			serializer = SelfAssessmentSerializer(existing)
+			return success_response('Self-assessment already exists.', serializer.data)
+
+		serializer = SelfAssessmentSerializer(data=request.data)
+		serializer.is_valid(raise_exception=True)
+		serializer.save(college_user=request.user)
+		return success_response(
+			'Self-assessment created successfully.',
+			serializer.data,
+			status_code=status.HTTP_201_CREATED,
+		)
+
+
+class SelfAssessmentDetailView(APIView):
+	"""
+	GET  /api/college/self-assessment/<pk>/  → Retrieve
+	PUT  /api/college/self-assessment/<pk>/  → Update draft
+	"""
+	permission_classes = [IsAuthenticated]
+
+	def get_object(self, pk):
+		try:
+			return SelfAssessment.objects.get(pk=pk)
+		except SelfAssessment.DoesNotExist:
+			return None
+
+	def get(self, request, pk):
+		assessment = self.get_object(pk)
+		if not assessment:
+			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		serializer = SelfAssessmentSerializer(assessment)
+		return success_response('Self-assessment retrieved successfully.', serializer.data)
+
+	def put(self, request, pk):
+		if request.user.role != User.Role.PRINCIPAL:
+			raise PermissionDenied('Only College Principals can update self-assessments.')
+
+		assessment = self.get_object(pk)
+		if not assessment:
+			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		if assessment.college_user_id != request.user.id:
+			raise PermissionDenied('You can only update your own self-assessment.')
+
+		if assessment.status == SelfAssessment.Status.SUBMITTED:
+			return error_response(
+				'Cannot update a submitted self-assessment.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		serializer = SelfAssessmentSerializer(assessment, data=request.data, partial=True)
+		serializer.is_valid(raise_exception=True)
+		serializer.save()
+		return success_response('Self-assessment saved successfully.', serializer.data)
+
+
+class SelfAssessmentSubmitView(APIView):
+	"""
+	POST /api/college/self-assessment/<pk>/submit/
+	Mark the self-assessment as submitted. Only the owning principal can submit.
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def post(self, request, pk):
+		try:
+			assessment = SelfAssessment.objects.get(pk=pk)
+		except SelfAssessment.DoesNotExist:
+			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		if assessment.college_user_id != request.user.id:
+			raise PermissionDenied('You can only submit your own self-assessment.')
+
+		if assessment.status == SelfAssessment.Status.SUBMITTED:
+			return error_response(
+				'Self-assessment has already been submitted.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		assessment.status = SelfAssessment.Status.SUBMITTED
+		assessment.submitted_at = timezone.now()
+		assessment.save(update_fields=['status', 'submitted_at'])
+
+		serializer = SelfAssessmentSerializer(assessment)
+		return success_response('Self-assessment submitted successfully.', serializer.data)
