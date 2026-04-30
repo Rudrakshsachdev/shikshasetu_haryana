@@ -20,6 +20,12 @@
   flex-direction: column;
 }
 
+@media (max-width: 1024px) {
+  .heroSection {
+    display: none !important;
+  }
+}
+
 /* Old geometric texture overlay removed in favor of GridBackground component */
 
 /* ── Main Content Grid ── */
