@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import styles from "./Hero.module.css";
 import heroIllustration from "../../assets/hero-illustration.png";
+import GridBackground from "../GridBackground/GridBackground";
 
 const TICKER_ITEMS = [
   {
@@ -36,6 +37,7 @@ const STATS = [
 const Hero = () => {
   return (
     <section className={styles.heroSection} aria-label="Hero banner">
+      <GridBackground />
       <div className={styles.container}>
         {/* ── Left Column: Text Content ── */}
         <div className={styles.textContent}>

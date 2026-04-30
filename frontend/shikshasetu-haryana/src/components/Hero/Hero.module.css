@@ -20,17 +20,7 @@
   flex-direction: column;
 }
 
-/* Faint geometric texture overlay */
-.heroSection::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.04) 1px, transparent 0);
-  background-size: 32px 32px;
-  pointer-events: none;
-  z-index: 0;
-}
+/* Old geometric texture overlay removed in favor of GridBackground component */
 
 /* ── Main Content Grid ── */
 .container {
