@@ -127,7 +127,7 @@
 
 .primaryBtn {
   background-color: var(--gov-saffron);
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   border: 2px solid var(--gov-saffron);
 }
 
@@ -144,7 +144,7 @@
 
 .secondaryBtn {
   background-color: transparent;
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   border: 2px solid rgba(255, 255, 255, 0.28);
 }
 
