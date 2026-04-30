@@ -32,8 +32,9 @@ from .serializers import (
 	CollegeProfileSerializer,
 	SelfAssessmentSerializer,
 	CollegeDocumentSerializer,
+	ApplicationSerializer,
 )
-from .models import College, User, CollegeProfile, SelfAssessment, CollegeDocument
+from .models import College, User, CollegeProfile, SelfAssessment, CollegeDocument, Application
 
 
 class IsAdminRole(BasePermission):
@@ -47,6 +48,16 @@ class IsCollegeRole(BasePermission):
 			request.user
 			and request.user.is_authenticated
 			and request.user.role in {'student', 'authority'}
+		)
+
+
+class IsPrincipalRole(BasePermission):
+	"""Allow operations only for the College Principal role."""
+	def has_permission(self, request, view):
+		return bool(
+			request.user
+			and request.user.is_authenticated
+			and request.user.role == User.Role.PRINCIPAL
 		)
 
 
@@ -181,38 +192,46 @@ class ProfileView(APIView):
 
 
 class CollegeDashboardAPIView(APIView):
-	permission_classes = [IsAuthenticated, IsCollegeRole]
+	"""
+	GET /api/dashboard/college/
+	Aggregated dashboard data for the authenticated principal.
+	Auto-creates the Application record if it doesn't exist.
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
 
 	def get(self, request):
-		data = {
-			'summary': {
-				'total_students': 6240,
-				'total_faculty': 312,
-				'programs': 24,
-				'research_activities': 68,
-			},
-			'charts': {
-				'students_per_program': [
-					{'name': 'B.Sc', 'students': 1420},
-					{'name': 'B.A', 'students': 1280},
-					{'name': 'B.Com', 'students': 980},
-					{'name': 'B.Tech', 'students': 1160},
-					{'name': 'M.Sc', 'students': 620},
-					{'name': 'M.A', 'students': 780},
-				],
-				'category_distribution': [
-					{'name': 'General', 'value': 42},
-					{'name': 'OBC', 'value': 31},
-					{'name': 'SC', 'value': 20},
-					{'name': 'ST', 'value': 7},
-				],
-			},
-			'recent_activity': [
-				{'title': 'Annual Enrollment Report Submitted', 'status': 'Submitted', 'time': '2 hours ago'},
-				{'title': 'Faculty Qualification Data Updated', 'status': 'Updated', 'time': 'Yesterday'},
-			],
-		}
-		return success_response('College dashboard data retrieved successfully.', data)
+		user = request.user
+		# Get or create the application
+		app, created = Application.objects.get_or_create(
+			college_user=user,
+			defaults={
+				'college_name': user.college.name if user.college else '',
+				'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
+				'status_history': [{
+					'status': 'draft',
+					'changed_at': timezone.now().isoformat(),
+					'changed_by': user.id,
+					'remarks': 'Application created.',
+				}],
+			}
+		)
+
+		# Collect real form data
+		profile = CollegeProfile.objects.filter(college_user=user).first()
+		assessment = SelfAssessment.objects.filter(college_user=user).first()
+		docs = CollegeDocument.objects.filter(college_user=user, is_active=True)
+
+		app_data = ApplicationSerializer(app).data
+		app_data['profile_id'] = profile.id if profile else None
+		app_data['profile_status'] = profile.status if profile else None
+		app_data['assessment_id'] = assessment.id if assessment else None
+		app_data['assessment_status'] = assessment.status if assessment else None
+		app_data['documents_uploaded'] = docs.count()
+		app_data['documents_total'] = 7
+		app_data['document_types_uploaded'] = list(docs.values_list('document_type', flat=True))
+		app_data['aishe_code'] = user.college.code if user.college else ''
+
+		return success_response('Dashboard data retrieved successfully.', app_data)
 
 
 class AdminDashboardAPIView(APIView):
@@ -336,15 +355,6 @@ class ValidateResetTokenView(APIView):
 # ──────────────────────────────────────────────────────────────────
 # College Profile (Annexure I) Views
 # ──────────────────────────────────────────────────────────────────
-
-class IsPrincipalRole(BasePermission):
-	"""Allow write operations only for the College Principal role."""
-	def has_permission(self, request, view):
-		return bool(
-			request.user
-			and request.user.is_authenticated
-			and request.user.role == User.Role.PRINCIPAL
-		)
 
 
 class CollegeProfileCreateView(APIView):
@@ -648,3 +658,190 @@ class DocumentDeleteView(APIView):
 		doc.save(update_fields=['is_active'])
 
 		return success_response('Document deleted successfully.')
+
+
+# ──────────────────────────────────────────────────────────────────
+# Application Tracker Views
+# ──────────────────────────────────────────────────────────────────
+
+
+class MyApplicationView(APIView):
+	"""
+	GET /api/application/my/
+	Returns the current principal's application. Auto-creates a draft
+	if one doesn't exist yet.
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def get(self, request):
+		user = request.user
+		app, created = Application.objects.get_or_create(
+			college_user=user,
+			defaults={
+				'college_name': user.college.name if user.college else '',
+				'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
+				'status_history': [{
+					'status': 'draft',
+					'changed_at': timezone.now().isoformat(),
+					'changed_by': user.id,
+					'remarks': 'Application created.',
+				}],
+			}
+		)
+		serializer = ApplicationSerializer(app)
+		return success_response('Application retrieved successfully.', serializer.data)
+
+
+class UpdateCompletionView(APIView):
+	"""
+	PUT /api/application/completion/
+	Update a specific section's completion and recalculate overall.
+	Body: { "section": "basicInfo", "fields": { "total": 6, "filled": 4 } }
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def put(self, request):
+		user = request.user
+		section = request.data.get('section')
+		fields = request.data.get('fields', {})
+
+		if not section:
+			return error_response(
+				'Section name is required.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		app, _ = Application.objects.get_or_create(
+			college_user=user,
+			defaults={
+				'college_name': user.college.name if user.college else '',
+				'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
+			}
+		)
+
+		sections = app.section_completion or {}
+
+		if section == 'documents':
+			uploaded = fields.get('filled', 0)
+			total = fields.get('total', 7)
+			pct = round((uploaded / total) * 100) if total > 0 else 0
+			sections['documents'] = {
+				'isComplete': pct >= 100,
+				'completionPercent': min(100, pct),
+				'uploaded': uploaded,
+				'total': total,
+			}
+		else:
+			total = fields.get('total', 0)
+			filled = fields.get('filled', 0)
+			pct = round((filled / total) * 100) if total > 0 else 0
+			sections[section] = {
+				'isComplete': pct >= 100,
+				'completionPercent': min(100, pct),
+				'lastSaved': timezone.now().isoformat(),
+				'fields': {'total': total, 'filled': filled},
+			}
+
+		app.section_completion = sections
+		app.recalculate_completion()
+		app.save(update_fields=['section_completion', 'overall_completion', 'can_submit'])
+
+		serializer = ApplicationSerializer(app)
+		return success_response('Completion updated.', serializer.data)
+
+
+class SubmitApplicationView(APIView):
+	"""
+	POST /api/application/submit/
+	Validate completeness, accept declaration, and submit.
+	Body: { "declaration_accepted": true }
+	"""
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def post(self, request):
+		user = request.user
+		try:
+			app = Application.objects.get(college_user=user)
+		except Application.DoesNotExist:
+			return error_response(
+				'Application not found. Please fill the forms first.',
+				status_code=status.HTTP_404_NOT_FOUND,
+			)
+
+		if app.status != Application.Status.DRAFT:
+			return error_response(
+				'Application has already been submitted.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		# Validate completeness
+		app.recalculate_completion()
+		if app.overall_completion < 100:
+			incomplete = []
+			for key, data in (app.section_completion or {}).items():
+				if not data.get('isComplete', False):
+					incomplete.append(key)
+			return error_response(
+				f'Cannot submit. {len(incomplete)} section(s) incomplete.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		decl = request.data.get('declaration_accepted', False)
+		if not decl:
+			return error_response(
+				'You must accept the declaration before submitting.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		now = timezone.now()
+		app.status = Application.Status.SUBMITTED
+		app.submitted_at = now
+		app.declaration_accepted = True
+		app.declaration_accepted_at = now
+
+		# Append to status history
+		history = app.status_history or []
+		history.append({
+			'status': 'submitted',
+			'changed_at': now.isoformat(),
+			'changed_by': user.id,
+			'remarks': 'Application submitted by principal.',
+		})
+		app.status_history = history
+		app.save()
+
+		# Also mark the individual forms as submitted
+		CollegeProfile.objects.filter(
+			college_user=user, status=CollegeProfile.Status.DRAFT
+		).update(status=CollegeProfile.Status.SUBMITTED, submitted_at=now)
+
+		SelfAssessment.objects.filter(
+			college_user=user, status=SelfAssessment.Status.DRAFT
+		).update(status=SelfAssessment.Status.SUBMITTED, submitted_at=now)
+
+		serializer = ApplicationSerializer(app)
+		return success_response('Application submitted successfully!', serializer.data)
+
+
+class ApplicationStatusView(APIView):
+	"""
+	GET /api/application/status/<college_id>/
+	Admin/Committee read-only view of a specific college's application status.
+	"""
+	permission_classes = [IsAuthenticated]
+
+	def get(self, request, college_id):
+		if request.user.role == User.Role.PRINCIPAL:
+			raise PermissionDenied('Only admin/committee can view other applications.')
+
+		try:
+			app = Application.objects.get(college_user_id=college_id)
+		except Application.DoesNotExist:
+			return error_response(
+				'Application not found.',
+				status_code=status.HTTP_404_NOT_FOUND,
+			)
+
+		serializer = ApplicationSerializer(app)
+		return success_response('Application status retrieved.', serializer.data)
+

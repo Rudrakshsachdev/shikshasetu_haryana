@@ -29,7 +29,14 @@ class CookieJWTAuthentication(JWTAuthentication):
         if raw_token is None:
             return None
 
-        validated_token = self.get_validated_token(raw_token)
+        try:
+            validated_token = self.get_validated_token(raw_token)
+        except Exception:
+            # Token is invalid/expired — return None so AllowAny views
+            # still work. Protected views will get a 401 from the
+            # permission layer instead.
+            return None
+
         self.enforce_csrf(request)
         return self.get_user(validated_token), validated_token
 

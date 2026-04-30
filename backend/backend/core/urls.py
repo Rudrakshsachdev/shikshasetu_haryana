@@ -25,6 +25,11 @@ from .views import (
 	DocumentListView,
 	DocumentSaveView,
 	DocumentDeleteView,
+	# Application Tracker
+	MyApplicationView,
+	UpdateCompletionView,
+	SubmitApplicationView,
+	ApplicationStatusView,
 )
 
 urlpatterns = [
@@ -53,4 +58,9 @@ urlpatterns = [
 	path('college/documents/my/', DocumentListView.as_view(), name='document-list-mine'),
 	path('college/documents/college/<int:college_user_id>/', DocumentListView.as_view(), name='document-list-college'),
 	path('college/documents/<int:pk>/delete/', DocumentDeleteView.as_view(), name='document-delete'),
+	# Application Tracker
+	path('application/my/', MyApplicationView.as_view(), name='application-my'),
+	path('application/completion/', UpdateCompletionView.as_view(), name='application-completion'),
+	path('application/submit/', SubmitApplicationView.as_view(), name='application-submit'),
+	path('application/status/<int:college_id>/', ApplicationStatusView.as_view(), name='application-status'),
 ]

@@ -474,3 +474,161 @@ class CollegeDocument(models.Model):
 		if self.file_size < 1024 * 1024:
 			return f'{round(self.file_size / 1024, 1)} KB'
 		return f'{round(self.file_size / (1024 * 1024), 2)} MB'
+
+
+# ──────────────────────────────────────────────────────────────────
+# Unified Application Tracker
+# ──────────────────────────────────────────────────────────────────
+
+def _default_section_completion():
+	"""Factory for the default section_completion structure."""
+	sections = [
+		'basicInfo', 'communication', 'institutionalDetails',
+		'statutoryRecognitions', 'locationArea', 'programmesOffered',
+		'departments', 'staffPositions', 'staffQualifications',
+		'studentAdmissions', 'studentEnrollment',
+		'selfAssessmentCriterion1', 'selfAssessmentCriterion2',
+		'selfAssessmentCriterion3', 'selfAssessmentCriterion4',
+		'selfAssessmentCriterion5', 'selfAssessmentCriterion6',
+		'selfAssessmentCriterion7',
+	]
+	result = {}
+	for s in sections:
+		result[s] = {
+			'isComplete': False,
+			'completionPercent': 0,
+			'lastSaved': None,
+			'fields': {'total': 0, 'filled': 0},
+		}
+	result['documents'] = {
+		'isComplete': False,
+		'completionPercent': 0,
+		'uploaded': 0,
+		'total': 7,
+	}
+	return result
+
+
+# Section weights for overall completion calculation
+SECTION_WEIGHTS = {
+	'basicInfo': 6,
+	'communication': 5,
+	'institutionalDetails': 5,
+	'statutoryRecognitions': 4,
+	'locationArea': 4,
+	'programmesOffered': 8,
+	'departments': 6,
+	'staffPositions': 6,
+	'staffQualifications': 6,
+	'studentAdmissions': 5,
+	'studentEnrollment': 5,
+	'selfAssessmentCriterion1': 4,
+	'selfAssessmentCriterion2': 5,
+	'selfAssessmentCriterion3': 4,
+	'selfAssessmentCriterion4': 4,
+	'selfAssessmentCriterion5': 4,
+	'selfAssessmentCriterion6': 5,
+	'selfAssessmentCriterion7': 4,
+	'documents': 10,
+}
+
+
+class Application(models.Model):
+	"""
+	Unified application tracker for the Model Sanskiti College Scheme.
+	One record per principal user. Tracks per-section completion,
+	overall weighted progress, status history, and submission state.
+	"""
+
+	class Status(models.TextChoices):
+		DRAFT = 'draft', 'Draft'
+		SUBMITTED = 'submitted', 'Submitted'
+		UNDER_REVIEW = 'under_review', 'Under Review'
+		SHORTLISTED = 'shortlisted', 'Shortlisted'
+		APPROVED = 'approved', 'Approved'
+		REJECTED = 'rejected', 'Rejected'
+
+	college_user = models.OneToOneField(
+		User,
+		on_delete=models.CASCADE,
+		related_name='application',
+		help_text='The principal user who owns this application.',
+	)
+	college_name = models.CharField(max_length=300, blank=True, default='')
+	principal_name = models.CharField(max_length=300, blank=True, default='')
+
+	status = models.CharField(
+		max_length=20,
+		choices=Status.choices,
+		default=Status.DRAFT,
+	)
+	status_history = models.JSONField(
+		default=list,
+		blank=True,
+		help_text='List of {status, changed_at, changed_by, remarks} entries.',
+	)
+
+	section_completion = models.JSONField(
+		default=_default_section_completion,
+		blank=True,
+		help_text='Per-section completion data.',
+	)
+	overall_completion = models.IntegerField(default=0)
+	can_submit = models.BooleanField(default=False)
+
+	submitted_at = models.DateTimeField(null=True, blank=True)
+	last_updated = models.DateTimeField(auto_now=True)
+
+	review_remarks = models.TextField(blank=True, default='')
+	reviewed_by = models.ForeignKey(
+		User,
+		on_delete=models.SET_NULL,
+		null=True,
+		blank=True,
+		related_name='reviewed_applications',
+	)
+	reviewed_at = models.DateTimeField(null=True, blank=True)
+
+	declaration_accepted = models.BooleanField(default=False)
+	declaration_accepted_at = models.DateTimeField(null=True, blank=True)
+
+	application_id = models.CharField(
+		max_length=50,
+		unique=True,
+		null=True,
+		blank=True,
+		help_text='Unique meaningful ID, e.g. MSC-KNL-APP-2026-0001',
+	)
+
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-updated_at',)
+		verbose_name = 'Application'
+		verbose_name_plural = 'Applications'
+
+	def __str__(self):
+		return f'{self.college_name or "Untitled"} — {self.get_status_display()}'
+
+	def save(self, *args, **kwargs):
+		if not self.application_id and self.college_user:
+			college = self.college_user.college
+			code = college.code.upper() if college else 'NONE'
+			year = timezone.now().year
+			self.application_id = f"MSC-{code}-APP-{year}-{self.college_user.id:04d}"
+		super().save(*args, **kwargs)
+
+	def recalculate_completion(self):
+		"""Recalculate overall_completion from section_completion data."""
+		total_weighted = 0
+		sections = self.section_completion or {}
+
+		for section_key, weight in SECTION_WEIGHTS.items():
+			section_data = sections.get(section_key, {})
+			pct = section_data.get('completionPercent', 0)
+			total_weighted += (pct / 100) * weight
+
+		self.overall_completion = min(100, round(total_weighted))
+		self.can_submit = self.overall_completion >= 100
+		return self.overall_completion

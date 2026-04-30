@@ -379,3 +379,42 @@ export async function deleteDocument(documentId) {
   });
   return json;
 }
+
+/* ── Application Tracker API ────────────────────────────────── */
+
+/**
+ * Fetch the current principal's application (auto-creates draft if needed).
+ * @returns {Promise<object>}
+ */
+export async function fetchDashboardData() {
+  const json = await request("/dashboard/college/");
+  return json.data;
+}
+
+/**
+ * Update a specific section's completion and recalculate overall.
+ * @param {string} section - Section key, e.g. 'basicInfo'
+ * @param {{ total: number, filled: number }} fields
+ * @returns {Promise<object>}
+ */
+export async function updateSectionCompletion(section, fields) {
+  const json = await request("/application/completion/", {
+    method: "PUT",
+    body: { section, fields },
+  });
+  return json.data;
+}
+
+/**
+ * Submit the application with declaration acceptance.
+ * @param {boolean} declarationAccepted
+ * @returns {Promise<object>}
+ */
+export async function submitApplication(declarationAccepted) {
+  const json = await request("/application/submit/", {
+    method: "POST",
+    body: { declaration_accepted: declarationAccepted },
+  });
+  return json.data;
+}
+

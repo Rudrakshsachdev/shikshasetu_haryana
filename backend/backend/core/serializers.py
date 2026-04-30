@@ -16,6 +16,7 @@ from .models import (
 	Department, StudentAdmission,
 	SelfAssessment,
 	CollegeDocument,
+	Application,
 )
 
 
@@ -375,4 +376,32 @@ class CollegeDocumentSerializer(serializers.ModelSerializer):
 		max_bytes = 5 * 1024 * 1024  # 5 MB
 		if value > max_bytes:
 			raise serializers.ValidationError('File size must not exceed 5 MB.')
-		return value
+		return value
+
+
+# ──────────────────────────────────────────────────────────────────
+# Application Tracker Serializer
+# ──────────────────────────────────────────────────────────────────
+
+class ApplicationSerializer(serializers.ModelSerializer):
+	application_id = serializers.CharField(read_only=True)
+
+	class Meta:
+		model = Application
+		fields = (
+			'id', 'college_user', 'college_name', 'principal_name',
+			'status', 'status_history',
+			'section_completion', 'overall_completion', 'can_submit',
+			'submitted_at', 'last_updated',
+			'review_remarks', 'reviewed_by', 'reviewed_at',
+			'declaration_accepted', 'declaration_accepted_at',
+			'application_id',
+			'created_at', 'updated_at',
+		)
+		read_only_fields = (
+			'id', 'college_user', 'application_id',
+			'overall_completion', 'can_submit',
+			'status_history', 'submitted_at',
+			'reviewed_by', 'reviewed_at',
+			'created_at', 'updated_at', 'last_updated',
+		)
