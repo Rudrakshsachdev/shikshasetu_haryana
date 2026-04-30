@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Sidebar from "../components/dashboard/Sidebar/Sidebar";
+import PremiumSidebar from "../components/dashboard/PremiumSidebar/PremiumSidebar";
 import Topbar from "../components/dashboard/Topbar/Topbar";
 import { useAuth } from "../context/AuthContext";
 import styles from "./DashboardLayout.module.css";
@@ -38,13 +38,14 @@ const DashboardLayout = ({
 
   return (
     <div className={styles.layoutRoot}>
-      <Sidebar
+      <PremiumSidebar
         title={sidebarTitle}
         items={sidebarItems}
         activeItem={activeItem}
         onNavigate={handleNavigate}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        onLogout={handleLogout}
       />
 
       <div className={styles.mainPanel}>
