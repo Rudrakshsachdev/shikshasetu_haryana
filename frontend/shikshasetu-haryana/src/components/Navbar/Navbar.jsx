@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import styles from './Navbar.module.css';
 import hshecLogo from '../../assets/hshec_logo.png';
 import haryanaLogo from '../../assets/haryana-logo.png';
+import MobNavbar from '../MobNavbar/MobNavbar';
 
 const NAV_LINKS = [
   { label: 'HOME', path: '/' },
@@ -53,8 +54,9 @@ const Navbar = () => {
   };
 
   return (
-    <header className={styles.govHeader} id="gov-navbar">
-      {/* ════════════ TIER 1 — Utility Bar ════════════ */}
+    <>
+      <header className={styles.govHeader} id="gov-navbar">
+        {/* ════════════ TIER 1 — Utility Bar ════════════ */}
       <div className={styles.utilityBar}>
         <div className={`container ${styles.utilityInner}`}>
           {/* Left: Contact Info */}
@@ -267,7 +269,9 @@ const Navbar = () => {
           ))}
         </div>
       </nav>
-    </header>
+      </header>
+      <MobNavbar />
+    </>
   );
 };
 

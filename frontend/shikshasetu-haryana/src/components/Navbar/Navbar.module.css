@@ -2,12 +2,17 @@
    Government Portal Navbar — Three-Tier Layout
    ═══════════════════════════════════════════════════════ */
 
-/* ── Wrapper ── */
 .govHeader {
   position: sticky;
   top: 0;
   z-index: 1000;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 1024px) {
+  .govHeader {
+    display: none !important;
+  }
 }
 
 /* ═══════════════════════════════════════════════
