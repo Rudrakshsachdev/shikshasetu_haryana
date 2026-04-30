@@ -337,14 +337,16 @@
   text-transform: uppercase;
   text-decoration: none;
   letter-spacing: 0.04em;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
   position: relative;
   white-space: nowrap;
   overflow: hidden; /* For the animated border */
 }
 
 .navLink::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 0;
@@ -407,7 +409,7 @@
   display: none;
   background: transparent;
   border: none;
-  color: #FFFFFF;
+  color: #ffffff;
   cursor: pointer;
   padding: 0.5rem;
   margin-left: auto; /* Push to right */
@@ -441,7 +443,7 @@
 }
 
 .mobileNavLinkActive {
-  color: #FFFFFF;
+  color: #ffffff;
   border-left: 4px solid var(--gov-saffron);
   background-color: rgba(255, 255, 255, 0.05);
 }
@@ -469,11 +471,15 @@
 }
 
 @media (max-width: 768px) {
+  .govHeader {
+    display: none;
+  }
+
   /* Simplify Utility Bar */
   .utilityLeft {
     display: none; /* Hide contact info to save space */
   }
-  
+
   .utilityRight {
     width: 100%;
     justify-content: space-between;
@@ -521,7 +527,9 @@
     height: 44px; /* Touch target */
   }
 
-  .signInBtn, .registerBtn, .ghostOrangeBtn {
+  .signInBtn,
+  .registerBtn,
+  .ghostOrangeBtn {
     flex: 1;
     justify-content: center;
     height: 44px; /* Touch target */
