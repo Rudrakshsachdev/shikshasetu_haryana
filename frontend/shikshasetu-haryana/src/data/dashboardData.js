@@ -5,12 +5,11 @@ export const collegeSidebarItems = [
     path: "/college/dashboard",
     icon: "LayoutDashboard",
   },
-  { id: "submit", label: "College Profile", path: "/college/profile", icon: "Building2" },
   {
-    id: "research",
-    label: "Self-Assessment",
-    path: "/college/self-assessment",
-    icon: "FileSpreadsheet",
+    id: "forms",
+    label: "Forms",
+    path: "/forms",
+    icon: "FolderOpen",
   },
 ];
 

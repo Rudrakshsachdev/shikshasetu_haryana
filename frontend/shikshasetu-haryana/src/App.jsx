@@ -20,6 +20,7 @@ import Colleges from "./pages/Colleges/Colleges";
 import CollegeProfile from "./pages/Colleges/CollegeProfile";
 import CollegeProfileForm from "./pages/CollegeProfile/CollegeProfileForm";
 import SelfAssessmentForm from "./pages/SelfAssessment/SelfAssessmentForm";
+import FormsList from "./pages/FormsList/FormsList";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { getDefaultDashboardPath } from "./utils/auth";
@@ -74,6 +75,15 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute allowedRoles={["principal"]}>
                 <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/forms"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <FormsList />
               </ProtectedRoute>
             }
           />
