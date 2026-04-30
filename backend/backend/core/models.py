@@ -2,6 +2,7 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
 
 
 class College(models.Model):
@@ -125,6 +126,13 @@ class CollegeProfile(models.Model):
 	)
 	last_saved = models.DateTimeField(auto_now=True)
 	submitted_at = models.DateTimeField(null=True, blank=True)
+	application_id = models.CharField(
+		max_length=50,
+		unique=True,
+		null=True,
+		blank=True,
+		help_text='Unique meaningful ID for this application form.',
+	)
 
 	# ── Section 1: Basic Information ──
 	college_name = models.CharField(max_length=300, blank=True, default='')
@@ -192,6 +200,14 @@ class CollegeProfile(models.Model):
 
 	def __str__(self):
 		return f'{self.college_name or "Untitled"} — {self.get_status_display()}'
+
+	def save(self, *args, **kwargs):
+		if not self.application_id and self.college_user and self.college_user.college:
+			college_code = self.college_user.college.code.upper()
+			year = timezone.now().year
+			# MSC-CODE-ANX1-YEAR-USERID
+			self.application_id = f"MSC-{college_code}-ANX1-{year}-{self.college_user.id:04d}"
+		super().save(*args, **kwargs)
 
 
 class StatutoryRecognition(models.Model):
@@ -360,6 +376,13 @@ class SelfAssessment(models.Model):
 	)
 	last_saved = models.DateTimeField(auto_now=True)
 	submitted_at = models.DateTimeField(null=True, blank=True)
+	application_id = models.CharField(
+		max_length=50,
+		unique=True,
+		null=True,
+		blank=True,
+		help_text='Unique meaningful ID for this application form.',
+	)
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 
@@ -370,6 +393,14 @@ class SelfAssessment(models.Model):
 
 	def __str__(self):
 		return f'Self-Assessment — {self.college_user.email} — {self.get_status_display()}'
+
+	def save(self, *args, **kwargs):
+		if not self.application_id and self.college_user and self.college_user.college:
+			college_code = self.college_user.college.code.upper()
+			year = timezone.now().year
+			# MSC-CODE-ANX2-YEAR-USERID
+			self.application_id = f"MSC-{college_code}-ANX2-{year}-{self.college_user.id:04d}"
+		super().save(*args, **kwargs)
 
 
 # ──────────────────────────────────────────────────────────────────

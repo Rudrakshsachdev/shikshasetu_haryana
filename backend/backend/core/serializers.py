@@ -233,12 +233,13 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 			'staff_positions', 'staff_qualifications',
 			# enrollment
 			'student_enrollment',
+			'application_id',
 			# nested
 			'statutory_recognitions', 'programmes_offered',
 			'departments', 'student_admissions',
 		)
 		read_only_fields = ('id', 'college_user', 'status', 'last_saved',
-						    'submitted_at', 'created_at', 'updated_at')
+						    'submitted_at', 'created_at', 'updated_at', 'application_id')
 
 	# ── Helpers ──
 
@@ -318,10 +319,11 @@ class SelfAssessmentSerializer(serializers.ModelSerializer):
 			'college_user', 'status', 'last_saved', 'submitted_at',
 			'created_at', 'updated_at',
 			'criteria_data',
+			'application_id',
 		)
 		read_only_fields = (
 			'id', 'college_user', 'status', 'last_saved',
-			'submitted_at', 'created_at', 'updated_at',
+			'submitted_at', 'created_at', 'updated_at', 'application_id',
 		)
 
 

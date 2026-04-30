@@ -231,7 +231,12 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
 
         <div className={styles.progressContainer}>
           <div className={styles.progressHeader}>
-            <span className={styles.progressTitle}>Form Completion Progress</span>
+            <div>
+              <span className={styles.progressTitle}>Form Completion Progress</span>
+              {data.application_id && (
+                <div className={styles.appId}>ID: {data.application_id}</div>
+              )}
+            </div>
             <span className={styles.progressPercent}>{completionPercent}%</span>
           </div>
           <div className={styles.progressBar}>
