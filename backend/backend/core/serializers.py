@@ -335,8 +335,8 @@ class CollegeDocumentSerializer(serializers.ModelSerializer):
 	Read-only computed fields (criteria_ref, file_size_display) are added
 	so the frontend never has to recompute them.
 	"""
-	criteria_ref      = serializers.CharField(source='criteria_ref', read_only=True)
-	file_size_display = serializers.CharField(source='file_size_display', read_only=True)
+	criteria_ref      = serializers.CharField(read_only=True)
+	file_size_display = serializers.CharField(read_only=True)
 
 	class Meta:
 		model = CollegeDocument

@@ -303,7 +303,7 @@ export async function uploadToCloudinary(file, userId, onProgress) {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("upload_preset", uploadPreset);
-  formData.append("folder", `msc-scheme/documents/${userId}`);
+  // formData.append("folder", `msc-scheme/documents/${userId}`); // Often causes 400 error on unsigned uploads
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -324,6 +324,7 @@ export async function uploadToCloudinary(file, userId, onProgress) {
         err.status = xhr.status;
         try {
           err.detail = JSON.parse(xhr.responseText);
+          console.error("Cloudinary error detail:", JSON.stringify(err.detail, null, 2));
         } catch (_) { /* ignore */ }
         reject(err);
       }
