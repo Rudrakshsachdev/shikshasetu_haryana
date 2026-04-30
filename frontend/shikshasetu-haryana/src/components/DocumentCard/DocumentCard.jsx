@@ -56,6 +56,32 @@ function formatDate(iso) {
   });
 }
 
+/* ── User-friendly Error Messages ── */
+function getFriendlyErrorMessage(err) {
+  if (!err) return "We couldn't upload your document. Please try again.";
+  
+  const status = err.status;
+  const msg = err.message || "";
+  
+  if (status === 400) {
+    return "The file couldn't be uploaded. Please ensure it's a valid document format and try again.";
+  }
+  if (status === 401 || status === 403) {
+    return "Your session may have expired. Please log in again to upload documents.";
+  }
+  if (status >= 500) {
+    return "Our servers are currently experiencing an issue. Please try again in a few minutes.";
+  }
+  if (msg.includes("Network error") || msg.includes("Failed to fetch")) {
+    return "Please check your internet connection and try again.";
+  }
+  if (msg.includes("aborted")) {
+    return "The upload was canceled.";
+  }
+  
+  return "We couldn't upload your document at this time. Please try again.";
+}
+
 /* ── Inline ConfirmModal ── */
 const ConfirmModal = ({ isOpen, title, message, onConfirm, onCancel, confirmLabel = "Confirm", danger = false }) => {
   if (!isOpen) return null;
@@ -179,7 +205,7 @@ const DocumentCard = ({
 
         onUploadSuccess && onUploadSuccess(docRecord);
       } catch (err) {
-        const msg = err?.message || "Upload failed. Please try again.";
+        const msg = getFriendlyErrorMessage(err);
         setLocalError(msg);
         onError && onError(msg);
       } finally {
