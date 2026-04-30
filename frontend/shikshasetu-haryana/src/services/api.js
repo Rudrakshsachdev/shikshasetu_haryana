@@ -281,3 +281,100 @@ export async function submitSelfAssessment(id) {
     method: "POST",
   });
 }
+
+/* ── College Documents API ──────────────────────────────────── */
+
+/**
+ * Upload a file directly to Cloudinary (unsigned, using upload preset).
+ * Returns the Cloudinary response object: { secure_url, public_id, bytes, format, original_filename }
+ *
+ * @param {File}   file     - The File object to upload
+ * @param {string} userId   - Used to set a folder path on Cloudinary
+ * @param {function} onProgress - Optional (progress: 0–100) callback
+ */
+export async function uploadToCloudinary(file, userId, onProgress) {
+  const cloudName   = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+  if (!cloudName || !uploadPreset) {
+    throw new Error("Cloudinary environment variables not configured.");
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", uploadPreset);
+  formData.append("folder", `msc-scheme/documents/${userId}`);
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    if (onProgress) {
+      xhr.upload.addEventListener("progress", (e) => {
+        if (e.lengthComputable) {
+          onProgress(Math.round((e.loaded / e.total) * 100));
+        }
+      });
+    }
+
+    xhr.addEventListener("load", () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(JSON.parse(xhr.responseText));
+      } else {
+        const err = new Error("Cloudinary upload failed.");
+        err.status = xhr.status;
+        try {
+          err.detail = JSON.parse(xhr.responseText);
+        } catch (_) { /* ignore */ }
+        reject(err);
+      }
+    });
+
+    xhr.addEventListener("error", () => reject(new Error("Network error during Cloudinary upload.")));
+    xhr.addEventListener("abort", () => reject(new Error("Upload aborted.")));
+
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${cloudName}/raw/upload`);
+    xhr.send(formData);
+  });
+}
+
+/**
+ * Save Cloudinary document metadata to Django after a successful upload.
+ *
+ * @param {{ document_type, original_name, cloudinary_url, cloudinary_public_id, file_size, file_format }} payload
+ */
+export async function saveDocumentMetadata(payload) {
+  const json = await request("/college/documents/", {
+    method: "POST",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Fetch all active documents for the authenticated principal.
+ * @returns {Promise<Array>}
+ */
+export async function fetchMyDocuments() {
+  const json = await request("/college/documents/my/");
+  return json.data;
+}
+
+/**
+ * Fetch documents for a specific college user (admin/committee only).
+ * @param {number} collegeUserId
+ */
+export async function fetchCollegeDocuments(collegeUserId) {
+  const json = await request(`/college/documents/college/${collegeUserId}/`);
+  return json.data;
+}
+
+/**
+ * Soft-delete a document.
+ * @param {number} documentId
+ */
+export async function deleteDocument(documentId) {
+  const json = await request(`/college/documents/${documentId}/delete/`, {
+    method: "DELETE",
+  });
+  return json;
+}

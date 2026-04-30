@@ -10,6 +10,8 @@ import {
   Upload,
   UserCircle,
   X,
+  FileUp,
+  FileSpreadsheet,
 } from "lucide-react";
 import styles from "./Sidebar.module.css";
 
@@ -23,6 +25,8 @@ const iconMap = {
   BarChart3,
   FileText,
   SlidersHorizontal,
+  FileUp,
+  FileSpreadsheet,
 };
 
 const Sidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose }) => {

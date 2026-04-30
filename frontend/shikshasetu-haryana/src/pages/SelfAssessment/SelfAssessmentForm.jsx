@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { 
   CheckCircle2, AlertCircle, Save, Send, ChevronRight,
-  BookOpen, Users, Lightbulb, Building, HeartHandshake, Shield, Globe
+  BookOpen, Users, Lightbulb, Building, HeartHandshake, Shield, Globe, FileUp
 } from "lucide-react";
 
 import CriterionTab1 from "./tabs/CriterionTab1";
@@ -12,6 +12,7 @@ import CriterionTab4 from "./tabs/CriterionTab4";
 import CriterionTab5 from "./tabs/CriterionTab5";
 import CriterionTab6 from "./tabs/CriterionTab6";
 import CriterionTab7 from "./tabs/CriterionTab7";
+import SupportingDocumentsTab from "./tabs/SupportingDocumentsTab";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 import Toast from "../../components/Toast/Toast";
@@ -33,7 +34,8 @@ const TABS = [
   { id: "c4", label: "Criterion 4: Infrastructure", icon: Building, criteria: [23,24,25,26,27,28,29,30] },
   { id: "c5", label: "Criterion 5: Student Support", icon: HeartHandshake, criteria: [31,32,33,34,35,36,37,38,39] },
   { id: "c6", label: "Criterion 6: Governance", icon: Shield, criteria: [40,41,42,43,44,45,46,47] },
-  { id: "c7", label: "Criterion 7: Values & Practices", icon: Globe, criteria: [48,49,50] }
+  { id: "c7", label: "Criterion 7: Values & Practices", icon: Globe, criteria: [48,49,50] },
+  { id: "documents", label: "Supporting Documents", icon: FileUp, criteria: [] }
 ];
 
 const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
@@ -75,6 +77,11 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
         completed.add(index);
       }
     });
+
+    // Handle documents tab completion
+    if (criteriaData._last_doc_update) {
+      completed.add(7);
+    }
     
     return completed;
   };
@@ -185,6 +192,7 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
       case 4: return <CriterionTab5 {...props} />;
       case 5: return <CriterionTab6 {...props} />;
       case 6: return <CriterionTab7 {...props} />;
+      case 7: return <SupportingDocumentsTab {...props} />;
       default: return null;
     }
   };

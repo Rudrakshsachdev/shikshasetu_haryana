@@ -21,6 +21,10 @@ from .views import (
 	SelfAssessmentCreateView,
 	SelfAssessmentDetailView,
 	SelfAssessmentSubmitView,
+	# College Documents
+	DocumentListView,
+	DocumentSaveView,
+	DocumentDeleteView,
 )
 
 urlpatterns = [
@@ -44,4 +48,9 @@ urlpatterns = [
 	path('college/self-assessment/', SelfAssessmentCreateView.as_view(), name='self-assessment-create'),
 	path('college/self-assessment/<int:pk>/', SelfAssessmentDetailView.as_view(), name='self-assessment-detail'),
 	path('college/self-assessment/<int:pk>/submit/', SelfAssessmentSubmitView.as_view(), name='self-assessment-submit'),
+	# College Documents
+	path('college/documents/', DocumentSaveView.as_view(), name='document-save'),
+	path('college/documents/my/', DocumentListView.as_view(), name='document-list-mine'),
+	path('college/documents/college/<int:college_user_id>/', DocumentListView.as_view(), name='document-list-college'),
+	path('college/documents/<int:pk>/delete/', DocumentDeleteView.as_view(), name='document-delete'),
 ]

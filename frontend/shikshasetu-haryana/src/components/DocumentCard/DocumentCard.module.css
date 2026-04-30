@@ -1,0 +1,396 @@
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.cardUploaded {
+  border-color: #10b981;
+  background-color: #f0fdf4;
+}
+
+/* ── TOP ── */
+.cardTop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.metaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.criteriaTag {
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.uploadedBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #059669;
+  background: #d1fae5;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.cardLabel {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0d1b2a;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.formatRow {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.formatBadge, .sizeBadge {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ── MIDDLE ── */
+.cardMiddle {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Drop Zone */
+.dropZone {
+  border: 2px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+}
+
+.dropZone:hover:not(.dropZoneLocked) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.dropZoneActive {
+  background: #eef2ff;
+  border-color: #6366f1;
+}
+
+.dropZoneLocked {
+  cursor: not-allowed;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  border-style: solid;
+}
+
+.dropIcon {
+  color: #94a3b8;
+  margin-bottom: 0.75rem;
+}
+
+.dropLabel {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #334155;
+  margin: 0 0 0.25rem 0;
+}
+
+.dropHint {
+  font-size: 0.8125rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Uploading State */
+.uploadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+
+.spinner {
+  color: #f47920; /* Saffron */
+  animation: spin 1s linear infinite;
+  margin-bottom: 0.75rem;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.uploadingLabel {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+  margin: 0 0 0.5rem 0;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progressFill {
+  height: 100%;
+  background: #f47920; /* Saffron */
+  border-radius: 3px;
+  transition: width 0.2s ease;
+}
+
+.progressPct {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* File Info */
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.iconPdf { color: #ef4444; }
+.iconXls { color: #10b981; }
+.iconDoc { color: #3b82f6; }
+
+.fileDetails {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fileName {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #0d1b2a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fileMeta {
+  font-size: 0.8125rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+}
+
+.errorText {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #ef4444;
+  margin: 0.75rem 0 0 0;
+}
+
+/* ── BOTTOM ── */
+.cardBottom {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.btnUpload {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #f47920;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnUpload:hover:not(:disabled) {
+  background: #e06815;
+}
+
+.btnUpload:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.actionRow {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btnPreview, .btnReplace, .btnDelete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.btnPreview {
+  background: #0d1b2a;
+  color: white;
+}
+.btnPreview:hover {
+  background: #1e3a5f;
+}
+
+.btnReplace {
+  background: white;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+.btnReplace:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #1e293b;
+}
+
+.btnDelete {
+  background: #fef2f2;
+  color: #ef4444;
+}
+.btnDelete:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+/* ── MODAL ── */
+.modalOverlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(13, 27, 42, 0.7);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  animation: modalIn 0.2s ease-out;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modalIcon {
+  color: #f47920;
+  margin-bottom: 1rem;
+}
+
+.modalTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0d1b2a;
+  margin: 0 0 0.5rem 0;
+}
+
+.modalMessage {
+  font-size: 0.9375rem;
+  color: #475569;
+  line-height: 1.5;
+  margin: 0 0 1.5rem 0;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.modalCancel, .modalConfirm {
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s;
+}
+
+.modalCancel {
+  background: #f1f5f9;
+  color: #475569;
+}
+.modalCancel:hover {
+  background: #e2e8f0;
+}
+
+.modalConfirm {
+  background: #0d1b2a;
+  color: white;
+}
+.modalConfirm:hover {
+  background: #1e3a5f;
+}
+
+.modalConfirmDanger {
+  background: #ef4444;
+}
+.modalConfirmDanger:hover {
+  background: #dc2626;
+}

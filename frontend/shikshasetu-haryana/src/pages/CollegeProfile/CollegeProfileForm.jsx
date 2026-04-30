@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { 
   Building2, Phone, Calendar, MapPin, BookOpen, 
   Users, UserCheck, GraduationCap, Users2, Library,
-  CheckCircle2, AlertCircle, Save, Send, ChevronRight
+  CheckCircle2, AlertCircle, Save, Send, ChevronRight, FileUp
 } from "lucide-react";
 
 import BasicInfoTab from "./tabs/BasicInfoTab";
@@ -16,6 +16,7 @@ import StaffPositionsTab from "./tabs/StaffPositionsTab";
 import StaffQualificationsTab from "./tabs/StaffQualificationsTab";
 import StudentAdmissionsTab from "./tabs/StudentAdmissionsTab";
 import StudentEnrollmentTab from "./tabs/StudentEnrollmentTab";
+import DocumentsTab from "./tabs/DocumentsTab";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 import Toast from "../../components/Toast/Toast";
@@ -40,7 +41,8 @@ const TABS = [
   { id: "staffPositions", label: "Staff Positions", icon: Users },
   { id: "staffQualifications", label: "Staff Qualifications", icon: UserCheck },
   { id: "admissions", label: "Student Admissions", icon: Users2 },
-  { id: "enrollment", label: "Student Enrollment", icon: GraduationCap }
+  { id: "enrollment", label: "Student Enrollment", icon: GraduationCap },
+  { id: "documents", label: "Supporting Documents", icon: FileUp }
 ];
 
 const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
@@ -117,6 +119,11 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
     // 9: Student Enrollment
     if (profileData.student_enrollment && Object.keys(profileData.student_enrollment).length > 0) {
       completed.add(9);
+    }
+    
+    // 10: Documents (assume completed if user clicked into it and uploaded something)
+    if (profileData._last_doc_update) {
+      completed.add(10);
     }
     
     return completed;
@@ -251,6 +258,7 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
       case 7: return <StaffQualificationsTab {...props} />;
       case 8: return <StudentAdmissionsTab {...props} />;
       case 9: return <StudentEnrollmentTab {...props} />;
+      case 10: return <DocumentsTab {...props} />;
       default: return null;
     }
   };

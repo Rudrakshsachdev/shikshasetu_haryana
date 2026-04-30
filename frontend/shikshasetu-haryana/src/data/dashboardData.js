@@ -2,18 +2,16 @@ export const collegeSidebarItems = [
   {
     id: "dashboard",
     label: "Dashboard",
-    path: "/dashboard",
+    path: "/college/dashboard",
     icon: "LayoutDashboard",
   },
-  { id: "submit", label: "Submit Data", path: "#", icon: "Upload" },
+  { id: "submit", label: "College Profile", path: "/college/profile", icon: "Building2" },
   {
     id: "research",
-    label: "Research & Innovation",
-    path: "#",
-    icon: "FlaskConical",
+    label: "Self-Assessment",
+    path: "/college/self-assessment",
+    icon: "FileSpreadsheet",
   },
-  { id: "documents", label: "Documents", path: "#", icon: "FolderOpen" },
-  { id: "profile", label: "Profile", path: "#", icon: "UserCircle" },
 ];
 
 export const adminSidebarItems = [

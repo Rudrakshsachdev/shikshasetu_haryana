@@ -15,6 +15,7 @@ from .models import (
 	CollegeProfile, StatutoryRecognition, ProgrammeOffered,
 	Department, StudentAdmission,
 	SelfAssessment,
+	CollegeDocument,
 )
 
 
@@ -322,3 +323,54 @@ class SelfAssessmentSerializer(serializers.ModelSerializer):
 			'id', 'college_user', 'status', 'last_saved',
 			'submitted_at', 'created_at', 'updated_at',
 		)
+
+
+# ──────────────────────────────────────────────────────────────────
+# College Documents Serializer
+# ──────────────────────────────────────────────────────────────────
+
+class CollegeDocumentSerializer(serializers.ModelSerializer):
+	"""
+	Serializer for CollegeDocument.
+	Read-only computed fields (criteria_ref, file_size_display) are added
+	so the frontend never has to recompute them.
+	"""
+	criteria_ref      = serializers.CharField(source='criteria_ref', read_only=True)
+	file_size_display = serializers.CharField(source='file_size_display', read_only=True)
+
+	class Meta:
+		model = CollegeDocument
+		fields = (
+			'id',
+			'college_user',
+			'document_type',
+			'original_name',
+			'cloudinary_url',
+			'cloudinary_public_id',
+			'file_size',
+			'file_size_display',
+			'file_format',
+			'is_active',
+			'criteria_ref',
+			'uploaded_at',
+			'updated_at',
+		)
+		read_only_fields = (
+			'id', 'college_user', 'is_active',
+			'criteria_ref', 'file_size_display',
+			'uploaded_at', 'updated_at',
+		)
+
+	def validate_document_type(self, value):
+		valid = [c[0] for c in CollegeDocument.DocumentType.choices]
+		if value not in valid:
+			raise serializers.ValidationError(
+				f'Invalid document_type. Must be one of: {", ".join(valid)}'
+			)
+		return value
+
+	def validate_file_size(self, value):
+		max_bytes = 5 * 1024 * 1024  # 5 MB
+		if value > max_bytes:
+			raise serializers.ValidationError('File size must not exceed 5 MB.')
+		return value

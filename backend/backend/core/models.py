@@ -370,3 +370,76 @@ class SelfAssessment(models.Model):
 
 	def __str__(self):
 		return f'Self-Assessment — {self.college_user.email} — {self.get_status_display()}'
+
+
+# ──────────────────────────────────────────────────────────────────
+# College Documents Model
+# ──────────────────────────────────────────────────────────────────
+
+class CollegeDocument(models.Model):
+	"""
+	Stores Cloudinary metadata for supporting documents uploaded by the
+	College Principal as part of the Model Sanskiti College Scheme application.
+
+	The actual file lives on Cloudinary (direct unsigned upload from the browser).
+	This model only holds the resulting URL, public_id, and audit fields.
+
+	One active document per (college_user, document_type) pair is enforced
+	by the application layer (old docs are soft-deleted on replace).
+	"""
+
+	class DocumentType(models.TextChoices):
+		ABILITY_ENHANCEMENT = 'ability_enhancement', 'Ability Enhancement / Value Added Courses List'
+		VISION_MISSION      = 'vision_mission',      'Vision and Mission Statement'
+		NCC_LIST            = 'ncc_list',            'NCC Extension Activities List'
+		NSS_LIST            = 'nss_list',            'NSS Extension Activities List'
+		INFRASTRUCTURE_LIST = 'infrastructure_list', 'List of Available Infrastructure and Other Facilities'
+		AFFILIATION_LETTER  = 'affiliation_letter',  'University Affiliation Letter'
+		NAAC_CERTIFICATE    = 'naac_certificate',    'NAAC Accreditation Certificate'
+
+	CRITERIA_REFS = {
+		'ability_enhancement': 'Annexure II · Criterion 1 · S.No. 4',
+		'vision_mission':      'Annexure II · Criterion 6 · S.No. 40',
+		'ncc_list':            'Annexure II · Criterion 3 · S.No. 22',
+		'nss_list':            'Annexure II · Criterion 3 · S.No. 22',
+		'infrastructure_list': 'Annexure II · Criterion 4 · S.No. 25',
+		'affiliation_letter':  'Annexure I · Basic Information',
+		'naac_certificate':    'Annexure I · Institutional Details',
+	}
+
+	college_user         = models.ForeignKey(
+		User,
+		on_delete=models.CASCADE,
+		related_name='college_documents',
+		help_text='The principal user who uploaded this document.',
+	)
+	document_type        = models.CharField(
+		max_length=30,
+		choices=DocumentType.choices,
+	)
+	original_name        = models.CharField(max_length=500, help_text='Original filename as uploaded.')
+	cloudinary_url       = models.URLField(max_length=1000, help_text='Secure Cloudinary delivery URL.')
+	cloudinary_public_id = models.CharField(max_length=500, help_text='Cloudinary public_id for management.')
+	file_size            = models.PositiveIntegerField(help_text='File size in bytes.')
+	file_format          = models.CharField(max_length=10, help_text='e.g. pdf, docx, xlsx')
+	is_active            = models.BooleanField(default=True, help_text='False = soft-deleted.')
+	uploaded_at          = models.DateTimeField(auto_now_add=True)
+	updated_at           = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-uploaded_at',)
+		verbose_name = 'College Document'
+		verbose_name_plural = 'College Documents'
+
+	def __str__(self):
+		return f'{self.college_user.email} — {self.document_type} — {self.original_name}'
+
+	@property
+	def criteria_ref(self):
+		return self.CRITERIA_REFS.get(self.document_type, '')
+
+	@property
+	def file_size_display(self):
+		if self.file_size < 1024 * 1024:
+			return f'{round(self.file_size / 1024, 1)} KB'
+		return f'{round(self.file_size / (1024 * 1024), 2)} MB'
