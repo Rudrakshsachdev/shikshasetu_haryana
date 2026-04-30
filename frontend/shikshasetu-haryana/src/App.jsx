@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -22,6 +22,7 @@ import CollegeProfileForm from "./pages/CollegeProfile/CollegeProfileForm";
 import SelfAssessmentForm from "./pages/SelfAssessment/SelfAssessmentForm";
 import FormsList from "./pages/FormsList/FormsList";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
+import GlobalLoader from "./components/GlobalLoader/GlobalLoader";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { getDefaultDashboardPath } from "./utils/auth";
 
@@ -150,12 +151,20 @@ const AppRoutes = () => {
 };
 
 function App() {
+  const [showLoader, setShowLoader] = useState(true);
+
   return (
-    <AuthProvider>
-      <Router>
-        <AppRoutes />
-      </Router>
-    </AuthProvider>
+    <>
+      {showLoader ? (
+        <GlobalLoader onComplete={() => setShowLoader(false)} />
+      ) : (
+        <AuthProvider>
+          <Router>
+            <AppRoutes />
+          </Router>
+        </AuthProvider>
+      )}
+    </>
   );
 }
 
