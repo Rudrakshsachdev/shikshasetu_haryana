@@ -20,6 +20,8 @@ import {
   ExternalLink,
   AlertCircle,
   Loader2,
+  Eye,
+  X,
 } from "lucide-react";
 import { uploadToCloudinary, saveDocumentMetadata, deleteDocument } from "../../services/api";
 import styles from "./DocumentCard.module.css";
@@ -77,6 +79,34 @@ const ConfirmModal = ({ isOpen, title, message, onConfirm, onCancel, confirmLabe
             {confirmLabel}
           </button>
         </div>
+      </div>
+    </div>
+  );
+};
+
+/* ── Inline PreviewModal ── */
+const PreviewModal = ({ isOpen, title, url, onClose }) => {
+  if (!isOpen) return null;
+
+  // Use Google Docs Viewer for better cross-browser compatibility with Office files.
+  // We check if it's a PDF and maybe serve directly, but Google Docs viewer handles PDFs too.
+  const isPdf = url?.toLowerCase().endsWith(".pdf");
+  const viewerUrl = isPdf ? url : `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+
+  return (
+    <div className={styles.modalOverlay} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+      <div className={styles.previewModal} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.previewHeader}>
+          <h3 id="preview-modal-title" className={styles.previewTitle}>{title}</h3>
+          <button className={styles.closeButton} onClick={onClose} aria-label="Close Preview">
+            <X size={20} />
+          </button>
+        </div>
+        <iframe 
+          src={viewerUrl} 
+          className={styles.previewIframe}
+          title="Document Preview"
+        />
       </div>
     </div>
   );
@@ -280,14 +310,13 @@ const DocumentCard = ({
           {hasDoc ? (
             <div className={styles.actionRow}>
               {/* Preview */}
-              <a
-                href={document.cloudinary_url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 className={styles.btnPreview}
+                onClick={() => setModal({ type: "preview" })}
               >
-                <ExternalLink size={14} /> Preview
-              </a>
+                <Eye size={14} /> Preview
+              </button>
 
               {!isLocked && (
                 <>
@@ -358,6 +387,14 @@ const DocumentCard = ({
         danger
         onCancel={() => setModal(null)}
         onConfirm={handleDeleteConfirm}
+      />
+
+      {/* Preview Modal */}
+      <PreviewModal
+        isOpen={modal?.type === "preview"}
+        title={document?.original_name || "Document Preview"}
+        url={document?.cloudinary_url}
+        onClose={() => setModal(null)}
       />
     </>
   );
