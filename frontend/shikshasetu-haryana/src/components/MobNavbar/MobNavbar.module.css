@@ -25,11 +25,16 @@
 }
 
 .mobUtilityLink {
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.85);
   font-size: 0.75rem;
   font-weight: 600;
   text-decoration: none;
   letter-spacing: 0.02em;
+  transition: all var(--transition-fast, 0.3s ease);
+}
+
+.mobUtilityLink:hover {
+  color: #ffffff;
 }
 
 .header {

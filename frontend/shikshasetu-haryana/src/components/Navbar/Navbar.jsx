@@ -19,7 +19,6 @@ const NAV_LINKS = [
 const Navbar = () => {
   const location = useLocation();
   const [fontSize, setFontSize] = useState(100); // percentage
-  const [highContrast, setHighContrast] = useState(false);
   const [lang, setLang] = useState("en");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -38,10 +37,6 @@ const Navbar = () => {
     document.documentElement.style.fontSize = `${Math.min(130, fontSize + 10)}%`;
   }, [fontSize]);
 
-  const toggleContrast = useCallback(() => {
-    setHighContrast((prev) => !prev);
-    document.body.classList.toggle("high-contrast");
-  }, []);
 
   const isActive = (path) => {
     if (path === "/") return location.pathname === "/";
@@ -61,7 +56,7 @@ const Navbar = () => {
                 target="_blank" 
                 rel="noopener noreferrer"
                 className={styles.utilityItem}
-                style={{ textDecoration: "none", color: "#ffffff", fontWeight: "600" }}
+                style={{ textDecoration: "none", fontWeight: "600" }}
               >
                 भारत सरकार / Government of India
               </a>
@@ -143,29 +138,7 @@ const Navbar = () => {
 
               <span className={styles.utilityDivider} aria-hidden="true" />
 
-              {/* High Contrast */}
-              <button
-                className={`${styles.utilityBtn} ${highContrast ? styles.utilityBtnActive : ""}`}
-                onClick={toggleContrast}
-                aria-label="Toggle high contrast"
-                title="High Contrast"
-              >
-                <svg
-                  className={styles.utilityIcon}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                High Contrast
-              </button>
 
-              <span className={styles.utilityDivider} aria-hidden="true" />
 
               {/* Language Switcher */}
               <div
