@@ -56,6 +56,18 @@ const Navbar = () => {
           <div className={`container ${styles.utilityInner}`}>
             {/* Left: Contact Info */}
             <div className={styles.utilityLeft}>
+              <a 
+                href="https://www.india.gov.in/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className={styles.utilityItem}
+                style={{ textDecoration: "none", color: "#ffffff", fontWeight: "600" }}
+              >
+                भारत सरकार / Government of India
+              </a>
+
+              <span className={styles.utilityDivider} aria-hidden="true" />
+
               <span className={styles.utilityItem}>
                 <svg
                   className={styles.utilityIcon}

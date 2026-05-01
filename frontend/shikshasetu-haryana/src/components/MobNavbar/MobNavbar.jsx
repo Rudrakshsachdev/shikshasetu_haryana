@@ -43,6 +43,16 @@ const MobNavbar = () => {
 
   return (
     <div className={styles.mobNavbarContainer}>
+      <div className={styles.mobUtilityBar}>
+        <a 
+          href="https://www.india.gov.in/" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className={styles.mobUtilityLink}
+        >
+          भारत सरकार / Government of India
+        </a>
+      </div>
       <header className={styles.header}>
         <Link to="/" className={styles.logoSection}>
           <img src={haryanaLogo} alt="Gov Haryana" className={styles.logo} />

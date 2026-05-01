@@ -16,6 +16,22 @@
   }
 }
 
+.mobUtilityBar {
+  background-color: #0f172a; /* Same as desktop gov-navy */
+  padding: 0.35rem 1rem;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.mobUtilityLink {
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
 .header {
   display: flex;
   justify-content: space-between;
