@@ -76,7 +76,7 @@ const InputField = ({
               ${styles.input} 
               ${error ? styles.inputError : ''} 
               ${success ? styles.inputSuccess : ''}
-              ${isPassword ? styles.inputWithIcon : ''}
+              ${(isPassword || error || success) ? styles.inputWithIcon : ''}
               ${LeftIcon ? styles.inputWithLeftIcon : ''}
             `}
             required={required}
