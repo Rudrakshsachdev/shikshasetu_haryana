@@ -1,6 +1,6 @@
 import React from "react";
 import Navbar from "../../components/Navbar/Navbar";
-import Hero from "../../components/Hero/Hero";
+import HeroV2 from "../../components/HeroV2/HeroV2";
 import MobHero from "../../components/MobHero/MobHero";
 import LeadershipMessages from "../../components/LeadershipMessages/LeadershipMessages";
 import LatestNews from "../../components/LatestNews/LatestNews";
@@ -14,7 +14,7 @@ const Home = () => {
     <div className={styles.homeContainer}>
       <Navbar />
       <main className={styles.mainContent}>
-        <Hero />
+        <HeroV2 />
         <MobHero />
         <LeadershipMessages />
         <LatestNews />

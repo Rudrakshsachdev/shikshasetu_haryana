@@ -1,0 +1,476 @@
+/* ═══════════════════════════════════════════════════════
+   ShikshaSetu HeroV2 — Hybrid Modern-Government
+   Design Suggestion 5 · Desktop Only
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Section Root ── */
+.heroSection {
+  position: relative;
+  width: 100%;
+  height: 640px;
+  color: #FFFFFF;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1024px) {
+  .heroSection {
+    display: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   BACKGROUND LAYERS
+   ═══════════════════════════════════════════════ */
+
+/* Layer 1 — Background Photograph */
+.photoBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('../../assets/hero-campus-bg.png');
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.95) blur(0px);
+  z-index: 0;
+}
+
+/* Layer 2 — Gradient Overlay (left-to-right) */
+.gradientOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(13, 27, 42, 0.98) 0%,
+    rgba(13, 27, 42, 0.95) 30%,
+    rgba(13, 27, 42, 0.60) 50%,
+    rgba(13, 27, 42, 0.15) 70%,
+    transparent 85%,
+    transparent 100%
+  );
+  z-index: 1;
+}
+
+/* Layer 3 — Digital Grid Texture */
+.gridTexture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.2) 15%,
+    rgba(0, 0, 0, 0.8) 35%,
+    rgba(0, 0, 0, 1) 50%,
+    rgba(0, 0, 0, 0.5) 70%,
+    transparent 90%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.2) 15%,
+    rgba(0, 0, 0, 0.8) 35%,
+    rgba(0, 0, 0, 1) 50%,
+    rgba(0, 0, 0, 0.5) 70%,
+    transparent 90%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════
+   CONTENT CONTAINER
+   ═══════════════════════════════════════════════ */
+.container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  padding: 0;
+  padding-top: 12px;
+}
+
+/* ═══════════════════════════════════════════════
+   LEFT COLUMN — Content (55%)
+   ═══════════════════════════════════════════════ */
+.leftColumn {
+  width: 55%;
+  display: flex;
+  flex-direction: column;
+  padding-left: 68px;
+  padding-right: 24px;
+}
+
+/* ── Layer 1: Accent Group ── */
+.accentGroup {
+  margin-bottom: 15px;
+}
+
+.accentBar {
+  width: 40px;
+  height: 3px;
+  background-color: var(--gov-saffron, #f97316);
+  margin-bottom: 8px;
+}
+
+.accentLabel {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--gov-saffron, #f97316);
+  line-height: 1.4;
+}
+
+/* ── Layer 2: Platform Name + Heading ── */
+.platformName {
+  font-size: 19px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.heading {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+  letter-spacing: -0.01em;
+  max-width: 520px;
+}
+
+/* ── Layer 3: Description ── */
+.description {
+  font-size: 15px;
+  color: #d1d5db;
+  line-height: 1.7;
+  margin-bottom: 30px;
+  max-width: 460px;
+}
+
+/* ── Layer 4: CTA Button Row ── */
+.btnGroup {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 36px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 49px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 5px;
+  cursor: pointer;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.primaryBtn {
+  width: 230px;
+  background-color: var(--gov-saffron, #f97316);
+  color: #FFFFFF !important;
+  border: 2px solid var(--gov-saffron, #f97316);
+}
+
+.primaryBtn:hover {
+  background-color: #d96910;
+  border-color: #d96910;
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(232, 119, 34, 0.35);
+  text-decoration: none;
+}
+
+.primaryBtn:active {
+  transform: scale(1);
+}
+
+.primaryBtn:focus-visible {
+  outline: 2px solid var(--gov-saffron, #f97316);
+  outline-offset: 3px;
+}
+
+.secondaryBtn {
+  width: 230px;
+  background-color: transparent;
+  color: #FFFFFF !important;
+  border: 1.5px solid #FFFFFF;
+}
+
+.secondaryBtn:hover {
+  background-color: rgba(255, 255, 255, 0.11);
+  text-decoration: none;
+}
+
+.secondaryBtn:active {
+  transform: scale(1);
+}
+
+.secondaryBtn:focus-visible {
+  outline: 2px solid var(--gov-saffron, #f97316);
+  outline-offset: 3px;
+}
+
+/* ── Layer 5: Statistics Row ── */
+.statsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 460px;
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 26px;
+  margin-bottom: 0;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.statNumber {
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--gov-saffron, #f97316);
+  line-height: 1.2;
+}
+
+.statLabel {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-top: 3px;
+}
+
+.statDivider {
+  width: 1px;
+  height: 24px;
+  background-color: rgba(255, 255, 255, 0.20);
+  flex-shrink: 0;
+}
+
+/* ── Layer 6: Trust Badges ── */
+.trustBadges {
+  display: flex;
+  gap: 10px;
+  padding-top: 17px;
+}
+
+.trustBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: rgba(13, 27, 42, 0.50);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════
+   RIGHT COLUMN — Photo Reveal (45%)
+   ═══════════════════════════════════════════════ */
+.rightColumn {
+  width: 45%;
+  align-self: stretch;
+  position: relative;
+}
+
+/* ── Floating Status Card ── */
+.floatingCard {
+  position: absolute;
+  bottom: 22%;
+  right: 12%;
+  width: 192px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.20);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pulseDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--gov-saffron, #f97316);
+  animation: pulseGlow 1.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.cardTitle {
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.cardLine {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.80);
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════
+   ANNOUNCEMENT TICKER
+   ═══════════════════════════════════════════════ */
+.tickerContainer {
+  width: 100%;
+  height: 38px;
+  background-color: #162233;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  z-index: 4;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tickerBadge {
+  background-color: var(--gov-saffron, #f97316);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0 1.25rem;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tickerWrapper {
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.tickerTrack {
+  display: flex;
+  white-space: nowrap;
+  animation: tickerScroll 40s linear infinite;
+  gap: 3.5rem;
+  padding-left: 1.5rem;
+}
+
+.tickerItem {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.tickerDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--gov-saffron, #f97316);
+  flex-shrink: 0;
+}
+
+.tickerLink {
+  color: #FFFFFF !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+  margin-left: 0.25rem;
+  transition: color 0.15s ease;
+}
+
+.tickerLink:hover {
+  color: var(--gov-saffron, #f97316) !important;
+}
+
+.tickerLink:focus-visible {
+  outline: 2px solid var(--gov-saffron, #f97316);
+  outline-offset: 2px;
+}
+
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════════════════════
+   ORANGE ACCENT STRIP
+   ═══════════════════════════════════════════════ */
+.orangeStrip {
+  width: 100%;
+  height: 3px;
+  background-color: var(--gov-saffron, #f97316);
+  flex-shrink: 0;
+  z-index: 4;
+}
+
+/* ═══════════════════════════════════════════════
+   ACCESSIBILITY & MOTION
+   ═══════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .tickerTrack {
+    animation: none;
+    overflow-x: auto;
+  }
+
+  .pulseDot {
+    animation: none;
+    opacity: 1;
+  }
+
+  .primaryBtn:hover,
+  .secondaryBtn:hover {
+    transform: none;
+  }
+}
