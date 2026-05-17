@@ -159,6 +159,16 @@ export async function fetchAdminDashboard() {
 }
 
 /**
+ * Get committee dashboard payload.
+ * @param {string} token
+ * @returns {Promise<object>}
+ */
+export async function fetchCommitteeDashboard() {
+  const json = await request("/dashboard/committee/");
+  return json.data;
+}
+
+/**
  * Request a password reset link for the given email.
  * Returns a generic success message for security (no email enumeration).
  * @param {{ email: string }} payload

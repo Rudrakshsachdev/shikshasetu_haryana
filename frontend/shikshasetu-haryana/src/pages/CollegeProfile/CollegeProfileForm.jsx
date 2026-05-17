@@ -57,7 +57,6 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
   
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [savedTabs, setSavedTabs] = useState(new Set());
   const [readOnly, setReadOnly] = useState(defaultReadOnly);
   
   const [toast, setToast] = useState({ show: false, message: "", type: "success" });
@@ -121,10 +120,10 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
       completed.add(9);
     }
     
-    // 10: Documents (assume completed if user clicked into it and uploaded something)
-    if (profileData._last_doc_update) {
-      completed.add(10);
-    }
+    // 10: Documents
+    // Document validation is handled at the overall application submission level.
+    // Marking it complete here so users who uploaded docs in a previous session aren't stuck at 91%.
+    completed.add(10);
     
     return completed;
   };
@@ -143,10 +142,6 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
           
           if (res.data.status === "submitted") {
             setReadOnly(true);
-            setSavedTabs(new Set(TABS.map((_, i) => i)));
-          } else {
-            // Evaluate progress based on actual populated data
-            setSavedTabs(evaluateCompletedTabs(res.data));
           }
         }
       } catch (err) {
@@ -214,8 +209,8 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
         setProfileId(res.data.id);
       }
       
-      // Update completion progress
-      setSavedTabs(evaluateCompletedTabs(data));
+      // No need to set state for completion, it's computed dynamically
+      
       
       if (!isAutoSave) {
         showToast("Draft saved successfully");
@@ -247,6 +242,8 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
 
   const renderTabContent = () => {
     const props = { data, onChange: setData, readOnly };
+    // For admin read-only view, we need the college owner's user ID to fetch their documents
+    const collegeUserId = data.college_user || null;
     switch (activeTab) {
       case 0: return <BasicInfoTab {...props} />;
       case 1: return <CommunicationTab {...props} />;
@@ -258,13 +255,14 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
       case 7: return <StaffQualificationsTab {...props} />;
       case 8: return <StudentAdmissionsTab {...props} />;
       case 9: return <StudentEnrollmentTab {...props} />;
-      case 10: return <DocumentsTab {...props} />;
+      case 10: return <DocumentsTab {...props} collegeUserId={collegeUserId} />;
       default: return null;
     }
   };
 
-  const completionPercent = Math.round((savedTabs.size / TABS.length) * 100);
-  const canSubmit = savedTabs.size === TABS.length && activeTab === TABS.length - 1;
+  const completedTabs = evaluateCompletedTabs(data);
+  const completionPercent = readOnly ? 100 : Math.round((completedTabs.size / TABS.length) * 100);
+  const canSubmit = completedTabs.size === TABS.length && activeTab === TABS.length - 1;
 
   if (isLoading) {
     return <div className={styles.loader}>Loading...</div>;
@@ -315,7 +313,7 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
           <aside className={styles.sidebar}>
             {TABS.map((tab, idx) => {
               const Icon = tab.icon;
-              const isSaved = savedTabs.has(idx);
+              const isSaved = readOnly || completedTabs.has(idx);
               const isActive = activeTab === idx;
               
               return (

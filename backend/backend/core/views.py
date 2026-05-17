@@ -238,28 +238,130 @@ class AdminDashboardAPIView(APIView):
 	permission_classes = [IsAuthenticated, IsAdminRole]
 
 	def get(self, request):
+		applications = Application.objects.exclude(status='draft')
+		
+		# Summary Stats
+		total_received = applications.count()
+		under_review = applications.filter(status='under_review').count()
+		shortlisted = applications.filter(status='shortlisted').count()
+		rejected = applications.filter(status='rejected').count()
+
+		# Recent Activity (last 5 status changes across all apps)
+		recent_activities = []
+		for app in applications:
+			for history in app.status_history:
+				recent_activities.append({
+					'collegeName': app.college_name,
+					'status': history.get('status'),
+					'time': history.get('changed_at'),
+					'remarks': history.get('remarks', '')
+				})
+		
+		# Sort by time descending and take top 5
+		recent_activities.sort(key=lambda x: x['time'], reverse=True)
+		recent_activities = recent_activities[:5]
+
+		# Format recent activity for frontend
+		formatted_activity = []
+		status_map = {
+			'submitted': 'submitted application',
+			'under_review': 'moved to review',
+			'shortlisted': 'shortlisted by committee',
+			'rejected': 'application was rejected',
+			'approved': 'application was approved'
+		}
+		for act in recent_activities:
+			status_text = status_map.get(act['status'], f"changed status to {act['status']}")
+			formatted_activity.append({
+				'text': f"{act['collegeName']} {status_text}",
+				'time': act['time']
+			})
+
+		# District Applications (from Application and CollegeProfile)
+		district_applications = []
+		status_label_map = {
+			'draft': 'Draft',
+			'submitted': 'Submitted',
+			'under_review': 'Under Review',
+			'shortlisted': 'Shortlisted',
+			'approved': 'Approved',
+			'rejected': 'Rejected'
+		}
+		for app in applications.order_by('-submitted_at'):
+			# Try to get district from CollegeProfile
+			profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
+			district = profile.city if profile and profile.city else "Not Specified"
+			# Use CollegeProfile's own pk (not the user id) so the View link resolves correctly
+			profile_id = profile.pk if profile else None
+			
+			district_applications.append({
+				'collegeId': profile_id,
+				'collegeUserId': app.college_user_id,
+				'district': district,
+				'collegeName': app.college_name,
+				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A",
+				'status': status_label_map.get(app.status, 'Unknown')
+			})
+
 		data = {
-			'summary': {
-				'total_colleges': 132,
-				'total_students': 218450,
-				'total_faculty': 9840,
-				'eligible_colleges': 104,
-			},
-			'colleges': [
-				{'name': 'Government College Ambala', 'students': 4260, 'programs': 18, 'status': 'Eligible'},
-				{'name': 'Pt. NRS Govt College Rohtak', 'students': 3890, 'programs': 14, 'status': 'Review'},
-				{'name': 'Govt College Hisar', 'students': 5120, 'programs': 22, 'status': 'Eligible'},
-				{'name': 'Govt College Karnal', 'students': 2980, 'programs': 12, 'status': 'Pending'},
+			'stats': [
+				{'title': 'Total Applications Received', 'value': str(total_received), 'icon': 'FileText'},
+				{'title': 'Under Review', 'value': str(under_review), 'icon': 'FlaskConical'},
+				{'title': 'Shortlisted', 'value': str(shortlisted), 'icon': 'BarChart3'},
+				{'title': 'Rejected', 'value': str(rejected), 'icon': 'SlidersHorizontal'},
 			],
-			'trends': [
-				{'year': '2021', 'colleges': 112, 'students': 182500},
-				{'year': '2022', 'colleges': 118, 'students': 194200},
-				{'year': '2023', 'colleges': 124, 'students': 203800},
-				{'year': '2024', 'colleges': 128, 'students': 210450},
-				{'year': '2025', 'colleges': 132, 'students': 218450},
-			],
+			'applications': district_applications,
+			'recentActivity': formatted_activity
 		}
 		return success_response('Admin dashboard data retrieved successfully.', data)
+
+
+class CommitteeDashboardAPIView(APIView):
+	permission_classes = [IsAuthenticated] # Committee role check could be added
+
+	def get(self, request):
+		# Fetch applications that are assigned to the current committee user
+		# For now, we'll fetch 'submitted' and 'under_review'
+		# If the system has assignments, filter by `reviewed_by=request.user`
+		applications = Application.objects.filter(status__in=['submitted', 'under_review', 'shortlisted'])
+		
+		# Summary Stats
+		assigned_to_me = applications.filter(reviewed_by=request.user).count() if request.user.role == 'committee' else applications.count()
+		reviewed = applications.filter(reviewed_by=request.user, status='shortlisted').count() if request.user.role == 'committee' else applications.filter(status='shortlisted').count()
+		pending_review = applications.filter(status='under_review').count()
+
+		committee_assignments = []
+		for app in applications.order_by('-submitted_at'):
+			profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
+			district = profile.city if profile and profile.city else "Not Specified"
+			
+			status_label_map = {
+				'submitted': 'Pending Review',
+				'under_review': 'Under Review',
+				'shortlisted': 'Recommended',
+				'rejected': 'Not Recommended'
+			}
+			
+			# Assume score is calculated or stored somewhere. For mock purposes if empty:
+			score = '—'
+			
+			committee_assignments.append({
+				'collegeName': app.college_name,
+				'district': district,
+				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A",
+				'score': score,
+				'status': status_label_map.get(app.status, app.get_status_display())
+			})
+
+		data = {
+			'stats': [
+				{'title': 'Assigned to Me', 'value': str(assigned_to_me), 'icon': 'FolderOpen'},
+				{'title': 'Reviewed', 'value': str(reviewed), 'icon': 'FileText'},
+				{'title': 'Pending Review', 'value': str(pending_review), 'icon': 'FlaskConical'},
+			],
+			'assignments': committee_assignments
+		}
+		return success_response('Committee dashboard data retrieved successfully.', data)
 
 
 class ForgotPasswordView(APIView):
@@ -425,7 +527,9 @@ class CollegeProfileDetailView(APIView):
 			)
 
 		serializer = CollegeProfileSerializer(profile, data=request.data, partial=True)
-		serializer.is_valid(raise_exception=True)
+		if not serializer.is_valid():
+			print("CollegeProfileSerializer Errors:", serializer.errors)
+			return error_response('Validation failed', status_code=status.HTTP_400_BAD_REQUEST, errors=serializer.errors)
 		serializer.save()
 		return success_response('Profile saved successfully.', serializer.data)
 
@@ -688,6 +792,74 @@ class MyApplicationView(APIView):
 				}],
 			}
 		)
+
+		# Auto-sync completion from database models
+		sections = app.section_completion or {}
+		
+		# 1. Check Annexure I (CollegeProfile)
+		profile = CollegeProfile.objects.filter(college_user=user).first()
+		if profile:
+			# Mock evaluation logic for backend sync
+			has_basic = bool(profile.college_name and profile.city)
+			sections['basicInfo'] = {'isComplete': has_basic, 'completionPercent': 100 if has_basic else 0}
+			
+			has_comm = bool(profile.communication and profile.communication.get('principal', {}).get('mobile'))
+			sections['communication'] = {'isComplete': has_comm, 'completionPercent': 100 if has_comm else 0}
+			
+			has_inst = bool(profile.affiliated_university)
+			sections['institutionalDetails'] = {'isComplete': has_inst, 'completionPercent': 100 if has_inst else 0}
+			
+			has_loc = bool(profile.location_type)
+			sections['locationArea'] = {'isComplete': has_loc, 'completionPercent': 100 if has_loc else 0}
+			
+			has_prog = profile.programmes_offered.exists() if profile.id else False
+			sections['programmesOffered'] = {'isComplete': has_prog, 'completionPercent': 100 if has_prog else 0}
+			
+			has_dept = profile.departments.exists() if profile.id else False
+			sections['departments'] = {'isComplete': has_dept, 'completionPercent': 100 if has_dept else 0}
+			
+			has_staff = bool(profile.staff_positions)
+			sections['staffPositions'] = {'isComplete': has_staff, 'completionPercent': 100 if has_staff else 0}
+			
+			has_qual = bool(profile.staff_qualifications)
+			sections['staffQualifications'] = {'isComplete': has_qual, 'completionPercent': 100 if has_qual else 0}
+			
+			has_adm = profile.student_admissions.exists() if profile.id else False
+			sections['studentAdmissions'] = {'isComplete': has_adm, 'completionPercent': 100 if has_adm else 0}
+			
+			has_enr = bool(profile.student_enrollment)
+			sections['studentEnrollment'] = {'isComplete': has_enr, 'completionPercent': 100 if has_enr else 0}
+
+		# 2. Check Annexure II (SelfAssessment)
+		assessment = SelfAssessment.objects.filter(college_user=user).first()
+		if assessment and assessment.criteria_data:
+			for i in range(1, 8):
+				key = f'selfAssessmentCriterion{i}'
+				# Simplified logic: if there is any data for the criteria, mark it complete
+				c_data = assessment.criteria_data.get(f'criteria_{i}')
+				is_comp = bool(c_data)
+				sections[key] = {'isComplete': is_comp, 'completionPercent': 100 if is_comp else 0}
+		
+		# 3. Check Documents
+		docs_count = CollegeDocument.objects.filter(college_user=user, is_active=True).count()
+		docs_comp = docs_count >= 7
+		sections['documents'] = {
+			'isComplete': docs_comp,
+			'completionPercent': min(100, round((docs_count / 7) * 100)),
+			'uploaded': docs_count,
+			'total': 7
+		}
+
+		app.section_completion = sections
+		app.recalculate_completion()
+		
+		# Optional: Auto-bypass missing validation if profile and assessment are marked SUBMITTED
+		if profile and profile.status == 'submitted' and assessment and assessment.status == 'submitted' and docs_comp:
+			app.overall_completion = 100
+			app.can_submit = True
+			
+		app.save()
+
 		serializer = ApplicationSerializer(app)
 		return success_response('Application retrieved successfully.', serializer.data)
 

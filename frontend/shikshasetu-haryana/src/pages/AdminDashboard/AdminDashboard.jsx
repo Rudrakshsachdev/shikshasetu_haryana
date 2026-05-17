@@ -1,13 +1,17 @@
-import React from "react";
-import { FileText, Eye, Send, Download, Clock } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { FileText, Eye, Send, Download, Clock, FlaskConical, BarChart3, SlidersHorizontal, AlertCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import {
-  adminSidebarItems,
-  adminStats,
-  districtApplications,
-  adminRecentActivity,
-} from "../../data/mockSchemeData";
+import { fetchAdminDashboard } from "../../services/api";
+import { adminSidebarItems } from "../../data/mockSchemeData";
 import styles from "./AdminDashboard.module.css";
+
+const ICON_MAP = {
+  FileText: <FileText size={24} />,
+  FlaskConical: <FlaskConical size={24} />,
+  BarChart3: <BarChart3 size={24} />,
+  SlidersHorizontal: <SlidersHorizontal size={24} />
+};
 
 const STAT_COLORS = ["#1e3a5f", "#f97316", "#22c55e", "#ef4444"];
 
@@ -20,6 +24,33 @@ const STATUS_CLASS_MAP = {
 };
 
 const AdminDashboard = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const result = await fetchAdminDashboard();
+        setData(result);
+      } catch (err) {
+        setError(err.message || "Failed to load admin dashboard.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, []);
+
+  if (loading) {
+    return (
+      <DashboardLayout sidebarItems={adminSidebarItems} sidebarTitle="Admin Command" topbarTitle="Loading..." topbarMode="admin">
+        <div style={{ padding: '2rem' }}>Loading dashboard data...</div>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout
       sidebarItems={adminSidebarItems}
@@ -27,6 +58,7 @@ const AdminDashboard = () => {
       topbarTitle="DHE Admin Panel"
       topbarMode="admin"
     >
+      {error && <div style={{ background: '#fef2f2', color: '#ef4444', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertCircle size={16} /> {error}</div>}
       <section className={styles.pageHeader}>
         <div className={styles.headerContent}>
           <p className={styles.headerKicker}>Model Sanskiti College Scheme</p>
@@ -40,9 +72,9 @@ const AdminDashboard = () => {
       </section>
 
       <section className={styles.statsRow}>
-        {adminStats.map((stat, i) => (
+        {data?.stats?.map((stat, i) => (
           <article key={stat.title} className={styles.statCard}>
-            <div className={styles.statAccent} style={{ background: STAT_COLORS[i] }} />
+            <div className={styles.statAccent} style={{ background: STAT_COLORS[i % STAT_COLORS.length] }} />
             <p className={styles.statTitle}>{stat.title}</p>
             <h3 className={styles.statValue}>{stat.value}</h3>
           </article>
@@ -66,24 +98,31 @@ const AdminDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {districtApplications.map((app) => (
-                <tr key={app.collegeName}>
+              {data?.applications?.length > 0 ? data.applications.map((app, idx) => (
+                <tr key={`${app.collegeName}-${idx}`}>
                   <td>{app.district}</td>
                   <td className={styles.collegeName}>{app.collegeName}</td>
                   <td>{app.submittedOn}</td>
                   <td>
-                    <span className={`${styles.sBadge} ${styles[STATUS_CLASS_MAP[app.status]]}`}>
+                    <span className={`${styles.sBadge} ${styles[STATUS_CLASS_MAP[app.status]] || styles.sBadgeDraft}`}>
                       {app.status}
                     </span>
                   </td>
                   <td>
-                    <button className={styles.viewBtn}>
+                    <button 
+                      className={styles.viewBtn}
+                      onClick={() => navigate(`/admin/college-profile/${app.collegeId}`)}
+                    >
                       <Eye size={14} />
                       <span>View</span>
                     </button>
                   </td>
                 </tr>
-              ))}
+              )) : (
+                <tr>
+                  <td colSpan="5" style={{ textAlign: "center", padding: "2rem" }}>No applications found.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -102,15 +141,19 @@ const AdminDashboard = () => {
         <section className={styles.activityCard}>
           <h2 className={styles.cardTitle}>Recent Activity</h2>
           <div className={styles.activityList}>
-            {adminRecentActivity.map((item, i) => (
+            {data?.recentActivity?.length > 0 ? data.recentActivity.map((item, i) => (
               <div key={i} className={styles.activityItem}>
                 <span className={styles.activityDot} />
                 <div className={styles.activityBody}>
                   <p className={styles.activityText}>{item.text}</p>
-                  <small className={styles.activityTime}><Clock size={12} /> {item.time}</small>
+                  <small className={styles.activityTime}>
+                    <Clock size={12} /> {new Date(item.time).toLocaleString()}
+                  </small>
                 </div>
               </div>
-            ))}
+            )) : (
+              <p style={{ color: '#6b7280', fontSize: '0.9rem' }}>No recent activity.</p>
+            )}
           </div>
         </section>
       </div>

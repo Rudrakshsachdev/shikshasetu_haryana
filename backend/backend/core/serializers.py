@@ -242,6 +242,29 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 		read_only_fields = ('id', 'college_user', 'status', 'last_saved',
 						    'submitted_at', 'created_at', 'updated_at', 'application_id')
 
+	def to_internal_value(self, data):
+		# Handle empty strings for Date and Decimal fields sent by frontend
+		mutable_data = data.copy() if hasattr(data, 'copy') else dict(data)
+		
+		for field in ['established_date', 'campus_area', 'built_up_area']:
+			if field in mutable_data and mutable_data[field] == "":
+				mutable_data[field] = None
+				
+		if 'statutory_recognitions' in mutable_data and isinstance(mutable_data['statutory_recognitions'], list):
+			for item in mutable_data['statutory_recognitions']:
+				if isinstance(item, dict) and item.get('date') == "":
+					item['date'] = None
+					
+		if 'programmes_offered' in mutable_data and isinstance(mutable_data['programmes_offered'], list):
+			for item in mutable_data['programmes_offered']:
+				if isinstance(item, dict):
+					if item.get('sanctioned_strength') == "":
+						item['sanctioned_strength'] = None
+					if item.get('students_admitted') == "":
+						item['students_admitted'] = None
+						
+		return super().to_internal_value(mutable_data)
+
 	# ── Helpers ──
 
 	def _sync_children(self, profile, child_model, child_serializer_cls, items_data):

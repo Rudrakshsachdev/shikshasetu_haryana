@@ -84,26 +84,18 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
         <div className={styles.sidebarHeader}>
           <div className={styles.brandContainer}>
             <img src={haryanaLogo} alt="Logo" className={styles.brandLogo} />
-            {!isCollapsed && <h2 className={styles.brandTitle}>{title || "Portal"}</h2>}
+            <span className={styles.brandTitle}>{title || "College Portal"}</span>
           </div>
-          
-          {/* Mobile Close Button */}
-          {isMobile && (
-            <button className={styles.mobileCloseBtn} onClick={onClose} aria-label="Close sidebar">
-              <X size={20} />
-            </button>
-          )}
+        </div>
 
-          {/* Desktop Collapse Toggle */}
-          {!isMobile && (
-            <button 
-              className={styles.collapseToggle} 
-              onClick={toggleCollapse}
-              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-            </button>
-          )}
+        {/* Action Buttons Row */}
+        <div className={styles.actionRow}>
+          <button className={styles.actionBtn} onClick={() => onNavigate("/")}>
+            <ChevronLeft size={14} /> Back to Portal
+          </button>
+          <button className={styles.actionBtnIcon} title="Help & Support">
+            <span className={styles.helpIcon}>?</span>
+          </button>
         </div>
 
         {/* Navigation Links */}
@@ -119,15 +111,11 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
                     type="button"
                     className={`${styles.navItem} ${active ? styles.active : ""}`}
                     onClick={() => handleNavClick(item.path)}
-                    title={isCollapsed ? item.label : ""}
                   >
                     <div className={styles.iconWrapper}>
-                      <Icon size={20} />
+                      <Icon size={16} />
                     </div>
-                    {!isCollapsed && <span className={styles.navLabel}>{item.label}</span>}
-                    
-                    {/* Active Indicator Line */}
-                    {active && <div className={styles.activeIndicator} />}
+                    <span className={styles.navLabel}>{item.label}</span>
                   </button>
                 </li>
               );
@@ -139,23 +127,22 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
         <div className={styles.sidebarFooter}>
           <ul className={styles.navList}>
             <li className={styles.navListItem}>
-              <button className={styles.navItem} title={isCollapsed ? "Settings" : ""}>
+              <button className={styles.navItem} onClick={() => handleNavClick("/settings")}>
                 <div className={styles.iconWrapper}>
-                  <Settings size={20} />
+                  <Settings size={16} />
                 </div>
-                {!isCollapsed && <span className={styles.navLabel}>Settings</span>}
+                <span className={styles.navLabel}>Settings</span>
               </button>
             </li>
             <li className={styles.navListItem}>
               <button 
                 className={`${styles.navItem} ${styles.logoutBtn}`} 
                 onClick={onLogout}
-                title={isCollapsed ? "Logout" : ""}
               >
                 <div className={styles.iconWrapper}>
-                  <LogOut size={20} />
+                  <LogOut size={16} />
                 </div>
-                {!isCollapsed && <span className={styles.navLabel}>Logout</span>}
+                <span className={styles.navLabel}>Logout</span>
               </button>
             </li>
           </ul>

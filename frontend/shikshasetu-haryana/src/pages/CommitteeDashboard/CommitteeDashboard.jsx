@@ -1,10 +1,9 @@
-import React from "react";
-import { Eye, Send, FileText, ClipboardList, Star } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Eye, Send, FileText, ClipboardList, Star, FolderOpen, FlaskConical, AlertCircle } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import { fetchCommitteeDashboard } from "../../services/api";
 import {
   committeeSidebarItems,
-  committeeStats,
-  committeeAssignments,
   evaluationKPIs,
 } from "../../data/mockSchemeData";
 import styles from "./CommitteeDashboard.module.css";
@@ -19,6 +18,32 @@ const STATUS_CLASS = {
 };
 
 const CommitteeDashboard = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const result = await fetchCommitteeDashboard();
+        setData(result);
+      } catch (err) {
+        setError(err.message || "Failed to load committee dashboard.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, []);
+
+  if (loading) {
+    return (
+      <DashboardLayout sidebarItems={committeeSidebarItems} sidebarTitle="Committee" topbarTitle="Loading..." topbarMode="college">
+        <div style={{ padding: '2rem' }}>Loading dashboard data...</div>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout
       sidebarItems={committeeSidebarItems}
@@ -26,6 +51,7 @@ const CommitteeDashboard = () => {
       topbarTitle="Screening Committee"
       topbarMode="college"
     >
+      {error && <div style={{ background: '#fef2f2', color: '#ef4444', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertCircle size={16} /> {error}</div>}
       {/* Page Header */}
       <section className={styles.pageHeader}>
         <div>
@@ -41,9 +67,9 @@ const CommitteeDashboard = () => {
 
       {/* Stats Row */}
       <section className={styles.statsRow}>
-        {committeeStats.map((stat, i) => (
+        {data?.stats?.map((stat, i) => (
           <article key={stat.title} className={styles.statCard}>
-            <div className={styles.statAccent} style={{ background: STAT_COLORS[i] }} />
+            <div className={styles.statAccent} style={{ background: STAT_COLORS[i % STAT_COLORS.length] }} />
             <p className={styles.statTitle}>{stat.title}</p>
             <h3 className={styles.statValue}>{stat.value}</h3>
           </article>
@@ -69,14 +95,14 @@ const CommitteeDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {committeeAssignments.map((app) => (
-                <tr key={app.collegeName}>
+              {data?.assignments?.length > 0 ? data.assignments.map((app, idx) => (
+                <tr key={`${app.collegeName}-${idx}`}>
                   <td className={styles.collegeName}>{app.collegeName}</td>
                   <td>{app.district}</td>
                   <td>{app.submittedOn}</td>
                   <td className={styles.scoreCell}>{app.score}</td>
                   <td>
-                    <span className={`${styles.cBadge} ${styles[STATUS_CLASS[app.status]]}`}>
+                    <span className={`${styles.cBadge} ${styles[STATUS_CLASS[app.status]] || styles.cBadgePending}`}>
                       {app.status}
                     </span>
                   </td>
@@ -87,7 +113,11 @@ const CommitteeDashboard = () => {
                     </button>
                   </td>
                 </tr>
-              ))}
+              )) : (
+                <tr>
+                  <td colSpan="6" style={{ textAlign: "center", padding: "2rem" }}>No applications assigned.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
 	AdminDashboardAPIView,
+	CommitteeDashboardAPIView,
 	CsrfTokenView,
 	CollegeDashboardAPIView,
 	CollegeListView,
@@ -45,6 +46,7 @@ urlpatterns = [
 	path('auth/reset-password/validate-token/', ValidateResetTokenView.as_view(), name='validate-reset-token'),
 	path('dashboard/college/', CollegeDashboardAPIView.as_view(), name='college-dashboard'),
 	path('dashboard/admin/', AdminDashboardAPIView.as_view(), name='admin-dashboard'),
+	path('dashboard/committee/', CommitteeDashboardAPIView.as_view(), name='committee-dashboard'),
 	# College Profile (Annexure I)
 	path('college/profile/', CollegeProfileCreateView.as_view(), name='college-profile-create'),
 	path('college/profile/<int:pk>/', CollegeProfileDetailView.as_view(), name='college-profile-detail'),

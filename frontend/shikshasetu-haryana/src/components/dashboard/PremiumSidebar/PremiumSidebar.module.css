@@ -4,122 +4,104 @@
   position: sticky;
   top: 0;
   height: 100vh;
-  width: 280px;
-  background: rgba(255, 255, 255, 0.98); /* Premium Clean White */
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-right: 1px solid #e2e8f0;
+  width: 270px; /* Between 260 and 280px */
+  background: #ffffff; /* clean white background */
+  border-right: 1px solid #e5e7eb; /* 1px solid light gray right border */
   display: flex;
   flex-direction: column;
   z-index: 50;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
   color: #1e293b;
-}
-
-.sidebar.collapsed {
-  width: 88px;
 }
 
 /* Header / Branding Area */
 .sidebarHeader {
-  height: 80px;
-  padding: 0 1.5rem;
+  padding: 20px; /* 20 pixels of padding */
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #e2e8f0;
-  position: relative;
-}
-
-.collapsed .sidebarHeader {
-  justify-content: center;
-  padding: 0;
+  border-bottom: 1px solid #e5e7eb; /* thin light gray divider */
 }
 
 .brandContainer {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  overflow: hidden;
+  gap: 12px;
 }
 
 .brandLogo {
-  width: 40px;
-  height: 40px;
+  width: 42px; /* 40 to 44 pixels in diameter */
+  height: 42px;
   object-fit: contain;
-  flex-shrink: 0;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
-  transition: transform 0.3s ease;
-}
-
-.brandLogo:hover {
-  transform: scale(1.05);
-}
-
-.collapsed .brandLogo {
-  width: 44px;
-  height: 44px;
+  border-radius: 50%; /* circular */
 }
 
 .brandTitle {
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: 16px; /* at 16 pixels */
+  font-weight: 700; /* bold */
+  color: #0d1b2a; /* dark navy */
   margin: 0;
-  color: #0f172a;
-  white-space: nowrap;
   letter-spacing: -0.01em;
-  opacity: 1;
-  transition: opacity 0.3s ease;
 }
 
-/* Collapse Toggle Button */
-.collapseToggle {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  color: #64748b;
-  width: 32px;
-  height: 32px;
+/* Action Row (Back to Portal & Help) */
+.actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.actionBtn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #0d1b2a; /* navy text */
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: color 200ms ease, background 200ms ease;
+}
+
+.actionBtn:hover {
+  color: #f47920; /* orange hover states */
+  background: rgba(244, 121, 32, 0.05);
+}
+
+.actionBtnIcon {
+  background: transparent;
+  border: 1px solid #0d1b2a;
+  color: #0d1b2a; /* navy text */
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  position: absolute;
-  right: -16px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  transition: all 200ms ease;
 }
 
-.collapseToggle:hover {
-  background: #ffffff;
-  color: #f47920;
+.actionBtnIcon:hover {
   border-color: #f47920;
-  box-shadow: 0 4px 12px rgba(244, 121, 32, 0.15);
-  transform: translateY(-50%) scale(1.05);
+  color: #f47920;
+  background: rgba(244, 121, 32, 0.05);
+}
+
+.helpIcon {
+  font-size: 14px;
+  font-weight: bold;
 }
 
 /* Navigation List */
 .navContainer {
   flex: 1;
-  padding: 1.5rem 1rem;
+  padding: 16px 0; /* clean vertical list */
   overflow-y: auto;
   overflow-x: hidden;
-}
-
-/* Custom Scrollbar for Nav */
-.navContainer::-webkit-scrollbar {
-  width: 4px;
-}
-.navContainer::-webkit-scrollbar-track {
-  background: transparent;
-}
-.navContainer::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
 }
 
 .navList {
@@ -128,7 +110,6 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
 }
 
 .navListItem {
@@ -140,24 +121,18 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 12px;
   background: transparent;
   border: none;
-  border-radius: 10px;
-  padding: 0.875rem 1rem;
-  color: #64748b;
-  font-size: 0.95rem;
+  padding: 14px 16px; /* 14 to 16 pixels top/bottom, 16px left padding */
+  color: #0d1b2a; /* navy text */
+  font-size: 13px; /* at 13 pixels */
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 200ms ease;
   position: relative;
-  overflow: hidden;
   text-align: left;
-}
-
-.collapsed .navItem {
-  justify-content: center;
-  padding: 0.875rem 0;
+  border-left: 4px solid transparent; /* default transparent border */
 }
 
 .iconWrapper {
@@ -165,75 +140,48 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease, color 0.2s ease;
+  color: #0d1b2a; /* navy icon */
 }
 
 .navLabel {
-  white-space: nowrap;
   flex: 1;
-  transition: color 0.2s ease;
 }
 
 /* Hover State */
 .navItem:hover {
-  background: #f8fafc;
-  color: #0f172a;
-}
-
-.navItem:hover .iconWrapper {
-  transform: scale(1.1);
-  color: #334155;
+  background: rgba(244, 121, 32, 0.08); /* light orange tint */
+  border-left-color: #f47920; /* orange left border */
 }
 
 /* Active State */
 .navItem.active {
-  background: linear-gradient(90deg, rgba(244, 121, 32, 0.08) 0%, rgba(244, 121, 32, 0.01) 100%);
-  color: #0f172a;
-  font-weight: 600;
+  background: rgba(244, 121, 32, 0.08); /* subtle light orange background tint ~8-10% */
+  border-left-color: #f47920; /* solid orange left border of 4 pixels */
+  font-weight: 700; /* bold navy text */
+  color: #0d1b2a;
 }
 
 .navItem.active .iconWrapper {
   color: #f47920;
 }
 
-/* The active indicator line */
-.activeIndicator {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 4px;
-  height: 60%;
-  background: #f47920;
-  border-radius: 0 4px 4px 0;
-  box-shadow: 2px 0 8px rgba(244, 121, 32, 0.3);
-  animation: slideIn 0.3s ease forwards;
-}
-
 /* Footer Section */
 .sidebarFooter {
-  padding: 1.25rem 1rem;
-  border-top: 1px solid #e2e8f0;
-  background: #fcfcfd;
+  padding-bottom: 16px;
+}
+
+.logoutBtn {
+  border-top: 1px solid #e5e7eb; /* separated by a thin divider above it */
+  color: #ef4444; /* muted red text */
+}
+
+.logoutBtn .iconWrapper {
+  color: #ef4444;
 }
 
 .logoutBtn:hover {
   background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
-}
-
-.logoutBtn:hover .iconWrapper {
-  color: #ef4444;
-}
-
-/* Animations */
-@keyframes slideIn {
-  from {
-    transform: translateY(-50%) scaleY(0);
-  }
-  to {
-    transform: translateY(-50%) scaleY(1);
-  }
+  border-left-color: #ef4444;
 }
 
 /* Mobile Responsiveness */
@@ -241,49 +189,49 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(4px);
+  background: rgba(13, 27, 42, 0.6); /* dark overlay */
   z-index: 40;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 200ms ease;
 }
 
 @media (max-width: 1024px) {
   .sidebar {
+    width: 64px; /* icon-only */
+  }
+  .brandTitle, .actionRow, .navLabel {
+    display: none;
+  }
+  .brandContainer {
+    justify-content: center;
+  }
+  .sidebarHeader {
+    padding: 10px;
+  }
+  .navItem {
+    padding: 14px 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
     position: fixed;
     transform: translateX(-100%);
-    box-shadow: none;
+    width: 270px;
   }
-  
+  .brandTitle, .actionRow, .navLabel {
+    display: flex;
+  }
   .sidebar.mobileOpen {
     transform: translateX(0);
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
   }
-
   .backdrop {
     display: block;
     pointer-events: none;
   }
-
   .backdrop.showBackdrop {
     opacity: 1;
     pointer-events: auto;
-  }
-  
-  .mobileCloseBtn {
-    background: transparent;
-    border: none;
-    color: #64748b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  
-  .mobileCloseBtn:hover {
-    background: #f1f5f9;
-    color: #0f172a;
   }
 }

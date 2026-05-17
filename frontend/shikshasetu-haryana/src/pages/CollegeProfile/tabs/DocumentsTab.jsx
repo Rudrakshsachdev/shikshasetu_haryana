@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { fetchMyDocuments } from "../../../services/api";
+import { fetchMyDocuments, fetchCollegeDocuments } from "../../../services/api";
 import { useAuth } from "../../../context/AuthContext";
 import DocumentCard from "../../../components/DocumentCard/DocumentCard";
 import styles from "./DocumentsTab.module.css";
@@ -25,7 +25,7 @@ const ANNEXURE_I_DOCUMENTS = [
   },
 ];
 
-const DocumentsTab = ({ data, onChange, readOnly }) => {
+const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
   const { user } = useAuth();
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,17 +33,23 @@ const DocumentsTab = ({ data, onChange, readOnly }) => {
 
   useEffect(() => {
     loadDocuments();
-  }, []);
+  }, [collegeUserId, readOnly]);
 
   const loadDocuments = async () => {
     try {
       setLoading(true);
-      const docs = await fetchMyDocuments();
+      let docs;
+      // Admin/committee viewing a specific college — fetch by the college owner's user ID
+      if (readOnly && collegeUserId) {
+        docs = await fetchCollegeDocuments(collegeUserId);
+      } else {
+        docs = await fetchMyDocuments();
+      }
       setDocuments(docs || []);
       setError(null);
     } catch (err) {
       console.error("Failed to load documents", err);
-      setError("Failed to load your uploaded documents. Please try again.");
+      setError("Failed to load uploaded documents. Please try again.");
     } finally {
       setLoading(false);
     }
