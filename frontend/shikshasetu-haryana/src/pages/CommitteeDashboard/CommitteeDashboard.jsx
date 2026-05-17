@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Eye, Send, FileText, ClipboardList, Star, FolderOpen, FlaskConical, AlertCircle } from "lucide-react";
+import { Eye, Send, FileText, ClipboardList, Star, FolderOpen, FlaskConical, AlertCircle, CheckCircle, XCircle, X } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { fetchCommitteeDashboard } from "../../services/api";
+import { fetchCommitteeDashboard, updateApplicationStatus } from "../../services/api";
 import {
   committeeSidebarItems,
   evaluationKPIs,
 } from "../../data/mockSchemeData";
+import { useNavigate } from "react-router-dom";
 import styles from "./CommitteeDashboard.module.css";
 
 const STAT_COLORS = ["#1e3a5f", "#22c55e", "#f97316"];
@@ -18,23 +19,65 @@ const STATUS_CLASS = {
 };
 
 const CommitteeDashboard = () => {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
+  // Modal State
+  const [declineModalOpen, setDeclineModalOpen] = useState(false);
+  const [selectedAppId, setSelectedAppId] = useState(null);
+  const [declineReason, setDeclineReason] = useState("");
+
+  const loadData = async () => {
+    try {
+      const result = await fetchCommitteeDashboard();
+      setData(result);
+    } catch (err) {
+      setError(err.message || "Failed to load committee dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const result = await fetchCommitteeDashboard();
-        setData(result);
-      } catch (err) {
-        setError(err.message || "Failed to load committee dashboard.");
-      } finally {
-        setLoading(false);
-      }
-    };
     loadData();
   }, []);
+
+  const handleApprove = async (collegeUserId) => {
+    if (!window.confirm("Are you sure you want to approve (recommend) this application?")) return;
+    try {
+      setLoading(true);
+      await updateApplicationStatus(collegeUserId, "shortlisted", "Application recommended by screening committee.");
+      await loadData();
+    } catch (err) {
+      alert(err.message || "Failed to approve application.");
+      setLoading(false);
+    }
+  };
+
+  const handleDeclineClick = (collegeUserId) => {
+    setSelectedAppId(collegeUserId);
+    setDeclineReason("");
+    setDeclineModalOpen(true);
+  };
+
+  const submitDecline = async () => {
+    if (!declineReason.trim()) {
+      alert("Please provide a reason for declining.");
+      return;
+    }
+    
+    try {
+      setDeclineModalOpen(false);
+      setLoading(true);
+      await updateApplicationStatus(selectedAppId, "rejected", declineReason);
+      await loadData();
+    } catch (err) {
+      alert(err.message || "Failed to decline application.");
+      setLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -91,7 +134,7 @@ const CommitteeDashboard = () => {
                 <th>Submitted On</th>
                 <th>Score</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th style={{ minWidth: '220px' }}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -107,10 +150,31 @@ const CommitteeDashboard = () => {
                     </span>
                   </td>
                   <td>
-                    <button className={styles.reviewBtn}>
-                      <Eye size={14} />
-                      <span>Review</span>
-                    </button>
+                    <div className={styles.actionGroup}>
+                      <button 
+                        className={styles.reviewBtn}
+                        onClick={() => navigate(`/admin/college-profile/${app.collegeId}`)}
+                        title="Review Application"
+                      >
+                        <Eye size={14} />
+                      </button>
+                      <button 
+                        className={styles.approveBtn}
+                        onClick={() => handleApprove(app.collegeUserId)}
+                        title="Approve / Recommend"
+                      >
+                        <CheckCircle size={14} />
+                        Approve
+                      </button>
+                      <button 
+                        className={styles.declineBtn}
+                        onClick={() => handleDeclineClick(app.collegeUserId)}
+                        title="Decline / Reject"
+                      >
+                        <XCircle size={14} />
+                        Decline
+                      </button>
+                    </div>
                   </td>
                 </tr>
               )) : (
@@ -149,6 +213,34 @@ const CommitteeDashboard = () => {
           </ol>
         </section>
       </div>
+
+      {/* Decline Reason Modal */}
+      {declineModalOpen && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <div className={styles.modalHeader}>
+              <h3>Decline Application</h3>
+              <button className={styles.closeBtn} onClick={() => setDeclineModalOpen(false)}>
+                <X size={20} />
+              </button>
+            </div>
+            <div className={styles.modalBody}>
+              <p>Please provide a reason for declining this application. This will be visible to the college.</p>
+              <textarea
+                className={styles.reasonTextarea}
+                placeholder="Enter decline reason here..."
+                value={declineReason}
+                onChange={(e) => setDeclineReason(e.target.value)}
+                rows={5}
+              />
+            </div>
+            <div className={styles.modalFooter}>
+              <button className={styles.cancelBtn} onClick={() => setDeclineModalOpen(false)}>Cancel</button>
+              <button className={styles.submitDeclineBtn} onClick={submitDecline}>Submit Decline</button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 };

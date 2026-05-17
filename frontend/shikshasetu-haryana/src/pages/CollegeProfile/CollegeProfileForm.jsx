@@ -133,7 +133,10 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        const res = await getCollegeProfile(id);
+        // Prevent fetching if id is literally the string "null" or "undefined" due to bad routing
+        const validId = (id === "null" || id === "undefined") ? null : id;
+        
+        const res = await getCollegeProfile(validId);
         
         if (res.data) {
           setData(res.data);

@@ -428,3 +428,18 @@ export async function submitApplication(declarationAccepted) {
   return json.data;
 }
 
+/**
+ * Update the status of an application (Admin/Committee).
+ * @param {number} collegeUserId 
+ * @param {string} status 
+ * @param {string} remarks 
+ * @returns {Promise<object>}
+ */
+export async function updateApplicationStatus(collegeUserId, status, remarks = "") {
+  const json = await request(`/application/status/${collegeUserId}/`, {
+    method: "PUT",
+    body: { status, remarks },
+  });
+  return json.data;
+}
+

@@ -168,3 +168,106 @@
   .headerTitle { font-size: 1.4rem; }
   .quickActionsCard, .kpiCard, .tableSection { padding: 1.5rem; }
 }
+
+/* ── Action Buttons ── */
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.approveBtn, .declineBtn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  background: #fff; border: 1px solid rgba(13,27,42,0.15);
+  border-radius: 6px; padding: 0.4rem 0.6rem; cursor: pointer; transition: all 0.2s;
+}
+
+.approveBtn {
+  color: #15803d; border-color: rgba(22,163,74,0.3);
+}
+.approveBtn:hover {
+  background: #15803d; color: #fff; border-color: #15803d; box-shadow: 0 4px 10px rgba(22,163,74,0.2);
+}
+
+.declineBtn {
+  color: #b91c1c; border-color: rgba(220,38,38,0.3);
+}
+.declineBtn:hover {
+  background: #b91c1c; color: #fff; border-color: #b91c1c; box-shadow: 0 4px 10px rgba(220,38,38,0.2);
+}
+
+/* ── Modal Styles ── */
+.modalOverlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(13, 27, 42, 0.7); backdrop-filter: blur(4px);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000; padding: 1rem;
+}
+
+.modalContent {
+  background: #fff; border-radius: 16px; width: 100%; max-width: 500px;
+  box-shadow: 0 25px 50px -12px rgba(13, 27, 42, 0.5);
+  overflow: hidden; animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modalHeader {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.5rem 2rem; border-bottom: 1px solid rgba(13, 27, 42, 0.08);
+  background: #fafbfc;
+}
+
+.modalHeader h3 {
+  font-size: 1.1rem; font-weight: 800; color: #0d1b2a; margin: 0;
+}
+
+.closeBtn {
+  background: transparent; border: none; color: #6b7280; cursor: pointer;
+  padding: 0.2rem; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; transition: all 0.2s;
+}
+.closeBtn:hover { background: rgba(13, 27, 42, 0.05); color: #0d1b2a; }
+
+.modalBody {
+  padding: 2rem;
+}
+
+.modalBody p {
+  font-size: 0.85rem; color: #4b5563; margin-bottom: 1rem; line-height: 1.5; font-weight: 500;
+}
+
+.reasonTextarea {
+  width: 100%; padding: 1rem; border: 1.5px solid rgba(13, 27, 42, 0.15);
+  border-radius: 8px; font-family: inherit; font-size: 0.9rem;
+  resize: vertical; min-height: 120px; transition: border-color 0.2s;
+  color: #0d1b2a;
+}
+.reasonTextarea:focus {
+  outline: none; border-color: var(--gov-saffron, #f97316); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+.modalFooter {
+  padding: 1.5rem 2rem; border-top: 1px solid rgba(13, 27, 42, 0.08);
+  display: flex; justify-content: flex-end; gap: 1rem; background: #fafbfc;
+}
+
+.cancelBtn {
+  padding: 0.6rem 1.25rem; background: #fff; border: 1px solid rgba(13, 27, 42, 0.15);
+  color: #4b5563; font-weight: 700; font-size: 0.85rem; border-radius: 8px;
+  cursor: pointer; transition: all 0.2s;
+}
+.cancelBtn:hover { background: #f3f4f6; color: #0d1b2a; }
+
+.submitDeclineBtn {
+  padding: 0.6rem 1.25rem; background: #b91c1c; border: 1px solid #b91c1c;
+  color: #fff; font-weight: 700; font-size: 0.85rem; border-radius: 8px;
+  cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);
+}
+.submitDeclineBtn:hover {
+  background: #991b1b; border-color: #991b1b; transform: translateY(-1px); box-shadow: 0 6px 15px rgba(220, 38, 38, 0.3);
+}

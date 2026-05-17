@@ -346,6 +346,8 @@ class CommitteeDashboardAPIView(APIView):
 			score = '—'
 			
 			committee_assignments.append({
+				'collegeId': profile.pk if profile else None,
+				'collegeUserId': app.college_user_id,
 				'collegeName': app.college_name,
 				'district': district,
 				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A",
@@ -999,6 +1001,9 @@ class ApplicationStatusView(APIView):
 	"""
 	GET /api/application/status/<college_id>/
 	Admin/Committee read-only view of a specific college's application status.
+	
+	PUT /api/application/status/<college_id>/
+	Admin/Committee update application status (e.g., Approve/Decline).
 	"""
 	permission_classes = [IsAuthenticated]
 
@@ -1016,4 +1021,36 @@ class ApplicationStatusView(APIView):
 
 		serializer = ApplicationSerializer(app)
 		return success_response('Application status retrieved.', serializer.data)
+
+	def put(self, request, college_id):
+		if request.user.role not in [User.Role.ADMIN, 'committee']:
+			raise PermissionDenied('Only admin/committee can update application status.')
+
+		try:
+			app = Application.objects.get(college_user_id=college_id)
+		except Application.DoesNotExist:
+			return error_response('Application not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		new_status = request.data.get('status')
+		remarks = request.data.get('remarks', '')
+
+		valid_statuses = [choice[0] for choice in Application.Status.choices]
+		if new_status not in valid_statuses:
+			return error_response(f'Invalid status. Allowed: {valid_statuses}', status_code=status.HTTP_400_BAD_REQUEST)
+
+		app.status = new_status
+		
+		now = timezone.now()
+		history = app.status_history or []
+		history.append({
+			'status': new_status,
+			'changed_at': now.isoformat(),
+			'changed_by': request.user.id,
+			'remarks': remarks,
+		})
+		app.status_history = history
+		app.save(update_fields=['status', 'status_history'])
+
+		serializer = ApplicationSerializer(app)
+		return success_response('Application status updated.', serializer.data)
 
