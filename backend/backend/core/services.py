@@ -2,6 +2,7 @@
 This module contains core services for a Django application, specifically related to user authentication and token generation. The `build_token_pair` function generates a pair of JWT tokens (refresh and access) for a given user using the `RefreshToken` class from the `rest_framework_simplejwt` library. This allows the application to manage user sessions securely by providing tokens that can be used for authentication in subsequent API requests. The refresh token can be used to obtain new access tokens without requiring the user to log in again, enhancing the user experience while maintaining security.
 """
 
+import logging
 import os
 
 from django.conf import settings
@@ -11,6 +12,8 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from rest_framework_simplejwt.tokens import RefreshToken
 from .models import User
+
+logger = logging.getLogger(__name__)
 
 
 def build_token_pair(user):
@@ -191,8 +194,8 @@ def send_password_reset_email(user, reset_link):
             fail_silently=False,
         )
         return True
-    except Exception as e:
-        print(f"Error sending password reset email to {user.email}: {str(e)}")
+    except Exception:
+        logger.exception('Failed to send password reset email to %s', user.email)
         return False
 
 
@@ -208,6 +211,5 @@ def invalidate_user_tokens(user):
         for outstanding_token in outstanding_tokens:
             if not outstanding_token.blacklistedtoken_set.exists():
                 BlacklistedToken.objects.create(token=outstanding_token)
-    except Exception as e:
-        print(f"Error invalidating tokens for user {user.email}: {str(e)}")
-        pass
+    except Exception:
+        logger.exception('Failed to invalidate tokens for user %s', user.email)

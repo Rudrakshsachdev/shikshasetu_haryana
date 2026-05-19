@@ -5,7 +5,30 @@ from django.db import models
 from django.utils import timezone
 
 
+
 class College(models.Model):
+	"""
+	Canonical institution record managed by admins.
+	Used for user registration (FK) and the public college directory.
+	"""
+
+	class CollegeType(models.TextChoices):
+		GOVERNMENT = 'government', 'Government College'
+		PRIVATE = 'private', 'Private College'
+		AIDED = 'aided', 'Aided College'
+
+	HARYANA_DISTRICTS = [
+		('Ambala', 'Ambala'), ('Bhiwani', 'Bhiwani'), ('Charkhi Dadri', 'Charkhi Dadri'),
+		('Faridabad', 'Faridabad'), ('Fatehabad', 'Fatehabad'), ('Gurugram', 'Gurugram'),
+		('Hisar', 'Hisar'), ('Jhajjar', 'Jhajjar'), ('Jind', 'Jind'),
+		('Kaithal', 'Kaithal'), ('Karnal', 'Karnal'), ('Kurukshetra', 'Kurukshetra'),
+		('Mahendragarh', 'Mahendragarh'), ('Nuh', 'Nuh'), ('Palwal', 'Palwal'),
+		('Panchkula', 'Panchkula'), ('Panipat', 'Panipat'), ('Rewari', 'Rewari'),
+		('Rohtak', 'Rohtak'), ('Sirsa', 'Sirsa'), ('Sonipat', 'Sonipat'),
+		('Yamunanagar', 'Yamunanagar'),
+	]
+
+	# ── Core (existing) ──
 	name = models.CharField(max_length=255, unique=True)
 	code = models.SlugField(max_length=80, unique=True)
 	is_active = models.BooleanField(default=True)
@@ -13,11 +36,33 @@ class College(models.Model):
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 
+	# ── Public directory fields (new) ──
+	district = models.CharField(max_length=50, choices=HARYANA_DISTRICTS, blank=True, default='')
+	college_type = models.CharField(
+		max_length=20, choices=CollegeType.choices, blank=True, default='',
+	)
+	affiliated_university = models.CharField(max_length=300, blank=True, default='')
+	naac_grade = models.CharField(max_length=10, blank=True, default='', help_text='e.g. A++, A+, A, B++')
+	courses = models.JSONField(
+		default=list, blank=True,
+		help_text='List of course names, e.g. ["B.A.", "B.Sc.", "M.Com."]',
+	)
+	infrastructure = models.JSONField(
+		default=dict, blank=True,
+		help_text='Infrastructure flags, e.g. {"lab": true, "library": true}',
+	)
+	is_model_sanskriti = models.BooleanField(default=False, help_text='Awarded Model Sanskiti status')
+	is_verified = models.BooleanField(default=False, help_text='Verified by HSHEC')
+	website = models.URLField(max_length=300, blank=True, default='')
+	established_year = models.PositiveIntegerField(null=True, blank=True)
+	description = models.TextField(blank=True, default='')
+
 	class Meta:
 		ordering = ('sort_order', 'name')
 
 	def __str__(self):
 		return self.name
+
 
 
 class UserManager(BaseUserManager):

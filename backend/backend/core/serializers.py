@@ -26,6 +26,38 @@ class CollegeSerializer(serializers.ModelSerializer):
         fields = ('id', 'name', 'code')
 
 
+class PublicCollegeListSerializer(serializers.ModelSerializer):
+    """Summary serializer for the public college explorer listing."""
+    extra_courses_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = College
+        fields = (
+            'id', 'name', 'code', 'district', 'college_type',
+            'affiliated_university', 'naac_grade', 'courses',
+            'extra_courses_count', 'infrastructure',
+            'is_model_sanskriti', 'is_verified',
+        )
+
+    def get_extra_courses_count(self, obj):
+        courses = obj.courses or []
+        return max(0, len(courses) - 3)
+
+
+class PublicCollegeDetailSerializer(serializers.ModelSerializer):
+    """Full detail serializer for individual college profile view."""
+
+    class Meta:
+        model = College
+        fields = (
+            'id', 'name', 'code', 'district', 'college_type',
+            'affiliated_university', 'naac_grade', 'courses',
+            'infrastructure', 'is_model_sanskriti', 'is_verified',
+            'website', 'established_year', 'description',
+            'created_at', 'updated_at',
+        )
+
+
 class UserProfileSerializer(serializers.ModelSerializer):
     college = CollegeSerializer(read_only=True)
 

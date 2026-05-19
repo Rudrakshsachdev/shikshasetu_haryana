@@ -31,6 +31,10 @@ from .views import (
 	UpdateCompletionView,
 	SubmitApplicationView,
 	ApplicationStatusView,
+	# Public College Directory
+	PublicCollegeListView,
+	PublicCollegeDetailView,
+	PublicDistrictStatsView,
 )
 
 urlpatterns = [
@@ -65,4 +69,9 @@ urlpatterns = [
 	path('application/completion/', UpdateCompletionView.as_view(), name='application-completion'),
 	path('application/submit/', SubmitApplicationView.as_view(), name='application-submit'),
 	path('application/status/<int:college_id>/', ApplicationStatusView.as_view(), name='application-status'),
+	# Public College Directory
+	path('public/colleges/', PublicCollegeListView.as_view(), name='public-college-list'),
+	path('public/colleges/<int:pk>/', PublicCollegeDetailView.as_view(), name='public-college-detail'),
+	path('public/districts/', PublicDistrictStatsView.as_view(), name='public-district-stats'),
 ]
+
