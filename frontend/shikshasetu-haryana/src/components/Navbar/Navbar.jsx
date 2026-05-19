@@ -2,7 +2,7 @@ import React, { useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, LogIn } from "lucide-react";
 import styles from "./Navbar.module.css";
-import hshecLogo from "../../assets/hshec_logo.png";
+import hshecLogo from "../../assets/hshec_logo.jpeg";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import MobNavbar from "../MobNavbar/MobNavbar";
 

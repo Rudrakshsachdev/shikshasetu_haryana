@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import styles from "./Footer.module.css";
 import haryanaLogo from "../../assets/haryana-logo.png";
-import hshecLogo from "../../assets/hshec_logo.png";
+import hshecLogo from "../../assets/hshec_logo.jpeg";
 
 /* ═══════════════════════════════════════════════
    DATA

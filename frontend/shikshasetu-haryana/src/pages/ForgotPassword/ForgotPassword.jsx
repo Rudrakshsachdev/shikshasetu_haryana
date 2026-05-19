@@ -5,7 +5,8 @@ import styles from "./ForgotPassword.module.css";
 import InputField from "../../components/InputField/InputField";
 import { forgotPassword } from "../../services/api";
 import haryanaLogo from "../../assets/haryana-logo.png";
-import hshecLogo from "../../assets/hshec_logo.png";
+import hshecLogo from "../../assets/hshec_logo.jpeg";
+
 
 const ForgotPassword = () => {
   const navigate = useNavigate();

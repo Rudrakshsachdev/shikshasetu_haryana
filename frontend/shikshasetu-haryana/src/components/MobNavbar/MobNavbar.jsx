@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import styles from './MobNavbar.module.css';
 import haryanaLogo from '../../assets/haryana-logo.png';
-import hshecLogo from '../../assets/hshec_logo.png';
+import hshecLogo from '../../assets/hshec_logo.jpeg';
+
 
 const NAV_LINKS = [
   { label: 'HOME', path: '/' },

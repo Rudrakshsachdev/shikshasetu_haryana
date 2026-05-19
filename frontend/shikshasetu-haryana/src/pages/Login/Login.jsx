@@ -6,7 +6,8 @@ import InputField from "../../components/InputField/InputField";
 import { useAuth } from "../../context/AuthContext";
 import { getDefaultDashboardPath } from "../../utils/auth";
 import haryanaLogo from "../../assets/haryana-logo.png";
-import hshecLogo from "../../assets/hshec_logo.png";
+import hshecLogo from "../../assets/hshec_logo.jpeg";
+
 
 const Login = () => {
   const navigate = useNavigate();
