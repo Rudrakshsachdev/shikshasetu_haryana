@@ -2147,3 +2147,604 @@
     gap: 12px;
   }
 }
+
+/* ── Colleges & Faculty & Students Directories V2 Upgrades ── */
+
+.tabContentContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.searchFilterCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 16px 24px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 20px;
+  border: 1px solid #f1f5f9;
+}
+
+.filterTabs {
+  display: flex;
+  gap: 8px;
+}
+
+.filterTab {
+  padding: 8px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+.filterTab:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.filterTabActive {
+  background: #fff7ed !important;
+  border-color: #fed7aa !important;
+  color: #f97316 !important;
+}
+
+/* Directory Table */
+.directoryTableCard {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  overflow-x: auto;
+  border: 1px solid #f1f5f9;
+}
+
+.directoryTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.directoryTable th {
+  text-align: left;
+  padding: 16px 20px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 700;
+  background: #fafbfd;
+}
+
+.directoryTable td {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.directoryRow {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.directoryRow:hover td {
+  background: #fafbfd;
+}
+
+.collegeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.collegeNameText {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 14.5px;
+}
+
+.collegeCodeText {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.districtText {
+  color: #475569;
+  font-weight: 500;
+}
+
+.typePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.typeGovernment {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.typePrivate {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.studentsCountText {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.gradeBadgeText {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.scoreCellContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 140px;
+}
+
+.scorePercentText {
+  font-size: 13px;
+  font-weight: 700;
+  color: #16a34a;
+  width: 35px;
+}
+
+.scoreBarBg {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  position: relative;
+  overflow: hidden;
+}
+
+.scoreBarFillCol {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.statusSubmitted {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.statusReview {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.statusPending {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Faculty specific styling updates */
+.splitGridTwoColumn {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+}
+
+.searchFilterCardFaculty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  background: white;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.filterTabsFaculty {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.directoryRosterCard {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  border: 1px solid #f1f5f9;
+}
+
+.rosterTableWrapper {
+  overflow-x: auto;
+}
+
+.rosterTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.rosterTable th {
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  border-bottom: 1px solid #f1f5f9;
+  font-weight: 700;
+  background: #fafbfd;
+}
+
+.rosterTable td {
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: #475569;
+  border-bottom: 1px solid #f8fafc;
+  vertical-align: middle;
+}
+
+.rosterRow:hover td {
+  background: #fafbfd;
+}
+
+.facultyProfileCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.facAvatarCircle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #3b82f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 11px;
+  border: 1px solid #dbeafe;
+}
+
+.facNameText {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.facCollegeText {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.facDeptText {
+  color: #475569;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.qualPill {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.qualPHD {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.qualMPHIL {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.qualPG {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.chartCardSelf {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f1f5f9;
+}
+
+.facultyDonutLegend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 12px;
+  margin-top: 8px;
+}
+
+.facLegendItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+
+.facLegendLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.facLegendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.facLegendLabel {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.facLegendValue {
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.deptProgressRow {
+  margin-bottom: 14px;
+}
+
+.deptProgressRow:last-child {
+  margin-bottom: 0;
+}
+
+.deptProgressLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+
+.deptName {
+  color: #475569;
+  font-weight: 500;
+}
+
+.deptCount {
+  color: #64748b;
+}
+
+.deptProgressBarBg {
+  height: 6px;
+  border-radius: 3px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.deptProgressBarFill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+/* Students specific visual details */
+.donutCenterLabel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.donutCenterCount {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.1;
+}
+
+.donutCenterSubText {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.reservationLegendList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 16px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 12px;
+  margin-top: 8px;
+}
+
+.resLegendItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 45%;
+  font-size: 12.5px;
+}
+
+.resLegendLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resLegendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.resLegendLabel {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.resLegendValue {
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.paritySubKicker {
+  font-size: 12.5px;
+  color: #64748b;
+  margin-top: -8px;
+  margin-bottom: 20px;
+}
+
+.genderParityContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  padding: 4px 0;
+}
+
+.parityBenchmarkLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  border-left: 1px dashed #cbd5e1;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.parityRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.parityLabelCol {
+  width: 70px;
+  text-align: left;
+}
+
+.parityDistrictName {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.parityBarCol {
+  flex: 1;
+}
+
+.parityBarBg {
+  height: 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.parityBarFillPink {
+  height: 100%;
+  border-radius: 4px;
+  background: #ec4899;
+}
+
+.parityValueCol {
+  width: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.parityPctText {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.parityDeltaIndicator {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.parityFooterLegend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 12px;
+  margin-top: 20px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.parityLegItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pinkPillDot {
+  width: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: #ec4899;
+}
+
+.avgLineDot {
+  width: 8px;
+  height: 2px;
+  background: #cbd5e1;
+}
+
+.parityLegDivider {
+  color: #cbd5e1;
+}
+
+@media (max-width: 1024px) {
+  .splitGridTwoColumn {
+    grid-template-columns: 1fr;
+  }
+}
+

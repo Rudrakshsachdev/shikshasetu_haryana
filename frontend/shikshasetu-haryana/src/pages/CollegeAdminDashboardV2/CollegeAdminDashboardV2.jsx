@@ -15,6 +15,9 @@ import {
 import styles from './CollegeAdminDashboardV2.module.css';
 import DistrictSubmissionsChart from './components/DistrictSubmissionsChart';
 import NaacGradeSplitChart from './components/NaacGradeSplitChart';
+import CollegesTab from './components/CollegesTab';
+import FacultyTab from './components/FacultyTab';
+import StudentsTab from './components/StudentsTab';
 
 /* ── Static Data & Mock Datasets ───────────────────────────────── */
 
@@ -127,14 +130,6 @@ const COLLEGES_DATA = [
   { code: 'GC-808', name: 'Government College Ambala Cantt.', district: 'Yamunanagar', type: 'Government', students: 1780, faculty: 58, naac: 'B/C', score: 68, established: 1993, principal: 'Dr. Suresh Kumar', contact: '+91 94164 55667' },
 ];
 
-const FACULTY_DIRECTORY = [
-  { id: 'F-001', name: 'Prof. Anshu Malhotra', department: 'Computer Science', qualification: 'Ph.D. (IIT Delhi)', experience: '18 Years', publications: 14, college: 'Government College Gurugram' },
-  { id: 'F-002', name: 'Dr. Rajesh Chahal', department: 'Physics', qualification: 'Ph.D. (IISc Bangalore)', experience: '12 Years', publications: 9, college: 'DAV College Karnal' },
-  { id: 'F-003', name: 'Dr. Meena Malik', department: 'Chemistry', qualification: 'Ph.D. (MDU Rohtak)', experience: '15 Years', publications: 11, college: 'Government PG College Hisar' },
-  { id: 'F-004', name: 'Prof. Ramesh Kataria', department: 'Mathematics', qualification: 'Ph.D. (PU Chandigarh)', experience: '22 Years', publications: 19, college: 'Maharshi Dayanand University Affiliate, Rohtak' },
-  { id: 'F-005', name: 'Dr. Preeti Sangwan', department: 'English', qualification: 'Ph.D. (JNU)', experience: '8 Years', publications: 4, college: 'Govt. College for Women Bhiwani' },
-];
-
 const RESEARCH_GRANTS = [
   { id: 'RG-801', title: 'AI-Based Crop Yield Prediction for Haryana Districts', pi: 'Prof. Anshu Malhotra', funding: '₹14.5 Lakhs', source: 'DST Haryana', status: 'Active' },
   { id: 'RG-802', title: 'Solar Cell Efficiency Optimization Using Nanomaterials', pi: 'Dr. Rajesh Chahal', funding: '₹22.0 Lakhs', source: 'SERB Govt of India', status: 'Active' },
@@ -175,14 +170,6 @@ const COMPLIANCE_FILES = [
   { id: 'CF-05', college: 'Government PG College Hisar', profile: 'Uploaded', assessment: 'Uploaded', faculty: 'Uploaded', lastUpdated: 'May 19, 2026' },
 ];
 
-const YEARLY_ENROLLMENT_TRENDS = [
-  { year: '2021', UG: 145000, PG: 42000 },
-  { year: '2022', UG: 152000, PG: 46000 },
-  { year: '2023', UG: 164000, PG: 51000 },
-  { year: '2024', UG: 172000, PG: 56000 },
-  { year: '2025', UG: 180000, PG: 60000 },
-];
-
 
 /* ── Main Component ────────────────────────────────────────────── */
 
@@ -190,8 +177,6 @@ const CollegeAdminDashboardV2 = () => {
   const [activeNav, setActiveNav] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDistrict, setSelectedDistrict] = useState('All');
-  const [selectedGrade, setSelectedGrade] = useState('All');
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
   const [selectedCollege, setSelectedCollege] = useState(null);
@@ -240,27 +225,6 @@ const CollegeAdminDashboardV2 = () => {
     }, 8000);
     return () => clearInterval(interval);
   }, [isLive]);
-
-  // Filter Colleges
-  const filteredColleges = useMemo(() => {
-    return COLLEGES_DATA.filter(col => {
-      const matchSearch = col.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          col.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          col.principal.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchDistrict = selectedDistrict === 'All' || col.district === selectedDistrict;
-      const matchGrade = selectedGrade === 'All' || col.naac === selectedGrade;
-      return matchSearch && matchDistrict && matchGrade;
-    });
-  }, [searchQuery, selectedDistrict, selectedGrade]);
-
-  // Filter Faculty
-  const filteredFaculty = useMemo(() => {
-    return FACULTY_DIRECTORY.filter(f => {
-      return f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             f.department.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             f.college.toLowerCase().includes(searchQuery.toLowerCase());
-    });
-  }, [searchQuery]);
 
   // Filter Compliance Submissions
   const filteredCompliance = useMemo(() => {
@@ -622,235 +586,17 @@ const CollegeAdminDashboardV2 = () => {
 
           {/* TAB 2: COLLEGES DIRECTORY */}
           {activeNav === 'colleges' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.filterSectionHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Institution Directory</h3>
-                  <p>Comprehensive listing of government and aided institutions under DHE Haryana.</p>
-                </div>
-                
-                {/* Dropdowns */}
-                <div className={styles.filterControls}>
-                  <div className={styles.filterGroup}>
-                    <Filter size={14} />
-                    <select value={selectedDistrict} onChange={(e) => setSelectedDistrict(e.target.value)}>
-                      <option value="All">All Districts</option>
-                      {Array.from(new Set(COLLEGES_DATA.map(c => c.district))).map(d => (
-                        <option key={d} value={d}>{d}</option>
-                      ))}
-                    </select>
-                  </div>
-                  
-                  <div className={styles.filterGroup}>
-                    <Award size={14} />
-                    <select value={selectedGrade} onChange={(e) => setSelectedGrade(e.target.value)}>
-                      <option value="All">All Grades</option>
-                      <option value="A++">A++</option>
-                      <option value="A+">A+</option>
-                      <option value="A">A</option>
-                      <option value="B++">B++</option>
-                      <option value="B/C">B/C</option>
-                    </select>
-                  </div>
-                  
-                  {(selectedDistrict !== 'All' || selectedGrade !== 'All' || searchQuery !== '') && (
-                    <button className={styles.resetBtn} onClick={() => { setSelectedDistrict('All'); setSelectedGrade('All'); setSearchQuery(''); }}>
-                      <RotateCcw size={14} /> Reset
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Colleges Grid */}
-              <div className={styles.collegesGrid}>
-                {filteredColleges.length > 0 ? (
-                  filteredColleges.map((col) => (
-                    <div key={col.code} className={styles.directoryCard}>
-                      <div className={styles.dirCardHeader}>
-                        <span className={styles.dirCode}>{col.code}</span>
-                        <span className={`${styles.badgeType} ${styles[col.type.toLowerCase()]}`}>{col.type}</span>
-                      </div>
-                      <h4 className={styles.dirName}>{col.name}</h4>
-                      <p className={styles.dirKicker}>{col.district} District · Est. {col.established}</p>
-                      
-                      <div className={styles.dirMetrics}>
-                        <div className={styles.dirMetricItem}>
-                          <span className={styles.dirLabel}>Students</span>
-                          <strong className={styles.dirValue}>{col.students.toLocaleString()}</strong>
-                        </div>
-                        <div className={styles.dirMetricItem}>
-                          <span className={styles.dirLabel}>Faculty</span>
-                          <strong className={styles.dirValue}>{col.faculty}</strong>
-                        </div>
-                        <div className={styles.dirMetricItem}>
-                          <span className={styles.dirLabel}>Grade</span>
-                          <strong className={styles.gradeText}>{col.naac}</strong>
-                        </div>
-                      </div>
-
-                      <div className={styles.dirFooter}>
-                        <button className={styles.dirActionBtn} onClick={() => setSelectedCollege(col)}>
-                          View Full Profile <ChevronRight size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className={styles.noResults}>
-                    <AlertCircle size={32} />
-                    <p>No institutions match your search and filter criteria.</p>
-                  </div>
-                )}
-              </div>
-            </div>
+            <CollegesTab onSelectCollege={setSelectedCollege} />
           )}
 
           {/* TAB 3: FACULTY ANALYTICS */}
           {activeNav === 'faculty' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.statsOverviewHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Statewide Faculty Audit</h3>
-                  <p>Comprehensive dashboard of higher education academic professionals across Haryana.</p>
-                </div>
-              </div>
-
-              <div className={styles.miniStatsRow}>
-                <div className={styles.miniStatCard}>
-                  <p className={styles.miniLabel}>TOTAL ACADEMIC STAFF</p>
-                  <h3>12,450</h3>
-                  <small className={styles.posDelta}>+3.4% this year</small>
-                </div>
-                <div className={styles.miniStatCard}>
-                  <p className={styles.miniLabel}>PH.D. HOLDERS</p>
-                  <h3>4,890</h3>
-                  <small className={styles.neutralDelta}>39.2% of statewide staff</small>
-                </div>
-                <div className={styles.miniStatCard}>
-                  <p className={styles.miniLabel}>STUDENT-FACULTY RATIO</p>
-                  <h3>19:1</h3>
-                  <small className={styles.posDelta}>Optimal benchmark (DHE)</small>
-                </div>
-              </div>
-
-              <div className={styles.splitGrid}>
-                {/* Faculty Stacked Breakdown */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>Department Enrollment & Ratios</h4>
-                  <div className={styles.stackedBarContainer}>
-                    {[
-                      { dept: 'Arts & Humanities', staff: 4120, pct: 33, color: '#f97316' },
-                      { dept: 'Science & Research', staff: 3850, pct: 31, color: '#3b82f6' },
-                      { dept: 'Commerce & Management', staff: 2980, pct: 24, color: '#22c55e' },
-                      { dept: 'Computer Science & Tech', staff: 1500, pct: 12, color: '#8b5cf6' }
-                    ].map(item => (
-                      <div key={item.dept} className={styles.progressRow}>
-                        <div className={styles.progressLabelRow}>
-                          <span>{item.dept}</span>
-                          <strong>{item.staff.toLocaleString()} staff ({item.pct}%)</strong>
-                        </div>
-                        <div className={styles.progressBarBg}>
-                          <div className={styles.progressBarFill} style={{ width: `${item.pct}%`, background: item.color }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Faculty Directory */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>Highlighted Senior Academic Roster</h4>
-                  <div className={styles.facultyList}>
-                    {filteredFaculty.map(f => (
-                      <div key={f.id} className={styles.facultyItemCard}>
-                        <div className={styles.facAvatar}>{(f.name.split(' ')[1] || 'F').charAt(0)}</div>
-                        <div className={styles.facInfo}>
-                          <h5>{f.name}</h5>
-                          <p>{f.department} · {f.qualification}</p>
-                          <span className={styles.facColl}>{f.college}</span>
-                        </div>
-                        <div className={styles.facBadge}>
-                          <strong>{f.experience}</strong>
-                          <span>Exp</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <FacultyTab />
           )}
 
           {/* TAB 4: STUDENTS DEMOGRAPHICS */}
           {activeNav === 'students' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.statsOverviewHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Student Demographics & Trends</h3>
-                  <p>Monitoring statewide student enrollments, retention pathways, and gender parity indices.</p>
-                </div>
-              </div>
-
-              <div className={styles.chartsRow}>
-                <div className={styles.chartCard}>
-                  <h4 className={styles.cardSectionTitle}>Enrollment Trends (UG vs PG Growth)</h4>
-                  <ResponsiveContainer width="100%" height={260}>
-                    <AreaChart data={YEARLY_ENROLLMENT_TRENDS} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorUG" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#f97316" stopOpacity={0.2}/>
-                          <stop offset="95%" stopColor="#f97316" stopOpacity={0}/>
-                        </linearGradient>
-                        <linearGradient id="colorPG" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2}/>
-                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} />
-                      <Tooltip />
-                      <Area type="monotone" dataKey="UG" stroke="#f97316" fillOpacity={1} fill="url(#colorUG)" name="Undergraduate" />
-                      <Area type="monotone" dataKey="PG" stroke="#3b82f6" fillOpacity={1} fill="url(#colorPG)" name="Postgraduate" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <div className={styles.chartCard}>
-                  <h4 className={styles.cardSectionTitle}>Parity & Demographics Indices</h4>
-                  <div className={styles.statsSubCardRow}>
-                    <div className={styles.metricProgressCircle}>
-                      <span className={styles.circleNumber}>52%</span>
-                      <p>Female Students Statewide</p>
-                      <small className={styles.greenText}>Optimal Gender Parity Index (1.08)</small>
-                    </div>
-                    <div className={styles.donutLegend}>
-                      <div className={styles.progressRow} style={{ width: '100%' }}>
-                        <div className={styles.progressLabelRow}>
-                          <span>Science Streams</span>
-                          <strong>38%</strong>
-                        </div>
-                        <div className={styles.progressBarBg}><div className={styles.progressBarFill} style={{ width: '38%', background: '#3b82f6' }} /></div>
-                      </div>
-                      <div className={styles.progressRow} style={{ width: '100%' }}>
-                        <div className={styles.progressLabelRow}>
-                          <span>Humanities Stream</span>
-                          <strong>42%</strong>
-                        </div>
-                        <div className={styles.progressBarBg}><div className={styles.progressBarFill} style={{ width: '42%', background: '#f97316' }} /></div>
-                      </div>
-                      <div className={styles.progressRow} style={{ width: '100%' }}>
-                        <div className={styles.progressLabelRow}>
-                          <span>Commerce Streams</span>
-                          <strong>20%</strong>
-                        </div>
-                        <div className={styles.progressBarBg}><div className={styles.progressBarFill} style={{ width: '20%', background: '#22c55e' }} /></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <StudentsTab />
           )}
 
           {/* TAB 5: RESEARCH & IPR */}
