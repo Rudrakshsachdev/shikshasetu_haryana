@@ -11,7 +11,7 @@ const Unauthorized = () => {
 
   const handleReturn = () => {
     if (user) {
-      navigate(getDefaultDashboardPath(user.role), { replace: true });
+      navigate(getDefaultDashboardPath(user.role, user.college?.code), { replace: true });
     } else {
       navigate("/auth/login", { replace: true });
     }

@@ -63,6 +63,79 @@ class College(models.Model):
 	def __str__(self):
 		return self.name
 
+	def save(self, *args, **kwargs):
+		if not self.code:
+			self.code = self.generate_institution_code()
+		super().save(*args, **kwargs)
+
+	def generate_institution_code(self):
+		import re
+		name_upper = self.name.upper()
+		
+		# Stop words to ignore
+		stop_words = {
+			'GOVERNMENT', 'COLLEGE', 'UNIVERSITY', 'FOR', 'WOMEN', 'OF', 'THE', 
+			'AND', 'STATE', 'INSTITUTE', 'TECHNOLOGY', 'SCIENCE', 'ACADEMY', 
+			'AIDED', 'PRIVATE', 'SCHOOL', 'DEPT', 'DEPARTMENT', 'HARYANA'
+		}
+		
+		# Extract alphabetic words
+		words = re.findall(r'[A-Z]+', name_upper)
+		# Filter out stop words
+		filtered_words = [w for w in words if w not in stop_words and len(w) > 0]
+		
+		# If no words are left, fallback to original words
+		if not filtered_words:
+			filtered_words = [w for w in words if len(w) > 0]
+			
+		# Generate prefix based on filtered words
+		if len(filtered_words) >= 3:
+			prefix = filtered_words[0][0] + filtered_words[1][0] + filtered_words[2][0]
+		elif len(filtered_words) == 2:
+			w1, w2 = filtered_words[0], filtered_words[1]
+			if len(w1) >= 2:
+				prefix = w1[:2] + w2[0]
+			else:
+				prefix = w1[0] + w2[:2]
+		elif len(filtered_words) == 1:
+			w = filtered_words[0]
+			if len(w) >= 3:
+				prefix = w[:3]
+			else:
+				prefix = w.ljust(3, 'X')
+		else:
+			prefix = 'INS'
+			
+		# Ensure prefix only has A-Z characters and is uppercase
+		prefix = re.sub(r'[^A-Z]', '', prefix).upper()
+		if len(prefix) < 3:
+			prefix = prefix.ljust(3, 'X')
+			
+		# Sequential number search
+		# We look for codes starting with prefix followed by exactly 3 digits
+		existing_codes = College.objects.filter(code__istartswith=prefix).values_list('code', flat=True)
+		
+		# Parse the numbers out of codes that match our pattern
+		numbers = []
+		for c in existing_codes:
+			code_upper = c.upper()
+			if code_upper.startswith(prefix):
+				suffix = code_upper[len(prefix):]
+				if suffix.isdigit() and len(suffix) == 3:
+					numbers.append(int(suffix))
+					
+		next_num = 1
+		if numbers:
+			next_num = max(numbers) + 1
+			
+		# Generate final code and ensure uniqueness by looping in case of race conditions
+		while True:
+			candidate_code = f"{prefix}{next_num:03d}"
+			if not College.objects.filter(code=candidate_code).exists():
+				return candidate_code
+			next_num += 1
+
+
 
 
 class UserManager(BaseUserManager):

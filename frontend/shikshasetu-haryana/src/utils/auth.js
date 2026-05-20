@@ -15,17 +15,18 @@ export function clearSession() {
   localStorage.removeItem("user");
 }
 
-export function getDefaultDashboardPath(role) {
+export function getDefaultDashboardPath(role, collegeCode) {
   if (!role) return "/auth/login";
 
   switch (role) {
     case "admin":
       return "/admin/dashboard";
     case "principal":
-      return "/college/dashboard";
+      return collegeCode ? `/institutions/${collegeCode}/dashboard` : "/college/dashboard";
     case "committee":
       return "/committee/dashboard";
     default:
       return "/dashboard";
   }
 }
+

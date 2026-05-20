@@ -55,8 +55,9 @@ const AppRoutes = () => {
     location.pathname === "/auth/reset-password";
 
   const rootRedirect = isAuthenticated
-    ? getDefaultDashboardPath(user?.role)
+    ? getDefaultDashboardPath(user?.role, user?.college?.code)
     : "/auth/login";
+
 
   return (
     <div className="app-container">
@@ -89,8 +90,9 @@ const AppRoutes = () => {
           <Route path="/colleges/:id" element={<CollegeProfile />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
+          {/* Generic, scalable RESTful institution routes */}
           <Route
-            path="/college/dashboard"
+            path="/institutions/:institutionCode/dashboard"
             element={
               <ProtectedRoute allowedRoles={["principal"]}>
                 <CollegeDashboard />
@@ -99,7 +101,7 @@ const AppRoutes = () => {
           />
 
           <Route
-            path="/forms"
+            path="/institutions/:institutionCode/forms"
             element={
               <ProtectedRoute allowedRoles={["principal"]}>
                 <FormsList />
@@ -108,12 +110,39 @@ const AppRoutes = () => {
           />
 
           <Route
-            path="/college/profile"
+            path="/institutions/:institutionCode/profile"
             element={
               <ProtectedRoute allowedRoles={["principal"]}>
                 <CollegeProfileForm />
               </ProtectedRoute>
             }
+          />
+
+          <Route
+            path="/institutions/:institutionCode/self-assessment"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <SelfAssessmentForm />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Backward compatibility redirects for existing active sessions */}
+          <Route
+            path="/college/dashboard"
+            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/dashboard` : "/auth/login"} replace />}
+          />
+          <Route
+            path="/forms"
+            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/forms` : "/auth/login"} replace />}
+          />
+          <Route
+            path="/college/profile"
+            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/profile` : "/auth/login"} replace />}
+          />
+          <Route
+            path="/college/self-assessment"
+            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/self-assessment` : "/auth/login"} replace />}
           />
 
           <Route
@@ -125,14 +154,6 @@ const AppRoutes = () => {
             }
           />
 
-          <Route
-            path="/college/self-assessment"
-            element={
-              <ProtectedRoute allowedRoles={["principal"]}>
-                <SelfAssessmentForm />
-              </ProtectedRoute>
-            }
-          />
 
           <Route
             path="/admin/self-assessment/:id"

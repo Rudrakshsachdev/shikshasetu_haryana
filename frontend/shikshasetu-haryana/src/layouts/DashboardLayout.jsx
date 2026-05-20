@@ -15,13 +15,31 @@ const DashboardLayout = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const collegeCode = user?.college?.code;
+
+  const resolvedSidebarItems = useMemo(() => {
+    if (!collegeCode) return sidebarItems;
+    return sidebarItems.map((item) => {
+      let resolvedPath = item.path;
+      if (resolvedPath === "/college/dashboard") {
+        resolvedPath = `/institutions/${collegeCode}/dashboard`;
+      } else if (resolvedPath === "/forms") {
+        resolvedPath = `/institutions/${collegeCode}/forms`;
+      } else if (resolvedPath === "/college/profile") {
+        resolvedPath = `/institutions/${collegeCode}/profile`;
+      } else if (resolvedPath === "/college/self-assessment") {
+        resolvedPath = `/institutions/${collegeCode}/self-assessment`;
+      }
+      return { ...item, path: resolvedPath };
+    });
+  }, [sidebarItems, collegeCode]);
 
   const activeItem = useMemo(
     () =>
-      sidebarItems.find((item) => item.path === location.pathname)?.id ||
+      resolvedSidebarItems.find((item) => item.path === location.pathname)?.id ||
       "dashboard",
-    [location.pathname, sidebarItems],
+    [location.pathname, resolvedSidebarItems],
   );
 
   const handleNavigate = (path) => {
@@ -40,13 +58,14 @@ const DashboardLayout = ({
     <div className={styles.layoutRoot}>
       <PremiumSidebar
         title={sidebarTitle}
-        items={sidebarItems}
+        items={resolvedSidebarItems}
         activeItem={activeItem}
         onNavigate={handleNavigate}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         onLogout={handleLogout}
       />
+
 
       <div className={styles.mainPanel}>
         <Topbar

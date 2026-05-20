@@ -8,6 +8,7 @@ import {
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { principalSidebarItems } from "../../data/mockSchemeData";
 import { fetchDashboardData, submitApplication } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import styles from "./CollegeDashboard.module.css";
 
 /* ── Constants ── */
@@ -123,6 +124,8 @@ function ProgressRing({ percent, size = 130 }) {
    Main Component
    ══════════════════════════════════════════════════════ */
 const CollegeDashboard = () => {
+  const { user } = useAuth();
+  const collegeCode = user?.college?.code || "unknown";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -260,7 +263,7 @@ const CollegeDashboard = () => {
             <span className={styles.actionCardTitle}>College Profile (Annexure I)</span>
           </div>
           <div className={styles.miniBar}><div className={styles.miniBarFill} style={{ width: `${sc.basicInfo?.completionPercent || 0}%` }} /></div>
-          <Link to="/college/profile" className={`${styles.actionBtn} ${isDraft ? styles.btnPrimary : styles.btnSecondary}`}>
+          <Link to={`/institutions/${collegeCode}/profile`} className={`${styles.actionBtn} ${isDraft ? styles.btnPrimary : styles.btnSecondary}`}>
             {isDraft ? "Continue Filling" : "View Profile"} <ChevronRight size={16} />
           </Link>
         </div>
@@ -282,7 +285,7 @@ const CollegeDashboard = () => {
               );
             })}
           </div>
-          <Link to="/college/self-assessment" className={`${styles.actionBtn} ${isDraft ? styles.btnPrimary : styles.btnSecondary}`}>
+          <Link to={`/institutions/${collegeCode}/self-assessment`} className={`${styles.actionBtn} ${isDraft ? styles.btnPrimary : styles.btnSecondary}`}>
             {isDraft ? "Continue Filling" : "View Assessment"} <ChevronRight size={16} />
           </Link>
         </div>
@@ -304,7 +307,7 @@ const CollegeDashboard = () => {
               </span>
             ))}
           </div>
-          <Link to="/forms" className={`${styles.actionBtn} ${isDraft ? styles.btnPrimary : styles.btnSecondary}`}>
+          <Link to={`/institutions/${collegeCode}/forms`} className={`${styles.actionBtn} ${isDraft ? styles.btnPrimary : styles.btnSecondary}`}>
             {isDraft ? "Manage Documents" : "View Documents"} <ChevronRight size={16} />
           </Link>
         </div>

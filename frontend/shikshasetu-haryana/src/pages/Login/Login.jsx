@@ -54,7 +54,7 @@ const Login = () => {
         password: formData.password,
       });
 
-      navigate(getDefaultDashboardPath(user?.role), { replace: true });
+      navigate(getDefaultDashboardPath(user?.role, user?.college?.code), { replace: true });
     } catch (err) {
       if (err.errors && typeof err.errors === "object") {
         const fieldErrors = {};

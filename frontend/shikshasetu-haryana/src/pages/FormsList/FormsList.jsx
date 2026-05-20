@@ -3,10 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { Building2, FileSpreadsheet, ArrowRight } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { principalSidebarItems } from "../../data/mockSchemeData";
+import { useAuth } from "../../context/AuthContext";
 import styles from "./FormsList.module.css";
 
 const FormsList = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const collegeCode = user?.college?.code || "unknown";
 
   const forms = [
     {
@@ -14,14 +17,14 @@ const FormsList = () => {
       title: "College Profile Form",
       description: "Submit basic institutional details, infrastructure, communication info, and staff information. This is Annexure I of the Model Sanskriti scheme.",
       icon: Building2,
-      path: "/college/profile",
+      path: `/institutions/${collegeCode}/profile`,
     },
     {
       id: "ANX2-SA",
       title: "Self-Assessment Form",
       description: "Fill out the 50-point criteria checklist required for the Model Sanskriti Scheme application. This is Annexure II of the scheme.",
       icon: FileSpreadsheet,
-      path: "/college/self-assessment",
+      path: `/institutions/${collegeCode}/self-assessment`,
     },
   ];
 

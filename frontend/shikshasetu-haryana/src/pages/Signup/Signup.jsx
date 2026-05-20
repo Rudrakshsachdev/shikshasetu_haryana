@@ -121,7 +121,7 @@ const Signup = () => {
 
       const user = await register(payload);
 
-      navigate(getDefaultDashboardPath(user?.role), { replace: true });
+      navigate(getDefaultDashboardPath(user?.role, user?.college?.code), { replace: true });
     } catch (err) {
       if (err.errors && typeof err.errors === "object") {
         const fieldMap = {
