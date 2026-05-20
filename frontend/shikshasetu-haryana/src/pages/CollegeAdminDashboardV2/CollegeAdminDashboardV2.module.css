@@ -2748,3 +2748,217 @@
   }
 }
 
+/* ── 15. Accreditation Tab Specific Premium Styles ── */
+.accredKpiIcon {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.accredIconGreen {
+  background: #f0fdf4;
+}
+
+.accredIconBlue {
+  background: #eff6ff;
+}
+
+.accredIconOrange {
+  background: #fff7ed;
+}
+
+.accredIconRed {
+  background: #fef2f2;
+}
+
+/* Circular colored badges for NAAC Grades in records table */
+.accredGradeCircle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+}
+
+.gradeCircleAPlus {
+  background: #0f4b32;
+}
+
+.gradeCircleA {
+  background: #16a34a;
+}
+
+.gradeCircleBPlus {
+  background: #2563eb;
+}
+
+.gradeCircleB {
+  background: #0ea5e9;
+}
+
+.gradeCircleC {
+  background: #ea580c;
+}
+
+.gradeCircleNA {
+  background: #dc2626;
+}
+
+/* Outdated NAAC visit warnings for table rows */
+.accredRowWarning {
+  background: #fffbeb !important;
+  transition: background 0.2s;
+  border-bottom: 1px solid #fef3c7;
+}
+
+.accredRowWarning:hover {
+  background: #fef3c7 !important;
+}
+
+.accredRowCritical {
+  background: #fef2f2 !important;
+  transition: background 0.2s;
+  border-bottom: 1px solid #fee2e2;
+}
+
+.accredRowCritical:hover {
+  background: #fee2e2 !important;
+}
+
+/* Multi-segmented horizontal progress bar */
+.segmentedProgressBar {
+  display: flex;
+  height: 24px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.progressBarSegment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  height: 100%;
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+/* Vertical segmented dividers and labels directly beneath progress bar */
+.segmentedLabelContainer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.segmentedLabelItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.segmentedDivider {
+  height: 8px;
+  width: 0;
+  margin-bottom: 4px;
+}
+
+.segmentedLabelText {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.segmentedCountText {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+/* Color Legend beneath progress bar */
+.segmentedLegendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 16px;
+}
+
+.segmentedLegendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.legendLabel {
+  color: #475569;
+}
+
+.legendCount {
+  color: #94a3b8;
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+/* Upcoming renewals alert panels styling */
+.renewalAlertCard {
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.renewalAlertCard:hover {
+  transform: translateY(-1px);
+}
+
+.renewalCritical {
+  background: #fef2f2;
+  border-left: 4px solid #dc2626;
+}
+
+.renewalWarning {
+  background: #fffbeb;
+  border-left: 4px solid #ea580c;
+}
+
+.alertPillCritical {
+  background: #fee2e2;
+  color: #dc2626;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+.alertPillWarning {
+  background: #fef3c7;
+  color: #d97706;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+

@@ -18,6 +18,7 @@ import NaacGradeSplitChart from './components/NaacGradeSplitChart';
 import CollegesTab from './components/CollegesTab';
 import FacultyTab from './components/FacultyTab';
 import StudentsTab from './components/StudentsTab';
+import AccreditationTab from './components/AccreditationTab';
 
 /* ── Static Data & Mock Datasets ───────────────────────────────── */
 
@@ -141,16 +142,6 @@ const PATENTS_DATA = [
   { id: 'P-101', title: 'Water Purification Using Activated Carbon Nano-filter', pi: 'Dr. Meena Malik', status: 'Granted', year: 2025 },
   { id: 'P-102', title: 'IOT-Enabled Smart Class Attendance and Security System', pi: 'Prof. Anshu Malhotra', status: 'Published', year: 2026 },
   { id: 'P-103', title: 'Low-Cost Portable Soil Nitrogen Composition Tester', pi: 'Dr. Rajesh Chahal', status: 'Filed', year: 2026 },
-];
-
-const NAAC_CRITERIA_SCORES = [
-  { id: 1, criteria: 'Curricular Aspects', weight: 100, score: 3.65 },
-  { id: 2, criteria: 'Teaching-Learning and Evaluation', weight: 350, score: 3.42 },
-  { id: 3, criteria: 'Research, Innovations and Extension', weight: 120, score: 3.10 },
-  { id: 4, criteria: 'Infrastructure and Learning Resources', weight: 100, score: 3.58 },
-  { id: 5, criteria: 'Student Support and Progression', weight: 130, score: 3.45 },
-  { id: 6, criteria: 'Governance, Leadership and Management', weight: 100, score: 3.32 },
-  { id: 7, criteria: 'Institutional Values and Best Practices', weight: 100, score: 3.78 },
 ];
 
 const MOCK_SCHEME_COLLEGES = [
@@ -663,63 +654,7 @@ const CollegeAdminDashboardV2 = () => {
 
           {/* TAB 6: ACCREDITATION METRICS */}
           {activeNav === 'accreditation' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.statsOverviewHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Centralized NAAC & NIRF Metric Board</h3>
-                  <p>Evaluating collegiate infrastructure and education quality based on UGC parameters.</p>
-                </div>
-              </div>
-
-              <div className={styles.splitGrid}>
-                {/* Criteria Weights */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>NAAC Assessment Parameters & CGPA Ratios</h4>
-                  <div className={styles.accredProgressStack}>
-                    {NAAC_CRITERIA_SCORES.map(crit => (
-                      <div key={crit.id} className={styles.progressRow}>
-                        <div className={styles.progressLabelRow}>
-                          <span className={styles.critHeading}>{crit.id}. {crit.criteria}</span>
-                          <strong>{crit.score} / 4.00 CGPA</strong>
-                        </div>
-                        <div className={styles.progressBarBg}>
-                          <div 
-                            className={styles.progressBarFill} 
-                            style={{ 
-                              width: `${(crit.score / 4) * 100}%`, 
-                              background: crit.score > 3.5 ? '#22c55e' : crit.score > 3.2 ? '#3b82f6' : '#f59e0b' 
-                            }} 
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Upcoming Peer Reviews */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>Upcoming Scheduled NAAC Peer Visits</h4>
-                  <div className={styles.auditTimeline}>
-                    {[
-                      { college: 'DAV College Karnal', date: 'June 05, 2026', stage: 'Institutional Prep', inspector: 'Prof. S. R. Iyengar' },
-                      { college: 'Hindu College Sonipat', date: 'July 14, 2026', stage: 'Peer Review Team Visit', inspector: 'Prof. Prema Sen' },
-                      { college: 'Govt. College Jhajjar', date: 'August 22, 2026', stage: 'Data Validation Stage', inspector: 'Dr. M. Sridhar' }
-                    ].map((visit, index) => (
-                      <div key={index} className={styles.timelineItem}>
-                        <div className={styles.timelineIcon}>
-                          <Calendar size={14} />
-                        </div>
-                        <div className={styles.timelineBody}>
-                          <h5>{visit.college}</h5>
-                          <p className={styles.timelineTime}>{visit.date}</p>
-                          <p className={styles.timelineMeta}>Stage: <strong>{visit.stage}</strong> · Appointed Peer Lead: {visit.inspector}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AccreditationTab />
           )}
 
           {/* TAB 7: MODEL SANSKRITI SCHEME SHORTLISTING */}
