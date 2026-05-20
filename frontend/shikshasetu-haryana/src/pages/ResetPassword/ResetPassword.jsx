@@ -5,7 +5,7 @@ import styles from "./ResetPassword.module.css";
 import InputField from "../../components/InputField/InputField";
 import { resetPassword, validateResetToken } from "../../services/api";
 import haryanaLogo from "../../assets/haryana-logo.png";
-import hshecLogo from "../../assets/hshec_logo.jpeg";
+import hshecLogo from "../../assets/hshec_logo.png";
 
 
 const ResetPassword = () => {

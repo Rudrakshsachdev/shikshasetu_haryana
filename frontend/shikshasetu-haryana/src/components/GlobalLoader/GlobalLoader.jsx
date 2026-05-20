@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styles from './GlobalLoader.module.css';
 import haryanaLogo from '../../assets/haryana-logo.png';
-import hshecLogo from '../../assets/hshec_logo.jpeg';
+import hshecLogo from '../../assets/hshec_logo.png';
 
 
 const GlobalLoader = ({ onComplete }) => {

@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./ShikshaSetuHero.module.css";
-import officialSeal from "../../assets/hshec_logo.jpeg";
+import officialSeal from "../../assets/hshec_logo.png";
 
 const ShikshaSetuHero = () => {
   return (
