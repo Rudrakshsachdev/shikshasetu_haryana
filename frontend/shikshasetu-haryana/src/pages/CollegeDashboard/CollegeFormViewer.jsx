@@ -194,11 +194,12 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
     if (profileData.college_name && profileData.address && profileData.city && profileData.pin) completed.add(0);
 
     const p = profileData.communication?.principal;
-    if (p?.name && p?.mobile && p?.email) completed.add(1);
+    const n = profileData.communication?.nodal_officer;
+    if (p?.name && p?.mobile && p?.email && n?.name && n?.mobile) completed.add(1);
 
-    if (profileData.established_date || profileData.affiliated_university || profileData.statutory_recognitions?.length > 0) completed.add(2);
+    if (profileData.established_date && profileData.affiliated_university) completed.add(2);
 
-    if (profileData.location_type || profileData.campus_area || profileData.built_up_area) completed.add(3);
+    if (profileData.location_type && profileData.campus_area && profileData.built_up_area) completed.add(3);
 
     if (profileData.programmes_offered?.length > 0) completed.add(4);
 
@@ -222,17 +223,19 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
     if (!criteriaData || Object.keys(criteriaData).length === 0) return completed;
 
     ASSESSMENT_TABS.forEach((tab, index) => {
-      let hasData = false;
-      if (tab.criteria) {
+      let isComplete = true;
+      if (tab.criteria && tab.criteria.length > 0) {
         for (const cNum of tab.criteria) {
           const key = `c${cNum}`;
-          if (criteriaData[key] !== undefined && criteriaData[key] !== "") {
-            hasData = true;
+          if (criteriaData[key] === undefined || criteriaData[key] === "") {
+            isComplete = false;
             break;
           }
         }
+      } else {
+        isComplete = false;
       }
-      if (hasData) completed.add(index);
+      if (isComplete) completed.add(index);
     });
 
     if (criteriaData._last_doc_update) completed.add(7);
@@ -303,13 +306,21 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
 
   // Save changes
   const handleSave = async (isAutoSave = false) => {
-    if (readOnly) return;
+    if (readOnly) return false;
 
     // Local validation checks before manual save
-    if (!isAutoSave && isProfile && activeTab === 0) {
-      if (!data.college_name || !data.address || !data.city || !data.pin) {
-        triggerToast('Please fill all required fields in Basic Info', 'error');
-        return;
+    if (!isAutoSave && isProfile) {
+      if (activeTab === 0) {
+        if (!data.college_name || !data.address || !data.city || !data.pin) {
+          triggerToast('Please fill all required fields in Basic Info', 'error');
+          return false;
+        }
+      } else if (activeTab === 1) {
+        const p = data.communication?.principal;
+        if (!p?.name || !p?.mobile || !p?.email) {
+          triggerToast('Principal Name, Mobile, and Email are required', 'error');
+          return false;
+        }
       }
     }
 
@@ -337,10 +348,12 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
       if (!isAutoSave) {
         triggerToast('Draft saved successfully', 'success');
       }
+      return true;
     } catch (err) {
       if (!isAutoSave) {
         triggerToast(err.message || 'Failed to save draft', 'error');
       }
+      return false;
     } finally {
       if (!isAutoSave) setIsSaving(false);
     }
@@ -508,7 +521,11 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
               <button
                 key={tab.id}
                 className={`${styles.stepButton} ${isActive ? styles.stepActive : ''} ${isCompleted ? styles.stepCompleted : ''}`}
-                onClick={() => {
+                onClick={async () => {
+                  if (activeTab === idx) return;
+                  if (!readOnly && recordId) {
+                    await handleSave(true); // Autosave current tab before switching
+                  }
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                   setActiveTab(idx);
                 }}
@@ -584,10 +601,12 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
                     type="button"
                     className={styles.actionButtonNext}
                     style={{ background: isProfile ? '#3b82f6' : '#f97316' }}
-                    onClick={() => {
-                      handleSave(false);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                      setActiveTab(prev => prev + 1);
+                    onClick={async () => {
+                      const success = await handleSave(false);
+                      if (success) {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        setActiveTab(prev => prev + 1);
+                      }
                     }}
                     disabled={isSaving}
                   >

@@ -110,6 +110,12 @@ const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
           />
         ))}
       </div>
+
+      <div style={{ marginTop: '2rem', padding: '1.25rem', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc' }}>
+        <span className={styles.fieldHelpText} style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>
+          <strong>Mandatory Document Submission Notice:</strong> Ensure all uploads are scanned in high resolution (minimum 150 DPI) and are perfectly legible. File names should not contain any special characters or spaces. If a document consists of multiple pages (e.g., multi-year affiliation letters), combine them into a single PDF before uploading. Any corrupted or unreadable documents may result in immediate verification rejection.
+        </span>
+      </div>
     </div>
   );
 };

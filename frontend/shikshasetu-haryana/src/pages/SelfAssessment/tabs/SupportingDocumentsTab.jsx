@@ -127,6 +127,12 @@ const SupportingDocumentsTab = ({ data, onChange, readOnly }) => {
           />
         ))}
       </div>
+
+      <div style={{ marginTop: '2rem', padding: '1.25rem', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc' }}>
+        <span className={styles.fieldHelpText} style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>
+          <strong>Self-Assessment Documentation Notice:</strong> Uploaded evidence sheets, lists, and certifications directly support your Annexure II self-evaluation scores. Ensure every PDF is clearly stamped and approved by the respective committee heads before scanning. Standardized spreadsheet rosters must follow the layout specifications exactly.
+        </span>
+      </div>
     </div>
   );
 };
