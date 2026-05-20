@@ -8,10 +8,8 @@ import {
   Mail, Calendar, ShieldAlert, Sparkles, LogOut, Check, ChevronRight,
   FileSpreadsheet
 } from 'lucide-react';
-import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, 
-  ResponsiveContainer, PieChart, Pie, Cell
-} from 'recharts';
+import AttendanceTrendChart from './components/AttendanceTrendChart';
+import DepartmentBreakdownChart from './components/DepartmentBreakdownChart';
 import { useAuth } from '../../context/AuthContext';
 import { fetchCollegeDashboard } from '../../services/api';
 import CollegeFormsTab from './CollegeFormsTab';
@@ -499,78 +497,8 @@ const CollegeDashboard = () => {
 
               {/* Charts Row */}
               <div className={styles.chartsRow}>
-                {/* Attendance Line Chart */}
-                <div className={styles.chartCard}>
-                  <div className={styles.chartCardHeader}>
-                    <div>
-                      <div className={styles.chartLabel}>ATTENDANCE</div>
-                      <div className={styles.chartTitle}>Monthly Attendance Trend</div>
-                    </div>
-                    <div className={styles.chartLegend}>
-                      <span className={styles.legendItem}>
-                        <span className={styles.legendDot} style={{ background: '#f97316' }} />
-                        Target (85%)
-                      </span>
-                      <span className={styles.legendItem}>
-                        <span className={styles.legendDot} style={{ background: '#3b82f6' }} />
-                        Current Semester
-                      </span>
-                    </div>
-                  </div>
-                  <ResponsiveContainer width="100%" height={240}>
-                    <LineChart data={ATTENDANCE_TREND}>
-                      <CartesianGrid stroke="#f1f5f9" vertical={false} />
-                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <YAxis tick={{ fontSize: 11, fill: '#64748b' }} domain={[50, 100]} />
-                      <Tooltip />
-                      <Line type="monotone" dataKey="attendance" stroke="#3b82f6" strokeWidth={3} activeDot={{ r: 6 }} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-
-                {/* Student Donut Chart */}
-                <div className={styles.chartCard}>
-                  <div className={styles.chartCardHeader}>
-                    <div>
-                      <div className={styles.chartLabel}>DISTRIBUTION</div>
-                      <div className={styles.chartTitle}>Student Department Breakdown</div>
-                    </div>
-                  </div>
-                  
-                  <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-                    <div style={{ flex: 1, minWidth: '130px' }}>
-                      <ResponsiveContainer width="100%" height={160}>
-                        <PieChart>
-                          <Pie
-                            data={DEPT_DISTRIBUTION}
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={50}
-                            outerRadius={70}
-                            paddingAngle={3}
-                            dataKey="value"
-                          >
-                            {DEPT_DISTRIBUTION.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
-                            ))}
-                          </Pie>
-                        </PieChart>
-                      </ResponsiveContainer>
-                    </div>
-
-                    <div className={styles.donutLegend}>
-                      {DEPT_DISTRIBUTION.map((item) => (
-                        <div key={item.name} className={styles.donutLegendItem}>
-                          <div className={styles.donutLegendLeft}>
-                            <span className={styles.donutLegendDot} style={{ background: item.color }} />
-                            <span className={styles.donutLegendName}>{item.name}</span>
-                          </div>
-                          <span className={styles.donutLegendValue}>{item.value} students</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <AttendanceTrendChart data={ATTENDANCE_TREND} />
+                <DepartmentBreakdownChart data={DEPT_DISTRIBUTION} />
               </div>
 
               {/* Bottom Section: Exam Results & Top Faculty Leaderboard */}
