@@ -13,6 +13,8 @@ import {
   ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, AreaChart, Area, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
 } from 'recharts';
 import styles from './CollegeAdminDashboardV2.module.css';
+import DistrictSubmissionsChart from './components/DistrictSubmissionsChart';
+import NaacGradeSplitChart from './components/NaacGradeSplitChart';
 
 /* ── Static Data & Mock Datasets ───────────────────────────────── */
 
@@ -181,25 +183,6 @@ const YEARLY_ENROLLMENT_TRENDS = [
   { year: '2025', UG: 180000, PG: 60000 },
 ];
 
-/* ── Custom Tooltip for Bar Chart ──────────────────────────────── */
-
-const BarTooltip = ({ active, payload, label }) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className={styles.customTooltip}>
-      <p className={styles.tooltipLabel}>{label}</p>
-      {payload.map((p) => (
-        <p key={p.dataKey} className={styles.tooltipRow}>
-          <span
-            className={styles.tooltipDot}
-            style={{ background: p.fill }}
-          />
-          {p.name}: <strong>{p.value}</strong>
-        </p>
-      ))}
-    </div>
-  );
-};
 
 /* ── Main Component ────────────────────────────────────────────── */
 
@@ -572,130 +555,10 @@ const CollegeAdminDashboardV2 = () => {
               {/* Charts Row */}
               <div className={styles.chartsRow}>
                 {/* District Bar Chart */}
-                <div className={styles.chartCard}>
-                  <div className={styles.chartCardHeader}>
-                    <div>
-                      <div className={styles.chartLabel}>DISTRICT SUBMISSIONS</div>
-                      <div className={styles.chartTitle}>
-                        Submitted vs Pending — by district
-                      </div>
-                    </div>
-                    <div className={styles.chartLegend}>
-                      <span className={styles.legendItem}>
-                        <span
-                          className={styles.legendDot}
-                          style={{ background: '#f97316' }}
-                        />
-                        Submitted
-                      </span>
-                      <span className={styles.legendItem}>
-                        <span
-                          className={styles.legendDot}
-                          style={{ background: '#cbd5e1' }}
-                        />
-                        Pending
-                      </span>
-                    </div>
-                  </div>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart
-                      data={DISTRICT_DATA}
-                      layout="vertical"
-                      margin={{ top: 0, right: 20, bottom: 0, left: 10 }}
-                      barCategoryGap="28%"
-                    >
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="#f1f5f9"
-                        horizontal={false}
-                      />
-                      <XAxis
-                        type="number"
-                        tick={{ fontSize: 12, fill: '#94a3b8' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="district"
-                        tick={{ fontSize: 12, fill: '#64748b' }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={90}
-                      />
-                      <Tooltip content={<BarTooltip />} />
-                      <Bar
-                        dataKey="submitted"
-                        fill="#f97316"
-                        radius={[0, 4, 4, 0]}
-                        barSize={14}
-                        name="Submitted"
-                      />
-                      <Bar
-                        dataKey="pending"
-                        fill="#cbd5e1"
-                        radius={[0, 4, 4, 0]}
-                        barSize={14}
-                        name="Pending"
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                <DistrictSubmissionsChart data={DISTRICT_DATA} />
 
                 {/* NAAC Donut Chart */}
-                <div className={styles.chartCard}>
-                  <div className={styles.chartCardHeader}>
-                    <div>
-                      <div className={styles.chartLabel}>NAAC GRADE SPLIT</div>
-                      <div className={styles.chartTitle}>
-                        Accreditation distribution
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <ResponsiveContainer width="100%" height={220}>
-                      <PieChart>
-                        <Pie
-                          data={NAAC_DATA}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={60}
-                          outerRadius={95}
-                          paddingAngle={3}
-                          dataKey="value"
-                          stroke="none"
-                        >
-                          {NAAC_DATA.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          contentStyle={{
-                            borderRadius: '8px',
-                            border: '1px solid #e2e8f0',
-                            fontSize: '13px',
-                          }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className={styles.donutLegend}>
-                    {NAAC_DATA.map((item) => (
-                      <div key={item.name} className={styles.donutLegendItem}>
-                        <div className={styles.donutLegendLeft}>
-                          <span
-                            className={styles.donutLegendDot}
-                            style={{ background: item.color }}
-                          />
-                          <span className={styles.donutLegendLabel}>
-                            {item.name}
-                          </span>
-                        </div>
-                        <span className={styles.donutLegendValue}>{item.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <NaacGradeSplitChart data={NAAC_DATA} />
               </div>
 
               {/* Leaderboard Table */}
