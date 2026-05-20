@@ -1,7 +1,6 @@
 import React from "react";
 import Navbar from "../../components/Navbar/Navbar";
-import HeroV2 from "../../components/HeroV2/HeroV2";
-import MobHero from "../../components/MobHero/MobHero";
+import ShikshaSetuHero from "../../components/ShikshaSetuHero/ShikshaSetuHero";
 import LeadershipMessages from "../../components/LeadershipMessages/LeadershipMessages";
 import LatestNews from "../../components/LatestNews/LatestNews";
 import Footer from "../../components/Footer/Footer";
@@ -14,8 +13,7 @@ const Home = () => {
     <div className={styles.homeContainer}>
       <Navbar />
       <main className={styles.mainContent}>
-        <HeroV2 />
-        <MobHero />
+        <ShikshaSetuHero />
         <LeadershipMessages />
         <LatestNews />
         <Schemes isPage={false} />

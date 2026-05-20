@@ -1,0 +1,466 @@
+.heroSection {
+  width: 100%;
+  background-color: #f5f0e8; /* Light cream page background */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #333333;
+}
+
+/* ════════════ Announcement Bar ════════════ */
+.announcementBar {
+  background-color: #1a2744; /* Dark navy background */
+  width: 100%;
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.announcementInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.announcementLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  overflow: hidden;
+}
+
+.whatsNewBadge {
+  background-color: #e8630a; /* Orange badge */
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0.25rem 0.6rem;
+  border-radius: 3px;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+
+.tickerTextWrapper {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tickerTrack {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+  animation: tickerScroll 25s linear infinite;
+}
+
+.tickerTrack:hover {
+  animation-play-state: paused;
+}
+
+.tickerItem {
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@keyframes tickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.newsDate {
+  font-weight: 700;
+  margin-right: 0.25rem;
+}
+
+.bulletDot {
+  margin: 0 0.5rem;
+  color: #e8630a;
+}
+
+.moreLink {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.moreLink:hover {
+  color: #e8630a;
+}
+
+/* ════════════ Main Content Grid ════════════ */
+.contentContainer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr; /* 65% / 35% side by side */
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ════════════ Left Card (65% width) ════════════ */
+.leftCard {
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeader {
+  background-color: #1a2744; /* Dark navy */
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1.5rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.headerLabel {
+  color: #ffffff;
+}
+
+.headerRef {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.cardBody {
+  padding: 2.5rem;
+  display: flex;
+  gap: 2.5rem;
+}
+
+.sealColumn {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sealWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.officialSealImage {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  border: 2px solid #e8630a; /* Orange border ring */
+  border-radius: 50%;
+  padding: 4px;
+  background-color: #ffffff;
+}
+
+.sealCaption {
+  font-size: 10px;
+  font-weight: 800;
+  color: #777777;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.textColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.councilLabel {
+  font-size: 11px;
+  font-weight: 800;
+  color: #e8630a; /* Orange accent */
+  letter-spacing: 0.12em;
+}
+
+.brandTitle {
+  font-size: 38px;
+  font-weight: 800;
+  color: #1a2744; /* Dark Navy */
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.subTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #555555;
+  margin: 0;
+  line-height: 1.4;
+  border-bottom: 1px solid #eeeeee;
+  padding-bottom: 0.75rem;
+}
+
+.description {
+  font-size: 13.5px;
+  color: #555555;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.sanskritQuote {
+  font-size: 13.5px;
+  font-style: italic;
+  color: #444444;
+  margin: 0.25rem 0 0.5rem 0;
+  border-left: 2.5px solid #e8630a;
+  padding-left: 0.75rem;
+}
+
+.actionButtons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.25rem;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btnNavy {
+  background-color: #1a2744;
+  color: #ffffff;
+  border: 1px solid #1a2744;
+}
+
+.btnNavy:hover {
+  background-color: #0d172e;
+  border-color: #0d172e;
+}
+
+.btnOrange {
+  background-color: #e8630a;
+  color: #ffffff;
+  border: 1px solid #e8630a;
+}
+
+.btnOrange:hover {
+  background-color: #c95104;
+  border-color: #c95104;
+}
+
+.btnOutline {
+  background-color: #ffffff;
+  color: #1a2744;
+  border: 1.5px solid #1a2744;
+}
+
+.btnOutline:hover {
+  background-color: rgba(26, 39, 68, 0.05);
+}
+
+/* ════════════ Right Panel (35% width) ════════════ */
+.rightPanel {
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelHeader {
+  background-color: #1a2744; /* Dark navy */
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 1.25rem;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.newBadge {
+  background-color: #e8630a; /* Orange badge */
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0.15rem 0.4rem;
+  border-radius: 2px;
+}
+
+.panelBody {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.noticeListWrapper {
+  height: 310px; /* Generous height fitting notices */
+  overflow: hidden;
+  position: relative;
+}
+
+.noticeListTrack {
+  display: flex;
+  flex-direction: column;
+  animation: verticalScroll 20s linear infinite;
+}
+
+.noticeListTrack:hover {
+  animation-play-state: paused;
+}
+
+.noticeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@keyframes verticalScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.noticeItem {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #eeeeee;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.noticeMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+}
+
+.pillBlue {
+  background-color: rgba(26, 39, 68, 0.1);
+  color: #1a2744;
+}
+
+.pillTeal {
+  background-color: rgba(0, 128, 128, 0.1);
+  color: teal;
+}
+
+.pillGreen {
+  background-color: rgba(19, 136, 8, 0.1);
+  color: #138808;
+}
+
+.noticeDate {
+  font-size: 11px;
+  color: #777777;
+  font-weight: 600;
+}
+
+.noticeText {
+  font-size: 13px;
+  color: #333333;
+  margin: 0;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.archiveLinkWrapper {
+  padding: 1.25rem;
+  display: flex;
+  justify-content: center;
+  background-color: #fafbfc;
+  border-top: 1px solid #eeeeee;
+}
+
+.archiveLink {
+  color: #1a2744;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+.archiveLink:hover {
+  color: #e8630a;
+}
+
+/* ════════════ Responsiveness ════════════ */
+@media (max-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: 1fr; /* Stack columns on tablets & mobile */
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .announcementInner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .announcementLeft {
+    width: 100%;
+  }
+  .moreLink {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .cardBody {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: center;
+  }
+  .sanskritQuote {
+    border-left: none;
+    border-top: 2px solid #e8630a;
+    padding-left: 0;
+    padding-top: 0.5rem;
+  }
+  .actionButtons {
+    justify-content: center;
+  }
+}
