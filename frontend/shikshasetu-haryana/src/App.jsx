@@ -12,7 +12,7 @@ import Signup from "./pages/Signup/Signup";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
-import AdminDashboard from "./pages/AdminDashboard/AdminDashboard";
+import CollegeAdminDashboardV2 from "./pages/CollegeAdminDashboardV2/CollegeAdminDashboardV2";
 import CommitteeDashboard from "./pages/CommitteeDashboard/CommitteeDashboard";
 import Home from "./pages/Home/Home";
 import Schemes from "./pages/Schemes/Schemes";
@@ -168,7 +168,7 @@ const AppRoutes = () => {
             path="/admin/dashboard"
             element={
               <ProtectedRoute allowedRoles={["admin"]}>
-                <AdminDashboard />
+                <CollegeAdminDashboardV2 />
               </ProtectedRoute>
             }
           />
