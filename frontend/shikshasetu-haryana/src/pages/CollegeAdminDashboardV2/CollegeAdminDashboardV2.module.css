@@ -41,14 +41,24 @@
 .brandIcon {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
-  background: #f97316;
+  border-radius: 50%;
+  background: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
   flex-shrink: 0;
+  overflow: hidden;
+  padding: 2px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
 }
+
+.brandLogoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
 
 .brandText {
   display: flex;

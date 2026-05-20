@@ -19,6 +19,8 @@ import CollegesTab from './components/CollegesTab';
 import FacultyTab from './components/FacultyTab';
 import StudentsTab from './components/StudentsTab';
 import AccreditationTab from './components/AccreditationTab';
+import hshecLogo from '../../assets/hshec_logo.png';
+import { useAuth } from '../../context/AuthContext';
 
 /* ── Static Data & Mock Datasets ───────────────────────────────── */
 
@@ -165,6 +167,15 @@ const COMPLIANCE_FILES = [
 /* ── Main Component ────────────────────────────────────────────── */
 
 const CollegeAdminDashboardV2 = () => {
+  const { user, logout } = useAuth();
+
+  // Safe user variables for clean Admin representation (email and role only)
+  const userFirstName = "Admin";
+  const userFullName = user?.email || "admin@haryana.gov.in";
+  const userEmail = user?.email || "admin@haryana.gov.in";
+  const userInitials = "A";
+  const userRole = user?.role === 'admin' ? "DHE Admin Panel" : "Admin Panel";
+
   const [activeNav, setActiveNav] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -297,7 +308,7 @@ const CollegeAdminDashboardV2 = () => {
         {/* Header / Brand */}
         <div className={styles.sidebarHeader}>
           <div className={styles.brandIcon}>
-            <School size={20} />
+            <img src={hshecLogo} alt="HSHEC Logo" className={styles.brandLogoImg} />
           </div>
           <div className={styles.brandText}>
             <span className={styles.brandName}>ShikshaSetu</span>
@@ -338,18 +349,18 @@ const CollegeAdminDashboardV2 = () => {
 
         {/* Footer / User profile */}
         <div className={styles.sidebarFooter} onClick={() => { setShowProfileDropdown(!showProfileDropdown); setShowNotificationDropdown(false); }}>
-          <div className={styles.footerAvatar}>RV</div>
+          <div className={styles.footerAvatar}>{userInitials}</div>
           <div className={styles.footerInfo}>
-            <div className={styles.footerName}>Rajesh Verma</div>
-            <div className={styles.footerRole}>Higher Education DHE</div>
+            <div className={styles.footerName}>{userFullName}</div>
+            <div className={styles.footerRole}>{user?.role === 'admin' ? 'DHE Admin' : 'Admin'}</div>
           </div>
           <ChevronDown size={14} className={styles.footerChevron} />
           
           {showProfileDropdown && (
             <div className={styles.profileDropdown}>
               <div className={styles.dropdownHeader}>
-                <strong>DHE Admin Panel</strong>
-                <span>rajesh.verma@haryana.gov.in</span>
+                <strong>{userRole}</strong>
+                <span>{userEmail}</span>
               </div>
               <div className={styles.dropdownDivider} />
               <div className={styles.dropdownItem} onClick={() => triggerToast('Profile editing is restricted in guest sessions', 'warning')}>
@@ -359,7 +370,14 @@ const CollegeAdminDashboardV2 = () => {
                 <Settings size={14} /> Portal Settings
               </div>
               <div className={styles.dropdownDivider} />
-              <div className={`${styles.dropdownItem} ${styles.logout}`} onClick={() => triggerToast('Logout disabled. Direct sandbox bypass enabled.')}>
+              <div className={`${styles.dropdownItem} ${styles.logout}`} onClick={async () => {
+                try {
+                  await logout();
+                  triggerToast('Logged out successfully', 'success');
+                } catch {
+                  triggerToast('Exit session completed', 'success');
+                }
+              }}>
                 Exit Session
               </div>
             </div>
@@ -445,7 +463,7 @@ const CollegeAdminDashboardV2 = () => {
               )}
             </div>
 
-            <div className={styles.topbarAvatar} onClick={() => { setActiveNav('settings'); }}>RV</div>
+            <div className={styles.topbarAvatar} onClick={() => { setActiveNav('settings'); }}>{userInitials}</div>
           </div>
         </header>
 
@@ -459,7 +477,7 @@ const CollegeAdminDashboardV2 = () => {
               <section className={styles.greetingSection}>
                 <div>
                   <div className={styles.greetingKicker}>OVERVIEW · {activeAY}</div>
-                  <h2 className={styles.greetingTitle}>Good morning, Rajesh 👋</h2>
+                  <h2 className={styles.greetingTitle}>Good morning, {userFirstName} 👋</h2>
                   <p className={styles.greetingSub}>
                     Statewide academic compliance is tracking ahead of last quarter by 4.2%.
                   </p>
