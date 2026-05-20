@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, GraduationCap, School, BookOpen, 
   FlaskConical, Award, ListChecks, Database, Settings, 
   Search, Bell, ChevronDown, ArrowUpRight, TrendingUp, Menu, 
   X, CheckCircle2, AlertCircle, FileText, Download, Phone, 
-  Mail, Calendar, ShieldAlert, Sparkles, LogOut, Check, ChevronRight
+  Mail, Calendar, ShieldAlert, Sparkles, LogOut, Check, ChevronRight,
+  FileSpreadsheet
 } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, 
@@ -12,6 +14,7 @@ import {
 } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
 import { fetchCollegeDashboard } from '../../services/api';
+import CollegeFormsTab from './CollegeFormsTab';
 import styles from './CollegeDashboard.module.css';
 import hshecLogo from '../../assets/hshec_logo.png';
 
@@ -88,6 +91,7 @@ const PATENTS_DATA = [
 /* ── Main Component ── */
 const CollegeDashboard = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   /* ── Tab and Navigation states ── */
   const [activeNav, setActiveNav] = useState('dashboard');
@@ -168,6 +172,7 @@ const CollegeDashboard = () => {
     { id: 'attendance', label: 'Attendance', icon: GraduationCap },
     { id: 'examinations', label: 'Examinations', icon: ListChecks },
     { id: 'research', label: 'Research', icon: FlaskConical },
+    { id: 'forms', label: 'Forms', icon: FileSpreadsheet },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -1074,7 +1079,17 @@ const CollegeDashboard = () => {
             </div>
           )}
 
-          {/* TAB 8: SETTINGS TAB */}
+          {/* TAB 8: FORMS TAB */}
+          {activeNav === 'forms' && (
+            <CollegeFormsTab 
+              backendData={backendData}
+              collegeCode={aisheCode}
+              navigate={navigate}
+              triggerToast={triggerToast}
+            />
+          )}
+
+          {/* TAB 9: SETTINGS TAB */}
           {activeNav === 'settings' && (
             <div className={styles.tabContentCard}>
               <div className={styles.statsOverviewHeader}>

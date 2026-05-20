@@ -1,0 +1,251 @@
+import React from 'react';
+import { 
+  Building2, FileSpreadsheet, ArrowRight, CheckCircle2, 
+  AlertCircle, MinusCircle, FileText, Sparkles, HelpCircle 
+} from 'lucide-react';
+import styles from './CollegeDashboard.module.css';
+
+const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) => {
+
+  // Dynamic calculation of Profile Form (Annexure I) average completion percentage
+  const getProfileCompletion = () => {
+    if (!backendData || !backendData.section_completion) return 0;
+    const sections = [
+      'basicInfo', 'communication', 'institutionalDetails',
+      'statutoryRecognitions', 'locationArea', 'programmesOffered',
+      'departments', 'staffPositions', 'staffQualifications',
+      'studentAdmissions', 'studentEnrollment'
+    ];
+    let total = 0;
+    sections.forEach(s => {
+      total += backendData.section_completion[s]?.completionPercent || 0;
+    });
+    return Math.round(total / sections.length);
+  };
+
+  // Dynamic calculation of Self-Assessment (Annexure II) average completion percentage
+  const getAssessmentCompletion = () => {
+    if (!backendData || !backendData.section_completion) return 0;
+    const sections = [
+      'selfAssessmentCriterion1', 'selfAssessmentCriterion2',
+      'selfAssessmentCriterion3', 'selfAssessmentCriterion4',
+      'selfAssessmentCriterion5', 'selfAssessmentCriterion6',
+      'selfAssessmentCriterion7'
+    ];
+    let total = 0;
+    sections.forEach(s => {
+      total += backendData.section_completion[s]?.completionPercent || 0;
+    });
+    return Math.round(total / sections.length);
+  };
+
+  const profilePct = getProfileCompletion();
+  const assessmentPct = getAssessmentCompletion();
+
+  // Status mapping and badge renderers
+  const getStatusBadge = (status) => {
+    if (status === 'submitted') {
+      return (
+        <span className={`${styles.statusBadge} ${styles.statusSubmitted}`}>
+          <CheckCircle2 size={13} />
+          Submitted
+        </span>
+      );
+    } else if (status === 'draft') {
+      return (
+        <span className={`${styles.statusBadge} ${styles.statusDraft}`}>
+          <AlertCircle size={13} />
+          In Progress
+        </span>
+      );
+    } else {
+      return (
+        <span className={`${styles.statusBadge} ${styles.statusNotStarted}`}>
+          <MinusCircle size={13} />
+          Not Started
+        </span>
+      );
+    }
+  };
+
+  // Profile status fallback
+  const profileStatus = backendData?.profile_status || (profilePct > 0 ? 'draft' : 'not_started');
+  const assessmentStatus = backendData?.assessment_status || (assessmentPct > 0 ? 'draft' : 'not_started');
+
+  return (
+    <div className={styles.formsTabRoot}>
+      
+      {/* Tab Header */}
+      <div className={styles.statsOverviewHeader}>
+        <h3>Model Sanskriti Scheme Application Forms</h3>
+        <p>Complete both Annexure I and Annexure II forms to qualify and submit your institution's application to HSHEC.</p>
+      </div>
+
+      {/* Cards Grid */}
+      <div className={styles.formsGrid}>
+        
+        {/* Form 1: College Profile */}
+        <div className={styles.formCard}>
+          <div className={styles.formCardHeader}>
+            <div className={styles.formIconWrapper} style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>
+              <Building2 size={24} />
+            </div>
+            <div className={styles.formHeaderMeta}>
+              <span className={styles.formIdBadge}>Annexure I</span>
+              {getStatusBadge(profileStatus)}
+            </div>
+          </div>
+
+          <div className={styles.formCardBody}>
+            <h4 className={styles.formCardTitle}>College Profile Form</h4>
+            <p className={styles.formCardDesc}>
+              Submit primary details of the college, campus area, student strength, statutory recognitions, staff recruitment grids, and qualifications.
+            </p>
+
+            {/* Included Sections List */}
+            <div className={styles.formSectionsList}>
+              <div className={styles.sectionHeading}>Included Sections:</div>
+              <ul className={styles.bulletList}>
+                <li>Basic Information & statutory recognitions</li>
+                <li>Campus location, land and built-up area</li>
+                <li>Academic departments & programs offered</li>
+                <li>Sanctioned, recruited and vacant staff positions</li>
+                <li>Student enrollment & admissions metrics</li>
+              </ul>
+            </div>
+
+            {/* Progress Bar */}
+            <div className={styles.formProgressSection}>
+              <div className={styles.progressText}>
+                <span>Form Progress</span>
+                <span className={styles.percentText}>{profilePct}%</span>
+              </div>
+              <div className={styles.formProgressBar}>
+                <div 
+                  className={styles.formProgressFill} 
+                  style={{ width: `${profilePct}%`, background: '#3b82f6' }} 
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.formCardFooter}>
+            <button
+              type="button"
+              className={styles.formActionBtn}
+              onClick={() => {
+                triggerToast("Opening Institutional Profile...", "info");
+                navigate(`/institutions/${collegeCode}/profile`);
+              }}
+            >
+              {profileStatus === 'submitted' ? 'View Profile' : profileStatus === 'draft' ? 'Continue Form' : 'Start Filling'}
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+
+        {/* Form 2: Self-Assessment */}
+        <div className={styles.formCard}>
+          <div className={styles.formCardHeader}>
+            <div className={styles.formIconWrapper} style={{ background: 'rgba(249, 115, 22, 0.1)', color: '#f97316' }}>
+              <FileSpreadsheet size={24} />
+            </div>
+            <div className={styles.formHeaderMeta}>
+              <span className={styles.formIdBadge}>Annexure II</span>
+              {getStatusBadge(assessmentStatus)}
+            </div>
+          </div>
+
+          <div className={styles.formCardBody}>
+            <h4 className={styles.formCardTitle}>Self-Assessment Sheet</h4>
+            <p className={styles.formCardDesc}>
+              Provide comprehensive details for all 50 quality indicators across 7 NAAC criteria including curricular plans, research outputs, and student extensions.
+            </p>
+
+            {/* Included Sections List */}
+            <div className={styles.formSectionsList}>
+              <div className={styles.sectionHeading}>Included Sections:</div>
+              <ul className={styles.bulletList}>
+                <li>Criterion 1: Curricular Aspects & Electives</li>
+                <li>Criterion 2: Teaching, Learning & Evaluation</li>
+                <li>Criterion 3: Research, Innovations & Extension</li>
+                <li>Criterion 4: Infrastructure & Learning Resources</li>
+                <li>Criterion 5: Student Support & Progression</li>
+                <li>Criterion 6: Governance, Leadership & Management</li>
+                <li>Criterion 7: Institutional Values & Best Practices</li>
+              </ul>
+            </div>
+
+            {/* Progress Bar */}
+            <div className={styles.formProgressSection}>
+              <div className={styles.progressText}>
+                <span>Form Progress</span>
+                <span className={styles.percentText}>{assessmentPct}%</span>
+              </div>
+              <div className={styles.formProgressBar}>
+                <div 
+                  className={styles.formProgressFill} 
+                  style={{ width: `${assessmentPct}%`, background: '#f97316' }} 
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.formCardFooter}>
+            <button
+              type="button"
+              className={styles.formActionBtn}
+              style={{ background: '#f97316' }}
+              onClick={() => {
+                triggerToast("Opening Self-Assessment criteria sheet...", "info");
+                navigate(`/institutions/${collegeCode}/self-assessment`);
+              }}
+            >
+              {assessmentStatus === 'submitted' ? 'View Assessment' : assessmentStatus === 'draft' ? 'Continue Form' : 'Start Assessment'}
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Unified Submission Banner */}
+      <div className={styles.overallSubmissionBanner}>
+        <div className={styles.bannerInfo}>
+          <div className={styles.bannerKicker}>Unified Scheme Application</div>
+          <h4 className={styles.bannerTitle}>
+            Overall Application Progress · {backendData?.overall_completion || 0}% Complete
+          </h4>
+          <p className={styles.bannerDesc}>
+            Both forms must be 100% completed and submitted in draft form before the overall institution application can be submitted for review.
+          </p>
+        </div>
+        <div className={styles.bannerProgressWrapper}>
+          <div className={styles.bannerStatusLabel}>
+            Status: <span className={styles.highlightText}>{backendData?.status?.replace('_', ' ').toUpperCase() || 'DRAFT'}</span>
+          </div>
+          <div className={styles.bannerProgressBar}>
+            <div 
+              className={styles.bannerProgressFill} 
+              style={{ width: `${backendData?.overall_completion || 0}%` }} 
+            />
+          </div>
+          {backendData?.can_submit ? (
+            <div className={styles.bannerAlertSuccess}>
+              <Sparkles size={16} />
+              <span>Ready for final submission! Go to the home dashboard overview to finalize.</span>
+            </div>
+          ) : (
+            <div className={styles.bannerAlertWarning}>
+              <HelpCircle size={16} />
+              <span>Please fill all sections of both forms to enable submission.</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+    </div>
+  );
+};
+
+export default CollegeFormsTab;
