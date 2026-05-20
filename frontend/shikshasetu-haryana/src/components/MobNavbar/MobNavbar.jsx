@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import styles from './MobNavbar.module.css';
 import haryanaLogo from '../../assets/haryana-logo.png';
 import hshecLogo from '../../assets/hshec_logo.jpeg';
+import IndianFlagStrip from '../IndianFlagStrip/IndianFlagStrip';
 
 
 const NAV_LINKS = [
@@ -54,6 +55,7 @@ const MobNavbar = () => {
           भारत सरकार / Government of India
         </a>
       </div>
+      <IndianFlagStrip />
       <header className={styles.header}>
         <Link to="/" className={styles.logoSection}>
           <img src={haryanaLogo} alt="Gov Haryana" className={styles.logo} />

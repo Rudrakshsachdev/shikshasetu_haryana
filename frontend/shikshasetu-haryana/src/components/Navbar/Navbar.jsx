@@ -5,6 +5,7 @@ import styles from "./Navbar.module.css";
 import hshecLogo from "../../assets/hshec_logo.jpeg";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import MobNavbar from "../MobNavbar/MobNavbar";
+import IndianFlagStrip from "../IndianFlagStrip/IndianFlagStrip";
 
 const NAV_LINKS = [
   { label: "Home", path: "/" },
@@ -99,6 +100,8 @@ const Navbar = () => {
             </div>
           </div>
         </div>
+
+        <IndianFlagStrip />
 
         {/* ════════════ TIER 2 — Header / Branding ════════════ */}
         <div className={styles.headerBar}>
