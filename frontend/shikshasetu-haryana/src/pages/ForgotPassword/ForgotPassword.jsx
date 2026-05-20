@@ -7,7 +7,6 @@ import { forgotPassword } from "../../services/api";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
 
-
 const ForgotPassword = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -57,7 +56,7 @@ const ForgotPassword = () => {
 
       // Redirect to login after 3 seconds
       setTimeout(() => {
-        navigate("/login");
+        navigate("/auth/login");
       }, 3000);
     } catch (err) {
       // Backend returns generic message for security, so we don't need to process errors differently
@@ -81,13 +80,9 @@ const ForgotPassword = () => {
               className={styles.sealIcon}
             />
             <span className={styles.emblemDivider}></span>
-            <img
-              src={hshecLogo}
-              alt="HSHEC Logo"
-              className={styles.sealIcon}
-            />
+            <img src={hshecLogo} alt="HSHEC Logo" className={styles.sealIcon} />
           </div>
-          <h2 className={styles.cardTitle}>Reset Password</h2>
+          <h2 className={styles.cardTitle}>Forgot Password</h2>
           <p className={styles.cardSubtitle}>
             Enter your official email to receive a password reset link.
           </p>
@@ -129,7 +124,7 @@ const ForgotPassword = () => {
 
           <div className={styles.switchAuth}>
             <p>
-              Remember your password? <Link to="/login">Sign In Here</Link>
+              Remember your password? <Link to="/auth/login">Sign In Here</Link>
             </p>
           </div>
         </form>

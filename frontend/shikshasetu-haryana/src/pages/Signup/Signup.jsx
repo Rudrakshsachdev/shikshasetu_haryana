@@ -9,7 +9,6 @@ import { getDefaultDashboardPath } from "../../utils/auth";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
 
-
 const Signup = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
@@ -122,10 +121,7 @@ const Signup = () => {
 
       const user = await register(payload);
 
-      navigate(
-        getDefaultDashboardPath(user?.role),
-        { replace: true },
-      );
+      navigate(getDefaultDashboardPath(user?.role), { replace: true });
     } catch (err) {
       if (err.errors && typeof err.errors === "object") {
         const fieldMap = {
@@ -160,11 +156,7 @@ const Signup = () => {
               className={styles.sealIcon}
             />
             <span className={styles.emblemDivider}></span>
-            <img
-              src={hshecLogo}
-              alt="HSHEC Logo"
-              className={styles.sealIcon}
-            />
+            <img src={hshecLogo} alt="HSHEC Logo" className={styles.sealIcon} />
           </div>
           <h2 className={styles.cardTitle}>Applicant Registration</h2>
           <p className={styles.cardSubtitle}>
@@ -230,7 +222,9 @@ const Signup = () => {
               required
             >
               <option value="" disabled>
-                {collegesLoading ? "Loading institutions..." : "Select Institution"}
+                {collegesLoading
+                  ? "Loading institutions..."
+                  : "Select Institution"}
               </option>
               {colleges.map((college) => (
                 <option key={college.id} value={college.id}>
@@ -294,11 +288,20 @@ const Signup = () => {
               onChange={handleChange}
             />
             <label htmlFor="termsAccepted" className={styles.termsLabel}>
-              I agree to the <Link to="/terms" className={styles.termsLink}>Terms & Conditions</Link> and acknowledge that my details are correct.
+              I agree to the{" "}
+              <Link to="/terms" className={styles.termsLink}>
+                Terms & Conditions
+              </Link>{" "}
+              and acknowledge that my details are correct.
             </label>
           </div>
           {errors.termsAccepted && (
-            <div className={styles.apiError} style={{marginTop: '-1rem', padding: '0.25rem'}}>{errors.termsAccepted}</div>
+            <div
+              className={styles.apiError}
+              style={{ marginTop: "-1rem", padding: "0.25rem" }}
+            >
+              {errors.termsAccepted}
+            </div>
           )}
 
           <button
@@ -311,13 +314,12 @@ const Signup = () => {
 
           <div className={styles.switchAuth}>
             <p>
-              Already have an account? 
-              <Link to="/login">Sign In</Link>
+              Already have an account?
+              <Link to="/auth/login">Sign In</Link>
             </p>
           </div>
         </form>
       </div>
-
     </div>
   );
 };

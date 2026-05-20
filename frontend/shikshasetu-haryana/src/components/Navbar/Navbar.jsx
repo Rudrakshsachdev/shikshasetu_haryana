@@ -48,7 +48,10 @@ const Navbar = () => {
           <div className={`container ${styles.utilityInner}`}>
             {/* Left: Government labels */}
             <div className={styles.utilityLeft}>
-              <span className={styles.utilityItem} style={{ fontWeight: "600" }}>
+              <span
+                className={styles.utilityItem}
+                style={{ fontWeight: "600" }}
+              >
                 भारत सरकार | Government of India
               </span>
 
@@ -126,18 +129,18 @@ const Navbar = () => {
 
             {/* Right: Login + Emblem */}
             <div className={styles.headerActions}>
-              {location.pathname === "/login" ? (
+              {location.pathname === "/auth/login" ? (
                 <Link
-                  to="/signup"
+                  to="/auth/register"
                   className={styles.loginBtn}
                   id="nav-signup-btn"
                 >
                   <LogIn size={16} />
                   Sign Up
                 </Link>
-              ) : location.pathname === "/signup" ? (
+              ) : location.pathname === "/auth/register" ? (
                 <Link
-                  to="/login"
+                  to="/auth/login"
                   className={styles.loginBtn}
                   id="nav-signin-btn"
                 >
@@ -146,7 +149,7 @@ const Navbar = () => {
                 </Link>
               ) : (
                 <Link
-                  to="/login"
+                  to="/auth/login"
                   className={styles.loginBtn}
                   id="sign-in-btn"
                 >

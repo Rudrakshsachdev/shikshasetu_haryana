@@ -35,28 +35,62 @@ const STATS = [
 
 /* Trust badge icons */
 const BookIcon = () => (
-  <svg className={styles.trustIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={styles.trustIcon}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
   </svg>
 );
 
 const GovBuildingIcon = () => (
-  <svg className={styles.trustIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 21h18" /><path d="M5 21V7l8-4v18" /><path d="M19 21V11l-6-4" />
-    <path d="M9 9h1" /><path d="M9 13h1" /><path d="M9 17h1" />
+  <svg
+    className={styles.trustIcon}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 21h18" />
+    <path d="M5 21V7l8-4v18" />
+    <path d="M19 21V11l-6-4" />
+    <path d="M9 9h1" />
+    <path d="M9 13h1" />
+    <path d="M9 17h1" />
   </svg>
 );
 
 const AccessibilityIcon = () => (
-  <svg className={styles.trustIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="4" r="1" /><path d="m17 12-5-1-5 1" />
-    <path d="m7 20 3-7" /><path d="m14 13 3 7" /><path d="M12 11v2" />
+  <svg
+    className={styles.trustIcon}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="4" r="1" />
+    <path d="m17 12-5-1-5 1" />
+    <path d="m7 20 3-7" />
+    <path d="m14 13 3 7" />
+    <path d="M12 11v2" />
   </svg>
 );
 
 const MobHero = () => {
   return (
-    <section className={styles.mobHeroContainer} aria-label="Mobile Hero banner">
+    <section
+      className={styles.mobHeroContainer}
+      aria-label="Mobile Hero banner"
+    >
       {/* Background layers */}
       <div
         className={styles.bgPhoto}
@@ -70,9 +104,7 @@ const MobHero = () => {
         <div className={styles.textContent}>
           {/* Accent bar + label */}
           <div className={styles.accentBar} aria-hidden="true" />
-          <p className={styles.officialLabel}>
-            Official Platform — HSHEC
-          </p>
+          <p className={styles.officialLabel}>Official Platform — HSHEC</p>
 
           <p className={styles.platformName}>ShikshaSetu</p>
 
@@ -87,9 +119,11 @@ const MobHero = () => {
           </p>
 
           <div className={styles.btnGroup}>
-            <Link to="/signup" className={styles.primaryBtn}>
+            <Link to="/auth/register" className={styles.primaryBtn}>
               Register Your College
-              <span className={styles.btnArrow} aria-hidden="true">→</span>
+              <span className={styles.btnArrow} aria-hidden="true">
+                →
+              </span>
             </Link>
             <Link to="/dashboard" className={styles.secondaryBtn}>
               Explore Dashboard
@@ -103,7 +137,9 @@ const MobHero = () => {
             <div className={styles.statItem} key={stat.label}>
               <span className={styles.statNumber}>
                 {stat.number}
-                {stat.plus && <span className={styles.statPlus}>{stat.plus}</span>}
+                {stat.plus && (
+                  <span className={styles.statPlus}>{stat.plus}</span>
+                )}
               </span>
               <span className={styles.statLabel}>{stat.label}</span>
             </div>
@@ -125,7 +161,11 @@ const MobHero = () => {
       </div>
 
       {/* Ticker */}
-      <div className={styles.tickerContainer} role="marquee" aria-label="Latest announcements">
+      <div
+        className={styles.tickerContainer}
+        role="marquee"
+        aria-label="Latest announcements"
+      >
         <div className={styles.tickerBadge}>Notice</div>
         <div className={styles.tickerWrapper}>
           <div className={styles.tickerTrack}>

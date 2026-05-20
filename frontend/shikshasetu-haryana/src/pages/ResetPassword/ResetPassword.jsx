@@ -7,7 +7,6 @@ import { resetPassword, validateResetToken } from "../../services/api";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
 
-
 const ResetPassword = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -23,12 +22,15 @@ const ResetPassword = () => {
 
   const uid = searchParams.get("uid");
   const token = searchParams.get("token");
+  const hasResetParams = Boolean(uid && token);
 
   // Validate token on component mount
   useEffect(() => {
     const validateToken = async () => {
-      if (!uid || !token) {
-        setApiError("Invalid reset link. Missing required parameters.");
+      if (!hasResetParams) {
+        setApiError(
+          "This password reset link is incomplete or has expired. Please request a new one below.",
+        );
         setIsValidating(false);
         return;
       }
@@ -47,7 +49,7 @@ const ResetPassword = () => {
     };
 
     validateToken();
-  }, [uid, token]);
+  }, [hasResetParams, uid, token]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -105,7 +107,7 @@ const ResetPassword = () => {
       });
 
       // Redirect to login
-      navigate("/login", {
+      navigate("/auth/login", {
         replace: true,
         state: {
           message:
@@ -141,11 +143,7 @@ const ResetPassword = () => {
               className={styles.sealIcon}
             />
             <span className={styles.emblemDivider}></span>
-            <img
-              src={hshecLogo}
-              alt="HSHEC Logo"
-              className={styles.sealIcon}
-            />
+            <img src={hshecLogo} alt="HSHEC Logo" className={styles.sealIcon} />
           </div>
           <h2 className={styles.cardTitle}>{title}</h2>
           <p className={styles.cardSubtitle}>{subtitle}</p>
@@ -164,26 +162,28 @@ const ResetPassword = () => {
         <p style={{ color: "var(--text-muted)", marginTop: "1rem" }}>
           Validating your reset link...
         </p>
-      </div>
+      </div>,
     );
   }
 
   if (!tokenValid) {
     return renderLayout(
-      "Invalid Reset Link",
-      "Unable to verify your password reset request",
+      hasResetParams ? "Invalid Reset Link" : "Reset Link Required",
+      hasResetParams
+        ? "Unable to verify your password reset request"
+        : "Open the password reset link from your email or request a new one.",
       <div className={styles.errorContainer}>
         <div className={styles.apiError} role="alert">
           {apiError}
         </div>
         <button
           type="button"
-          onClick={() => navigate("/forgot-password")}
+          onClick={() => navigate("/auth/forgot-password")}
           className={styles.submitBtn}
         >
           Request New Reset Link
         </button>
-      </div>
+      </div>,
     );
   }
 
@@ -236,9 +236,7 @@ const ResetPassword = () => {
             At least one digit (0-9)
           </li>
           <li
-            className={
-              /[^A-Za-z0-9]/.test(formData.password) ? styles.met : ""
-            }
+            className={/[^A-Za-z0-9]/.test(formData.password) ? styles.met : ""}
           >
             At least one special character (!@#$%^&*)
           </li>
@@ -255,7 +253,7 @@ const ResetPassword = () => {
       >
         {isSubmitting ? "UPDATING PASSWORD..." : "RESET PASSWORD"}
       </button>
-    </form>
+    </form>,
   );
 };
 

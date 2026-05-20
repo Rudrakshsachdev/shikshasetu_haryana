@@ -171,7 +171,7 @@ DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@shikshasetu.haryan
 # ── Frontend URL ─────────────────────────────────────────────────
 
 FRONTEND_RESET_PASSWORD_URL = os.getenv(
-    'FRONTEND_RESET_PASSWORD_URL', 'http://localhost:5173/reset-password'
+    'FRONTEND_RESET_PASSWORD_URL', 'http://localhost:5173/auth/reset-password'
 )
 
 # ── Logging ──────────────────────────────────────────────────────

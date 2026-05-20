@@ -1,11 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  ArrowRight,
-} from "lucide-react";
+import { Phone, Mail, MapPin, ArrowRight } from "lucide-react";
 import styles from "./Footer.module.css";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
@@ -23,7 +18,7 @@ const QUICK_LINKS = [
   { label: "NEP 2020 Resources", to: "/nep-2020" },
   { label: "Research & Innovation", to: "/research" },
   { label: "Contact Us", to: "/contact" },
-  { label: "Administrator Login", to: "/login" },
+  { label: "Administrator Login", to: "/auth/login" },
 ];
 
 const IMPORTANT_LINKS = [
@@ -38,11 +33,36 @@ const IMPORTANT_LINKS = [
 ];
 
 const RECENT_NOTICES = [
-  { day: "25", month: "Apr", title: "Annual Performance Report Submission Extended to 15th July", isNew: true },
-  { day: "22", month: "Apr", title: "Circular No. 47/2026: Revised Faculty-Student Ratio Methodology", isNew: true },
-  { day: "18", month: "Apr", title: "Empanelment of Technology Partners for ShikshaSetu Phase 2", isNew: false },
-  { day: "15", month: "Apr", title: "Shortlisted Colleges for Excellence in Research Scheme 2026", isNew: false },
-  { day: "12", month: "Apr", title: "Mandatory Upload of NAAC Accreditation Certificate by 10th June", isNew: false },
+  {
+    day: "25",
+    month: "Apr",
+    title: "Annual Performance Report Submission Extended to 15th July",
+    isNew: true,
+  },
+  {
+    day: "22",
+    month: "Apr",
+    title: "Circular No. 47/2026: Revised Faculty-Student Ratio Methodology",
+    isNew: true,
+  },
+  {
+    day: "18",
+    month: "Apr",
+    title: "Empanelment of Technology Partners for ShikshaSetu Phase 2",
+    isNew: false,
+  },
+  {
+    day: "15",
+    month: "Apr",
+    title: "Shortlisted Colleges for Excellence in Research Scheme 2026",
+    isNew: false,
+  },
+  {
+    day: "12",
+    month: "Apr",
+    title: "Mandatory Upload of NAAC Accreditation Certificate by 10th June",
+    isNew: false,
+  },
 ];
 
 const STATS = [
@@ -62,25 +82,63 @@ const POLICY_LINKS = [
 
 /* Social SVG Icons */
 const TwitterIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 4l11.733 16h4.267l-11.733 -16z" /><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
+    <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
   </svg>
 );
 const FacebookIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
   </svg>
 );
 const YoutubeIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
     <path d="m10 15 5-3-5-3z" />
   </svg>
 );
 const LinkedinIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" />
+    <rect width="4" height="12" x="2" y="9" />
+    <circle cx="4" cy="4" r="2" />
   </svg>
 );
 
@@ -90,13 +148,16 @@ const LinkedinIcon = () => (
 const Footer = () => {
   return (
     <footer className={styles.footer}>
-
       {/* ── TIER 1: Branding Bar ── */}
       <div className={styles.brandingBar}>
         <div className={styles.brandingInner}>
           {/* Logo Cluster */}
           <div className={styles.logoCluster}>
-            <img src={haryanaLogo} alt="Haryana Government Emblem" className={styles.logoImg} />
+            <img
+              src={haryanaLogo}
+              alt="Haryana Government Emblem"
+              className={styles.logoImg}
+            />
             <span className={styles.logoDivider} />
             <img src={hshecLogo} alt="HSHEC Logo" className={styles.logoImg} />
           </div>
@@ -124,15 +185,15 @@ const Footer = () => {
       {/* ── TIER 2: Main Link Columns ── */}
       <div className={styles.mainArea}>
         <div className={styles.mainGrid}>
-
           {/* Column 1: About */}
           <div>
             <h3 className={styles.colHeading}>About ShikshaSetu</h3>
             <p className={styles.aboutText}>
               ShikshaSetu is the official digital platform of the Haryana State
-              Higher Education Council for academic compliance, institutional data
-              submission, and NEP 2020 evaluation — enabling structured governance
-              across all affiliated colleges in 22 districts of Haryana.
+              Higher Education Council for academic compliance, institutional
+              data submission, and NEP 2020 evaluation — enabling structured
+              governance across all affiliated colleges in 22 districts of
+              Haryana.
             </p>
 
             <div className={styles.contactRow}>
@@ -149,10 +210,18 @@ const Footer = () => {
             </div>
 
             <div className={styles.socialRow}>
-              <a href="#" className={styles.socialBtn} aria-label="Twitter"><TwitterIcon /></a>
-              <a href="#" className={styles.socialBtn} aria-label="Facebook"><FacebookIcon /></a>
-              <a href="#" className={styles.socialBtn} aria-label="YouTube"><YoutubeIcon /></a>
-              <a href="#" className={styles.socialBtn} aria-label="LinkedIn"><LinkedinIcon /></a>
+              <a href="#" className={styles.socialBtn} aria-label="Twitter">
+                <TwitterIcon />
+              </a>
+              <a href="#" className={styles.socialBtn} aria-label="Facebook">
+                <FacebookIcon />
+              </a>
+              <a href="#" className={styles.socialBtn} aria-label="YouTube">
+                <YoutubeIcon />
+              </a>
+              <a href="#" className={styles.socialBtn} aria-label="LinkedIn">
+                <LinkedinIcon />
+              </a>
             </div>
           </div>
 
@@ -205,7 +274,6 @@ const Footer = () => {
               View All Notices <ArrowRight size={13} />
             </Link>
           </div>
-
         </div>
       </div>
 
@@ -225,8 +293,9 @@ const Footer = () => {
       <div className={styles.copyrightBar}>
         <div className={styles.copyrightInner}>
           <p className={styles.copyrightText}>
-            © <span>2025</span> <span>Haryana State Higher Education Council</span>,
-            Government of Haryana. All rights reserved.
+            © <span>2025</span>{" "}
+            <span>Haryana State Higher Education Council</span>, Government of
+            Haryana. All rights reserved.
           </p>
           <ul className={styles.policyLinks}>
             {POLICY_LINKS.map((link) => (
@@ -241,13 +310,13 @@ const Footer = () => {
       {/* ── TIER 5: Disclaimer Bar ── */}
       <div className={styles.disclaimerBar}>
         <p className={styles.disclaimerText}>
-          This is the official portal of the Haryana State Higher Education Council
-          under the Government of Haryana. Content on this website is published and
-          managed by HSHEC. For any queries, please contact the Web Information Manager.
-          Best viewed in Chrome, Firefox, and Edge at 1024×768 resolution or above.
+          This is the official portal of the Haryana State Higher Education
+          Council under the Government of Haryana. Content on this website is
+          published and managed by HSHEC. For any queries, please contact the
+          Web Information Manager. Best viewed in Chrome, Firefox, and Edge at
+          1024×768 resolution or above.
         </p>
       </div>
-
     </footer>
   );
 };

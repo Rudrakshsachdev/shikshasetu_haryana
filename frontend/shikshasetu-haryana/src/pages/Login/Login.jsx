@@ -8,7 +8,6 @@ import { getDefaultDashboardPath } from "../../utils/auth";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
 
-
 const Login = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -55,10 +54,7 @@ const Login = () => {
         password: formData.password,
       });
 
-      navigate(
-        getDefaultDashboardPath(user?.role),
-        { replace: true },
-      );
+      navigate(getDefaultDashboardPath(user?.role), { replace: true });
     } catch (err) {
       if (err.errors && typeof err.errors === "object") {
         const fieldErrors = {};
@@ -86,11 +82,7 @@ const Login = () => {
               className={styles.sealIcon}
             />
             <span className={styles.emblemDivider}></span>
-            <img
-              src={hshecLogo}
-              alt="HSHEC Logo"
-              className={styles.sealIcon}
-            />
+            <img src={hshecLogo} alt="HSHEC Logo" className={styles.sealIcon} />
           </div>
           <h2 className={styles.cardTitle}>Sign In to Your Account</h2>
           <p className={styles.cardSubtitle}>
@@ -132,7 +124,7 @@ const Login = () => {
           />
 
           <div className={styles.formOptions}>
-            <Link to="/forgot-password" className={styles.forgotLink}>
+            <Link to="/auth/forgot-password" className={styles.forgotLink}>
               Forgot Password?
             </Link>
           </div>
@@ -147,8 +139,8 @@ const Login = () => {
 
           <div className={styles.switchAuth}>
             <p>
-              Don't have an account? 
-              <Link to="/signup">Register Here</Link>
+              Don't have an account?
+              <Link to="/auth/register">Register Here</Link>
             </p>
           </div>
         </form>

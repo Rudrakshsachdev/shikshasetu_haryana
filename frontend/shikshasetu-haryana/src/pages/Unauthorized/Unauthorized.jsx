@@ -13,7 +13,7 @@ const Unauthorized = () => {
     if (user) {
       navigate(getDefaultDashboardPath(user.role), { replace: true });
     } else {
-      navigate("/login", { replace: true });
+      navigate("/auth/login", { replace: true });
     }
   };
 

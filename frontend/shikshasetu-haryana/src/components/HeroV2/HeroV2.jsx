@@ -41,7 +41,11 @@ const STATS = [
    ═══════════════════════════════════════════════ */
 const HeroV2 = () => {
   return (
-    <section className={styles.heroSection} aria-label="Hero banner" id="hero-v2">
+    <section
+      className={styles.heroSection}
+      aria-label="Hero banner"
+      id="hero-v2"
+    >
       {/* ── Background Layers ── */}
       <div className={styles.photoBg} aria-hidden="true" />
       <div className={styles.gradientOverlay} aria-hidden="true" />
@@ -76,11 +80,19 @@ const HeroV2 = () => {
 
           {/* Layer 4: CTA Button Row */}
           <div className={styles.btnGroup}>
-            <Link to="/signup" className={styles.primaryBtn} id="hero-register-btn">
+            <Link
+              to="/auth/register"
+              className={styles.primaryBtn}
+              id="hero-register-btn"
+            >
               REGISTER YOUR COLLEGE
               <ArrowRight size={15} strokeWidth={2.5} />
             </Link>
-            <Link to="/dashboard" className={styles.secondaryBtn} id="hero-dashboard-btn">
+            <Link
+              to="/dashboard"
+              className={styles.secondaryBtn}
+              id="hero-dashboard-btn"
+            >
               EXPLORE DASHBOARD
             </Link>
           </div>
@@ -99,14 +111,10 @@ const HeroV2 = () => {
               </React.Fragment>
             ))}
           </div>
-
-
         </div>
 
         {/* ═══ Right Column — Photo Reveal Window (45%) ═══ */}
-        <div className={styles.rightColumn}>
-
-        </div>
+        <div className={styles.rightColumn}></div>
       </div>
 
       {/* ── Announcement Ticker ── */}

@@ -16,8 +16,8 @@ export function clearSession() {
 }
 
 export function getDefaultDashboardPath(role) {
-  if (!role) return "/login";
-  
+  if (!role) return "/auth/login";
+
   switch (role) {
     case "admin":
       return "/admin/dashboard";

@@ -4,7 +4,11 @@ import officialSeal from "../../assets/hshec_logo.png";
 
 const ShikshaSetuHero = () => {
   return (
-    <section className={styles.heroSection} aria-label="ShikshaSetu landing section" id="shikshasetu-hero">
+    <section
+      className={styles.heroSection}
+      aria-label="ShikshaSetu landing section"
+      id="shikshasetu-hero"
+    >
       {/* ════════════ Announcement Bar ════════════ */}
       <div className={styles.announcementBar}>
         <div className={styles.announcementInner}>
@@ -13,20 +17,28 @@ const ShikshaSetuHero = () => {
             <div className={styles.tickerTextWrapper}>
               <div className={styles.tickerTrack}>
                 <span className={styles.tickerItem}>
-                  <span className={styles.newsDate}>12 May 2026:</span> Annual institutional data submission cycle for AY 2025–26 is now open.
+                  <span className={styles.newsDate}>12 May 2026:</span> Annual
+                  institutional data submission cycle for AY 2025–26 is now
+                  open.
                   <span className={styles.bulletDot}>•</span>
-                  <span className={styles.newsDate}>04 May 2026:</span> Revised evaluation parameters for Research & Innovation.
+                  <span className={styles.newsDate}>04 May 2026:</span> Revised
+                  evaluation parameters for Research & Innovation.
                 </span>
                 <span className={styles.tickerItem} aria-hidden="true">
                   <span className={styles.bulletDot}>•</span>
-                  <span className={styles.newsDate}>12 May 2026:</span> Annual institutional data submission cycle for AY 2025–26 is now open.
+                  <span className={styles.newsDate}>12 May 2026:</span> Annual
+                  institutional data submission cycle for AY 2025–26 is now
+                  open.
                   <span className={styles.bulletDot}>•</span>
-                  <span className={styles.newsDate}>04 May 2026:</span> Revised evaluation parameters for Research & Innovation.
+                  <span className={styles.newsDate}>04 May 2026:</span> Revised
+                  evaluation parameters for Research & Innovation.
                 </span>
               </div>
             </div>
           </div>
-          <a href="/notices" className={styles.moreLink}>More →</a>
+          <a href="/notices" className={styles.moreLink}>
+            More →
+          </a>
         </div>
       </div>
 
@@ -42,32 +54,55 @@ const ShikshaSetuHero = () => {
             <div className={styles.cardBody}>
               <div className={styles.sealColumn}>
                 <div className={styles.sealWrapper}>
-                  <img src={officialSeal} alt="HSHEC Official Seal" className={styles.officialSealImage} />
+                  <img
+                    src={officialSeal}
+                    alt="HSHEC Official Seal"
+                    className={styles.officialSealImage}
+                  />
                   <span className={styles.sealCaption}>OFFICIAL SEAL</span>
                 </div>
               </div>
               <div className={styles.textColumn}>
-                <span className={styles.councilLabel}>HARYANA STATE HIGHER EDUCATION COUNCIL</span>
+                <span className={styles.councilLabel}>
+                  HARYANA STATE HIGHER EDUCATION COUNCIL
+                </span>
                 <h2 className={styles.brandTitle}>ShikshaSetu</h2>
                 <p className={styles.subTitle}>
-                  Model Sanskrit Project — Academic Compliance & Evaluation Platform
+                  Model Sanskrit Project — Academic Compliance & Evaluation
+                  Platform
                 </p>
                 <p className={styles.description}>
-                  An official initiative of the Department of Higher Education, Government of Haryana
-                  to enable affiliated colleges to submit institutional data through structured online forms —
-                  replacing document-heavy processes with a transparent, automated and verifiable workflow.
+                  An official initiative of the Department of Higher Education,
+                  Government of Haryana to enable affiliated colleges to submit
+                  institutional data through structured online forms — replacing
+                  document-heavy processes with a transparent, automated and
+                  verifiable workflow.
                 </p>
                 <p className={styles.sanskritQuote}>
                   "सा विद्या या विमुक्तये" — That is knowledge which liberates.
                 </p>
                 <div className={styles.actionButtons}>
-                  <a href="/signup" className={`${styles.btn} ${styles.btnNavy}`} id="btn-register">
+                  <a
+                    href="/auth/register"
+                    className={`${styles.btn} ${styles.btnNavy}`}
+                    id="btn-register"
+                  >
                     Register Institution
                   </a>
-                  <a href="/login" className={`${styles.btn} ${styles.btnOrange}`} id="btn-login">
+                  <a
+                    href="/auth/login"
+                    className={`${styles.btn} ${styles.btnOrange}`}
+                    id="btn-login"
+                  >
                     Institution Login
                   </a>
-                  <a href="/manual.pdf" target="_blank" rel="noopener noreferrer" className={`${styles.btn} ${styles.btnOutline}`} id="btn-manual">
+                  <a
+                    href="/manual.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${styles.btn} ${styles.btnOutline}`}
+                    id="btn-manual"
+                  >
                     User Manual (PDF)
                   </a>
                 </div>
@@ -87,7 +122,9 @@ const ShikshaSetuHero = () => {
                   <ul className={styles.noticeList}>
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>NOTICE</span>
+                        <span className={`${styles.pill} ${styles.pillBlue}`}>
+                          NOTICE
+                        </span>
                         <span className={styles.noticeDate}>12 May 2026</span>
                       </div>
                       <p className={styles.noticeText}>
@@ -96,7 +133,9 @@ const ShikshaSetuHero = () => {
                     </li>
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillTeal}`}>CIRCULAR</span>
+                        <span className={`${styles.pill} ${styles.pillTeal}`}>
+                          CIRCULAR
+                        </span>
                         <span className={styles.noticeDate}>04 May 2026</span>
                       </div>
                       <p className={styles.noticeText}>
@@ -105,7 +144,9 @@ const ShikshaSetuHero = () => {
                     </li>
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillGreen}`}>UPDATE</span>
+                        <span className={`${styles.pill} ${styles.pillGreen}`}>
+                          UPDATE
+                        </span>
                         <span className={styles.noticeDate}>28 Apr 2026</span>
                       </div>
                       <p className={styles.noticeText}>
@@ -114,7 +155,9 @@ const ShikshaSetuHero = () => {
                     </li>
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>NOTICE</span>
+                        <span className={`${styles.pill} ${styles.pillBlue}`}>
+                          NOTICE
+                        </span>
                         <span className={styles.noticeDate}>15 Apr 2026</span>
                       </div>
                       <p className={styles.noticeText}>
@@ -126,7 +169,9 @@ const ShikshaSetuHero = () => {
                   <ul className={styles.noticeList} aria-hidden="true">
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>NOTICE</span>
+                        <span className={`${styles.pill} ${styles.pillBlue}`}>
+                          NOTICE
+                        </span>
                         <span className={styles.noticeDate}>12 May 2026</span>
                       </div>
                       <p className={styles.noticeText}>
@@ -135,7 +180,9 @@ const ShikshaSetuHero = () => {
                     </li>
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillTeal}`}>CIRCULAR</span>
+                        <span className={`${styles.pill} ${styles.pillTeal}`}>
+                          CIRCULAR
+                        </span>
                         <span className={styles.noticeDate}>04 May 2026</span>
                       </div>
                       <p className={styles.noticeText}>
@@ -144,7 +191,9 @@ const ShikshaSetuHero = () => {
                     </li>
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillGreen}`}>UPDATE</span>
+                        <span className={`${styles.pill} ${styles.pillGreen}`}>
+                          UPDATE
+                        </span>
                         <span className={styles.noticeDate}>28 Apr 2026</span>
                       </div>
                       <p className={styles.noticeText}>
@@ -153,7 +202,9 @@ const ShikshaSetuHero = () => {
                     </li>
                     <li className={styles.noticeItem}>
                       <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>NOTICE</span>
+                        <span className={`${styles.pill} ${styles.pillBlue}`}>
+                          NOTICE
+                        </span>
                         <span className={styles.noticeDate}>15 Apr 2026</span>
                       </div>
                       <p className={styles.noticeText}>

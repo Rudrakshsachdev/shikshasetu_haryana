@@ -30,7 +30,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/auth/login" replace />;
   }
 
   if (!allowedRoles || allowedRoles.length === 0) {
@@ -49,12 +49,14 @@ const AppRoutes = () => {
   const { user, isAuthenticated } = useAuth();
 
   const showAuthNavbar =
-    location.pathname === "/login" ||
-    location.pathname === "/signup" ||
-    location.pathname === "/forgot-password" ||
-    location.pathname === "/reset-password";
+    location.pathname === "/auth/login" ||
+    location.pathname === "/auth/register" ||
+    location.pathname === "/auth/forgot-password" ||
+    location.pathname === "/auth/reset-password";
 
-  const rootRedirect = isAuthenticated ? getDefaultDashboardPath(user?.role) : "/login";
+  const rootRedirect = isAuthenticated
+    ? getDefaultDashboardPath(user?.role)
+    : "/auth/login";
 
   return (
     <div className="app-container">
@@ -62,10 +64,26 @@ const AppRoutes = () => {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route
+            path="/login"
+            element={<Navigate to="/auth/login" replace />}
+          />
+          <Route
+            path="/signup"
+            element={<Navigate to="/auth/register" replace />}
+          />
+          <Route
+            path="/forgot-password"
+            element={<Navigate to="/auth/forgot-password" replace />}
+          />
+          <Route
+            path="/reset-password"
+            element={<Navigate to="/auth/reset-password" replace />}
+          />
+          <Route path="/auth/login" element={<Login />} />
+          <Route path="/auth/register" element={<Signup />} />
+          <Route path="/auth/forgot-password" element={<ForgotPassword />} />
+          <Route path="/auth/reset-password" element={<ResetPassword />} />
           <Route path="/schemes" element={<Schemes />} />
           <Route path="/colleges" element={<Colleges />} />
           <Route path="/colleges/:id" element={<CollegeProfile />} />
@@ -154,17 +172,15 @@ function App() {
   const [showLoader, setShowLoader] = useState(true);
 
   return (
-    <>
-      {showLoader ? (
-        <GlobalLoader onComplete={() => setShowLoader(false)} />
-      ) : (
-        <AuthProvider>
-          <Router>
-            <AppRoutes />
-          </Router>
-        </AuthProvider>
-      )}
-    </>
+    <AuthProvider>
+      <Router>
+        {showLoader ? (
+          <GlobalLoader onComplete={() => setShowLoader(false)} />
+        ) : (
+          <AppRoutes />
+        )}
+      </Router>
+    </AuthProvider>
   );
 }
 

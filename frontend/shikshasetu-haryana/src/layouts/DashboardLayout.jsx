@@ -33,7 +33,7 @@ const DashboardLayout = ({
 
   const handleLogout = async () => {
     await logout();
-    navigate("/login", { replace: true });
+    navigate("/auth/login", { replace: true });
   };
 
   return (
