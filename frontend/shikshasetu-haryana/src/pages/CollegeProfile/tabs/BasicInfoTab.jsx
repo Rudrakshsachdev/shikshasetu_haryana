@@ -22,6 +22,7 @@ const BasicInfoTab = ({ data, onChange, readOnly }) => {
           className={styles.input}
           placeholder="Enter full name of the college"
         />
+        <span className={styles.fieldHelpText}>Provide the official, legally registered name of the institution as listed in the AISHE and university affiliation rosters.</span>
       </div>
 
       <div className={styles.formGroup}>
@@ -35,6 +36,7 @@ const BasicInfoTab = ({ data, onChange, readOnly }) => {
           rows={3}
           placeholder="Complete postal address"
         />
+        <span className={styles.fieldHelpText}>Specify the full physical address of the campus including landmarks if any.</span>
       </div>
 
       <div className={styles.row}>
@@ -48,6 +50,7 @@ const BasicInfoTab = ({ data, onChange, readOnly }) => {
             disabled={readOnly}
             className={styles.input}
           />
+          <span className={styles.fieldHelpText}>Official municipality name.</span>
         </div>
         <div className={styles.formGroup}>
           <label>PIN Code <span className={styles.required}>*</span></label>
@@ -60,6 +63,7 @@ const BasicInfoTab = ({ data, onChange, readOnly }) => {
             className={styles.input}
             maxLength={6}
           />
+          <span className={styles.fieldHelpText}>Must consist of exactly 6 digits.</span>
         </div>
         <div className={styles.formGroup}>
           <label>State <span className={styles.required}>*</span></label>
@@ -71,6 +75,7 @@ const BasicInfoTab = ({ data, onChange, readOnly }) => {
             disabled={readOnly}
             className={styles.input}
           />
+          <span className={styles.fieldHelpText}>Default regional administrative boundary.</span>
         </div>
       </div>
 
@@ -85,6 +90,7 @@ const BasicInfoTab = ({ data, onChange, readOnly }) => {
           className={styles.input}
           placeholder="https://www.examplecollege.ac.in"
         />
+        <span className={styles.fieldHelpText}>Link the official public domain website of the college (e.g., https://example.ac.in).</span>
       </div>
     </div>
   );

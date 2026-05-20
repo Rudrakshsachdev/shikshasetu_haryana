@@ -110,7 +110,7 @@ const StudentAdmissionsTab = ({ data, onChange, readOnly }) => {
   return (
     <div className={styles.tabContent}>
       <h2 className={styles.tabTitle}>Student Admissions (Last 3 Years)</h2>
-      <p className={styles.tabSubtitle}>Please provide data for the last 3 academic years.</p>
+      <p className={styles.tabSubtitle}>Provide year-wise admission numbers broken down by caste/category quotas. These values will be cross-verified against state reservation portal rosters.</p>
       
       <div className={styles.grid2}>
         {renderYearBlock(0, "Year 1 (Past)")}

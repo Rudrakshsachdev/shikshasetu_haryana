@@ -41,7 +41,7 @@ const StudentEnrollmentTab = ({ data, onChange, readOnly }) => {
   return (
     <div className={styles.tabContent}>
       <h2 className={styles.tabTitle}>Student Enrollment Details</h2>
-      <p className={styles.tabSubtitle}>Provide details of students enrolled during the current academic year.</p>
+      <p className={styles.tabSubtitle}>Provide active student enrollment counts for the current year. Group students by level of study and regional domicile (same state vs other states/foreign/NRI) as per official enrollment rosters.</p>
       
       <div className={styles.tableContainer}>
         <table className={styles.dataTable}>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   LayoutDashboard, Users, GraduationCap, School, BookOpen, 
   FlaskConical, Award, ListChecks, Database, Settings, 
@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { fetchCollegeDashboard } from '../../services/api';
 import CollegeFormsTab from './CollegeFormsTab';
+import CollegeFormViewer from './CollegeFormViewer';
 import styles from './CollegeDashboard.module.css';
 import hshecLogo from '../../assets/hshec_logo.png';
 
@@ -93,8 +94,8 @@ const CollegeDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  /* ── Tab and Navigation states ── */
-  const [activeNav, setActiveNav] = useState('dashboard');
+  const { institutionCode, tab, formNameSlug, formId } = useParams();
+  const activeNav = (formNameSlug || tab === 'forms') ? 'forms' : (tab || 'dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState('');
@@ -118,6 +119,13 @@ const CollegeDashboard = () => {
   /* ── Interactive Filters ── */
   const [selectedDept, setSelectedDept] = useState('All');
   const [selectedSem, setSelectedSem] = useState('All');
+
+  // Reset page filters on tab routing change
+  useEffect(() => {
+    setSearchQuery('');
+    setSelectedDept('All');
+    setSelectedSem('All');
+  }, [tab, formNameSlug]);
 
   /* ── Load real data from recently updated production API ── */
   const loadBackendData = useCallback(async () => {
@@ -254,10 +262,13 @@ const CollegeDashboard = () => {
                   key={item.id}
                   className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
                   onClick={() => {
-                    setActiveNav(item.id);
-                    setSearchQuery('');
-                    setSelectedDept('All');
-                    setSelectedSem('All');
+                    const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+                    const code = institutionCode || user?.college?.code || 'C-24018';
+                    if (item.id === 'dashboard') {
+                      navigate(`/${base}/${code}/dashboard`);
+                    } else {
+                      navigate(`/${base}/${code}/dashboard/${item.id}`);
+                    }
                     setMobileMenuOpen(false);
                     setShowNotificationDropdown(false);
                     setShowProfileDropdown(false);
@@ -290,7 +301,12 @@ const CollegeDashboard = () => {
                 <span>AISHE Code: {aisheCode}</span>
               </div>
               <div className={styles.dropdownDivider} />
-              <div className={styles.dropdownItem} onClick={() => { setActiveNav('settings'); setShowProfileDropdown(false); }}>
+              <div className={styles.dropdownItem} onClick={() => {
+                const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+                const code = institutionCode || user?.college?.code || 'C-24018';
+                navigate(`/${base}/${code}/dashboard/settings`);
+                setShowProfileDropdown(false);
+              }}>
                 <Settings size={14} /> College Settings
               </div>
               <div className={styles.dropdownItem} onClick={() => triggerToast('Viewing credentials details', 'success')}>
@@ -388,7 +404,11 @@ const CollegeDashboard = () => {
               )}
             </div>
 
-            <div className={styles.topbarAvatar} onClick={() => { setActiveNav('settings'); }}>{userInitials}</div>
+            <div className={styles.topbarAvatar} onClick={() => {
+              const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+              const code = institutionCode || user?.college?.code || 'C-24018';
+              navigate(`/${base}/${code}/dashboard/settings`);
+            }}>{userInitials}</div>
           </div>
         </header>
 
@@ -562,7 +582,11 @@ const CollegeDashboard = () => {
                       <div className={styles.leaderboardLabel}>EXAMINATIONS</div>
                       <div className={styles.leaderboardTitle}>Recent Exam Performance</div>
                     </div>
-                    <button className={styles.viewAllBtn} onClick={() => setActiveNav('examinations')}>
+                    <button className={styles.viewAllBtn} onClick={() => {
+                      const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+                      const code = institutionCode || user?.college?.code || 'C-24018';
+                      navigate(`/${base}/${code}/dashboard/examinations`);
+                    }}>
                       View schedules <ChevronRight size={14} />
                     </button>
                   </div>
@@ -600,7 +624,11 @@ const CollegeDashboard = () => {
                       <div className={styles.leaderboardLabel}>FACULTY PERFORMANCE</div>
                       <div className={styles.leaderboardTitle}>Top Faculty Leaderboard</div>
                     </div>
-                    <button className={styles.viewAllBtn} onClick={() => setActiveNav('faculty')}>
+                    <button className={styles.viewAllBtn} onClick={() => {
+                      const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+                      const code = institutionCode || user?.college?.code || 'C-24018';
+                      navigate(`/${base}/${code}/dashboard/faculty`);
+                    }}>
                       All faculty <ChevronRight size={14} />
                     </button>
                   </div>
@@ -1081,12 +1109,23 @@ const CollegeDashboard = () => {
 
           {/* TAB 8: FORMS TAB */}
           {activeNav === 'forms' && (
-            <CollegeFormsTab 
-              backendData={backendData}
-              collegeCode={aisheCode}
-              navigate={navigate}
-              triggerToast={triggerToast}
-            />
+            formNameSlug ? (
+              <CollegeFormViewer
+                formNameSlug={formNameSlug}
+                formId={formId}
+                collegeCode={aisheCode}
+                navigate={navigate}
+                triggerToast={triggerToast}
+                backendData={backendData}
+              />
+            ) : (
+              <CollegeFormsTab 
+                backendData={backendData}
+                collegeCode={aisheCode}
+                navigate={navigate}
+                triggerToast={triggerToast}
+              />
+            )
           )}
 
           {/* TAB 9: SETTINGS TAB */}

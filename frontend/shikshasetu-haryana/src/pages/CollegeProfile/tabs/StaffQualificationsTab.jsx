@@ -65,6 +65,7 @@ const StaffQualificationsTab = ({ data, onChange, readOnly }) => {
   return (
     <div className={styles.tabContent}>
       <h2 className={styles.tabTitle}>Qualifications of Teaching Staff</h2>
+      <p className={styles.tabSubtitle} style={{ marginBottom: '1.5rem' }}>Provide the highest qualification breakdown for active teaching staff. Group teachers under their highest qualification only (e.g. if a teacher has a Ph.D., count them only under Ph.D., not under PG/NET).</p>
       
       <div className={styles.tableContainer}>
         <table className={styles.dataTable}>

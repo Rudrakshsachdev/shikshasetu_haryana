@@ -46,9 +46,18 @@ const TABS = [
 ];
 
 const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
-  const { id } = useParams();
+  const { id, institutionCode } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+
+  // Redirect principal to the new integrated high-fidelity dashboard forms view
+  useEffect(() => {
+    if (user?.role === 'principal') {
+      const code = institutionCode || user?.college?.code || 'C-24018';
+      const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+      navigate(`/${base}/${code}/dashboard/forms/college-profile/ADM-REG-2026-015`, { replace: true });
+    }
+  }, [user, navigate, institutionCode]);
   
   const [activeTab, setActiveTab] = useState(0);
   const [data, setData] = useState({});

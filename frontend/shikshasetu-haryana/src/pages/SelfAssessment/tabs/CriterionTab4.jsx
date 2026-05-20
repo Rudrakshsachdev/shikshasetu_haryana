@@ -61,7 +61,10 @@ const CriterionTab4 = ({ data, onChange, readOnly }) => {
           <tbody>
             <tr>
               <td className={styles.textCenter} rowSpan={2}>23</td>
-              <td rowSpan={2}>Number of extension and outreach programs conducted through NSS/NCC etc. during last three years</td>
+              <td rowSpan={2}>
+                <div>Number of extension and outreach programs conducted through NSS/NCC etc. during last three years</div>
+                <span className={styles.fieldHelpText}>Enter the separate year-wise count of official camps conducted by NCC and NSS divisions respectively.</span>
+              </td>
               <td>
                 <div style={{ marginBottom: "10px" }}>
                   <strong>NCC:</strong>
@@ -79,27 +82,42 @@ const CriterionTab4 = ({ data, onChange, readOnly }) => {
             </tr>
             <tr>
               <td className={styles.textCenter}>24</td>
-              <td>Number of MoUs, collaborations/linkages for Faculty exchange, Student exchange, Internship etc. during last three years</td>
+              <td>
+                <div>Number of MoUs, collaborations/linkages for Faculty exchange, Student exchange, Internship etc. during last three years</div>
+                <span className={styles.fieldHelpText}>Count active memorandum of understanding agreements and academic linkages established with external bodies.</span>
+              </td>
               <td>{render3YearInput("c24")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>25</td>
-              <td>Provide list of available infrastructure and other facilities for teaching-learning and facilities for Cultural and sports activities</td>
+              <td>
+                <div>Provide list of available infrastructure and other facilities for teaching-learning and facilities for Cultural and sports activities</div>
+                <span className={styles.fieldHelpText}>Report Smart classrooms, sports structures, gyms, auditoriums, or seminar halls count.</span>
+              </td>
               <td>{render3YearInput("c25")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>26</td>
-              <td>Percentage of expenditure, excluding salary, for infrastructure augmentation during last three years (INR in Lakhs)</td>
+              <td>
+                <div>Percentage of expenditure, excluding salary, for infrastructure augmentation during last three years (INR in Lakhs)</div>
+                <span className={styles.fieldHelpText}>Report annual capital budgets dedicated to construction of physical rooms or campus expansions.</span>
+              </td>
               <td>{render3YearInput("c26", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>27</td>
-              <td>Percentage of expenditure, excluding salary, for Laboratory/Machines during last three years (INR in Lakhs)</td>
+              <td>
+                <div>Percentage of expenditure, excluding salary, for Laboratory/Machines during last three years (INR in Lakhs)</div>
+                <span className={styles.fieldHelpText}>Enter funds used for purchasing scientific equipments, computers, mechanical devices, or lab tools.</span>
+              </td>
               <td>{render3YearInput("c27", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>28</td>
-              <td>Number of books, subscriptions to e-resources and journals in library</td>
+              <td>
+                <div>Number of books, subscriptions to e-resources and journals in library</div>
+                <span className={styles.fieldHelpText}>Enter total library volumes cataloged. Add details on e-books or digital database accesses in the note.</span>
+              </td>
               <td>
                 <div style={{ marginBottom: "10px" }}>
                   {render3YearInput("c28")}
@@ -118,12 +136,18 @@ const CriterionTab4 = ({ data, onChange, readOnly }) => {
             </tr>
             <tr>
               <td className={styles.textCenter}>29</td>
-              <td>Bandwidth of Internet Lease line available in institute and Student–Computer ratio</td>
+              <td>
+                <div>Bandwidth of Internet Lease line available in institute and Student–Computer ratio</div>
+                <span className={styles.fieldHelpText}>Report active leased line speed (e.g. 100 Mbps) and computer sharing ratio (e.g. 5:1).</span>
+              </td>
               <td>{render2YearInput("c29", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>30</td>
-              <td>Percentage of expenditure incurred on maintenance of infrastructure excluding salary during last three years (INR in Lakhs)</td>
+              <td>
+                <div>Percentage of expenditure incurred on maintenance of infrastructure excluding salary during last three years (INR in Lakhs)</div>
+                <span className={styles.fieldHelpText}>State annual operational maintenance and recurring utility repair expenditures (excluding staff salaries).</span>
+              </td>
               <td>{render2YearInput("c30", true)}</td>
             </tr>
           </tbody>

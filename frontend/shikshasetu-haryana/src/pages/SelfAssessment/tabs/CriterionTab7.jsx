@@ -47,17 +47,26 @@ const CriterionTab7 = ({ data, onChange, readOnly }) => {
           <tbody>
             <tr>
               <td className={styles.textCenter}>48</td>
-              <td>Does the Institution have initiated the Gender Audit and measures for the promotion of gender equity during last three years?</td>
+              <td>
+                <div>Does the Institution have initiated the Gender Audit and measures for the promotion of gender equity during last three years?</div>
+                <span className={styles.fieldHelpText}>Verify initiation of annual gender audit reports, self-defense classes, counseling rooms, and equity programs.</span>
+              </td>
               <td>{render5YearSelect("c48")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>49</td>
-              <td>Does the Institution have facilities and initiatives for: 1. Alternate sources of energy and energy conservation measures 2. Management of various types of degradable and non-degradable waste 3. Water conservation 4. Green campus initiatives 5. Disabled-friendly, barrier free environment</td>
+              <td>
+                <div>Does the Institution have facilities and initiatives for: 1. Alternate sources of energy and energy conservation measures 2. Management of various types of degradable and non-degradable waste 3. Water conservation 4. Green campus initiatives 5. Disabled-friendly, barrier free environment</div>
+                <span className={styles.fieldHelpText}>Identify active solar grid setups, rain water harvesting tanks, LED lighting installations, or wheelchair ramps on campus.</span>
+              </td>
               <td>{render5YearSelect("c49")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>50</td>
-              <td>Does the Quality audits on environment and energy regularly undertaken by the Institution through: 1. Green audit / Environment audit 2. Energy audit 3. Clean and green campus initiatives 4. Beyond the campus environmental promotion and sustainability activities</td>
+              <td>
+                <div>Does the Quality audits on environment and energy regularly undertaken by the Institution through: 1. Green audit / Environment audit 2. Energy audit 3. Clean and green campus initiatives 4. Beyond the campus environmental promotion and sustainability activities</div>
+                <span className={styles.fieldHelpText}>Select 'Yes' if certified third-party green, energy, or environmental audits have been conducted with official certificates.</span>
+              </td>
               <td>{render5YearSelect("c50")}</td>
             </tr>
           </tbody>

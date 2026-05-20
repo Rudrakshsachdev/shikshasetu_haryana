@@ -32,7 +32,10 @@ const DepartmentsTab = ({ data, onChange, readOnly }) => {
       <h2 className={styles.tabTitle}>Departments</h2>
       
       <div className={styles.sectionHeader}>
-        <h3>List of Departments</h3>
+        <div>
+          <h3>List of Departments</h3>
+          <span className={styles.fieldHelpText}>List active academic departments. Check levels (UG, PG, Research) matching actual curriculum offerings.</span>
+        </div>
         {!readOnly && (
           <button type="button" className={styles.addBtn} onClick={addDepartment}>
             <Plus size={16} /> Add Department

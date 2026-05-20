@@ -84,6 +84,9 @@ const CommunicationTab = ({ data, onChange, readOnly }) => {
           </tbody>
         </table>
       </div>
+      <span className={styles.fieldHelpText} style={{ marginTop: '1.25rem', display: 'block', fontSize: '0.85rem', background: '#f8fafc', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+        <strong>Notice on Official Communications:</strong> Contact details provided here for the Principal and Vice Principal/Nodal Officer are highly critical. The Department of Higher Education (DHE) relies exclusively on these entries for automated alerts, state policy circular updates, security validation OTPs, and compliance notifications.
+      </span>
     </div>
   );
 };

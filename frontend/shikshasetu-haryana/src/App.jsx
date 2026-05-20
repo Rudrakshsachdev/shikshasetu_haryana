@@ -99,6 +99,46 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/institutions/:institutionCode/dashboard/:tab"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institutions/:institutionCode/dashboard/forms/:formNameSlug/:formId"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution/:institutionCode/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution/:institutionCode/dashboard/:tab"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/institution/:institutionCode/dashboard/forms/:formNameSlug/:formId"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <CollegeDashboard />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/institutions/:institutionCode/forms"
@@ -166,6 +206,14 @@ const AppRoutes = () => {
 
           <Route
             path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <CollegeAdminDashboardV2 />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/dashboard/:tab"
             element={
               <ProtectedRoute allowedRoles={["admin"]}>
                 <CollegeAdminDashboardV2 />

@@ -85,7 +85,7 @@ const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
       <div className={styles.header}>
         <h2 className={styles.title}>Supporting Documents</h2>
         <p className={styles.subtitle}>
-          Upload the mandatory evidence files required for the College Profile.
+          Upload mandatory evidence files required for the College Profile. All files must be clear, legible PDF or Word documents under 5MB, officially signed/stamped by the Principal before upload.
         </p>
       </div>
 

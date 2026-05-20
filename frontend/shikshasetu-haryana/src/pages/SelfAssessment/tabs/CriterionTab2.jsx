@@ -45,27 +45,42 @@ const CriterionTab2 = ({ data, onChange, readOnly }) => {
           <tbody>
             <tr>
               <td className={styles.textCenter}>5</td>
-              <td>Percentage of students completed internships (For last 3 Academic Sessions)</td>
+              <td>
+                <div>Percentage of students completed internships (For last 3 Academic Sessions)</div>
+                <span className={styles.fieldHelpText}>Include internships, field projects, and industrial visits completed by students.</span>
+              </td>
               <td>{render3YearInput("c5", "%", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>6</td>
-              <td>Enrolment percentage of last three Academic Sessions</td>
+              <td>
+                <div>Enrolment percentage of last three Academic Sessions</div>
+                <span className={styles.fieldHelpText}>Compute percentage as: (Total admitted / Total sanctioned strength) * 100.</span>
+              </td>
               <td>{render3YearInput("c6", "%", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>7</td>
-              <td>Percentage of seats filled against seats reserved for various categories (SC, ST, OBC etc.) during last three years</td>
+              <td>
+                <div>Percentage of seats filled against seats reserved for various categories (SC, ST, OBC etc.) during last three years</div>
+                <span className={styles.fieldHelpText}>Compare admitted students in reserved categories against the maximum state reservation quota allocations.</span>
+              </td>
               <td>{render3YearInput("c7", "%", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>8</td>
-              <td>Student – Full time Teacher Ratio (Data for the latest completed academic year)</td>
+              <td>
+                <div>Student – Full time Teacher Ratio (Data for the latest completed academic year)</div>
+                <span className={styles.fieldHelpText}>E.g., 20:1. Compute ratio using total enrolled students divided by full-time equivalent teachers.</span>
+              </td>
               <td>{render3YearInput("c8", "Ratio", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>9</td>
-              <td>Number of courses offered via national platforms such as SWAYAM, DIKSHA, and other e-learning tools</td>
+              <td>
+                <div>Number of courses offered via national platforms such as SWAYAM, DIKSHA, and other e-learning tools</div>
+                <span className={styles.fieldHelpText}>Count official online platform courses integrated into current credit curriculums.</span>
+              </td>
               <td>
                 <div className={styles.row}>
                   {[1, 2, 3, 4, 5].map(y => (
@@ -85,17 +100,26 @@ const CriterionTab2 = ({ data, onChange, readOnly }) => {
             </tr>
             <tr>
               <td className={styles.textCenter}>10</td>
-              <td>Percentage of full-time teachers against sanctioned posts during the last three years</td>
+              <td>
+                <div>Percentage of full-time teachers against sanctioned posts during the last three years</div>
+                <span className={styles.fieldHelpText}>Formula: (Total active full-time teachers / Total government sanctioned posts) * 100.</span>
+              </td>
               <td>{render3YearInput("c10", "%", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>11</td>
-              <td>Percentage of full time teachers with NET/SET/SLET/Ph.D./D.Sc./D.Litt. during last three years</td>
+              <td>
+                <div>Percentage of full time teachers with NET/SET/SLET/Ph.D./D.Sc./D.Litt. during last three years</div>
+                <span className={styles.fieldHelpText}>Enter percentage of teaching staff holding recognized state or national eligibility doctorates.</span>
+              </td>
               <td>{render3YearInput("c11", "%", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>12</td>
-              <td>Have Programme Outcomes (POs) and Course Outcomes (COs) for all Programmes offered by the institution been stated and displayed</td>
+              <td>
+                <div>Have Programme Outcomes (POs) and Course Outcomes (COs) for all Programmes offered by the institution been stated and displayed</div>
+                <span className={styles.fieldHelpText}>Indicate if your syllabi outcomes are publicly visible on the college website homepage or notice boards.</span>
+              </td>
               <td>
                 <select 
                   value={data.c12 || ""} 
@@ -111,7 +135,10 @@ const CriterionTab2 = ({ data, onChange, readOnly }) => {
             </tr>
             <tr>
               <td className={styles.textCenter}>13</td>
-              <td>Does the institution have a mechanism to evaluate attainment of POs and COs?</td>
+              <td>
+                <div>Does the institution have a mechanism to evaluate attainment of POs and COs?</div>
+                <span className={styles.fieldHelpText}>Select 'Yes' if you have established an IQAC assessment rubric to audit student terminal performance.</span>
+              </td>
               <td>
                 <select 
                   value={data.c13 || ""} 
@@ -127,7 +154,10 @@ const CriterionTab2 = ({ data, onChange, readOnly }) => {
             </tr>
             <tr>
               <td className={styles.textCenter}>14</td>
-              <td>Pass percentage of Students during last three years</td>
+              <td>
+                <div>Pass percentage of Students during last three years</div>
+                <span className={styles.fieldHelpText}>Report: (Number of final year students passed / Number of final year students appeared) * 100.</span>
+              </td>
               <td>{render3YearInput("c14", "%", true)}</td>
             </tr>
           </tbody>

@@ -22,6 +22,7 @@ import AccreditationTab from './components/AccreditationTab';
 import ShortlistingTab from './components/ShortlistingTab';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
+import { useParams, useNavigate } from 'react-router-dom';
 
 /* ── Static Data & Mock Datasets ───────────────────────────────── */
 
@@ -177,7 +178,9 @@ const CollegeAdminDashboardV2 = () => {
   const userInitials = "A";
   const userRole = user?.role === 'admin' ? "DHE Admin Panel" : "Admin Panel";
 
-  const [activeNav, setActiveNav] = useState('dashboard');
+  const { tab } = useParams();
+  const navigate = useNavigate();
+  const activeNav = tab || 'dashboard';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState('');
@@ -330,7 +333,11 @@ const CollegeAdminDashboardV2 = () => {
                     key={item.id}
                     className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
                     onClick={() => {
-                      setActiveNav(item.id);
+                      if (item.id === 'dashboard') {
+                        navigate('/admin/dashboard');
+                      } else {
+                        navigate(`/admin/dashboard/${item.id}`);
+                      }
                       setMobileMenuOpen(false);
                       setShowNotificationDropdown(false);
                       setShowProfileDropdown(false);
@@ -367,7 +374,7 @@ const CollegeAdminDashboardV2 = () => {
               <div className={styles.dropdownItem} onClick={() => triggerToast('Profile editing is restricted in guest sessions', 'warning')}>
                 <Users size={14} /> View Admin Profile
               </div>
-              <div className={styles.dropdownItem} onClick={() => { setActiveNav('settings'); setShowProfileDropdown(false); }}>
+              <div className={styles.dropdownItem} onClick={() => { navigate('/admin/dashboard/settings'); setShowProfileDropdown(false); }}>
                 <Settings size={14} /> Portal Settings
               </div>
               <div className={styles.dropdownDivider} />
@@ -464,7 +471,7 @@ const CollegeAdminDashboardV2 = () => {
               )}
             </div>
 
-            <div className={styles.topbarAvatar} onClick={() => { setActiveNav('settings'); }}>{userInitials}</div>
+             <div className={styles.topbarAvatar} onClick={() => { navigate('/admin/dashboard/settings'); }}>{userInitials}</div>
           </div>
         </header>
 
@@ -544,7 +551,7 @@ const CollegeAdminDashboardV2 = () => {
                       Top performing colleges
                     </div>
                   </div>
-                  <button className={styles.viewAllBtn} onClick={() => setActiveNav('colleges')}>
+                  <button className={styles.viewAllBtn} onClick={() => navigate('/admin/dashboard/colleges')}>
                     View all <ArrowUpRight size={14} />
                   </button>
                 </div>

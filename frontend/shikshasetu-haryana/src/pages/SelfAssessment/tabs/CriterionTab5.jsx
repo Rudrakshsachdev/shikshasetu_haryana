@@ -118,37 +118,58 @@ const CriterionTab5 = ({ data, onChange, readOnly }) => {
           <tbody>
             <tr>
               <td className={styles.textCenter}>31</td>
-              <td>Percentage of students benefited by scholarships and freeships provided by Government, Non-Government agencies and Philanthropists during last three years</td>
+              <td>
+                <div>Percentage of students benefited by scholarships and freeships provided by Government, Non-Government agencies and Philanthropists during last three years</div>
+                <span className={styles.fieldHelpText}>Provide percentage values of student beneficiaries. Cross-verify with records on the State Scholarship Portal.</span>
+              </td>
               <td>{render2YearInput("c31", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>32</td>
-              <td>Percentage of students benefitted by guidance offered by Training and Placement Cell and placed during last three years</td>
+              <td>
+                <div>Percentage of students benefitted by guidance offered by Training and Placement Cell and placed during last three years</div>
+                <span className={styles.fieldHelpText}>Calculate based on total final-year student count. Keep placement offer letters and T&P cell reports ready for audit.</span>
+              </td>
               <td>{render2YearInput("c32")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>33</td>
-              <td>Percentage of students progressing to higher education during last three years</td>
+              <td>
+                <div>Percentage of students progressing to higher education during last three years</div>
+                <span className={styles.fieldHelpText}>Report progression based on official admission letters for PG, B.Ed, or research programs of graduating students.</span>
+              </td>
               <td>{render2YearInput("c33")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>34</td>
-              <td>Is there a registered Alumni Association that contributes to the development of the institution through financial and/or other support services</td>
+              <td>
+                <div>Is there a registered Alumni Association that contributes to the development of the institution through financial and/or other support services</div>
+                <span className={styles.fieldHelpText}>Select 'Yes' if the Alumni Association is registered under the Societies Registration Act, with audit statements.</span>
+              </td>
               <td>{render5YearSelect("c34")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>35</td>
-              <td>Percentage of students benefitted by guidance for competitive examinations and career counselling offered by the Institution during last three years</td>
+              <td>
+                <div>Percentage of students benefitted by guidance for competitive examinations and career counselling offered by the Institution during last three years</div>
+                <span className={styles.fieldHelpText}>Include participants in specialized coaching classes, civil services preparation, and placement bootcamp activities.</span>
+              </td>
               <td>{render3YearInput("c35")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>36</td>
-              <td>Percentage of students qualifying in state/national/international level examinations during last three years</td>
+              <td>
+                <div>Percentage of students qualifying in state/national/international level examinations during last three years</div>
+                <span className={styles.fieldHelpText}>Count students qualifying in NET, GATE, UPSC, HPSC, or other equivalent state-level recruitment exams.</span>
+              </td>
               <td>{render5YearInput("c36", true)}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>37</td>
-              <td>Number of awards/medals for outstanding performance in sports/cultural activities at University/state/national/international level during last three years</td>
+              <td>
+                <div>Number of awards/medals for outstanding performance in sports/cultural activities at University/state/national/international level during last three years</div>
+                <span className={styles.fieldHelpText}>Count only individual or team awards won at university level or higher. Exclude internal inter-college level awards.</span>
+              </td>
               <td>
                 <div style={{ marginBottom: "10px" }}>
                   {render3YearInput("c37")}
@@ -167,12 +188,18 @@ const CriterionTab5 = ({ data, onChange, readOnly }) => {
             </tr>
             <tr>
               <td className={styles.textCenter}>38</td>
-              <td>Average number of sports and cultural programs in which students participated during last three years</td>
+              <td>
+                <div>Average number of sports and cultural programs in which students participated during last three years</div>
+                <span className={styles.fieldHelpText}>Include participants in annual sports meets, youth festivals, and external cultural representations.</span>
+              </td>
               <td>{render3YearInput("c38")}</td>
             </tr>
             <tr>
               <td className={styles.textCenter}>39</td>
-              <td>Has the Institution notified all statutory committees like student grievance/anti-ragging/sexual harassment committees etc. on website/Notice Boards</td>
+              <td>
+                <div>Has the Institution notified all statutory committees like student grievance/anti-ragging/sexual harassment committees etc. on website/Notice Boards</div>
+                <span className={styles.fieldHelpText}>Select 'Yes' only if the committee compositions, contact numbers, and grievance forms are prominently displayed on the homepage.</span>
+              </td>
               <td>{render3YearSelect("c39")}</td>
             </tr>
           </tbody>

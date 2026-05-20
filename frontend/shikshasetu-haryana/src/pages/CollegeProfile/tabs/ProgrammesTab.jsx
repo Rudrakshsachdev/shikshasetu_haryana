@@ -36,7 +36,10 @@ const ProgrammesTab = ({ data, onChange, readOnly }) => {
       <h2 className={styles.tabTitle}>Programmes Offered</h2>
       
       <div className={styles.sectionHeader}>
-        <h3>List of Programmes</h3>
+        <div>
+          <h3>List of Programmes</h3>
+          <span className={styles.fieldHelpText}>Add all active programmes. Sanctioned and Admitted seats must align with university affiliation orders.</span>
+        </div>
         {!readOnly && (
           <button type="button" className={styles.addBtn} onClick={addProgramme}>
             <Plus size={16} /> Add Programme

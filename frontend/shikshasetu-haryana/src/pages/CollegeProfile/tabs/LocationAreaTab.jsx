@@ -27,6 +27,7 @@ const LocationAreaTab = ({ data, onChange, readOnly }) => {
           <option value="Tribal">Tribal</option>
           <option value="Hilly">Hilly Area</option>
         </select>
+        <span className={styles.fieldHelpText}>Categorize campus location based on state municipal zoning norms and geographical terrain.</span>
       </div>
 
       <div className={styles.row}>
@@ -42,6 +43,7 @@ const LocationAreaTab = ({ data, onChange, readOnly }) => {
             min="0"
             step="0.01"
           />
+          <span className={styles.fieldHelpText}>Enter the total campus land acreage converted into square meters (e.g. 1 Acre = 4,046.86 sq. mts.).</span>
         </div>
         <div className={styles.formGroup}>
           <label>Built Up Area (in sq. mts.)</label>
@@ -55,6 +57,7 @@ const LocationAreaTab = ({ data, onChange, readOnly }) => {
             min="0"
             step="0.01"
           />
+          <span className={styles.fieldHelpText}>Enter the aggregate floor area of all physical buildings in square meters. This must be equal to or less than the total campus area.</span>
         </div>
       </div>
     </div>

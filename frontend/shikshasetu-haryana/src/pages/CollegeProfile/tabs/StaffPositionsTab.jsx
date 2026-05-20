@@ -80,6 +80,7 @@ const StaffPositionsTab = ({ data, onChange, readOnly }) => {
   return (
     <div className={styles.tabContent}>
       <h2 className={styles.tabTitle}>Positions in the Institution</h2>
+      <p className={styles.tabSubtitle} style={{ marginBottom: '1.5rem' }}>Report total posts sanctioned by the government vs. recruited staff. M/F stands for Male/Female.</p>
       
       <div className={styles.tableContainer}>
         <table className={styles.dataTable}>

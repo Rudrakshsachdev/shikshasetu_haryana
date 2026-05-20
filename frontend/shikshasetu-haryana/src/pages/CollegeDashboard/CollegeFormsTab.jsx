@@ -91,7 +91,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               <Building2 size={24} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure I</span>
+              <span className={styles.formIdBadge}>Annexure I · ADM-REG-2026-015</span>
               {getStatusBadge(profileStatus)}
             </div>
           </div>
@@ -134,8 +134,9 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               type="button"
               className={styles.formActionBtn}
               onClick={() => {
+                const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
                 triggerToast("Opening Institutional Profile...", "info");
-                navigate(`/institutions/${collegeCode}/profile`);
+                navigate(`/${base}/${collegeCode}/dashboard/forms/college-profile/ADM-REG-2026-015`);
               }}
             >
               {profileStatus === 'submitted' ? 'View Profile' : profileStatus === 'draft' ? 'Continue Form' : 'Start Filling'}
@@ -151,7 +152,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               <FileSpreadsheet size={24} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure II</span>
+              <span className={styles.formIdBadge}>Annexure II · STU-FORM-0001</span>
               {getStatusBadge(assessmentStatus)}
             </div>
           </div>
@@ -197,8 +198,9 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               className={styles.formActionBtn}
               style={{ background: '#f97316' }}
               onClick={() => {
+                const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
                 triggerToast("Opening Self-Assessment criteria sheet...", "info");
-                navigate(`/institutions/${collegeCode}/self-assessment`);
+                navigate(`/${base}/${collegeCode}/dashboard/forms/self-assessment/STU-FORM-0001`);
               }}
             >
               {assessmentStatus === 'submitted' ? 'View Assessment' : assessmentStatus === 'draft' ? 'Continue Form' : 'Start Assessment'}

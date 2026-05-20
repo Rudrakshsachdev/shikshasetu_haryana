@@ -52,6 +52,7 @@ const InstitutionalDetailsTab = ({ data, onChange, readOnly }) => {
             disabled={readOnly}
             className={styles.input}
           />
+          <span className={styles.fieldHelpText}>Select the exact date the institution was registered/established as per the official foundation charter.</span>
         </div>
         <div className={styles.formGroup}>
           <label>Name of the Affiliating University</label>
@@ -63,6 +64,7 @@ const InstitutionalDetailsTab = ({ data, onChange, readOnly }) => {
             disabled={readOnly}
             className={styles.input}
           />
+          <span className={styles.fieldHelpText}>Specify the primary state or central university that grants degrees for your courses.</span>
         </div>
       </div>
 
