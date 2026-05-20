@@ -2972,3 +2972,407 @@
 }
 
 
+/* Premium Shortlisting Engine Layout & Styles */
+.shortlistSplitGrid {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.filterPanelCard {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.filterPanelHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15.5px;
+  color: #1e293b;
+}
+
+.filterDivider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: -4px 0;
+}
+
+.filterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filterSectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filterSectionLabel {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.filterSectionValue {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f97316;
+}
+
+.customRangeSlider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  outline: none;
+  margin: 8px 0;
+}
+
+.customRangeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f97316;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  transition: transform 0.1s ease;
+}
+
+.customRangeSlider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.customRangeSlider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f97316;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  transition: transform 0.1s ease;
+}
+
+.customRangeSlider::-moz-range-thumb:hover {
+  transform: scale(1.15);
+}
+
+.sliderLimitsRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-top: -2px;
+}
+
+.checkboxGroup,
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.customCheckboxLabel,
+.customRadioLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.realCheckbox,
+.realRadio {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.visualCheckbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 2px solid #cbd5e1;
+  background: white;
+  transition: all 0.15s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkedVisual {
+  border-color: #f97316;
+  background: #f97316;
+}
+
+.checkedVisual::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  top: 1px;
+  left: 5px;
+}
+
+.visualRadio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  background: white;
+  transition: all 0.15s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.selectedVisual {
+  border-color: #f97316;
+}
+
+.selectedVisual::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f97316;
+}
+
+.checkboxText,
+.radioText {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  transition: color 0.15s;
+}
+
+.customCheckboxLabel:hover .checkboxText,
+.customRadioLabel:hover .radioText {
+  color: #1e293b;
+}
+
+.customCheckboxLabel:hover .visualCheckbox,
+.customRadioLabel:hover .visualRadio {
+  border-color: #f97316;
+}
+
+.matchHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border-radius: 12px;
+  padding: 12px 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  border: 1px solid #e2e8f0;
+}
+
+.matchCountPill {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f97316;
+  background: #fff7ed;
+  border: 1px solid #ffedd5;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.exportCsvBtn {
+  background: #f97316;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 2px 6px rgba(249,115,22,0.2);
+}
+
+.exportCsvBtn:hover {
+  background: #ea580c;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(249,115,22,0.25);
+}
+
+.shortlistDirectoryTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.shortlistDirectoryTable thead th {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  font-weight: 700;
+  padding: 12px 20px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fafbfd;
+}
+
+.shortlistDirectoryRow {
+  transition: background 0.15s;
+}
+
+.shortlistDirectoryRow:hover {
+  background: #fafbfd;
+}
+
+.shortlistDirectoryRow td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.shortlistDirectoryRow:last-child td {
+  border-bottom: none;
+}
+
+.shortlistGradeBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff7ed;
+  color: #f97316;
+  border: 1px solid #ffedd5;
+  min-width: 44px;
+}
+
+.gradeBadgeAAPlus {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fee2e2;
+}
+
+.gradeBadgeAPlus {
+  background: #fff7ed;
+  color: #f97316;
+  border-color: #ffedd5;
+}
+
+.shortlistScoreCell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  max-width: 120px;
+  margin: 0 auto;
+}
+
+.shortlistScoreBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.scoreGreen {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+.scoreYellow {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fef3c7;
+}
+
+.shortlistProgressBg {
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.shortlistProgressFill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.fillGreen {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.fillYellow {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.resetFiltersBtn {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  margin: 0 auto;
+}
+
+.resetFiltersBtn:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #94a3b8;
+}
+
+@media (max-width: 960px) {
+  .shortlistSplitGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+

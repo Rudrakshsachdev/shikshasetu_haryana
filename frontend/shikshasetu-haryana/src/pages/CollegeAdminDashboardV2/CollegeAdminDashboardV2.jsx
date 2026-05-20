@@ -19,6 +19,7 @@ import CollegesTab from './components/CollegesTab';
 import FacultyTab from './components/FacultyTab';
 import StudentsTab from './components/StudentsTab';
 import AccreditationTab from './components/AccreditationTab';
+import ShortlistingTab from './components/ShortlistingTab';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 
@@ -677,68 +678,7 @@ const CollegeAdminDashboardV2 = () => {
 
           {/* TAB 7: MODEL SANSKRITI SCHEME SHORTLISTING */}
           {activeNav === 'shortlisting' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.statsOverviewHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Model Sanskriti College Selection Engine</h3>
-                  <p>Evaluate, score, and select high-performing colleges to upgrade under the central infrastructure scheme.</p>
-                </div>
-              </div>
-
-              {/* Shortlisting Table */}
-              <div className={styles.leaderboardCard} style={{ padding: 0, boxShadow: 'none' }}>
-                <table className={styles.leaderboardTable}>
-                  <thead>
-                    <tr>
-                      <th>College Name</th>
-                      <th>District</th>
-                      <th>Academics Score</th>
-                      <th>Compliance Status</th>
-                      <th style={{ textAlign: 'right' }}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {schemeColleges.map((row) => (
-                      <tr key={row.id}>
-                        <td className={styles.collegeNameCell} style={{ fontWeight: 600 }}>{row.college}</td>
-                        <td>{row.district}</td>
-                        <td>
-                          <div className={styles.scoreContainer}>
-                            <span className={styles.scoreLabel} style={{ background: row.score >= 85 ? '#f0fdf4' : '#fffbeb', color: row.score >= 85 ? '#16a34a' : '#d97706' }}>
-                              {row.score} Points
-                            </span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`${styles.statusChip} ${styles[row.status.toLowerCase().replace(' ', '')]}`}>
-                            {row.status}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <div className={styles.actionButtonGroup}>
-                            {row.status !== 'Shortlisted' && (
-                              <button className={styles.btnApprove} onClick={() => handleStatusChange(row.id, 'Shortlisted')}>
-                                Shortlist
-                              </button>
-                            )}
-                            {row.status !== 'Under Review' && row.status !== 'Shortlisted' && (
-                              <button className={styles.btnScreening} onClick={() => handleStatusChange(row.id, 'Under Review')}>
-                                Review
-                              </button>
-                            )}
-                            {row.status !== 'Rejected' && (
-                              <button className={styles.btnReject} onClick={() => handleStatusChange(row.id, 'Rejected')}>
-                                Reject
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <ShortlistingTab triggerToast={triggerToast} />
           )}
 
           {/* TAB 8: DATA SUBMISSION COMPLIANCE */}
