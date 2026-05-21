@@ -28,6 +28,7 @@ import {
 } from "../../services/api";
 import CollegeFormsTab from "./CollegeFormsTab";
 import CollegeFormViewer from "./CollegeFormViewer";
+import InstitutionFooter from "./components/InstitutionFooter";
 import styles from "./CollegeDashboard.module.css";
 
 /* ── Static Mock Data Scoped to a Single College (GC Gurugram) ── */
@@ -810,6 +811,13 @@ const CollegeDashboard = () => {
             </div>
           )}
         </div>
+
+        <InstitutionFooter
+          institutionName={collegeName}
+          aisheCode={aisheCode}
+          academicYear={activeAY}
+          principalName={principalName}
+        />
       </div>
     </div>
   );
