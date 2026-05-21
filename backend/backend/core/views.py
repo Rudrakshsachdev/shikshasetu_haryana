@@ -223,6 +223,9 @@ def evaluate_criterion(value, benchmark_value, benchmark_type):
 
 
 def get_current_academic_year():
+	"""
+	This function calculates the current academic year based on the current date. It uses the timezone-aware current time in the 'Asia/Kolkata' timezone to determine the year and month. If the month is June or later, it considers the academic year to start in the current year; otherwise, it starts in the previous year. The function then returns a string representation of the academic year in the format "AY YYYY–YY", where YYYY is the starting year and YY is the last two digits of the ending year. This function is useful for dynamically displaying the current academic year in various parts of the application, such as dashboards or reports.
+	"""
 	now = timezone.localtime(timezone.now(), ZoneInfo('Asia/Kolkata'))
 	year = now.year
 	month = now.month
