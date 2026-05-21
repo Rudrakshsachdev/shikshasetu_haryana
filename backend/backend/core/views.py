@@ -221,6 +221,18 @@ def evaluate_criterion(value, benchmark_value, benchmark_type):
 	return "empty"
 
 
+def get_current_academic_year():
+	now = timezone.now()
+	year = now.year
+	month = now.month
+	if month >= 6:
+		start_year = year
+	else:
+		start_year = year - 1
+	end_year = start_year + 1
+	return f"AY {start_year}–{str(end_year)[2:]}"
+
+
 class CollegeDashboardAPIView(APIView):
 	"""
 	GET /api/dashboard/college/
@@ -425,8 +437,84 @@ class CollegeDashboardAPIView(APIView):
 		app_data['documents_total'] = 7
 		app_data['document_types_uploaded'] = list(docs.values_list('document_type', flat=True))
 		app_data['aishe_code'] = user.college.code if user.college else ''
+		app_data['institution_name'] = user.college.name if user.college else ''
+		app_data['principal_name'] = f'{user.first_name} {user.last_name}'.strip() or user.email
+		app_data['institutional_email'] = user.college.email if user.college else ''
+		app_data['institutional_address'] = user.college.address if user.college else ''
+		app_data['campus_address'] = user.college.campus_address if user.college else ''
+		app_data['institution_type'] = user.college.college_type if user.college else ''
+		app_data['associated_university'] = user.college.affiliated_university if user.college else ''
+		app_data['academic_year'] = get_current_academic_year()
 
 		return success_response('Dashboard data retrieved successfully.', app_data)
+
+	def put(self, request):
+		user = request.user
+		if not user.college:
+			return error_response('No associated college record found for user.', status_code=400)
+
+		# Extract fields from request payload
+		institution_name = request.data.get('institution_name', '').strip()
+		aishe_code = request.data.get('aishe_code', '').strip()
+		principal_name = request.data.get('principal_name', '').strip()
+		institutional_email = request.data.get('institutional_email', '').strip()
+		institutional_address = request.data.get('institutional_address', '').strip()
+		campus_address = request.data.get('campus_address', '').strip()
+		institution_type = request.data.get('institution_type', '').strip()
+		associated_university = request.data.get('associated_university', '').strip()
+
+		# Validations
+		if not institution_name:
+			return error_response('Institution name is required.', status_code=400)
+		if not aishe_code:
+			return error_response('AISHE Code is required.', status_code=400)
+
+		# Check uniqueness for code
+		if College.objects.filter(code=aishe_code).exclude(pk=user.college.pk).exists():
+			return error_response('An institution with this AISHE Code already exists.', status_code=400)
+		# Check uniqueness for name
+		if College.objects.filter(name=institution_name).exclude(pk=user.college.pk).exists():
+			return error_response('An institution with this name already exists.', status_code=400)
+
+		# Update College fields
+		college = user.college
+		college.name = institution_name
+		college.code = aishe_code
+		college.email = institutional_email
+		college.address = institutional_address
+		college.campus_address = campus_address
+		college.college_type = institution_type
+		college.affiliated_university = associated_university
+		college.save()
+
+		# Update User (Principal) fields
+		if principal_name:
+			parts = principal_name.split(' ', 1)
+			user.first_name = parts[0]
+			user.last_name = parts[1] if len(parts) > 1 else ''
+			user.save(update_fields=['first_name', 'last_name'])
+
+		# Update Application fields to keep them in sync
+		app = Application.objects.filter(college_user=user).first()
+		if app:
+			app.principal_name = principal_name
+			app.college_name = institution_name
+			app.save(update_fields=['principal_name', 'college_name'])
+
+		# Build response payload
+		data = {
+			'institution_name': college.name,
+			'aishe_code': college.code,
+			'principal_name': f'{user.first_name} {user.last_name}'.strip(),
+			'institutional_email': college.email,
+			'institutional_address': college.address,
+			'campus_address': college.campus_address,
+			'institution_type': college.college_type,
+			'associated_university': college.affiliated_university,
+			'academic_year': get_current_academic_year()
+		}
+
+		return success_response('Institution settings updated successfully.', data)
 
 
 class AdminDashboardAPIView(APIView):

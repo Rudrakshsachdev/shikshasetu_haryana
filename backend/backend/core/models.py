@@ -13,9 +13,11 @@ class College(models.Model):
 	"""
 
 	class CollegeType(models.TextChoices):
-		GOVERNMENT = 'government', 'Government College'
-		PRIVATE = 'private', 'Private College'
-		AIDED = 'aided', 'Aided College'
+		GOVERNMENT = 'government', 'Government'
+		PRIVATE = 'private', 'Private'
+		AIDED = 'aided', 'Government-Aided'
+		AUTONOMOUS = 'autonomous', 'Autonomous'
+		OTHER = 'other', 'Other'
 
 	HARYANA_DISTRICTS = [
 		('Ambala', 'Ambala'), ('Bhiwani', 'Bhiwani'), ('Charkhi Dadri', 'Charkhi Dadri'),
@@ -42,6 +44,9 @@ class College(models.Model):
 		max_length=20, choices=CollegeType.choices, blank=True, default='',
 	)
 	affiliated_university = models.CharField(max_length=300, blank=True, default='')
+	email = models.EmailField(blank=True, default='')
+	address = models.TextField(blank=True, default='')
+	campus_address = models.TextField(blank=True, default='')
 	naac_grade = models.CharField(max_length=10, blank=True, default='', help_text='e.g. A++, A+, A, B++')
 	courses = models.JSONField(
 		default=list, blank=True,

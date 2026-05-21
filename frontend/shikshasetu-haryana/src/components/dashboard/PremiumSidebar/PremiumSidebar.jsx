@@ -15,7 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LogOut,
-  Settings
+  Settings,
 } from "lucide-react";
 import styles from "./PremiumSidebar.module.css";
 import haryanaLogo from "../../../assets/haryana-logo.png";
@@ -35,7 +35,15 @@ const iconMap = {
   Settings,
 };
 
-const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose, onLogout }) => {
+const PremiumSidebar = ({
+  title,
+  items,
+  activeItem,
+  onNavigate,
+  isOpen,
+  onClose,
+  onLogout,
+}) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -68,13 +76,13 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
   return (
     <>
       {/* Mobile Backdrop */}
-      <div 
+      <div
         className={`${styles.backdrop} ${isOpen && isMobile ? styles.showBackdrop : ""}`}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <aside 
+      <aside
         className={`
           ${styles.sidebar} 
           ${isCollapsed ? styles.collapsed : ""} 
@@ -85,7 +93,9 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
         <div className={styles.sidebarHeader}>
           <div className={styles.brandContainer}>
             <img src={haryanaLogo} alt="Logo" className={styles.brandLogo} />
-            <span className={styles.brandTitle}>{title || "College Portal"}</span>
+            <span className={styles.brandTitle}>
+              {title || "Institution Portal"}
+            </span>
           </div>
         </div>
 
@@ -105,7 +115,7 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
             {items.map((item) => {
               const Icon = iconMap[item.icon] || LayoutDashboard;
               const active = activeItem === item.id;
-              
+
               return (
                 <li key={item.id} className={styles.navListItem}>
                   <button
@@ -128,7 +138,10 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
         <div className={styles.sidebarFooter}>
           <ul className={styles.navList}>
             <li className={styles.navListItem}>
-              <button className={styles.navItem} onClick={() => handleNavClick("/settings")}>
+              <button
+                className={styles.navItem}
+                onClick={() => handleNavClick("/settings")}
+              >
                 <div className={styles.iconWrapper}>
                   <Settings size={16} />
                 </div>
@@ -136,8 +149,8 @@ const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose,
               </button>
             </li>
             <li className={styles.navListItem}>
-              <button 
-                className={`${styles.navItem} ${styles.logoutBtn}`} 
+              <button
+                className={`${styles.navItem} ${styles.logoutBtn}`}
                 onClick={onLogout}
               >
                 <div className={styles.iconWrapper}>

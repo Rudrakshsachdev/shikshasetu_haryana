@@ -10,7 +10,7 @@ import BenchmarkBreakdownChart from './components/BenchmarkBreakdownChart';
 import CriticalGapAnalysis from './components/CriticalGapAnalysis';
 import RoadmapMilestones from './components/RoadmapMilestones';
 import { useAuth } from '../../context/AuthContext';
-import { fetchCollegeDashboard } from '../../services/api';
+import { fetchCollegeDashboard, updateInstitutionSettings } from '../../services/api';
 import CollegeFormsTab from './CollegeFormsTab';
 import CollegeFormViewer from './CollegeFormViewer';
 import styles from './CollegeDashboard.module.css';
@@ -19,7 +19,7 @@ import styles from './CollegeDashboard.module.css';
 
 /* ── Main Component ── */
 const CollegeDashboard = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfile } = useAuth();
   const navigate = useNavigate();
 
   const { institutionCode, tab, formNameSlug, formId } = useParams();
@@ -37,10 +37,15 @@ const CollegeDashboard = () => {
   const [apiError, setApiError] = useState(null);
 
   /* ── Form States for Settings tab ── */
-  const [collegeEmail, setCollegeEmail] = useState("principal.gcg@gmail.com");
-  const [collegeContact, setCollegeContact] = useState("0124-2322418");
-  const [collegeAddress, setCollegeAddress] = useState("Railway Rd, Gurugram, Haryana 122001");
-  const [activeAY, setActiveAY] = useState('AY 2025–26');
+  const [instName, setInstName] = useState("");
+  const [aishe, setAishe] = useState("");
+  const [prName, setPrName] = useState("");
+  const [instEmail, setInstEmail] = useState("");
+  const [instAddress, setInstAddress] = useState("");
+  const [campusAddress, setCampusAddress] = useState("");
+  const [instType, setInstType] = useState("");
+  const [associatedUniversity, setAssociatedUniversity] = useState("");
+  const [academicYear, setAcademicYear] = useState("");
 
   /* ── Load real data from recently updated production API ── */
   const loadBackendData = useCallback(async () => {
@@ -61,6 +66,77 @@ const CollegeDashboard = () => {
     const interval = setInterval(loadBackendData, 60000);
     return () => clearInterval(interval);
   }, [loadBackendData]);
+
+  useEffect(() => {
+    if (backendData) {
+      setInstName(backendData.institution_name || "");
+      setAishe(backendData.aishe_code || "");
+      setPrName(backendData.principal_name || "");
+      setInstEmail(backendData.institutional_email || "");
+      setInstAddress(backendData.institutional_address || "");
+      setCampusAddress(backendData.campus_address || "");
+      setInstType(backendData.institution_type || "");
+      setAssociatedUniversity(backendData.associated_university || "");
+      setAcademicYear(backendData.academic_year || "");
+    }
+  }, [backendData]);
+
+  const handleResetSettings = () => {
+    if (backendData) {
+      setInstName(backendData.institution_name || "");
+      setAishe(backendData.aishe_code || "");
+      setPrName(backendData.principal_name || "");
+      setInstEmail(backendData.institutional_email || "");
+      setInstAddress(backendData.institutional_address || "");
+      setCampusAddress(backendData.campus_address || "");
+      setInstType(backendData.institution_type || "");
+      setAssociatedUniversity(backendData.associated_university || "");
+      setAcademicYear(backendData.academic_year || "");
+      triggerToast("Form values reset.", "info");
+    }
+  };
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        institution_name: instName,
+        aishe_code: aishe,
+        principal_name: prName,
+        institutional_email: instEmail,
+        institutional_address: instAddress,
+        campus_address: campusAddress,
+        institution_type: instType,
+        associated_university: associatedUniversity,
+      };
+      const result = await updateInstitutionSettings(payload);
+      
+      setBackendData(prev => prev ? {
+        ...prev,
+        institution_name: result.institution_name,
+        aishe_code: result.aishe_code,
+        principal_name: result.principal_name,
+        institutional_email: result.institutional_email,
+        institutional_address: result.institutional_address,
+        campus_address: result.campus_address,
+        institution_type: result.institution_type,
+        associated_university: result.associated_university,
+        academic_year: result.academic_year,
+        college_name: result.institution_name,
+        aishe_code: result.aishe_code,
+      } : prev);
+
+      await updateProfile();
+      triggerToast("Institution settings updated successfully!", "success");
+      
+      const currentBase = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+      if (aishe !== institutionCode) {
+        navigate(`/${currentBase}/${aishe}/dashboard/settings`);
+      }
+    } catch (err) {
+      triggerToast(err.message || "Failed to update institution settings.", "error");
+    }
+  };
 
   /* ── Live Sync Simulator ── */
   useEffect(() => {
@@ -116,6 +192,7 @@ const CollegeDashboard = () => {
     : (backendData?.principal_name || user?.email || "");
   const aisheCode = user?.college?.code || backendData?.aishe_code || "";
   const userInitials = principalName.split(" ").filter(Boolean).map(n => n[0]).join("").substring(0, 2).toUpperCase() || "U";
+  const activeAY = academicYear || backendData?.academic_year || "AY 2026–27";
 
   /* ── Scoped Sidebar Items ── */
   const NAV_ITEMS = [
@@ -178,7 +255,7 @@ const CollegeDashboard = () => {
 
         <nav className={styles.sidebarNav}>
           <div className={styles.navGroup}>
-            <div className={styles.navGroupLabel}>College Portal</div>
+            <div className={styles.navGroupLabel}>Institution Portal</div>
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeNav === item.id;
@@ -214,7 +291,7 @@ const CollegeDashboard = () => {
           <div className={styles.footerAvatar}>{userInitials}</div>
           <div className={styles.footerInfo}>
             <div className={styles.footerName}>{principalName}</div>
-            <div className={styles.footerRole}>College Principal</div>
+            <div className={styles.footerRole}>Institution Principal</div>
           </div>
           <ChevronDown size={14} className={styles.footerChevron} />
           
@@ -231,7 +308,7 @@ const CollegeDashboard = () => {
                 navigate(`/${base}/${code}/dashboard/settings`);
                 setShowProfileDropdown(false);
               }}>
-                <Settings size={14} /> College Settings
+                <Settings size={14} /> Institution Settings
               </div>
               <div className={styles.dropdownItem} onClick={() => triggerToast('Viewing credentials details', 'success')}>
                 <Award size={14} /> Accreditation details
@@ -270,7 +347,7 @@ const CollegeDashboard = () => {
               <Menu size={20} />
             </button>
             <h1 className={styles.topbarTitle}>
-              {activeNav === 'dashboard' ? 'College Dashboard' : NAV_ITEMS.find(item => item.id === activeNav)?.label || 'Dashboard'}
+              {activeNav === 'dashboard' ? 'Institution Dashboard' : NAV_ITEMS.find(item => item.id === activeNav)?.label || 'Dashboard'}
             </h1>
           </div>
           
@@ -415,53 +492,111 @@ const CollegeDashboard = () => {
           {activeNav === 'settings' && (
             <div className={styles.tabContentCard}>
               <div className={styles.statsOverviewHeader}>
-                <h3>College Profile & Portal Settings</h3>
-                <p>Configure institution parameters, update email addresses, select active academic cycles, and adjust security preferences.</p>
+                <h3>Institution Settings</h3>
+                <p>Configure institution parameters, update email addresses, specify campus locations, and view active academic cycles.</p>
               </div>
 
-              <form onSubmit={(e) => { e.preventDefault(); triggerToast("College settings updated successfully!", "success"); }} style={{ marginTop: '20px' }}>
+              <form onSubmit={handleSaveSettings} style={{ marginTop: '20px' }}>
                 <div className={styles.settingsFormGrid}>
                   <div className={styles.settingsGroup}>
-                    <label>College Name</label>
-                    <input className={styles.settingsInput} type="text" value={collegeName} disabled />
+                    <label>Institution Name</label>
+                    <input 
+                      className={styles.settingsInput} 
+                      type="text" 
+                      value={instName} 
+                      onChange={(e) => setInstName(e.target.value)} 
+                      required 
+                    />
                   </div>
                   <div className={styles.settingsGroup}>
                     <label>AISHE Code</label>
-                    <input className={styles.settingsInput} type="text" value={aisheCode} disabled />
+                    <input 
+                      className={styles.settingsInput} 
+                      type="text" 
+                      value={aishe} 
+                      onChange={(e) => setAishe(e.target.value)} 
+                      required 
+                    />
                   </div>
                   <div className={styles.settingsGroup}>
                     <label>Principal Name</label>
-                    <input className={styles.settingsInput} type="text" value={principalName} disabled />
+                    <input 
+                      className={styles.settingsInput} 
+                      type="text" 
+                      value={prName} 
+                      onChange={(e) => setPrName(e.target.value)} 
+                      required 
+                    />
                   </div>
                   <div className={styles.settingsGroup}>
                     <label>Active Academic Year</label>
-                    <select className={styles.settingsInput} value={activeAY} onChange={(e) => setActiveAY(e.target.value)}>
-                      <option value="AY 2025–26">AY 2025–26</option>
-                      <option value="AY 2026–27">AY 2026–27</option>
-                      <option value="AY 2024–25">AY 2024–25</option>
-                    </select>
+                    <input 
+                      className={styles.settingsInput} 
+                      type="text" 
+                      value={academicYear} 
+                      disabled 
+                    />
                   </div>
                   <div className={styles.settingsGroup}>
                     <label>Institutional Email</label>
-                    <input className={styles.settingsInput} type="email" value={collegeEmail} onChange={(e) => setCollegeEmail(e.target.value)} required />
+                    <input 
+                      className={styles.settingsInput} 
+                      type="email" 
+                      value={instEmail} 
+                      onChange={(e) => setInstEmail(e.target.value)} 
+                      required 
+                    />
                   </div>
                   <div className={styles.settingsGroup}>
-                    <label>Institutional Contact Number</label>
-                    <input className={styles.settingsInput} type="text" value={collegeContact} onChange={(e) => setCollegeContact(e.target.value)} required />
+                    <label>Institution Type</label>
+                    <select 
+                      className={styles.settingsInput} 
+                      value={instType} 
+                      onChange={(e) => setInstType(e.target.value)} 
+                      required
+                    >
+                      <option value="">Select Type</option>
+                      <option value="government">Government</option>
+                      <option value="private">Private</option>
+                      <option value="aided">Government-Aided</option>
+                      <option value="autonomous">Autonomous</option>
+                      <option value="other">Other</option>
+                    </select>
                   </div>
                   <div className={styles.settingsGroup} style={{ gridColumn: 'span 2' }}>
-                    <label>College Campus Address</label>
-                    <input className={styles.settingsInput} type="text" value={collegeAddress} onChange={(e) => setCollegeAddress(e.target.value)} required />
+                    <label>Associated / Affiliated University</label>
+                    <input 
+                      className={styles.settingsInput} 
+                      type="text" 
+                      value={associatedUniversity} 
+                      onChange={(e) => setAssociatedUniversity(e.target.value)} 
+                      required 
+                    />
+                  </div>
+                  <div className={styles.settingsGroup} style={{ gridColumn: 'span 2' }}>
+                    <label>Institutional Address</label>
+                    <textarea 
+                      className={styles.settingsInput} 
+                      value={instAddress} 
+                      onChange={(e) => setInstAddress(e.target.value)} 
+                      rows={2} 
+                      required 
+                    />
+                  </div>
+                  <div className={styles.settingsGroup} style={{ gridColumn: 'span 2' }}>
+                    <label>Campus Address</label>
+                    <textarea 
+                      className={styles.settingsInput} 
+                      value={campusAddress} 
+                      onChange={(e) => setCampusAddress(e.target.value)} 
+                      rows={2} 
+                      required 
+                    />
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', borderTop: '1px solid #f1f5f9', paddingTop: '20px' }}>
-                  <button type="button" className={styles.actionBtnSecondary} onClick={() => {
-                    setCollegeEmail("principal.gcg@gmail.com");
-                    setCollegeContact("0124-2322418");
-                    setCollegeAddress("Railway Rd, Gurugram, Haryana 122001");
-                    triggerToast("Form values reset.", "info");
-                  }}>
+                  <button type="button" className={styles.actionBtnSecondary} onClick={handleResetSettings}>
                     Reset Changes
                   </button>
                   <button type="submit" className={styles.actionBtn}>

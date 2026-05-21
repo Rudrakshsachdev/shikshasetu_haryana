@@ -99,9 +99,9 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
           </div>
 
           <div className={styles.formCardBody}>
-            <h4 className={styles.formCardTitle}>College Profile Form</h4>
+            <h4 className={styles.formCardTitle}>Institution Profile Form</h4>
             <p className={styles.formCardDesc}>
-              Submit primary details of the college, campus area, student strength, statutory recognitions, staff recruitment grids, and qualifications.
+              Submit primary details of the institution, campus area, student strength, statutory recognitions, staff recruitment grids, and qualifications.
             </p>
 
             {/* Included Sections List */}

@@ -51,12 +51,24 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateProfile = async () => {
+    try {
+      const freshUser = await fetchProfile();
+      setUser(freshUser);
+      localStorage.setItem("user", JSON.stringify(freshUser));
+      return freshUser;
+    } catch (err) {
+      console.error("Failed to sync fresh user profile:", err);
+    }
+  };
+
   const value = {
     user,
     loading,
     login,
     logout,
     register,
+    updateProfile,
     isAuthenticated: !!user,
   };
 

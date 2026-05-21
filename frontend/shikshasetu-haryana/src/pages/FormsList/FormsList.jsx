@@ -15,7 +15,9 @@ const FormsList = () => {
   useEffect(() => {
     if (user?.role === "principal") {
       const code = collegeCode !== "unknown" ? collegeCode : "C-24018";
-      const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+      const base = window.location.pathname.includes("/institution/")
+        ? "institution"
+        : "institutions";
       navigate(`/${base}/${code}/dashboard/forms`, { replace: true });
     }
   }, [user, navigate, collegeCode]);
@@ -23,15 +25,17 @@ const FormsList = () => {
   const forms = [
     {
       id: "ANX1-PRO",
-      title: "College Profile Form",
-      description: "Submit basic institutional details, infrastructure, communication info, and staff information. This is Annexure I of the Model Sanskriti scheme.",
+      title: "Institution Profile Form",
+      description:
+        "Submit basic institutional details, infrastructure, communication info, and staff information. This is Annexure I of the Model Sanskriti scheme.",
       icon: Building2,
       path: `/institutions/${collegeCode}/profile`,
     },
     {
       id: "ANX2-SA",
       title: "Self-Assessment Form",
-      description: "Fill out the 50-point criteria checklist required for the Model Sanskriti Scheme application. This is Annexure II of the scheme.",
+      description:
+        "Fill out the 50-point criteria checklist required for the Model Sanskriti Scheme application. This is Annexure II of the scheme.",
       icon: FileSpreadsheet,
       path: `/institutions/${collegeCode}/self-assessment`,
     },
@@ -48,7 +52,8 @@ const FormsList = () => {
         <div className={styles.header}>
           <h1 className={styles.title}>Application Forms</h1>
           <p className={styles.subtitle}>
-            Select a form to start or continue your application for the Model Sanskriti College Scheme.
+            Select a form to start or continue your application for the Model
+            Sanskriti Institution Scheme.
           </p>
         </div>
 
@@ -63,7 +68,7 @@ const FormsList = () => {
                   </div>
                   <span className={styles.formIdBadge}>{form.id}</span>
                 </div>
-                
+
                 <div className={styles.cardBody}>
                   <h3 className={styles.cardTitle}>{form.title}</h3>
                   <p className={styles.cardDesc}>{form.description}</p>

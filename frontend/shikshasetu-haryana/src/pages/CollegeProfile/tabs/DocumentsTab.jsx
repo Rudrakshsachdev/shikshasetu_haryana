@@ -57,7 +57,9 @@ const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
 
   const handleUploadSuccess = (newDoc) => {
     setDocuments((prev) => {
-      const filtered = prev.filter((d) => d.document_type !== newDoc.document_type);
+      const filtered = prev.filter(
+        (d) => d.document_type !== newDoc.document_type,
+      );
       return [...filtered, newDoc];
     });
     // Trigger an onChange so the form knows something was updated (if needed)
@@ -69,7 +71,8 @@ const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
     onChange({ ...data, _last_doc_update: Date.now() });
   };
 
-  const getDocRecord = (type) => documents.find((d) => d.document_type === type);
+  const getDocRecord = (type) =>
+    documents.find((d) => d.document_type === type);
 
   if (loading) {
     return (
@@ -85,7 +88,9 @@ const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
       <div className={styles.header}>
         <h2 className={styles.title}>Supporting Documents</h2>
         <p className={styles.subtitle}>
-          Upload mandatory evidence files required for the College Profile. All files must be clear, legible PDF or Word documents under 5MB, officially signed/stamped by the Principal before upload.
+          Upload mandatory evidence files required for the Institution Profile.
+          All files must be clear, legible PDF or Word documents under 5MB,
+          officially signed/stamped by the Principal before upload.
         </p>
       </div>
 
@@ -111,9 +116,26 @@ const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
         ))}
       </div>
 
-      <div style={{ marginTop: '2rem', padding: '1.25rem', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc' }}>
-        <span className={styles.fieldHelpText} style={{ display: 'block', fontSize: '0.8rem', color: '#64748b' }}>
-          <strong>Mandatory Document Submission Notice:</strong> Ensure all uploads are scanned in high resolution (minimum 150 DPI) and are perfectly legible. File names should not contain any special characters or spaces. If a document consists of multiple pages (e.g., multi-year affiliation letters), combine them into a single PDF before uploading. Any corrupted or unreadable documents may result in immediate verification rejection.
+      <div
+        style={{
+          marginTop: "2rem",
+          padding: "1.25rem",
+          border: "1px solid #e2e8f0",
+          borderRadius: "8px",
+          background: "#f8fafc",
+        }}
+      >
+        <span
+          className={styles.fieldHelpText}
+          style={{ display: "block", fontSize: "0.8rem", color: "#64748b" }}
+        >
+          <strong>Mandatory Document Submission Notice:</strong> Ensure all
+          uploads are scanned in high resolution (minimum 150 DPI) and are
+          perfectly legible. File names should not contain any special
+          characters or spaces. If a document consists of multiple pages (e.g.,
+          multi-year affiliation letters), combine them into a single PDF before
+          uploading. Any corrupted or unreadable documents may result in
+          immediate verification rejection.
         </span>
       </div>
     </div>

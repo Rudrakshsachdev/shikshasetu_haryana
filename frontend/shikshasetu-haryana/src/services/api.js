@@ -155,6 +155,19 @@ export async function fetchCollegeDashboard() {
 }
 
 /**
+ * Update college/institution settings.
+ * @param {object} payload
+ * @returns {Promise<object>}
+ */
+export async function updateInstitutionSettings(payload) {
+  const json = await request("/dashboard/college/", {
+    method: "PUT",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
  * Get admin dashboard payload.
  * @param {string} token
  * @returns {Promise<object>}
