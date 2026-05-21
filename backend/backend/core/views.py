@@ -35,12 +35,13 @@ from .serializers import (
 	ResetPasswordSerializer,
 	CollegeProfileSerializer,
 	SelfAssessmentSerializer,
+	AnnualActionPlanSerializer,
 	CollegeDocumentSerializer,
 	ApplicationSerializer,
 	PublicCollegeListSerializer,
 	PublicCollegeDetailSerializer,
 )
-from .models import College, User, CollegeProfile, SelfAssessment, CollegeDocument, Application
+from .models import College, User, CollegeProfile, SelfAssessment, AnnualActionPlan, CollegeDocument, Application
 from django.db import models as db_models
 
 
@@ -227,6 +228,7 @@ class CollegeDashboardAPIView(APIView):
 		# Collect real form data
 		profile = CollegeProfile.objects.filter(college_user=user).first()
 		assessment = SelfAssessment.objects.filter(college_user=user).first()
+		action_plan = AnnualActionPlan.objects.filter(college_user=user).first()
 		docs = CollegeDocument.objects.filter(college_user=user, is_active=True)
 
 		app_data = ApplicationSerializer(app).data
@@ -234,6 +236,19 @@ class CollegeDashboardAPIView(APIView):
 		app_data['profile_status'] = profile.status if profile else None
 		app_data['assessment_id'] = assessment.id if assessment else None
 		app_data['assessment_status'] = assessment.status if assessment else None
+		app_data['action_plan_id'] = action_plan.id if action_plan else None
+		app_data['action_plan_status'] = action_plan.status if action_plan else None
+		
+		# Dynamic Action Plan completion calculation
+		filled_criteria_count = 0
+		if action_plan and action_plan.criteria_data:
+			for i in range(1, 27):
+				c_key = f'c{i}'
+				c_data = action_plan.criteria_data.get(c_key, {})
+				if c_data.get('baseline') or c_data.get('yr1') or c_data.get('yr2') or c_data.get('yr3'):
+					filled_criteria_count += 1
+		app_data['action_plan_completion'] = int((filled_criteria_count / 26) * 100) if action_plan else 0
+
 		app_data['documents_uploaded'] = docs.count()
 		app_data['documents_total'] = 7
 		app_data['document_types_uploaded'] = list(docs.values_list('document_type', flat=True))
@@ -674,6 +689,94 @@ class SelfAssessmentSubmitView(APIView):
 
 		serializer = SelfAssessmentSerializer(assessment)
 		return success_response('Self-assessment submitted successfully.', serializer.data)
+
+
+# ──────────────────────────────────────────────────────────────────
+# Annual Action Plan (Annexure III) Views
+# ──────────────────────────────────────────────────────────────────
+
+class AnnualActionPlanCreateView(APIView):
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def post(self, request):
+		existing = AnnualActionPlan.objects.filter(college_user=request.user).first()
+		if existing:
+			serializer = AnnualActionPlanSerializer(existing)
+			return success_response('Action plan already exists.', serializer.data)
+
+		serializer = AnnualActionPlanSerializer(data=request.data)
+		serializer.is_valid(raise_exception=True)
+		serializer.save(college_user=request.user)
+		return success_response(
+			'Action plan created successfully.',
+			serializer.data,
+			status_code=status.HTTP_201_CREATED,
+		)
+
+
+class AnnualActionPlanDetailView(APIView):
+	permission_classes = [IsAuthenticated]
+
+	def get_object(self, pk):
+		try:
+			return AnnualActionPlan.objects.get(pk=pk)
+		except AnnualActionPlan.DoesNotExist:
+			return None
+
+	def get(self, request, pk):
+		plan = self.get_object(pk)
+		if not plan:
+			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
+		serializer = AnnualActionPlanSerializer(plan)
+		return success_response('Action plan retrieved successfully.', serializer.data)
+
+	def put(self, request, pk):
+		if request.user.role != User.Role.PRINCIPAL:
+			raise PermissionDenied('Only College Principals can update action plans.')
+
+		plan = self.get_object(pk)
+		if not plan:
+			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		if plan.college_user_id != request.user.id:
+			raise PermissionDenied('You can only update your own action plan.')
+
+		if plan.status == AnnualActionPlan.Status.SUBMITTED:
+			return error_response(
+				'Cannot update a submitted action plan.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		serializer = AnnualActionPlanSerializer(plan, data=request.data, partial=True)
+		serializer.is_valid(raise_exception=True)
+		serializer.save()
+		return success_response('Action plan saved successfully.', serializer.data)
+
+
+class AnnualActionPlanSubmitView(APIView):
+	permission_classes = [IsAuthenticated, IsPrincipalRole]
+
+	def post(self, request, pk):
+		try:
+			plan = AnnualActionPlan.objects.get(pk=pk)
+		except AnnualActionPlan.DoesNotExist:
+			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		if plan.college_user_id != request.user.id:
+			raise PermissionDenied('You can only submit your own action plan.')
+
+		if plan.status == AnnualActionPlan.Status.SUBMITTED:
+			return error_response(
+				'Action plan has already been submitted.',
+				status_code=status.HTTP_400_BAD_REQUEST,
+			)
+
+		plan.status = AnnualActionPlan.Status.SUBMITTED
+		plan.submitted_at = timezone.now()
+		plan.save(update_fields=['status', 'submitted_at'])
+
+		serializer = AnnualActionPlanSerializer(plan)
+		return success_response('Action plan submitted successfully.', serializer.data)
 
 
 # ──────────────────────────────────────────────────────────────────

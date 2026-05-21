@@ -574,6 +574,24 @@
   color: #ea580c;
 }
 
+.helpActionPlan {
+  background: rgba(16, 185, 129, 0.04);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+
+.helpActionPlan .helpIcon {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+.helpActionPlan .helpHeader h4 {
+  color: #065f46;
+}
+
+.helpActionPlan .helpDetailLabel {
+  color: #059669;
+}
+
 .helpDetailValue {
   font-size: 12px;
   color: #475569;

@@ -292,6 +292,40 @@ export async function submitSelfAssessment(id) {
   });
 }
 
+/* ── Annual Action Plan (Annexure III) ──────────────────────────── */
+
+export async function saveActionPlan(data) {
+  return await request('/college/action-plan/', {
+    method: 'POST',
+    body: data,
+  });
+}
+
+export async function getActionPlan(id = null) {
+  if (!id) {
+    return await request('/college/action-plan/', {
+      method: 'POST',
+      body: {},
+    });
+  }
+  return await request(`/college/action-plan/${id}/`, {
+    method: 'GET',
+  });
+}
+
+export async function updateActionPlan(id, data) {
+  return await request(`/college/action-plan/${id}/`, {
+    method: 'PUT',
+    body: data,
+  });
+}
+
+export async function submitActionPlan(id) {
+  return await request(`/college/action-plan/${id}/submit/`, {
+    method: 'POST',
+  });
+}
+
 /* ── College Documents API ──────────────────────────────────── */
 
 /**

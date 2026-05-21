@@ -1,15 +1,30 @@
 import React, { useState, useEffect } from "react";
-import { Eye, Send, FileText, ClipboardList, Star, FolderOpen, FlaskConical, AlertCircle, CheckCircle, XCircle, X } from "lucide-react";
-import DashboardLayout from "../../layouts/DashboardLayout";
+import { 
+  Eye, Send, FileText, ClipboardList, Star, AlertCircle, 
+  CheckCircle, XCircle, X, Search, Bell, ChevronDown, 
+  Menu, Users, Settings, LayoutDashboard, FolderOpen, 
+  UserCircle, CheckCircle2, ShieldAlert
+} from "lucide-react";
 import { fetchCommitteeDashboard, updateApplicationStatus } from "../../services/api";
-import {
-  committeeSidebarItems,
-  evaluationKPIs,
-} from "../../data/mockSchemeData";
+import { evaluationKPIs } from "../../data/mockSchemeData";
 import { useNavigate } from "react-router-dom";
 import styles from "./CommitteeDashboard.module.css";
+import hshecLogo from '../../assets/hshec_logo.png';
+import { useAuth } from '../../context/AuthContext';
 
-const STAT_COLORS = ["#1e3a5f", "#22c55e", "#f97316"];
+const NAV_SECTIONS = [
+  {
+    label: 'OVERVIEW',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { id: 'assigned', label: 'My Assignments', icon: FolderOpen },
+      { id: 'reviewed', label: 'Reviewed', icon: FileText },
+      { id: 'myprofile', label: 'My Profile', icon: UserCircle },
+    ],
+  }
+];
+
+const STAT_COLORS = ["#f97316", "#3b82f6", "#22c55e", "#ef4444"];
 
 const STATUS_CLASS = {
   "Pending Review": "cBadgePending",
@@ -20,14 +35,40 @@ const STATUS_CLASS = {
 
 const CommitteeDashboard = () => {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Shell State
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState('success');
+  const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [isLive, setIsLive] = useState(true);
   
   // Modal State
   const [declineModalOpen, setDeclineModalOpen] = useState(false);
   const [selectedAppId, setSelectedAppId] = useState(null);
   const [declineReason, setDeclineReason] = useState("");
+
+  const userFirstName = "Committee";
+  const userFullName = user?.email || "committee@haryana.gov.in";
+  const userInitials = "C";
+  const userRole = "Screening Committee";
+  const activeNav = 'dashboard';
+  const activeAY = 'AY 2025–26';
+
+  const triggerToast = (msg, type = 'success') => {
+    setToastMessage(msg);
+    setToastType(type);
+    setTimeout(() => {
+      setToastMessage('');
+    }, 4000);
+  };
 
   const loadData = async () => {
     try {
@@ -49,6 +90,7 @@ const CommitteeDashboard = () => {
     try {
       setLoading(true);
       await updateApplicationStatus(collegeUserId, "shortlisted", "Application recommended by screening committee.");
+      triggerToast("Application approved successfully.");
       await loadData();
     } catch (err) {
       alert(err.message || "Failed to approve application.");
@@ -67,11 +109,11 @@ const CommitteeDashboard = () => {
       alert("Please provide a reason for declining.");
       return;
     }
-    
     try {
       setDeclineModalOpen(false);
       setLoading(true);
       await updateApplicationStatus(selectedAppId, "rejected", declineReason);
+      triggerToast("Application declined.");
       await loadData();
     } catch (err) {
       alert(err.message || "Failed to decline application.");
@@ -80,138 +122,250 @@ const CommitteeDashboard = () => {
   };
 
   if (loading) {
-    return (
-      <DashboardLayout sidebarItems={committeeSidebarItems} sidebarTitle="Committee" topbarTitle="Loading..." topbarMode="college">
-        <div style={{ padding: '2rem' }}>Loading dashboard data...</div>
-      </DashboardLayout>
-    );
+    return <div style={{ padding: '2rem' }}>Loading dashboard data...</div>;
   }
 
   return (
-    <DashboardLayout
-      sidebarItems={committeeSidebarItems}
-      sidebarTitle="Committee"
-      topbarTitle="Screening Committee"
-      topbarMode="college"
-    >
-      {error && <div style={{ background: '#fef2f2', color: '#ef4444', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertCircle size={16} /> {error}</div>}
-      {/* Page Header */}
-      <section className={styles.pageHeader}>
-        <div>
-          <p className={styles.headerKicker}>Model Sanskiti College Scheme</p>
-          <h1 className={styles.headerTitle}>Screening & Evaluation Panel</h1>
-          <p className={styles.headerSub}>Review assigned applications and submit evaluation recommendations.</p>
+    <div className={styles.dashboardRoot}>
+      
+      {/* ── TOAST NOTIFICATION ── */}
+      {toastMessage && (
+        <div className={`${styles.toastPopup} ${styles[toastType]}`}>
+          {toastType === 'success' ? <CheckCircle2 size={18} /> : <ShieldAlert size={18} />}
+          <span>{toastMessage}</span>
+          <button className={styles.toastClose} onClick={() => setToastMessage('')}>
+            <X size={14} />
+          </button>
         </div>
-        <div className={styles.headerMeta}>
-          <span className={styles.metaChip}>Cycle: 2025–26</span>
-          <span className={styles.metaChipAccent}>Evaluation Active</span>
-        </div>
-      </section>
+      )}
 
-      {/* Stats Row */}
-      <section className={styles.statsRow}>
-        {data?.stats?.map((stat, i) => (
-          <article key={stat.title} className={styles.statCard}>
-            <div className={styles.statAccent} style={{ background: STAT_COLORS[i % STAT_COLORS.length] }} />
-            <p className={styles.statTitle}>{stat.title}</p>
-            <h3 className={styles.statValue}>{stat.value}</h3>
-          </article>
-        ))}
-      </section>
-
-      {/* Assigned Applications Table */}
-      <section className={styles.tableSection}>
-        <div className={styles.tableSectionHeader}>
-          <h2>Assigned Applications</h2>
-          <p>Applications assigned to you for evaluation</p>
-        </div>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>College Name</th>
-                <th>District</th>
-                <th>Submitted On</th>
-                <th>Score</th>
-                <th>Status</th>
-                <th style={{ minWidth: '220px' }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data?.assignments?.length > 0 ? data.assignments.map((app, idx) => (
-                <tr key={`${app.collegeName}-${idx}`}>
-                  <td className={styles.collegeName}>{app.collegeName}</td>
-                  <td>{app.district}</td>
-                  <td>{app.submittedOn}</td>
-                  <td className={styles.scoreCell}>{app.score}</td>
-                  <td>
-                    <span className={`${styles.cBadge} ${styles[STATUS_CLASS[app.status]] || styles.cBadgePending}`}>
-                      {app.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className={styles.actionGroup}>
-                      <button 
-                        className={styles.reviewBtn}
-                        onClick={() => navigate(`/admin/college-profile/${app.collegeId}`)}
-                        title="Review Application"
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <button 
-                        className={styles.approveBtn}
-                        onClick={() => handleApprove(app.collegeUserId)}
-                        title="Approve / Recommend"
-                      >
-                        <CheckCircle size={14} />
-                        Approve
-                      </button>
-                      <button 
-                        className={styles.declineBtn}
-                        onClick={() => handleDeclineClick(app.collegeUserId)}
-                        title="Decline / Reject"
-                      >
-                        <XCircle size={14} />
-                        Decline
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              )) : (
-                <tr>
-                  <td colSpan="6" style={{ textAlign: "center", padding: "2rem" }}>No applications assigned.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* Bottom Grid: Quick Actions + KPI Card */}
-      <div className={styles.bottomGrid}>
-        <section className={styles.quickActionsCard}>
-          <h2 className={styles.cardTitle}>Quick Actions</h2>
-          <div className={styles.qaList}>
-            <button className={styles.qaBtn}><ClipboardList size={18} /><span>Start Review</span></button>
-            <button className={styles.qaBtn}><Send size={18} /><span>Submit Recommendations</span></button>
-            <button className={styles.qaBtn}><FileText size={18} /><span>View Final Report</span></button>
+      {/* ── SIDEBAR ── */}
+      <aside className={`${styles.sidebar} ${mobileMenuOpen ? styles.sidebarOpen : ''}`}>
+        <div className={styles.sidebarHeader}>
+          <div className={styles.brandIcon}>
+            <img src={hshecLogo} alt="HSHEC Logo" className={styles.brandLogoImg} />
           </div>
-        </section>
+          <div className={styles.brandText}>
+            <span className={styles.brandName}>ShikshaSetu</span>
+            <span className={styles.brandSub}>HARYANA GOVT.</span>
+          </div>
+        </div>
 
-        <section className={styles.kpiCard}>
-          <h2 className={styles.cardTitle}>
-            <Star size={16} /> Evaluation Criteria
-          </h2>
-          <p className={styles.kpiSubtitle}>Assess each college on the following 6 key performance indicators:</p>
-          <ol className={styles.kpiList}>
-            {evaluationKPIs.map((kpi, i) => (
-              <li key={i} className={styles.kpiItem}>
-                <span className={styles.kpiNumber}>{i + 1}</span>
-                <span>{kpi}</span>
-              </li>
+        <nav className={styles.sidebarNav}>
+          {NAV_SECTIONS.map((section) => (
+            <div key={section.label} className={styles.navGroup}>
+              <div className={styles.navGroupLabel}>{section.label}</div>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeNav === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
+                    onClick={() => {
+                      if (item.id === 'dashboard') {
+                         navigate('/committee/dashboard');
+                      }
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    <span className={styles.navItemIcon}>
+                      <Icon size={18} />
+                    </span>
+                    <span className={styles.navItemLabel}>{item.label}</span>
+                    {isActive && <span className={styles.activeDot} />}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className={styles.sidebarFooter} onClick={() => setShowProfileDropdown(!showProfileDropdown)}>
+          <div className={styles.footerAvatar}>{userInitials}</div>
+          <div className={styles.footerInfo}>
+            <div className={styles.footerName}>{userFullName}</div>
+            <div className={styles.footerRole}>{userRole}</div>
+          </div>
+          <ChevronDown size={14} className={styles.footerChevron} />
+          
+          {showProfileDropdown && (
+            <div className={styles.profileDropdown}>
+              <div className={styles.dropdownHeader}>
+                <strong>{userRole}</strong>
+                <span>{userFullName}</span>
+              </div>
+              <div className={styles.dropdownDivider} />
+              <div className={styles.dropdownItem} onClick={() => triggerToast('Profile restricted', 'warning')}>
+                <UserCircle size={14} /> View Profile
+              </div>
+              <div className={`${styles.dropdownItem} ${styles.logout}`} onClick={async () => {
+                await logout();
+                navigate("/auth/login", { replace: true });
+              }}>
+                Exit Session
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {mobileMenuOpen && (
+        <div className={styles.mobileOverlay} onClick={() => setMobileMenuOpen(false)} />
+      )}
+
+      {/* ── MAIN PANEL ── */}
+      <div className={styles.mainPanel}>
+        <header className={styles.topbar}>
+          <div className={styles.topbarLeft}>
+            <button className={styles.menuBtn} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              <Menu size={20} />
+            </button>
+            <h1 className={styles.topbarTitle}>Dashboard</h1>
+          </div>
+          <div className={styles.topbarRight}>
+            <div className={styles.searchBox}>
+              <Search size={15} className={styles.searchIcon} />
+              <input
+                type="text"
+                className={styles.searchInput}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search applications..."
+              />
+            </div>
+            <span className={styles.ayBadge}>{activeAY}</span>
+            <span className={styles.livePill} onClick={() => setIsLive(!isLive)}>
+              <span className={`${styles.liveDot} ${isLive ? '' : styles.paused}`} />
+              {isLive ? 'Live' : 'Paused'}
+            </span>
+             <div className={styles.topbarAvatar} onClick={() => setShowProfileDropdown(true)}>{userInitials}</div>
+          </div>
+        </header>
+
+        <div className={styles.contentArea}>
+          {error && <div style={{ background: '#fef2f2', color: '#ef4444', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertCircle size={16} /> {error}</div>}
+          
+          <section className={styles.greetingSection}>
+            <div>
+              <div className={styles.greetingKicker}>Screening & Evaluation</div>
+              <h2 className={styles.greetingTitle}>Screening Committee 👋</h2>
+              <p className={styles.greetingSub}>
+                Review assigned applications and submit evaluation recommendations.
+              </p>
+            </div>
+          </section>
+
+          {/* Stats Row */}
+          <div className={styles.kpiRow}>
+            {data?.stats?.map((stat, i) => (
+              <div key={stat.title} className={styles.kpiCard}>
+                <div className={styles.kpiCardAccent} style={{ background: STAT_COLORS[i % STAT_COLORS.length] }} />
+                <div className={styles.kpiCardIcon} style={{ background: `${STAT_COLORS[i % STAT_COLORS.length]}1A`, color: STAT_COLORS[i % STAT_COLORS.length] }}>
+                  <FolderOpen size={18} />
+                </div>
+                <div className={styles.kpiCardLabel}>{stat.title}</div>
+                <div className={styles.kpiCardValue}>{stat.value}</div>
+              </div>
             ))}
-          </ol>
-        </section>
+          </div>
+
+          {/* Assigned Applications Table */}
+          <div className={styles.leaderboardCard}>
+            <div className={styles.leaderboardHeader}>
+              <div>
+                <div className={styles.leaderboardLabel}>ASSIGNMENTS</div>
+                <div className={styles.leaderboardTitle}>Assigned Applications</div>
+              </div>
+            </div>
+            <table className={styles.leaderboardTable}>
+              <thead>
+                <tr>
+                  <th>College Name</th>
+                  <th>District</th>
+                  <th>Submitted On</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th style={{ minWidth: '220px' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.assignments?.length > 0 ? data.assignments.map((app, idx) => (
+                  <tr key={`${app.collegeName}-${idx}`}>
+                    <td className={styles.collegeNameCell} style={{fontWeight: 600}}>{app.collegeName}</td>
+                    <td>{app.district}</td>
+                    <td>{app.submittedOn}</td>
+                    <td>
+                      <span className={styles.scoreLabel}>{app.score}</span>
+                    </td>
+                    <td>
+                      <span className={`${styles.cBadge} ${styles[STATUS_CLASS[app.status]] || styles.cBadgePending}`}>
+                        {app.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div className={styles.actionGroup}>
+                        <button 
+                          className={styles.reviewBtn}
+                          onClick={() => navigate(`/admin/college-profile/${app.collegeId}`)}
+                          title="Review Application"
+                        >
+                          <Eye size={14} /> Review
+                        </button>
+                        <button 
+                          className={styles.approveBtn}
+                          onClick={() => handleApprove(app.collegeUserId)}
+                          title="Approve / Recommend"
+                        >
+                          <CheckCircle size={14} /> Approve
+                        </button>
+                        <button 
+                          className={styles.declineBtn}
+                          onClick={() => handleDeclineClick(app.collegeUserId)}
+                          title="Decline / Reject"
+                        >
+                          <XCircle size={14} /> Decline
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )) : (
+                  <tr>
+                    <td colSpan="6" style={{ textAlign: "center", padding: "2rem" }}>No applications assigned.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Bottom Grid: Quick Actions + KPI Card */}
+          <div className={styles.chartsRow}>
+            <div className={styles.chartCard}>
+              <h4 className={styles.cardSectionTitle}>Quick Actions</h4>
+              <div className={styles.qaList}>
+                <button className={styles.qaBtn}><ClipboardList size={18} /><span>Start Review</span></button>
+                <button className={styles.qaBtn}><Send size={18} /><span>Submit Recommendations</span></button>
+                <button className={styles.qaBtn}><FileText size={18} /><span>View Final Report</span></button>
+              </div>
+            </div>
+
+            <div className={styles.chartCard}>
+              <h4 className={styles.cardSectionTitle}>
+                <Star size={16} style={{marginRight: '8px'}} /> Evaluation Criteria
+              </h4>
+              <p className={styles.kpiSubtitle}>Assess each college on the following 6 key performance indicators:</p>
+              <ol className={styles.kpiList}>
+                {evaluationKPIs.map((kpi, i) => (
+                  <li key={i} className={styles.kpiItem}>
+                    <span className={styles.kpiNumber}>{i + 1}</span>
+                    <span>{kpi}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+        </div>
       </div>
 
       {/* Decline Reason Modal */}
@@ -241,7 +395,7 @@ const CommitteeDashboard = () => {
           </div>
         </div>
       )}
-    </DashboardLayout>
+    </div>
   );
 };
 

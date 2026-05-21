@@ -20,6 +20,7 @@ import Colleges from "./pages/Colleges/Colleges";
 import CollegeProfile from "./pages/Colleges/CollegeProfile";
 import CollegeProfileForm from "./pages/CollegeProfile/CollegeProfileForm";
 import SelfAssessmentForm from "./pages/SelfAssessment/SelfAssessmentForm";
+import AnnualActionPlanForm from "./pages/AnnualActionPlan/AnnualActionPlanForm";
 import FormsList from "./pages/FormsList/FormsList";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
 import GlobalLoader from "./components/GlobalLoader/GlobalLoader";
@@ -167,6 +168,15 @@ const AppRoutes = () => {
             }
           />
 
+          <Route
+            path="/institutions/:institutionCode/action-plan"
+            element={
+              <ProtectedRoute allowedRoles={["principal"]}>
+                <AnnualActionPlanForm />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Backward compatibility redirects for existing active sessions */}
           <Route
             path="/college/dashboard"
@@ -200,6 +210,15 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
                 <SelfAssessmentForm readOnly={true} />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/action-plan/:id"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+                <AnnualActionPlanForm readOnly={true} />
               </ProtectedRoute>
             }
           />

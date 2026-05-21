@@ -22,6 +22,10 @@ from .views import (
 	SelfAssessmentCreateView,
 	SelfAssessmentDetailView,
 	SelfAssessmentSubmitView,
+	# Annual Action Plan (Annexure III)
+	AnnualActionPlanCreateView,
+	AnnualActionPlanDetailView,
+	AnnualActionPlanSubmitView,
 	# College Documents
 	DocumentListView,
 	DocumentSaveView,
@@ -59,6 +63,10 @@ urlpatterns = [
 	path('college/self-assessment/', SelfAssessmentCreateView.as_view(), name='self-assessment-create'),
 	path('college/self-assessment/<int:pk>/', SelfAssessmentDetailView.as_view(), name='self-assessment-detail'),
 	path('college/self-assessment/<int:pk>/submit/', SelfAssessmentSubmitView.as_view(), name='self-assessment-submit'),
+	# Annual Action Plan (Annexure III)
+	path('college/action-plan/', AnnualActionPlanCreateView.as_view(), name='action-plan-create'),
+	path('college/action-plan/<int:pk>/', AnnualActionPlanDetailView.as_view(), name='action-plan-detail'),
+	path('college/action-plan/<int:pk>/submit/', AnnualActionPlanSubmitView.as_view(), name='action-plan-submit'),
 	# College Documents
 	path('college/documents/', DocumentSaveView.as_view(), name='document-save'),
 	path('college/documents/my/', DocumentListView.as_view(), name='document-list-mine'),

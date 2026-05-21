@@ -522,6 +522,71 @@ class SelfAssessment(models.Model):
 
 
 # ──────────────────────────────────────────────────────────────────
+# Annual Action Plan (Annexure III) Model
+# ──────────────────────────────────────────────────────────────────
+
+class AnnualActionPlan(models.Model):
+	"""
+	Annual Action Plan form for the Model Sanskiti College Scheme (Annexure III).
+	One record per principal user. All 26 criteria values are stored
+	in the `criteria_data` JSONField as a keyed object, e.g.:
+		{
+			"c1": {"baseline": "2500", "yr1": "2700", "yr2": "2900", "yr3": "3000"},
+			"c2": {"baseline": "3", "yr1": "4", "yr2": "4", "yr3": "5"},
+			...
+		}
+	"""
+
+	class Status(models.TextChoices):
+		DRAFT = 'draft', 'Draft'
+		SUBMITTED = 'submitted', 'Submitted'
+
+	college_user = models.OneToOneField(
+		User,
+		on_delete=models.CASCADE,
+		related_name='annual_action_plan',
+		help_text='The principal user who owns this action plan.',
+	)
+	status = models.CharField(
+		max_length=20,
+		choices=Status.choices,
+		default=Status.DRAFT,
+	)
+	criteria_data = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='All 26 criteria values keyed as c1..c26 with baseline/yr1/yr2/yr3 sub-objects.',
+	)
+	last_saved = models.DateTimeField(auto_now=True)
+	submitted_at = models.DateTimeField(null=True, blank=True)
+	application_id = models.CharField(
+		max_length=50,
+		unique=True,
+		null=True,
+		blank=True,
+		help_text='Unique meaningful ID for this action plan form.',
+	)
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-updated_at',)
+		verbose_name = 'Annual Action Plan'
+		verbose_name_plural = 'Annual Action Plans'
+
+	def __str__(self):
+		return f'Action Plan — {self.college_user.email} — {self.get_status_display()}'
+
+	def save(self, *args, **kwargs):
+		if not self.application_id and self.college_user and self.college_user.college:
+			college_code = self.college_user.college.code.upper()
+			year = timezone.now().year
+			# MSC-CODE-ANX3-YEAR-USERID
+			self.application_id = f"MSC-{college_code}-ANX3-{year}-{self.college_user.id:04d}"
+		super().save(*args, **kwargs)
+
+
+# ──────────────────────────────────────────────────────────────────
 # College Documents Model
 # ──────────────────────────────────────────────────────────────────
 

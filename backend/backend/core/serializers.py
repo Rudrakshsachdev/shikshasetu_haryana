@@ -15,6 +15,7 @@ from .models import (
 	CollegeProfile, StatutoryRecognition, ProgrammeOffered,
 	Department, StudentAdmission,
 	SelfAssessment,
+	AnnualActionPlan,
 	CollegeDocument,
 	Application,
 )
@@ -370,6 +371,31 @@ class SelfAssessmentSerializer(serializers.ModelSerializer):
 
 	class Meta:
 		model = SelfAssessment
+		fields = (
+			'id',
+			'college_user', 'status', 'last_saved', 'submitted_at',
+			'created_at', 'updated_at',
+			'criteria_data',
+			'application_id',
+		)
+		read_only_fields = (
+			'id', 'college_user', 'status', 'last_saved',
+			'submitted_at', 'created_at', 'updated_at', 'application_id',
+		)
+
+
+# ──────────────────────────────────────────────────────────────────
+# Annual Action Plan (Annexure III) Serializer
+# ──────────────────────────────────────────────────────────────────
+
+class AnnualActionPlanSerializer(serializers.ModelSerializer):
+	"""
+	Serializer for the Annual Action Plan (Annexure III).
+	criteria_data is a flat JSONField — the frontend owns the shape.
+	"""
+
+	class Meta:
+		model = AnnualActionPlan
 		fields = (
 			'id',
 			'college_user', 'status', 'last_saved', 'submitted_at',

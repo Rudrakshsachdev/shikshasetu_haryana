@@ -24,6 +24,16 @@ import CriterionTab6 from '../SelfAssessment/tabs/CriterionTab6';
 import CriterionTab7 from '../SelfAssessment/tabs/CriterionTab7';
 import SupportingDocumentsTab from '../SelfAssessment/tabs/SupportingDocumentsTab';
 
+/* --- Annual Action Plan Sub-Tabs Imports --- */
+import ActionPlanTab1 from '../AnnualActionPlan/tabs/ActionPlanTab1';
+import ActionPlanTab2 from '../AnnualActionPlan/tabs/ActionPlanTab2';
+import ActionPlanTab3 from '../AnnualActionPlan/tabs/ActionPlanTab3';
+import ActionPlanTab4 from '../AnnualActionPlan/tabs/ActionPlanTab4';
+import ActionPlanTab5 from '../AnnualActionPlan/tabs/ActionPlanTab5';
+import ActionPlanTab6 from '../AnnualActionPlan/tabs/ActionPlanTab6';
+import ActionPlanTab7 from '../AnnualActionPlan/tabs/ActionPlanTab7';
+import { BENCHMARKS } from '../AnnualActionPlan/tabs/ActionPlanTab';
+
 import ConfirmModal from '../../components/ConfirmModal/ConfirmModal';
 import styles from './CollegeFormViewer.module.css';
 
@@ -35,7 +45,11 @@ import {
   getSelfAssessment,
   saveSelfAssessment,
   updateSelfAssessment,
-  submitSelfAssessment
+  submitSelfAssessment,
+  getActionPlan,
+  saveActionPlan,
+  updateActionPlan,
+  submitActionPlan
 } from '../../services/api';
 
 const HELP_TEXTS = {
@@ -143,6 +157,43 @@ const HELP_TEXTS = {
       guidelines: "Upload self-assessment sheets, criteria validations, and accreditation records. File uploads must be under 10MB.",
       proTip: "Ensure uploaded documents contain clear index tags matching the criteria numbers."
     }
+  },
+  'action-plan': {
+    0: {
+      title: 'Enrolment & Academic Structure',
+      guidelines: 'Set enrolment targets and disciplines for upcoming academic sessions. Monitor seats filled vs total available.',
+      proTip: 'Enrolment percentage must pace above 80% to meet State criteria.'
+    },
+    1: {
+      title: 'Add-On Programs & Skill Development',
+      guidelines: 'Plan certificate courses, vocational training, value-added programs and student internships.',
+      proTip: 'Target at least 50% student participation in add-on/MOOC programs.'
+    },
+    2: {
+      title: 'Faculty Strength & Credentials',
+      guidelines: 'Track and plan full-time teacher allocations, teacher-student ratios, and staff qualification enhancements.',
+      proTip: 'Maintain student-to-teacher ratio under 20:1.'
+    },
+    3: {
+      title: 'Academic Outcomes & Research',
+      guidelines: 'Project graduation outcomes, research grants, paper publications, and academic workshops/seminars.',
+      proTip: 'Books/chapters/papers published are calculated per full-time teacher over a 5-year cycle.'
+    },
+    4: {
+      title: 'Outreach, Linkages & Infrastructure',
+      guidelines: 'Outline collaborations, active MoUs, student outreach activities, and computer ratios.',
+      proTip: 'Track student-to-computer ratio and aim to keep it under 5:1.'
+    },
+    5: {
+      title: 'Student Welfare & Competitive Exams',
+      guidelines: 'Define support structures, career counseling programs, scholarship distributions, and placements.',
+      proTip: 'Target at least 60% placement or progression to higher education.'
+    },
+    6: {
+      title: 'Sports, Culture & Faculty Development',
+      guidelines: 'Coordinate participation in sports/cultural activities, FDP trainings, and staff support programs.',
+      proTip: 'Aim for at least 50% staff participation in annual professional development programs.'
+    }
   }
 };
 
@@ -171,9 +222,20 @@ const ASSESSMENT_TABS = [
   { id: 'documents', label: 'Supporting Documents', icon: 'FileUp', criteria: [] }
 ];
 
+const ACTION_PLAN_TABS = [
+  { id: 'c1', label: 'Criterion 1: Enrolment & Academic', icon: 'BookOpen', criteria: [1, 2, 6, 7] },
+  { id: 'c2', label: 'Criterion 2: Add-On & Skills', icon: 'Users', criteria: [3, 4, 5] },
+  { id: 'c3', label: 'Criterion 3: Faculty', icon: 'Lightbulb', criteria: [8, 9, 10] },
+  { id: 'c4', label: 'Criterion 4: Outcomes & Research', icon: 'Building', criteria: [11, 12, 13, 14, 15] },
+  { id: 'c5', label: 'Criterion 5: Outreach & Infra', icon: 'HeartHandshake', criteria: [16, 17, 18] },
+  { id: 'c6', label: 'Criterion 6: Welfare & Exams', icon: 'Shield', criteria: [19, 20, 21, 22] },
+  { id: 'c7', label: 'Criterion 7: Sports & FDP', icon: 'Globe', criteria: [23, 24, 25, 26] },
+];
+
 const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, triggerToast }) => {
   const isProfile = formNameSlug === 'college-profile';
-  const TABS = isProfile ? PROFILE_TABS : ASSESSMENT_TABS;
+  const isActionPlan = formNameSlug === 'action-plan';
+  const TABS = isProfile ? PROFILE_TABS : (isActionPlan ? ACTION_PLAN_TABS : ASSESSMENT_TABS);
 
   const [activeTab, setActiveTab] = useState(0);
   const [data, setData] = useState(isProfile ? {} : { criteria_data: {} });
@@ -242,16 +304,41 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
     return completed;
   };
 
+  // Action Plan validation helper
+  const evaluateCompletedActionPlanTabs = (criteriaData) => {
+    const completed = new Set();
+    if (!criteriaData || Object.keys(criteriaData).length === 0) return completed;
+
+    ACTION_PLAN_TABS.forEach((tab, index) => {
+      let isComplete = true;
+      if (tab.criteria && tab.criteria.length > 0) {
+        for (const cNum of tab.criteria) {
+          const key = `c${cNum}`;
+          const cData = criteriaData[key];
+          if (!cData || cData.baseline === "" || cData.yr1 === "" || cData.yr2 === "" || cData.yr3 === "") {
+            isComplete = false;
+            break;
+          }
+        }
+      } else {
+        isComplete = false;
+      }
+      if (isComplete) completed.add(index);
+    });
+
+    return completed;
+  };
+
   const getCompletedTabs = () => {
-    return isProfile
-      ? evaluateCompletedProfileTabs(data)
-      : evaluateCompletedAssessmentTabs(data.criteria_data);
+    if (isProfile) return evaluateCompletedProfileTabs(data);
+    if (isActionPlan) return evaluateCompletedActionPlanTabs(data.criteria_data);
+    return evaluateCompletedAssessmentTabs(data.criteria_data);
   };
 
   const completedTabs = getCompletedTabs();
   const readOnly = status === 'submitted';
   const completionPercent = readOnly ? 100 : Math.round((completedTabs.size / TABS.length) * 100);
-  const canSubmit = completedTabs.size >= TABS.length - 1; // Allow submission with last tab open or fully complete
+  const canSubmit = completedTabs.size >= TABS.length; // Action plan has 7 tabs, require all 7 to submit
 
   // Reset states when form name slug changes
   useEffect(() => {
@@ -266,6 +353,13 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
       try {
         if (isProfile) {
           const res = await getCollegeProfile(null);
+          if (res.data) {
+            setData(res.data);
+            setRecordId(res.data.id);
+            setStatus(res.data.status);
+          }
+        } else if (isActionPlan) {
+          const res = await getActionPlan(null);
           if (res.data) {
             setData(res.data);
             setRecordId(res.data.id);
@@ -335,6 +429,13 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
           const res = await saveCollegeProfile(data);
           setRecordId(res.data.id);
         }
+      } else if (isActionPlan) {
+        if (recordId) {
+          await updateActionPlan(recordId, data);
+        } else {
+          const res = await saveActionPlan(data);
+          setRecordId(res.data.id);
+        }
       } else {
         if (recordId) {
           await updateSelfAssessment(recordId, data);
@@ -367,6 +468,10 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
         await submitCollegeProfile(recordId);
         setStatus('submitted');
         triggerToast('College Profile submitted successfully!', 'success');
+      } else if (isActionPlan) {
+        await submitActionPlan(recordId);
+        setStatus('submitted');
+        triggerToast('Annual Action Plan submitted successfully!', 'success');
       } else {
         await submitSelfAssessment(recordId);
         setStatus('submitted');
@@ -402,6 +507,36 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
         case 8: return <StudentAdmissionsTab {...props} />;
         case 9: return <StudentEnrollmentTab {...props} />;
         case 10: return <DocumentsTab {...props} collegeUserId={collegeUserId} />;
+        default: return null;
+      }
+    } else if (isActionPlan) {
+      const props = {
+        data: data.criteria_data || {},
+        onChange: handleCriteriaChange,
+        readOnly,
+        evaluate: (val, benchmarkValue, type) => {
+          if (val === "" || val === null || val === undefined) return "empty";
+          const numValue = Number(val);
+          const target = Number(benchmarkValue);
+          if (isNaN(numValue) || isNaN(target)) return "empty";
+          if (type === "gte") return numValue >= target ? "green" : "red";
+          if (type === "lte") return numValue <= target ? "green" : "red";
+          if (type === "lt") return numValue < target ? "green" : "red";
+          if (type === "exact") return numValue >= target ? "green" : "red";
+          if (type === "eq") return numValue === target ? "green" : "red";
+          return "empty";
+        },
+        BENCHMARKS
+      };
+
+      switch (activeTab) {
+        case 0: return <ActionPlanTab1 {...props} />;
+        case 1: return <ActionPlanTab2 {...props} />;
+        case 2: return <ActionPlanTab3 {...props} />;
+        case 3: return <ActionPlanTab4 {...props} />;
+        case 4: return <ActionPlanTab5 {...props} />;
+        case 5: return <ActionPlanTab6 {...props} />;
+        case 6: return <ActionPlanTab7 {...props} />;
         default: return null;
       }
     } else {
@@ -457,7 +592,7 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
           </span>
           <ChevronRight size={14} className={styles.crumbSeparator} />
           <span className={styles.crumbActive}>
-            {isProfile ? 'College Profile' : 'Self-Assessment'}
+            {isProfile ? 'College Profile' : (isActionPlan ? 'Annual Action Plan' : 'Self-Assessment')}
           </span>
         </div>
 
@@ -474,13 +609,19 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
       <div className={styles.formMetaPanel}>
         <div className={styles.formMetaInfo}>
           <div className={styles.formHeaderRow}>
-            <h2>{isProfile ? 'Annexure I · College Profile Form' : 'Annexure II · Self-Assessment Sheet'}</h2>
+            <h2>
+              {isProfile 
+                ? 'Annexure I · College Profile Form' 
+                : (isActionPlan ? 'Annexure III · Annual Action Plan' : 'Annexure II · Self-Assessment Sheet')}
+            </h2>
             <span className={styles.formIdCode}>{formId}</span>
           </div>
           <p>
             {isProfile 
               ? 'Provide comprehensive structural data, land records, department strength, and student capacity details.' 
-              : 'Complete and self-score academic standards, NAAC indicator records, and institutional values.'}
+              : (isActionPlan 
+                  ? 'Detail baseline values and set targets for the next 3 academic sessions.'
+                  : 'Complete and self-score academic standards, NAAC indicator records, and institutional values.')}
           </p>
         </div>
 
@@ -494,7 +635,7 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
               className={styles.progressBarFill} 
               style={{ 
                 width: `${completionPercent}%`, 
-                background: isProfile ? '#3b82f6' : '#f97316' 
+                background: isProfile ? '#3b82f6' : (isActionPlan ? '#10b981' : '#f97316') 
               }} 
             />
           </div>
@@ -538,7 +679,7 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
                   )}
                 </div>
                 <span className={styles.stepLabelText}>{tab.label}</span>
-                {isActive && <div className={styles.activeStepBar} style={{ background: isProfile ? '#3b82f6' : '#f97316' }} />}
+                {isActive && <div className={styles.activeStepBar} style={{ background: isProfile ? '#3b82f6' : (isActionPlan ? '#10b981' : '#f97316') }} />}
               </button>
             );
           })}
@@ -548,7 +689,7 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
         <main className={styles.formPanelContent}>
             {/* Dynamic Interactive Help Guidance Card */}
             {HELP_TEXTS[formNameSlug]?.[activeTab] && (
-              <div className={`${styles.helpCard} ${isProfile ? styles.helpProfile : styles.helpAssessment}`}>
+              <div className={`${styles.helpCard} ${isProfile ? styles.helpProfile : (isActionPlan ? styles.helpActionPlan : styles.helpAssessment)}`}>
                 <div className={styles.helpHeader}>
                   <div className={styles.helpIcon}>
                     <HelpCircle size={18} />
@@ -600,7 +741,7 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
                   <button
                     type="button"
                     className={styles.actionButtonNext}
-                    style={{ background: isProfile ? '#3b82f6' : '#f97316' }}
+                    style={{ background: isProfile ? '#3b82f6' : (isActionPlan ? '#10b981' : '#f97316') }}
                     onClick={async () => {
                       const success = await handleSave(false);
                       if (success) {
@@ -641,8 +782,8 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
         isOpen={showConfirmModal}
         onClose={() => setShowConfirmModal(false)}
         onConfirm={handleSubmit}
-        title={isProfile ? 'Submit College Profile Form' : 'Submit Self-Assessment'}
-        message="Are you sure you want to finalize and submit this form? You will not be able to modify the records post-submission."
+        title={isProfile ? 'Submit College Profile Form' : (isActionPlan ? 'Submit Annual Action Plan' : 'Submit Self-Assessment')}
+        message={isActionPlan ? "Are you sure you want to finalize and submit this action plan? You will not be able to modify the records post-submission." : "Are you sure you want to finalize and submit this form? You will not be able to modify the records post-submission."}
         isLoading={isSaving}
       />
 

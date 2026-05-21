@@ -41,6 +41,8 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
   const profilePct = getProfileCompletion();
   const assessmentPct = getAssessmentCompletion();
+  const actionPlanPct = backendData?.action_plan_completion || 0;
+  const actionPlanStatus = backendData?.action_plan_status || (actionPlanPct > 0 ? 'draft' : 'not_started');
 
   // Status mapping and badge renderers
   const getStatusBadge = (status) => {
@@ -204,6 +206,70 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               }}
             >
               {assessmentStatus === 'submitted' ? 'View Assessment' : assessmentStatus === 'draft' ? 'Continue Form' : 'Start Assessment'}
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+
+        {/* Form 3: Annual Action Plan */}
+        <div className={styles.formCard}>
+          <div className={styles.formCardHeader}>
+            <div className={styles.formIconWrapper} style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981' }}>
+              <FileText size={24} />
+            </div>
+            <div className={styles.formHeaderMeta}>
+              <span className={styles.formIdBadge}>Annexure III · STU-FORM-0002</span>
+              {getStatusBadge(actionPlanStatus)}
+            </div>
+          </div>
+
+          <div className={styles.formCardBody}>
+            <h4 className={styles.formCardTitle}>Annual Action Plan Form</h4>
+            <p className={styles.formCardDesc}>
+              Detail baseline values and set future academic, infrastructure, research, and outreach targets across 26 institutional key performance indicators.
+            </p>
+
+            {/* Included Sections List */}
+            <div className={styles.formSectionsList}>
+              <div className={styles.sectionHeading}>Included Sections:</div>
+              <ul className={styles.bulletList}>
+                <li>Criterion 1: Enrolment & Academic Structure</li>
+                <li>Criterion 2: Add-On Programs & Skill Development</li>
+                <li>Criterion 3: Faculty strength & credentials</li>
+                <li>Criterion 4: Academic Outcomes & Research grants</li>
+                <li>Criterion 5: Outreach, MoUs & computer-student ratios</li>
+                <li>Criterion 6: Scholarship support & progression rates</li>
+                <li>Criterion 7: Sports, cultural and FDP activities</li>
+              </ul>
+            </div>
+
+            {/* Progress Bar */}
+            <div className={styles.formProgressSection}>
+              <div className={styles.progressText}>
+                <span>Form Progress</span>
+                <span className={styles.percentText}>{actionPlanPct}%</span>
+              </div>
+              <div className={styles.formProgressBar}>
+                <div 
+                  className={styles.formProgressFill} 
+                  style={{ width: `${actionPlanPct}%`, background: '#10b981' }} 
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.formCardFooter}>
+            <button
+              type="button"
+              className={styles.formActionBtn}
+              style={{ background: '#10b981' }}
+              onClick={() => {
+                const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+                triggerToast("Opening Annual Action Plan form...", "info");
+                navigate(`/${base}/${collegeCode}/dashboard/forms/action-plan/STU-FORM-0002`);
+              }}
+            >
+              {actionPlanStatus === 'submitted' ? 'View Action Plan' : actionPlanStatus === 'draft' ? 'Continue Form' : 'Start Form'}
               <ArrowRight size={15} />
             </button>
           </div>
