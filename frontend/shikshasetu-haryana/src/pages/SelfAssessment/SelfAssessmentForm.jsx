@@ -170,9 +170,21 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
   const handleSubmit = async () => {
     try {
       setIsSaving(true);
-      await submitSelfAssessment(assessmentId);
+      
+      // Save current progress before final submission
+      let currentAssessmentId = assessmentId;
+      if (currentAssessmentId) {
+        await updateSelfAssessment(currentAssessmentId, data);
+      } else {
+        const res = await saveSelfAssessment(data);
+        currentAssessmentId = res.data.id;
+        setAssessmentId(currentAssessmentId);
+      }
+
+      await submitSelfAssessment(currentAssessmentId);
       setStatus("submitted");
       setReadOnly(true);
+      setSavedTabs(new Set(TABS.map((_, i) => i)));
       setShowConfirmModal(false);
       showToast("Self-Assessment submitted successfully!");
     } catch (err) {

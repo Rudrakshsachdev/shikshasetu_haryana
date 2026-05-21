@@ -165,11 +165,29 @@ const CollegeDashboard = () => {
     }, 4000);
   };
 
+  /* ── Format ISO Date to "May 21, 2026 at 11:36 AM" ── */
+  const formatLastSavedDate = (isoStr) => {
+    if (!isoStr) return 'Not saved yet';
+    try {
+      const date = new Date(isoStr);
+      if (isNaN(date.getTime())) return 'Not saved yet';
+      const optionsDate = { month: 'short', day: 'numeric', year: 'numeric' };
+      const optionsTime = { hour: 'numeric', minute: '2-digit', hour12: true };
+      const datePart = date.toLocaleDateString('en-US', optionsDate);
+      const timePart = date.toLocaleTimeString('en-US', optionsTime);
+      return `Saved: ${datePart} at ${timePart}`;
+    } catch (e) {
+      return 'Not saved yet';
+    }
+  };
+
   /* ── Profile Fallbacks based on user and database details ── */
-  const collegeName = user?.college?.name || backendData?.college_name || "Government College Gurugram";
-  const principalName = user?.first_name ? `${user.first_name} ${user.last_name || ""}` : backendData?.principal_name || "Dr. Savita Gupta";
-  const aisheCode = user?.college?.code || backendData?.aishe_code || "C-24018";
-  const userInitials = principalName.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase() || "SG";
+  const collegeName = user?.college?.name || backendData?.college_name || "";
+  const principalName = (user?.first_name || user?.last_name)
+    ? `${user.first_name || ""} ${user.last_name || ""}`.trim()
+    : (backendData?.principal_name || user?.email || "");
+  const aisheCode = user?.college?.code || backendData?.aishe_code || "";
+  const userInitials = principalName.split(" ").filter(Boolean).map(n => n[0]).join("").substring(0, 2).toUpperCase() || "U";
 
   /* ── Scoped Sidebar Items ── */
   const NAV_ITEMS = [
@@ -224,6 +242,29 @@ const CollegeDashboard = () => {
       return matchSearch && matchDept && matchSem;
     });
   }, [searchQuery, selectedDept, selectedSem]);
+
+  const statusLabel = useMemo(() => {
+    const statusMap = {
+      draft: 'Draft',
+      submitted: 'Submitted',
+      not_started: 'Not Started'
+    };
+    return statusMap[backendData?.action_plan_form_status] || 'Not Started';
+  }, [backendData?.action_plan_form_status]);
+
+  const statusColor = useMemo(() => {
+    const status = backendData?.action_plan_form_status;
+    if (status === 'submitted') return '#22c55e';
+    if (status === 'draft') return '#f97316';
+    return '#94a3b8';
+  }, [backendData?.action_plan_form_status]);
+
+  const statusBg = useMemo(() => {
+    const status = backendData?.action_plan_form_status;
+    if (status === 'submitted') return 'rgba(34,197,94,0.12)';
+    if (status === 'draft') return 'rgba(249,115,22,0.12)';
+    return 'rgba(148,163,184,0.12)';
+  }, [backendData?.action_plan_form_status]);
 
   return (
     <div className={styles.dashboardRoot}>
@@ -434,65 +475,61 @@ const CollegeDashboard = () => {
 
               {/* KPI Cards Row (Row of 4) */}
               <div className={styles.kpiRow}>
-                {/* Card 1: Total Students */}
+                {/* Card 1: Overall Health Score */}
                 <div className={styles.kpiCard}>
-                  <div className={styles.kpiCardAccent} style={{ background: '#f97316' }} />
-                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(249,115,22,0.12)', color: '#f97316' }}>
-                    <Users size={18} />
+                  <div className={styles.kpiCardAccent} style={{ background: '#22c55e' }} />
+                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e' }}>
+                    <CheckCircle2 size={18} />
                   </div>
-                  <div className={styles.kpiCardLabel}>Total Students</div>
-                  <div className={styles.kpiCardValue}>3,240</div>
+                  <div className={styles.kpiCardLabel}>Overall Health Score</div>
+                  <div className={styles.kpiCardValue}>{backendData?.action_plan_health_score ?? 0}%</div>
                   <div className={styles.kpiCardDelta}>
-                    <TrendingUp size={13} className={styles.deltaIcon} />
-                    +4.3%
-                    <span className={styles.deltaText}>vs last year</span>
+                    <CheckCircle2 size={13} className={styles.deltaIcon} />
+                    <span>{backendData?.action_plan_on_track_count ?? 0}/26 On Track</span>
                   </div>
                 </div>
 
-                {/* Card 2: Total Faculty */}
+                {/* Card 2: Action Plan Status */}
                 <div className={styles.kpiCard}>
-                  <div className={styles.kpiCardAccent} style={{ background: '#3b82f6' }} />
-                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(59,130,246,0.12)', color: '#3b82f6' }}>
-                    <School size={18} />
+                  <div className={styles.kpiCardAccent} style={{ background: statusColor }} />
+                  <div className={styles.kpiCardIcon} style={{ background: statusBg, color: statusColor }}>
+                    <FileSpreadsheet size={18} />
                   </div>
-                  <div className={styles.kpiCardLabel}>Total Faculty</div>
-                  <div className={styles.kpiCardValue}>187</div>
-                  <div className={styles.kpiCardDelta}>
-                    <TrendingUp size={13} className={styles.deltaIcon} />
-                    +2.1%
-                    <span className={styles.deltaText}>vs last sem</span>
+                  <div className={styles.kpiCardLabel}>Action Plan Status</div>
+                  <div className={styles.kpiCardValue}>{statusLabel}</div>
+                  <div className={styles.kpiCardDelta} style={{ color: '#64748b' }}>
+                    <Calendar size={13} className={styles.deltaIcon} />
+                    <span className={styles.deltaText} style={{ marginLeft: 0 }}>
+                      {formatLastSavedDate(backendData?.action_plan_last_saved)}
+                    </span>
                   </div>
                 </div>
 
-                {/* Card 3: Active Courses */}
-                <div className={styles.kpiCard}>
-                  <div className={styles.kpiCardAccent} style={{ background: '#8b5cf6' }} />
-                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(139,92,246,0.12)', color: '#8b5cf6' }}>
-                    <BookOpen size={18} />
-                  </div>
-                  <div className={styles.kpiCardLabel}>Active Courses</div>
-                  <div className={styles.kpiCardValue}>64</div>
-                  <div className={styles.kpiCardDelta}>
-                    <TrendingUp size={13} className={styles.deltaIcon} />
-                    +3
-                    <span className={styles.deltaText}>new electives</span>
-                  </div>
-                </div>
-
-                {/* Card 4: Overall Attendance */}
+                {/* Card 3: Below Benchmark */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiCardAccent} style={{ background: '#ef4444' }} />
                   <div className={styles.kpiCardIcon} style={{ background: 'rgba(239,68,68,0.12)', color: '#ef4444' }}>
-                    <GraduationCap size={18} />
+                    <AlertCircle size={18} />
                   </div>
-                  <div className={styles.kpiCardLabel}>Overall Attendance</div>
-                  <div className={styles.kpiCardValue}>
-                    {isLive && livePulse > 0 ? `${(87 + (livePulse % 2) - (livePulse % 3) * 0.1).toFixed(1)}%` : '87%'}
+                  <div className={styles.kpiCardLabel}>Below Benchmark</div>
+                  <div className={styles.kpiCardValue}>{backendData?.action_plan_below_benchmark_count ?? 0}</div>
+                  <div className={styles.kpiCardDelta} style={{ color: '#ef4444' }}>
+                    <AlertCircle size={13} className={styles.deltaIcon} />
+                    <span>Requires attention</span>
                   </div>
-                  <div className={styles.kpiCardDelta}>
-                    <TrendingUp size={13} className={styles.deltaIcon} />
-                    +1.2%
-                    <span className={styles.deltaText}>this month</span>
+                </div>
+
+                {/* Card 4: Action Plan Progress */}
+                <div className={styles.kpiCard}>
+                  <div className={styles.kpiCardAccent} style={{ background: '#8b5cf6' }} />
+                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(139,92,246,0.12)', color: '#8b5cf6' }}>
+                    <TrendingUp size={18} />
+                  </div>
+                  <div className={styles.kpiCardLabel}>Action Plan Progress</div>
+                  <div className={styles.kpiCardValue}>{backendData?.action_plan_completion ?? 0}%</div>
+                  <div className={styles.kpiCardDelta} style={{ color: '#8b5cf6' }}>
+                    <FileText size={13} className={styles.deltaIcon} />
+                    <span>{backendData?.action_plan_filled_count ?? 0}/26 Criteria Filled</span>
                   </div>
                 </div>
               </div>

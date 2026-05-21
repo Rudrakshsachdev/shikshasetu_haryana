@@ -201,9 +201,21 @@ const AnnualActionPlanForm = ({ readOnly: defaultReadOnly = false }) => {
   const handleSubmit = async () => {
     try {
       setIsSaving(true);
-      await submitActionPlan(planId);
+      
+      // Save the current form state first so that the last tab's input is stored
+      let currentPlanId = planId;
+      if (currentPlanId) {
+        await updateActionPlan(currentPlanId, data);
+      } else {
+        const res = await saveActionPlan(data);
+        currentPlanId = res.data.id;
+        setPlanId(currentPlanId);
+      }
+
+      await submitActionPlan(currentPlanId);
       setStatus("submitted");
       setReadOnly(true);
+      setSavedTabs(new Set(TABS.map((_, i) => i)));
       setShowConfirmModal(false);
       showToast("Action Plan submitted successfully!");
     } catch (err) {

@@ -110,6 +110,10 @@ const Signup = () => {
     setApiError("");
 
     try {
+      const nameParts = formData.fullName.trim().split(/\s+/);
+      const firstName = nameParts[0] || "";
+      const lastName = nameParts.slice(1).join(" ") || "";
+
       const payload = {
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
@@ -117,6 +121,8 @@ const Signup = () => {
         phone_number: formData.phone,
         college: parseInt(formData.collegeName, 10),
         role: formData.role,
+        first_name: firstName,
+        last_name: lastName,
       };
 
       const user = await register(payload);

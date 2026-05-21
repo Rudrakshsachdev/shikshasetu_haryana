@@ -201,6 +201,26 @@ class ProfileView(APIView):
 		return success_response('Profile retrieved successfully.', UserProfileSerializer(request.user).data)
 
 
+def evaluate_criterion(value, benchmark_value, benchmark_type):
+	try:
+		num_value = float(value)
+		target = float(benchmark_value)
+	except (ValueError, TypeError):
+		return "empty"
+	
+	if benchmark_type == "gte":
+		return "green" if num_value >= target else "red"
+	elif benchmark_type == "lte":
+		return "green" if num_value <= target else "red"
+	elif benchmark_type == "lt":
+		return "green" if num_value < target else "red"
+	elif benchmark_type == "exact":
+		return "green" if num_value >= target else "red"
+	elif benchmark_type == "eq":
+		return "green" if num_value == target else "red"
+	return "empty"
+
+
 class CollegeDashboardAPIView(APIView):
 	"""
 	GET /api/dashboard/college/
@@ -226,6 +246,21 @@ class CollegeDashboardAPIView(APIView):
 			}
 		)
 
+		# Sync details in database if they don't match or are empty
+		expected_principal = f'{user.first_name} {user.last_name}'.strip() or user.email
+		expected_college = user.college.name if user.college else ''
+
+		db_changed = False
+		if app.principal_name != expected_principal:
+			app.principal_name = expected_principal
+			db_changed = True
+		if app.college_name != expected_college:
+			app.college_name = expected_college
+			db_changed = True
+
+		if db_changed:
+			app.save(update_fields=['principal_name', 'college_name'])
+
 		# Collect real form data
 		profile = CollegeProfile.objects.filter(college_user=user).first()
 		assessment = SelfAssessment.objects.filter(college_user=user).first()
@@ -240,15 +275,51 @@ class CollegeDashboardAPIView(APIView):
 		app_data['action_plan_id'] = action_plan.id if action_plan else None
 		app_data['action_plan_status'] = action_plan.status if action_plan else None
 		
-		# Dynamic Action Plan completion calculation
+		# Dynamic Action Plan completion & evaluation calculations
 		filled_criteria_count = 0
+		on_track_count = 0
+		below_benchmark_count = 0
+		unfilled_count = 0
+
+		# Fetch action plan benchmarks
+		benchmarks_map = {b.criteria_id: b for b in ActionPlanBenchmark.objects.filter(is_active=True)}
+
 		if action_plan and action_plan.criteria_data:
 			for i in range(1, 27):
 				c_key = f'c{i}'
 				c_data = action_plan.criteria_data.get(c_key, {})
+				baseline_val = c_data.get('baseline')
+				
+				# Check if filled
 				if c_data.get('baseline') or c_data.get('yr1') or c_data.get('yr2') or c_data.get('yr3'):
 					filled_criteria_count += 1
+				
+				# Evaluate baseline for health metrics
+				if baseline_val is not None and baseline_val != "":
+					bm = benchmarks_map.get(i)
+					if bm:
+						status_color = evaluate_criterion(baseline_val, bm.benchmark_value, bm.benchmark_type)
+						if status_color == "green":
+							on_track_count += 1
+						elif status_color == "red":
+							below_benchmark_count += 1
+						else:
+							unfilled_count += 1
+					else:
+						unfilled_count += 1
+				else:
+					unfilled_count += 1
+		else:
+			unfilled_count = 26
+
 		app_data['action_plan_completion'] = int((filled_criteria_count / 26) * 100) if action_plan else 0
+		app_data['action_plan_on_track_count'] = on_track_count
+		app_data['action_plan_below_benchmark_count'] = below_benchmark_count
+		app_data['action_plan_unfilled_count'] = unfilled_count
+		app_data['action_plan_health_score'] = int((on_track_count / 26) * 100)
+		app_data['action_plan_last_saved'] = action_plan.last_saved.isoformat() if (action_plan and action_plan.last_saved) else None
+		app_data['action_plan_form_status'] = action_plan.status if action_plan else 'not_started'
+		app_data['action_plan_filled_count'] = filled_criteria_count
 
 		app_data['documents_uploaded'] = docs.count()
 		app_data['documents_total'] = 7

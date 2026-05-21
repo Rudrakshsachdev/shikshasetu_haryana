@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { getStoredUser, clearSession } from "../utils/auth";
-import { loginUser, logoutUser, registerUser } from "../services/api";
+import { loginUser, logoutUser, registerUser, fetchProfile } from "../services/api";
 
 const AuthContext = createContext();
 
@@ -13,6 +13,15 @@ export const AuthProvider = ({ children }) => {
     const storedUser = getStoredUser();
     if (storedUser) {
       setUser(storedUser);
+      // Fetch fresh profile from backend to sync latest user/college details
+      fetchProfile()
+        .then((freshUser) => {
+          setUser(freshUser);
+          localStorage.setItem("user", JSON.stringify(freshUser));
+        })
+        .catch((err) => {
+          console.error("Failed to sync fresh user profile:", err);
+        });
     }
     setLoading(false);
   }, []);

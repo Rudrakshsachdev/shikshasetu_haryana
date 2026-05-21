@@ -423,20 +423,20 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
 
   // Save changes
   const handleSave = async (isAutoSave = false) => {
-    if (readOnly) return false;
+    if (readOnly) return recordId;
 
     // Local validation checks before manual save
     if (!isAutoSave && isProfile) {
       if (activeTab === 0) {
         if (!data.college_name || !data.address || !data.city || !data.pin) {
           triggerToast('Please fill all required fields in Basic Info', 'error');
-          return false;
+          return null;
         }
       } else if (activeTab === 1) {
         const p = data.communication?.principal;
         if (!p?.name || !p?.mobile || !p?.email) {
           triggerToast('Principal Name, Mobile, and Email are required', 'error');
-          return false;
+          return null;
         }
       }
     }
@@ -445,26 +445,30 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
       if (!isAutoSave) setIsSaving(true);
       const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+      let currentId = recordId;
       if (isProfile) {
-        if (recordId) {
-          await updateCollegeProfile(recordId, data);
+        if (currentId) {
+          await updateCollegeProfile(currentId, data);
         } else {
           const res = await saveCollegeProfile(data);
-          setRecordId(res.data.id);
+          currentId = res.data.id;
+          setRecordId(currentId);
         }
       } else if (isActionPlan) {
-        if (recordId) {
-          await updateActionPlan(recordId, data);
+        if (currentId) {
+          await updateActionPlan(currentId, data);
         } else {
           const res = await saveActionPlan(data);
-          setRecordId(res.data.id);
+          currentId = res.data.id;
+          setRecordId(currentId);
         }
       } else {
-        if (recordId) {
-          await updateSelfAssessment(recordId, data);
+        if (currentId) {
+          await updateSelfAssessment(currentId, data);
         } else {
           const res = await saveSelfAssessment(data);
-          setRecordId(res.data.id);
+          currentId = res.data.id;
+          setRecordId(currentId);
         }
       }
 
@@ -472,12 +476,12 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
       if (!isAutoSave) {
         triggerToast('Draft saved successfully', 'success');
       }
-      return true;
+      return currentId;
     } catch (err) {
       if (!isAutoSave) {
         triggerToast(err.message || 'Failed to save draft', 'error');
       }
-      return false;
+      return null;
     } finally {
       if (!isAutoSave) setIsSaving(false);
     }
@@ -487,16 +491,24 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
   const handleSubmit = async () => {
     try {
       setIsSaving(true);
+      
+      // Save current progress before final submission
+      const activeId = await handleSave(true);
+      if (!activeId && !readOnly) {
+        // If saving failed, abort submission
+        return;
+      }
+
       if (isProfile) {
-        await submitCollegeProfile(recordId);
+        await submitCollegeProfile(activeId);
         setStatus('submitted');
         triggerToast('College Profile submitted successfully!', 'success');
       } else if (isActionPlan) {
-        await submitActionPlan(recordId);
+        await submitActionPlan(activeId);
         setStatus('submitted');
         triggerToast('Annual Action Plan submitted successfully!', 'success');
       } else {
-        await submitSelfAssessment(recordId);
+        await submitSelfAssessment(activeId);
         setStatus('submitted');
         triggerToast('Self-Assessment criteria sheet submitted successfully!', 'success');
       }

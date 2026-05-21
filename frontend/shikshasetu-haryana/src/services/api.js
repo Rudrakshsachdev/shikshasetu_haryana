@@ -62,6 +62,12 @@ async function request(endpoint, { method = "GET", body } = {}) {
   const json = await res.json();
 
   if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.removeItem("user");
+      if (window.location.pathname !== "/auth/login") {
+        window.location.href = "/auth/login";
+      }
+    }
     // Backend always returns { success, message, errors }
     const error = new Error(json.message || "Something went wrong");
     error.status = res.status;
