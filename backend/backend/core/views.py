@@ -237,6 +237,25 @@ def get_current_academic_year():
 	return f"AY {start_year}–{str(end_year)[2:]}"
 
 
+def _get_institution_college(user):
+	return getattr(user, 'college', None)
+
+
+def _institution_queryset(model, user):
+	college = _get_institution_college(user)
+	if college:
+		return model.objects.filter(college_user__college=college)
+	return model.objects.filter(college_user=user)
+
+
+def _same_institution(record_user, user):
+	record_college_id = getattr(record_user, 'college_id', None)
+	user_college_id = getattr(user, 'college_id', None)
+	if record_college_id and user_college_id:
+		return record_college_id == user_college_id
+	return record_user.id == user.id
+
+
 class CollegeDashboardAPIView(APIView):
 	"""
 	GET /api/dashboard/college/
@@ -247,30 +266,33 @@ class CollegeDashboardAPIView(APIView):
 
 	def get(self, request):
 		user = request.user
+		institution_college = _get_institution_college(user)
 		# Get or create the application
-		app, created = Application.objects.get_or_create(
-			college_user=user,
-			defaults={
-				'college_name': user.college.name if user.college else '',
-				'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
-				'status_history': [{
-					'status': 'draft',
-					'changed_at': timezone.now().isoformat(),
-					'changed_by': user.id,
-					'remarks': 'Application created.',
-				}],
-			}
-		)
+		app = Application.objects.filter(college_user__college=institution_college).first() if institution_college else None
+		if not app:
+			app, created = Application.objects.get_or_create(
+				college_user=user,
+				defaults={
+					'college_name': user.college.name if user.college else '',
+					'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
+					'status_history': [{
+						'status': 'draft',
+						'changed_at': timezone.now().isoformat(),
+						'changed_by': user.id,
+						'remarks': 'Application created.',
+					}],
+				}
+			)
 
-		# Sync details in database if they don't match or are empty
+		# Sync only missing shared details; keep institution-level data stable across accounts.
 		expected_principal = f'{user.first_name} {user.last_name}'.strip() or user.email
 		expected_college = user.college.name if user.college else ''
 
 		db_changed = False
-		if app.principal_name != expected_principal:
+		if not app.principal_name and expected_principal:
 			app.principal_name = expected_principal
 			db_changed = True
-		if app.college_name != expected_college:
+		if not app.college_name and expected_college:
 			app.college_name = expected_college
 			db_changed = True
 
@@ -278,10 +300,10 @@ class CollegeDashboardAPIView(APIView):
 			app.save(update_fields=['principal_name', 'college_name'])
 
 		# Collect real form data
-		profile = CollegeProfile.objects.filter(college_user=user).first()
-		assessment = SelfAssessment.objects.filter(college_user=user).first()
-		action_plan = AnnualActionPlan.objects.filter(college_user=user).first()
-		docs = CollegeDocument.objects.filter(college_user=user, is_active=True)
+		profile = _institution_queryset(CollegeProfile, user).first()
+		assessment = _institution_queryset(SelfAssessment, user).first()
+		action_plan = _institution_queryset(AnnualActionPlan, user).first()
+		docs = _institution_queryset(CollegeDocument, user).filter(is_active=True)
 
 		app_data = ApplicationSerializer(app).data
 		app_data['profile_id'] = profile.id if profile else None
@@ -499,7 +521,7 @@ class CollegeDashboardAPIView(APIView):
 			user.save(update_fields=['first_name', 'last_name'])
 
 		# Update Application fields to keep them in sync
-		app = Application.objects.filter(college_user=user).first()
+		app = _institution_queryset(Application, user).first()
 		if app:
 			app.principal_name = principal_name
 			app.college_name = institution_name
@@ -758,7 +780,7 @@ class CollegeProfileCreateView(APIView):
 
 	def post(self, request):
 		# Idempotent: return existing if already created
-		existing = CollegeProfile.objects.filter(college_user=request.user).first()
+		existing = _institution_queryset(CollegeProfile, request.user).first()
 		if existing:
 			serializer = CollegeProfileSerializer(existing)
 			return success_response('Profile already exists.', serializer.data)
@@ -790,6 +812,8 @@ class CollegeProfileDetailView(APIView):
 		profile = self.get_object(pk)
 		if not profile:
 			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
+		if request.user.role == User.Role.PRINCIPAL and not _same_institution(profile.college_user, request.user):
+			raise PermissionDenied('You can only view profiles for your own institution.')
 
 		# All 3 roles can view
 		serializer = CollegeProfileSerializer(profile)
@@ -805,8 +829,8 @@ class CollegeProfileDetailView(APIView):
 			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
 
 		# Only the owner can update
-		if profile.college_user_id != request.user.id:
-			raise PermissionDenied('You can only update your own profile.')
+		if not _same_institution(profile.college_user, request.user):
+			raise PermissionDenied('You can only update profiles for your own institution.')
 
 		# Cannot update a submitted profile
 		if profile.status == CollegeProfile.Status.SUBMITTED:
@@ -836,8 +860,8 @@ class CollegeProfileSubmitView(APIView):
 		except CollegeProfile.DoesNotExist:
 			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
 
-		if profile.college_user_id != request.user.id:
-			raise PermissionDenied('You can only submit your own profile.')
+		if not _same_institution(profile.college_user, request.user):
+			raise PermissionDenied('You can only submit profiles for your own institution.')
 
 		if profile.status == CollegeProfile.Status.SUBMITTED:
 			return error_response(
@@ -866,7 +890,7 @@ class SelfAssessmentCreateView(APIView):
 	permission_classes = [IsAuthenticated, IsPrincipalRole]
 
 	def post(self, request):
-		existing = SelfAssessment.objects.filter(college_user=request.user).first()
+		existing = _institution_queryset(SelfAssessment, request.user).first()
 		if existing:
 			serializer = SelfAssessmentSerializer(existing)
 			return success_response('Self-assessment already exists.', serializer.data)
@@ -898,6 +922,8 @@ class SelfAssessmentDetailView(APIView):
 		assessment = self.get_object(pk)
 		if not assessment:
 			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
+		if request.user.role == User.Role.PRINCIPAL and not _same_institution(assessment.college_user, request.user):
+			raise PermissionDenied('You can only view self-assessments for your own institution.')
 
 		serializer = SelfAssessmentSerializer(assessment)
 		return success_response('Self-assessment retrieved successfully.', serializer.data)
@@ -910,8 +936,8 @@ class SelfAssessmentDetailView(APIView):
 		if not assessment:
 			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
 
-		if assessment.college_user_id != request.user.id:
-			raise PermissionDenied('You can only update your own self-assessment.')
+		if not _same_institution(assessment.college_user, request.user):
+			raise PermissionDenied('You can only update self-assessments for your own institution.')
 
 		if assessment.status == SelfAssessment.Status.SUBMITTED:
 			return error_response(
@@ -938,8 +964,8 @@ class SelfAssessmentSubmitView(APIView):
 		except SelfAssessment.DoesNotExist:
 			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
 
-		if assessment.college_user_id != request.user.id:
-			raise PermissionDenied('You can only submit your own self-assessment.')
+		if not _same_institution(assessment.college_user, request.user):
+			raise PermissionDenied('You can only submit self-assessments for your own institution.')
 
 		if assessment.status == SelfAssessment.Status.SUBMITTED:
 			return error_response(
@@ -963,7 +989,7 @@ class AnnualActionPlanCreateView(APIView):
 	permission_classes = [IsAuthenticated, IsPrincipalRole]
 
 	def post(self, request):
-		existing = AnnualActionPlan.objects.filter(college_user=request.user).first()
+		existing = _institution_queryset(AnnualActionPlan, request.user).first()
 		if existing:
 			serializer = AnnualActionPlanSerializer(existing)
 			return success_response('Action plan already exists.', serializer.data)
@@ -991,6 +1017,8 @@ class AnnualActionPlanDetailView(APIView):
 		plan = self.get_object(pk)
 		if not plan:
 			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
+		if request.user.role == User.Role.PRINCIPAL and not _same_institution(plan.college_user, request.user):
+			raise PermissionDenied('You can only view action plans for your own institution.')
 		serializer = AnnualActionPlanSerializer(plan)
 		return success_response('Action plan retrieved successfully.', serializer.data)
 
@@ -1002,8 +1030,8 @@ class AnnualActionPlanDetailView(APIView):
 		if not plan:
 			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
 
-		if plan.college_user_id != request.user.id:
-			raise PermissionDenied('You can only update your own action plan.')
+		if not _same_institution(plan.college_user, request.user):
+			raise PermissionDenied('You can only update action plans for your own institution.')
 
 		if plan.status == AnnualActionPlan.Status.SUBMITTED:
 			return error_response(
@@ -1026,8 +1054,8 @@ class AnnualActionPlanSubmitView(APIView):
 		except AnnualActionPlan.DoesNotExist:
 			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
 
-		if plan.college_user_id != request.user.id:
-			raise PermissionDenied('You can only submit your own action plan.')
+		if not _same_institution(plan.college_user, request.user):
+			raise PermissionDenied('You can only submit action plans for your own institution.')
 
 		if plan.status == AnnualActionPlan.Status.SUBMITTED:
 			return error_response(
@@ -1067,10 +1095,7 @@ class DocumentListView(APIView):
 				is_active=True,
 			)
 		else:
-			documents = CollegeDocument.objects.filter(
-				college_user=request.user,
-				is_active=True,
-			)
+			documents = _institution_queryset(CollegeDocument, request.user).filter(is_active=True)
 
 		serializer = CollegeDocumentSerializer(documents, many=True)
 		return success_response('Documents retrieved successfully.', serializer.data)
@@ -1099,8 +1124,7 @@ class DocumentSaveView(APIView):
 
 		# Soft-delete any existing active doc of the same type (replace)
 		if doc_type:
-			CollegeDocument.objects.filter(
-				college_user=request.user,
+			_institution_queryset(CollegeDocument, request.user).filter(
 				document_type=doc_type,
 				is_active=True,
 			).update(is_active=False)
@@ -1132,8 +1156,8 @@ class DocumentDeleteView(APIView):
 		except CollegeDocument.DoesNotExist:
 			return error_response('Document not found.', status_code=status.HTTP_404_NOT_FOUND)
 
-		if doc.college_user_id != request.user.id:
-			raise PermissionDenied('You can only delete your own documents.')
+		if not _same_institution(doc.college_user, request.user):
+			raise PermissionDenied('You can only delete documents for your own institution.')
 
 		doc.is_active = False
 		doc.save(update_fields=['is_active'])
@@ -1156,25 +1180,27 @@ class MyApplicationView(APIView):
 
 	def get(self, request):
 		user = request.user
-		app, created = Application.objects.get_or_create(
-			college_user=user,
-			defaults={
-				'college_name': user.college.name if user.college else '',
-				'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
-				'status_history': [{
-					'status': 'draft',
-					'changed_at': timezone.now().isoformat(),
-					'changed_by': user.id,
-					'remarks': 'Application created.',
-				}],
-			}
-		)
+		app = _institution_queryset(Application, user).first()
+		if not app:
+			app, created = Application.objects.get_or_create(
+				college_user=user,
+				defaults={
+					'college_name': user.college.name if user.college else '',
+					'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
+					'status_history': [{
+						'status': 'draft',
+						'changed_at': timezone.now().isoformat(),
+						'changed_by': user.id,
+						'remarks': 'Application created.',
+					}],
+				}
+			)
 
 		# Auto-sync completion from database models
 		sections = app.section_completion or {}
 		
 		# 1. Check Annexure I (CollegeProfile)
-		profile = CollegeProfile.objects.filter(college_user=user).first()
+		profile = _institution_queryset(CollegeProfile, user).first()
 		if profile:
 			# Mock evaluation logic for backend sync
 			has_basic = bool(profile.college_name and profile.city)
@@ -1208,7 +1234,7 @@ class MyApplicationView(APIView):
 			sections['studentEnrollment'] = {'isComplete': has_enr, 'completionPercent': 100 if has_enr else 0}
 
 		# 2. Check Annexure II (SelfAssessment)
-		assessment = SelfAssessment.objects.filter(college_user=user).first()
+		assessment = _institution_queryset(SelfAssessment, user).first()
 		if assessment and assessment.criteria_data:
 			for i in range(1, 8):
 				key = f'selfAssessmentCriterion{i}'
@@ -1218,7 +1244,7 @@ class MyApplicationView(APIView):
 				sections[key] = {'isComplete': is_comp, 'completionPercent': 100 if is_comp else 0}
 		
 		# 3. Check Documents
-		docs_count = CollegeDocument.objects.filter(college_user=user, is_active=True).count()
+		docs_count = _institution_queryset(CollegeDocument, user).filter(is_active=True).count()
 		docs_comp = docs_count >= 7
 		sections['documents'] = {
 			'isComplete': docs_comp,
@@ -1260,13 +1286,15 @@ class UpdateCompletionView(APIView):
 				status_code=status.HTTP_400_BAD_REQUEST,
 			)
 
-		app, _ = Application.objects.get_or_create(
-			college_user=user,
-			defaults={
-				'college_name': user.college.name if user.college else '',
-				'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
-			}
-		)
+		app = _institution_queryset(Application, user).first()
+		if not app:
+			app, _ = Application.objects.get_or_create(
+				college_user=user,
+				defaults={
+					'college_name': user.college.name if user.college else '',
+					'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
+				}
+			)
 
 		sections = app.section_completion or {}
 
@@ -1310,8 +1338,10 @@ class SubmitApplicationView(APIView):
 	def post(self, request):
 		user = request.user
 		try:
-			app = Application.objects.get(college_user=user)
+			app = _institution_queryset(Application, user).first()
 		except Application.DoesNotExist:
+			app = None
+		if not app:
 			return error_response(
 				'Application not found. Please fill the forms first.',
 				status_code=status.HTTP_404_NOT_FOUND,
@@ -1360,13 +1390,9 @@ class SubmitApplicationView(APIView):
 		app.save()
 
 		# Also mark the individual forms as submitted
-		CollegeProfile.objects.filter(
-			college_user=user, status=CollegeProfile.Status.DRAFT
-		).update(status=CollegeProfile.Status.SUBMITTED, submitted_at=now)
+		_institution_queryset(CollegeProfile, user).filter(status=CollegeProfile.Status.DRAFT).update(status=CollegeProfile.Status.SUBMITTED, submitted_at=now)
 
-		SelfAssessment.objects.filter(
-			college_user=user, status=SelfAssessment.Status.DRAFT
-		).update(status=SelfAssessment.Status.SUBMITTED, submitted_at=now)
+		_institution_queryset(SelfAssessment, user).filter(status=SelfAssessment.Status.DRAFT).update(status=SelfAssessment.Status.SUBMITTED, submitted_at=now)
 
 		serializer = ApplicationSerializer(app)
 		return success_response('Application submitted successfully!', serializer.data)
@@ -1473,9 +1499,9 @@ class PublicCollegeListView(APIView):
 		search = request.query_params.get('search')
 		if search:
 			qs = qs.filter(
-				models.Q(name__icontains=search)
-				| models.Q(district__icontains=search)
-				| models.Q(affiliated_university__icontains=search)
+						db_models.Q(name__icontains=search)
+						| db_models.Q(district__icontains=search)
+						| db_models.Q(affiliated_university__icontains=search)
 			)
 
 		# Sorting
