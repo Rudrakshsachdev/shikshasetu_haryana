@@ -17,7 +17,6 @@ import { fetchCollegeDashboard } from '../../services/api';
 import CollegeFormsTab from './CollegeFormsTab';
 import CollegeFormViewer from './CollegeFormViewer';
 import styles from './CollegeDashboard.module.css';
-import hshecLogo from '../../assets/hshec_logo.png';
 
 /* ── Static Mock Data Scoped to a Single College (GC Gurugram) ── */
 
@@ -260,7 +259,7 @@ const CollegeDashboard = () => {
       <aside className={`${styles.sidebar} ${mobileMenuOpen ? styles.sidebarOpen : ''}`}>
         <div className={styles.sidebarHeader}>
           <div className={styles.brandIcon}>
-            <img src={hshecLogo} alt="HSHEC Logo" className={styles.brandLogoImg} />
+            <img src="/hshec_logo.png" alt="HSHEC Logo" className={styles.brandLogoImg} />
           </div>
           <div className={styles.brandText}>
             <span className={styles.brandName}>ShikshaSetu</span>
