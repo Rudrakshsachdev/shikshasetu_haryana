@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Mail, Phone, MapPin, Grid, Lock, Building2 } from "lucide-react";
+import { User, Mail, Grid, Lock, Building2 } from "lucide-react";
 import styles from "./Signup.module.css";
 import InputField from "../../components/InputField/InputField";
 import { fetchColleges } from "../../services/api";
@@ -19,7 +19,6 @@ const Signup = () => {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
-    phone: "",
     collegeName: "",
     role: "",
     password: "",
@@ -73,11 +72,6 @@ const Signup = () => {
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
-    if (!formData.phone) {
-      newErrors.phone = "Mobile Number is required";
-    } else if (!/^\d{10}$/.test(formData.phone)) {
-      newErrors.phone = "Must be a valid 10-digit number";
-    }
     if (!formData.collegeName) {
       newErrors.collegeName = "Please select your institution";
     }
@@ -118,7 +112,6 @@ const Signup = () => {
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         confirm_password: formData.confirmPassword,
-        phone_number: formData.phone,
         college: parseInt(formData.collegeName, 10),
         role: formData.role,
         first_name: firstName,
@@ -134,7 +127,6 @@ const Signup = () => {
           email: "email",
           password: "password",
           confirm_password: "confirmPassword",
-          phone_number: "phone",
           college: "collegeName",
           role: "role",
         };
@@ -202,18 +194,6 @@ const Signup = () => {
               leftIcon={Mail}
               required
             />
-            <InputField
-              label="Mobile Number"
-              type="tel"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              placeholder="10-digit mobile"
-              error={errors.phone}
-              autoComplete="tel"
-              leftIcon={Phone}
-              required
-            />
           </div>
 
           <div className={styles.formRow}>
@@ -253,7 +233,6 @@ const Signup = () => {
               </option>
               <option value="principal">College Principal</option>
               <option value="admin">DHE Admin</option>
-              <option value="committee">Screening Committee</option>
             </InputField>
           </div>
 

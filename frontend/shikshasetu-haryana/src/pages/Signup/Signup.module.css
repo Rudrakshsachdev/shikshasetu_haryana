@@ -116,6 +116,12 @@
   gap: 1.5rem;
 }
 
+/* If a formRow has only one child (e.g. email alone after removing mobile),
+   make that child span both columns so the layout stays balanced. */
+.formRow > *:only-child {
+  grid-column: 1 / -1;
+}
+
 /* ── Terms & Conditions Checkbox ── */
 .termsRow {
   display: flex;

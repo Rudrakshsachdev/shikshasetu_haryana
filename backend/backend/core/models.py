@@ -194,7 +194,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 		null=True,
 		blank=True,
 	)
-	phone_number = models.CharField(max_length=15, validators=[phone_validator])
+	phone_number = models.CharField(max_length=15, validators=[phone_validator], blank=True, default='')
 	role = models.CharField(max_length=20, choices=Role.choices, default=Role.PRINCIPAL)
 	is_active = models.BooleanField(default=True)
 	is_staff = models.BooleanField(default=False)
@@ -204,7 +204,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 	objects = UserManager()
 
 	USERNAME_FIELD = 'email'
-	REQUIRED_FIELDS = ['phone_number']
+	REQUIRED_FIELDS = []
 
 	class Meta:
 		ordering = ('-date_joined',)

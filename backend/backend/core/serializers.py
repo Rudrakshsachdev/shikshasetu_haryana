@@ -78,6 +78,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
+    phone_number = serializers.CharField(required=False, allow_blank=True)
     confirm_password = serializers.CharField(write_only=True, min_length=8)
     college = serializers.PrimaryKeyRelatedField(queryset=College.objects.filter(is_active=True))
     password = serializers.CharField(write_only=True, min_length=8)
@@ -506,4 +507,4 @@ class ActionPlanBenchmarkSerializer(serializers.ModelSerializer):
 			'helper_text',
 			'is_ratio',
 		]
-
+
