@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import AttendanceTrendChart from './components/AttendanceTrendChart';
 import DepartmentBreakdownChart from './components/DepartmentBreakdownChart';
+import RecentExamPerformance from './components/RecentExamPerformance';
+import TopFacultyLeaderboard from './components/TopFacultyLeaderboard';
 import { useAuth } from '../../context/AuthContext';
 import { fetchCollegeDashboard } from '../../services/api';
 import CollegeFormsTab from './CollegeFormsTab';
@@ -503,95 +505,23 @@ const CollegeDashboard = () => {
 
               {/* Bottom Section: Exam Results & Top Faculty Leaderboard */}
               <div className={styles.bottomSectionGrid}>
-                {/* Recent Exam Results */}
-                <div className={styles.leaderboardCard}>
-                  <div className={styles.leaderboardHeader}>
-                    <div>
-                      <div className={styles.leaderboardLabel}>EXAMINATIONS</div>
-                      <div className={styles.leaderboardTitle}>Recent Exam Performance</div>
-                    </div>
-                    <button className={styles.viewAllBtn} onClick={() => {
-                      const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
-                      const code = institutionCode || user?.college?.code || 'C-24018';
-                      navigate(`/${base}/${code}/dashboard/examinations`);
-                    }}>
-                      View schedules <ChevronRight size={14} />
-                    </button>
-                  </div>
+                <RecentExamPerformance
+                  data={EXAM_RESULTS}
+                  onViewSchedules={() => {
+                    const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+                    const code = institutionCode || user?.college?.code || 'C-24018';
+                    navigate(`/${base}/${code}/dashboard/examinations`);
+                  }}
+                />
 
-                  <table className={styles.leaderboardTable}>
-                    <thead>
-                      <tr>
-                        <th>Student Name</th>
-                        <th>Subject Title</th>
-                        <th>Marks</th>
-                        <th>Grade</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {EXAM_RESULTS.map((row, i) => (
-                        <tr key={i}>
-                          <td className={styles.collegeNameCell}>{row.name}</td>
-                          <td>{row.subject}</td>
-                          <td style={{ fontWeight: 700 }}>{row.marks}/100</td>
-                          <td>
-                            <span className={`${styles.gradeBadge} ${styles[row.grade.replace('+', '_plus').replace('+', '_plus')]}`}>
-                              {row.grade}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Top Faculty Leaderboard */}
-                <div className={styles.leaderboardCard}>
-                  <div className={styles.leaderboardHeader}>
-                    <div>
-                      <div className={styles.leaderboardLabel}>FACULTY PERFORMANCE</div>
-                      <div className={styles.leaderboardTitle}>Top Faculty Leaderboard</div>
-                    </div>
-                    <button className={styles.viewAllBtn} onClick={() => {
-                      const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
-                      const code = institutionCode || user?.college?.code || 'C-24018';
-                      navigate(`/${base}/${code}/dashboard/faculty`);
-                    }}>
-                      All faculty <ChevronRight size={14} />
-                    </button>
-                  </div>
-
-                  <table className={styles.leaderboardTable}>
-                    <thead>
-                      <tr>
-                        <th style={{ width: '40px' }}>Rank</th>
-                        <th>Name</th>
-                        <th>Department</th>
-                        <th>Quality Index</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {FACULTY_DATA.slice(0, 5).map((row, i) => (
-                        <tr key={row.id}>
-                          <td className={styles.collegeRank}>{i + 1}</td>
-                          <td className={styles.collegeNameCell}>{row.name}</td>
-                          <td>{row.dept}</td>
-                          <td>
-                            <div className={styles.scoreContainer}>
-                              <span className={styles.scoreLabel}>{row.score}%</span>
-                              <div className={styles.scoreBar}>
-                                <div
-                                  className={styles.scoreBarFill}
-                                  style={{ width: `${row.score}%` }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <TopFacultyLeaderboard
+                  data={FACULTY_DATA}
+                  onViewAll={() => {
+                    const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+                    const code = institutionCode || user?.college?.code || 'C-24018';
+                    navigate(`/${base}/${code}/dashboard/faculty`);
+                  }}
+                />
               </div>
             </>
           )}
