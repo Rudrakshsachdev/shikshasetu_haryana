@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   LayoutDashboard, Users, GraduationCap, School, BookOpen, 
   FlaskConical, Award, ListChecks, Database, Settings, 
-  Search, Bell, ChevronDown, ArrowUpRight, TrendingUp, Menu, 
+  Search, ChevronDown, ArrowUpRight, TrendingUp, Menu, 
   X, CheckCircle2, AlertCircle, FileText, Download, Phone, 
   Mail, Calendar, ShieldAlert, Sparkles, LogOut, Check, ChevronRight,
   FileSpreadsheet
@@ -77,7 +77,6 @@ const CollegeDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
-  const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [isLive, setIsLive] = useState(true);
   const [livePulse, setLivePulse] = useState(0);
@@ -192,19 +191,6 @@ const CollegeDashboard = () => {
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
-  /* ── Notification state ── */
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: 'Semester VI exam schedules have been verified and approved.', time: '5 mins ago', unread: true },
-    { id: 2, text: 'Faculty performance report audit completed successfully.', time: '2 hours ago', unread: true },
-    { id: 3, text: 'University notice: submission deadline for NAAC Phase-2 reports.', time: '1 day ago', unread: false }
-  ]);
-  const unreadCount = notifications.filter(n => n.unread).length;
-
-  const handleBellClick = () => {
-    setShowNotificationDropdown(!showNotificationDropdown);
-    setShowProfileDropdown(false);
-    setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
-  };
 
   /* ── Filtered Datasets for Tabs ── */
   const filteredStudents = useMemo(() => {
@@ -301,7 +287,6 @@ const CollegeDashboard = () => {
                       navigate(`/${base}/${code}/dashboard/${item.id}`);
                     }
                     setMobileMenuOpen(false);
-                    setShowNotificationDropdown(false);
                     setShowProfileDropdown(false);
                   }}
                 >
@@ -317,7 +302,7 @@ const CollegeDashboard = () => {
         </nav>
 
         {/* Sidebar Profile Footer */}
-        <div className={styles.sidebarFooter} onClick={() => { setShowProfileDropdown(!showProfileDropdown); setShowNotificationDropdown(false); }}>
+        <div className={styles.sidebarFooter} onClick={() => { setShowProfileDropdown(!showProfileDropdown); }}>
           <div className={styles.footerAvatar}>{userInitials}</div>
           <div className={styles.footerInfo}>
             <div className={styles.footerName}>{principalName}</div>
@@ -377,7 +362,7 @@ const CollegeDashboard = () => {
               <Menu size={20} />
             </button>
             <h1 className={styles.topbarTitle}>
-              {collegeName}
+              {activeNav === 'dashboard' ? 'College Dashboard' : NAV_ITEMS.find(item => item.id === activeNav)?.label || 'Dashboard'}
             </h1>
           </div>
           
@@ -400,40 +385,12 @@ const CollegeDashboard = () => {
               />
             </div>
             
-            <span className={styles.ayBadge}>Semester VI ({activeAY})</span>
+            <span className={styles.ayBadge}>{collegeName}</span>
             
             <span className={styles.livePill} onClick={() => { setIsLive(!isLive); triggerToast(isLive ? 'Realtime sync paused' : 'Realtime sync resumed'); }}>
               <span className={`${styles.liveDot} ${isLive ? '' : styles.paused}`} />
               {isLive ? 'Live' : 'Paused'}
             </span>
-            
-            {/* Notification Bell */}
-            <div className={styles.notificationWrapper}>
-              <button className={styles.bellBtn} onClick={handleBellClick} aria-label="Notifications">
-                <Bell size={19} />
-                {unreadCount > 0 && <span className={styles.bellDot} />}
-              </button>
-              
-              {showNotificationDropdown && (
-                <div className={styles.notificationDropdown}>
-                  <div className={styles.notifHeader}>
-                    <span>Institutional Bulletins</span>
-                    <span className={styles.notifCount}>{unreadCount} New</span>
-                  </div>
-                  <div className={styles.notifList}>
-                    {notifications.map(n => (
-                      <div key={n.id} className={`${styles.notifItem} ${n.unread ? styles.unreadItem : ''}`}>
-                        <div className={styles.notifDot} />
-                        <div className={styles.notifTextContainer}>
-                          <p className={styles.notifText}>{n.text}</p>
-                          <span className={styles.notifTime}>{n.time}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
 
             <div className={styles.topbarAvatar} onClick={() => {
               const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
