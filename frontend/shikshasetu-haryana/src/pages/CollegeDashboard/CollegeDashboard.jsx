@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import ComplianceProjectionChart from './components/ComplianceProjectionChart';
 import BenchmarkBreakdownChart from './components/BenchmarkBreakdownChart';
-import RecentExamPerformance from './components/RecentExamPerformance';
-import TopFacultyLeaderboard from './components/TopFacultyLeaderboard';
+import CriticalGapAnalysis from './components/CriticalGapAnalysis';
+import RoadmapMilestones from './components/RoadmapMilestones';
 import { useAuth } from '../../context/AuthContext';
 import { fetchCollegeDashboard } from '../../services/api';
 import CollegeFormsTab from './CollegeFormsTab';
@@ -52,30 +52,7 @@ const COURSE_DATA = [
   { code: "SCI-102", name: "Thermodynamics & Waves", dept: "Science", sem: "II", strength: 75, credits: 3, instructor: "Dr. Rajesh Chahal" }
 ];
 
-const ATTENDANCE_TREND = [
-  { month: "Jan", attendance: 85 },
-  { month: "Feb", attendance: 88 },
-  { month: "Mar", attendance: 86 },
-  { month: "Apr", attendance: 89 },
-  { month: "May", attendance: 91 },
-  { month: "Jun", attendance: 87 }
-];
-
-const DEPT_DISTRIBUTION = [
-  { name: "CSE", value: 780, color: "#f97316" },
-  { name: "Commerce", value: 920, color: "#3b82f6" },
-  { name: "Arts", value: 810, color: "#8b5cf6" },
-  { name: "Science", value: 530, color: "#ef4444" },
-  { name: "Law", value: 200, color: "#22c55e" }
-];
-
-const EXAM_RESULTS = [
-  { name: "Priya Sharma", subject: "Advanced Java", marks: 92, grade: "A+" },
-  { name: "Amit Verma", subject: "Corporate Accounting", marks: 85, grade: "A" },
-  { name: "Rahul Gupta", subject: "Indian History", marks: 78, grade: "B++" },
-  { name: "Sneha Rao", subject: "Constitutional Law", marks: 94, grade: "A++" },
-  { name: "Vikas Hooda", subject: "Organic Chemistry", marks: 68, grade: "B" }
-];
+// Removed unused ATTENDANCE_TREND, DEPT_DISTRIBUTION, and EXAM_RESULTS
 
 const RESEARCH_PROJECTS = [
   { title: "AI-Based Crop Yield Prediction for Haryana Districts", pi: "Prof. Anshu Malhotra", funding: "₹14.5 Lakhs", source: "DST Haryana", status: "Active" },
@@ -553,25 +530,10 @@ const CollegeDashboard = () => {
                 <BenchmarkBreakdownChart data={benchmarkBreakdownData} />
               </div>
 
-              {/* Bottom Section: Exam Results & Top Faculty Leaderboard */}
+              {/* Bottom Section: Gap Analysis & Target Roadmap */}
               <div className={styles.bottomSectionGrid}>
-                <RecentExamPerformance
-                  data={EXAM_RESULTS}
-                  onViewSchedules={() => {
-                    const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
-                    const code = institutionCode || user?.college?.code || 'C-24018';
-                    navigate(`/${base}/${code}/dashboard/examinations`);
-                  }}
-                />
-
-                <TopFacultyLeaderboard
-                  data={FACULTY_DATA}
-                  onViewAll={() => {
-                    const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
-                    const code = institutionCode || user?.college?.code || 'C-24018';
-                    navigate(`/${base}/${code}/dashboard/faculty`);
-                  }}
-                />
+                <CriticalGapAnalysis data={backendData?.below_benchmark_list || []} />
+                <RoadmapMilestones data={backendData?.roadmap_list || []} />
               </div>
             </>
           )}

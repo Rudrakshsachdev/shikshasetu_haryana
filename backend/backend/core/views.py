@@ -289,6 +289,9 @@ class CollegeDashboardAPIView(APIView):
 		yr2_on_track = 0
 		yr3_on_track = 0
 
+		below_benchmark_list = []
+		roadmap_list = []
+
 		if action_plan and action_plan.criteria_data:
 			for i in range(1, 27):
 				c_key = f'c{i}'
@@ -304,13 +307,18 @@ class CollegeDashboardAPIView(APIView):
 				
 				bm = benchmarks_map.get(i)
 				if bm:
+					status_baseline = "empty"
+					status_yr1 = "empty"
+					status_yr2 = "empty"
+					status_yr3 = "empty"
+
 					# Evaluate baseline for health metrics
 					if baseline_val is not None and baseline_val != "":
-						status_color = evaluate_criterion(baseline_val, bm.benchmark_value, bm.benchmark_type)
-						if status_color == "green":
+						status_baseline = evaluate_criterion(baseline_val, bm.benchmark_value, bm.benchmark_type)
+						if status_baseline == "green":
 							on_track_count += 1
 							baseline_on_track += 1
-						elif status_color == "red":
+						elif status_baseline == "red":
 							below_benchmark_count += 1
 						else:
 							unfilled_count += 1
@@ -319,22 +327,82 @@ class CollegeDashboardAPIView(APIView):
 
 					# Evaluate Year 1 Target
 					if yr1_val is not None and yr1_val != "":
-						if evaluate_criterion(yr1_val, bm.benchmark_value, bm.benchmark_type) == "green":
+						status_yr1 = evaluate_criterion(yr1_val, bm.benchmark_value, bm.benchmark_type)
+						if status_yr1 == "green":
 							yr1_on_track += 1
 
 					# Evaluate Year 2 Target
 					if yr2_val is not None and yr2_val != "":
-						if evaluate_criterion(yr2_val, bm.benchmark_value, bm.benchmark_type) == "green":
+						status_yr2 = evaluate_criterion(yr2_val, bm.benchmark_value, bm.benchmark_type)
+						if status_yr2 == "green":
 							yr2_on_track += 1
 
 					# Evaluate Year 3 Target
 					if yr3_val is not None and yr3_val != "":
-						if evaluate_criterion(yr3_val, bm.benchmark_value, bm.benchmark_type) == "green":
+						status_yr3 = evaluate_criterion(yr3_val, bm.benchmark_value, bm.benchmark_type)
+						if status_yr3 == "green":
 							yr3_on_track += 1
+
+					gap_display = ""
+					if status_baseline == "red":
+						try:
+							bv = float(baseline_val)
+							tgt = float(bm.benchmark_value)
+							diff = tgt - bv
+							if bm.benchmark_type in ["gte", "exact", "eq"]:
+								if diff > 0:
+									gap_display = f"-{diff:g} {bm.unit}"
+							elif bm.benchmark_type in ["lte", "lt"]:
+								if diff < 0:
+									gap_display = f"+{abs(diff):g} {bm.unit}"
+						except:
+							pass
+
+					item = {
+						'criteria_id': i,
+						'label': bm.label,
+						'baseline': baseline_val,
+						'yr1': yr1_val,
+						'yr2': yr2_val,
+						'yr3': yr3_val,
+						'benchmark_value': bm.benchmark_value,
+						'benchmark_display': bm.benchmark_display,
+						'unit': bm.unit,
+						'is_ratio': bm.is_ratio,
+						'status_baseline': status_baseline,
+						'status_yr1': status_yr1,
+						'status_yr2': status_yr2,
+						'status_yr3': status_yr3,
+						'gap_display': gap_display
+					}
+					roadmap_list.append(item)
+					if status_baseline == "red":
+						below_benchmark_list.append(item)
 				else:
 					unfilled_count += 1
 		else:
 			unfilled_count = 26
+			# Populate empty roadmap list using benchmarks
+			for i in range(1, 27):
+				bm = benchmarks_map.get(i)
+				if bm:
+					roadmap_list.append({
+						'criteria_id': i,
+						'label': bm.label,
+						'baseline': '',
+						'yr1': '',
+						'yr2': '',
+						'yr3': '',
+						'benchmark_value': bm.benchmark_value,
+						'benchmark_display': bm.benchmark_display,
+						'unit': bm.unit,
+						'is_ratio': bm.is_ratio,
+						'status_baseline': 'empty',
+						'status_yr1': 'empty',
+						'status_yr2': 'empty',
+						'status_yr3': 'empty',
+						'gap_display': ''
+					})
 
 		app_data['action_plan_completion'] = int((filled_criteria_count / 26) * 100) if action_plan else 0
 		app_data['action_plan_on_track_count'] = on_track_count
@@ -350,6 +418,8 @@ class CollegeDashboardAPIView(APIView):
 			{ 'year': 'Year 2', 'on_track': yr2_on_track, 'total': 26 },
 			{ 'year': 'Year 3', 'on_track': yr3_on_track, 'total': 26 },
 		]
+		app_data['below_benchmark_list'] = below_benchmark_list
+		app_data['roadmap_list'] = roadmap_list
 
 		app_data['documents_uploaded'] = docs.count()
 		app_data['documents_total'] = 7
