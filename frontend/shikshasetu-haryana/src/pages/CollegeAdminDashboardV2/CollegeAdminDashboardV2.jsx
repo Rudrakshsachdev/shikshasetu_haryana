@@ -1,301 +1,195 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
-  LayoutDashboard, Building2, Users, GraduationCap,
-  FlaskConical, Award, ListChecks, Database,
-  BarChart3, Settings, Search, Bell, ChevronDown,
-  ArrowUpRight, TrendingUp, School, BookOpen,
-  Menu, X, Filter, CheckCircle2, AlertCircle, FileText,
-  Download, Globe, Phone, UserCheck, Calendar, ArrowRightLeft,
-  ChevronRight, Sparkles, Send, ShieldAlert, RotateCcw
+  LayoutDashboard, Building2, ListChecks,
+  Settings, Search, Bell, ChevronDown,
+  ArrowUpRight, TrendingUp,
+  Menu, X, CheckCircle2, ShieldAlert, FileText,
+  Download, Send, Calendar, Clock, FileSpreadsheet,
+  LogOut, AlertCircle,
 } from 'lucide-react';
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, AreaChart, Area, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
-} from 'recharts';
 import styles from './CollegeAdminDashboardV2.module.css';
-import DistrictSubmissionsChart from './components/DistrictSubmissionsChart';
-import NaacGradeSplitChart from './components/NaacGradeSplitChart';
-import CollegesTab from './components/CollegesTab';
-import FacultyTab from './components/FacultyTab';
-import StudentsTab from './components/StudentsTab';
-import AccreditationTab from './components/AccreditationTab';
+import InstitutionsTab from './components/CollegesTab';
 import ShortlistingTab from './components/ShortlistingTab';
+import AdminFooter from './components/AdminFooter';
+import ActionPlanStatusChart from './components/ActionPlanStatusChart';
+import DistrictComplianceChart from './components/DistrictComplianceChart';
+import CriteriaProjectionsChart from './components/CriteriaProjectionsChart';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
+import { fetchAdminDashboard } from '../../services/api';
 
-/* ── Static Data & Mock Datasets ───────────────────────────────── */
-
-const NAV_SECTIONS = [
-  {
-    label: 'OVERVIEW',
-    items: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { id: 'colleges', label: 'Colleges', icon: Building2 },
-      { id: 'faculty', label: 'Faculty', icon: Users },
-      { id: 'students', label: 'Students', icon: GraduationCap },
-    ],
-  },
-  {
-    label: 'COMPLIANCE',
-    items: [
-      { id: 'research', label: 'Research & IPR', icon: FlaskConical },
-      { id: 'accreditation', label: 'Accreditation', icon: Award },
-      { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
-      { id: 'datasubmission', label: 'Data Submission', icon: Database },
-    ],
-  },
-  {
-    label: 'INSIGHTS',
-    items: [
-      { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-      { id: 'settings', label: 'Settings', icon: Settings },
-    ],
-  },
+/* ── Sidebar Navigation (only functional tabs) ── */
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'institutions', label: 'Institutions', icon: Building2 },
+  { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
+  { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
+  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-const KPI_DATA = [
-  {
-    label: 'TOTAL COLLEGES',
-    value: '168',
-    delta: '+8.2%',
-    deltaText: 'vs last quarter',
-    accentColor: '#f97316',
-    iconBg: 'rgba(249,115,22,0.12)',
-    iconColor: '#f97316',
-    icon: School,
-  },
-  {
-    label: 'ENROLLED STUDENTS',
-    value: '2.4L',
-    delta: '+4.1%',
-    deltaText: 'vs last quarter',
-    accentColor: '#3b82f6',
-    iconBg: 'rgba(59,130,246,0.12)',
-    iconColor: '#3b82f6',
-    icon: GraduationCap,
-  },
-  {
-    label: 'ACCREDITED (A+/A++)',
-    value: '52',
-    delta: '+12',
-    deltaText: 'YoY',
-    accentColor: '#8b5cf6',
-    iconBg: 'rgba(139,92,246,0.12)',
-    iconColor: '#8b5cf6',
-    icon: Award,
-  },
-  {
-    label: 'RESEARCH OUTPUTS',
-    value: '712',
-    delta: '+14%',
-    deltaText: 'vs last quarter',
-    accentColor: '#ef4444',
-    iconBg: 'rgba(239,68,68,0.12)',
-    iconColor: '#ef4444',
-    icon: BookOpen,
-  },
-];
+/* ── KPI Icon Map ── */
+const KPI_ICON_MAP = {
+  FileText,
+  FlaskConical: Clock,
+  BarChart3: TrendingUp,
+  SlidersHorizontal: AlertCircle,
+};
 
-const DISTRICT_DATA = [
-  { district: 'Bhiwani', submitted: 48, pending: 12 },
-  { district: 'Gurugram', submitted: 38, pending: 22 },
-  { district: 'Jhajjar', submitted: 30, pending: 15 },
-  { district: 'Karnal', submitted: 35, pending: 20 },
-  { district: 'Panipat', submitted: 42, pending: 18 },
-  { district: 'Sirsa', submitted: 25, pending: 10 },
-  { district: 'Yamunanagar', submitted: 20, pending: 8 },
-];
+const KPI_COLOR_MAP = {
+  'Total Applications': { accent: '#f97316', bg: 'rgba(249,115,22,0.12)', color: '#f97316' },
+  'Under Review': { accent: '#3b82f6', bg: 'rgba(59,130,246,0.12)', color: '#3b82f6' },
+  'Shortlisted': { accent: '#8b5cf6', bg: 'rgba(139,92,246,0.12)', color: '#8b5cf6' },
+  'Rejected': { accent: '#ef4444', bg: 'rgba(239,68,68,0.12)', color: '#ef4444' },
+};
 
-const NAAC_DATA = [
-  { name: 'Grade A++', value: 18, color: '#ef4444' },
-  { name: 'Grade A+', value: 34, color: '#3b82f6' },
-  { name: 'Grade A', value: 52, color: '#22c55e' },
-  { name: 'Grade B++', value: 41, color: '#f59e0b' },
-  { name: 'Grade B/C', value: 23, color: '#1e3a5f' },
-];
-
-const LEADERBOARD_DATA = [
-  { rank: 1, college: 'Government College Gurugram', district: 'Gurugram', students: '3,240', grade: 'A++', score: 92 },
-  { rank: 2, college: 'DAV College Karnal', district: 'Karnal', students: '2,890', grade: 'A+', score: 88 },
-  { rank: 3, college: 'Maharshi Dayanand University Affiliate, Rohtak', district: 'Rohtak', students: '4,120', grade: 'A+', score: 86 },
-  { rank: 4, college: 'Hindu College Sonipat', district: 'Sonipat', students: '2,110', grade: 'A', score: 84 },
-  { rank: 5, college: 'Government PG College Hisar', district: 'Hisar', students: '3,680', grade: 'A', score: 82 },
-];
-
-// Rich datasets for sub-pages
-const COLLEGES_DATA = [
-  { code: 'GC-101', name: 'Government College Gurugram', district: 'Gurugram', type: 'Government', students: 3240, faculty: 112, naac: 'A++', score: 92, established: 1959, principal: 'Dr. Savita Gupta', contact: '+91 98765 43210' },
-  { code: 'DAV-202', name: 'DAV College Karnal', district: 'Karnal', type: 'Aided', students: 2890, faculty: 94, naac: 'A+', score: 88, established: 1948, principal: 'Dr. R. K. Sharma', contact: '+91 94160 12345' },
-  { code: 'MDU-303', name: 'Maharshi Dayanand University Affiliate, Rohtak', district: 'Rohtak', type: 'Government', students: 4120, faculty: 145, naac: 'A+', score: 86, established: 1976, principal: 'Prof. Virender Gill', contact: '+91 98120 98765' },
-  { code: 'HC-404', name: 'Hindu College Sonipat', district: 'Sonipat', type: 'Aided', students: 2110, faculty: 78, naac: 'A', score: 84, established: 1956, principal: 'Dr. Ashwani Khurana', contact: '+91 92542 54321' },
-  { code: 'GC-505', name: 'Government PG College Hisar', district: 'Hisar', type: 'Government', students: 3680, faculty: 120, naac: 'A', score: 82, established: 1950, principal: 'Dr. P. S. Rohilla', contact: '+91 94661 56789' },
-  { code: 'GCW-606', name: 'Govt. College for Women Bhiwani', district: 'Bhiwani', type: 'Government', students: 1950, faculty: 65, naac: 'B++', score: 78, established: 1971, principal: 'Dr. Neelam Lamba', contact: '+91 98132 11223' },
-  { code: 'GC-707', name: 'Government College Jhajjar', district: 'Jhajjar', type: 'Government', students: 2450, faculty: 82, naac: 'B++', score: 75, established: 1961, principal: 'Dr. Dharamveer Singh', contact: '+91 94165 44332' },
-  { code: 'GC-808', name: 'Government College Ambala Cantt.', district: 'Yamunanagar', type: 'Government', students: 1780, faculty: 58, naac: 'B/C', score: 68, established: 1993, principal: 'Dr. Suresh Kumar', contact: '+91 94164 55667' },
-];
-
-const RESEARCH_GRANTS = [
-  { id: 'RG-801', title: 'AI-Based Crop Yield Prediction for Haryana Districts', pi: 'Prof. Anshu Malhotra', funding: '₹14.5 Lakhs', source: 'DST Haryana', status: 'Active' },
-  { id: 'RG-802', title: 'Solar Cell Efficiency Optimization Using Nanomaterials', pi: 'Dr. Rajesh Chahal', funding: '₹22.0 Lakhs', source: 'SERB Govt of India', status: 'Active' },
-  { id: 'RG-803', title: 'Analysis of Groundwater Contaminants in Yamunanagar Industrial Zone', pi: 'Dr. Meena Malik', funding: '₹9.2 Lakhs', source: 'HEC Haryana', status: 'Completed' },
-  { id: 'RG-804', title: 'Statewide Digital Literacy Impact Assessment on Women Students', pi: 'Dr. Preeti Sangwan', funding: '₹5.6 Lakhs', source: 'DHE Grant', status: 'Under Review' },
-];
-
-const PATENTS_DATA = [
-  { id: 'P-101', title: 'Water Purification Using Activated Carbon Nano-filter', pi: 'Dr. Meena Malik', status: 'Granted', year: 2025 },
-  { id: 'P-102', title: 'IOT-Enabled Smart Class Attendance and Security System', pi: 'Prof. Anshu Malhotra', status: 'Published', year: 2026 },
-  { id: 'P-103', title: 'Low-Cost Portable Soil Nitrogen Composition Tester', pi: 'Dr. Rajesh Chahal', status: 'Filed', year: 2026 },
-];
-
-const MOCK_SCHEME_COLLEGES = [
-  { id: 1, college: 'Government College Gurugram', score: 92, status: 'Shortlisted', students: 3240, district: 'Gurugram' },
-  { id: 2, college: 'DAV College Karnal', score: 88, status: 'Under Review', students: 2890, district: 'Karnal' },
-  { id: 3, college: 'Maharshi Dayanand University Affiliate, Rohtak', score: 86, status: 'Under Review', students: 4120, district: 'Rohtak' },
-  { id: 4, college: 'Hindu College Sonipat', score: 84, status: 'Pending', students: 2110, district: 'Sonipat' },
-  { id: 5, college: 'Government PG College Hisar', score: 82, status: 'Pending', students: 3680, district: 'Hisar' },
-  { id: 6, college: 'Government College Jhajjar', score: 75, status: 'Rejected', students: 2450, district: 'Jhajjar' },
-];
-
-const COMPLIANCE_FILES = [
-  { id: 'CF-01', college: 'Government College Gurugram', profile: 'Uploaded', assessment: 'Uploaded', faculty: 'Uploaded', lastUpdated: 'May 18, 2026' },
-  { id: 'CF-02', college: 'DAV College Karnal', profile: 'Uploaded', assessment: 'Uploaded', faculty: 'Pending', lastUpdated: 'May 19, 2026' },
-  { id: 'CF-03', college: 'Maharshi Dayanand University Affiliate, Rohtak', profile: 'Uploaded', assessment: 'Pending', faculty: 'Uploaded', lastUpdated: 'May 15, 2026' },
-  { id: 'CF-04', college: 'Hindu College Sonipat', profile: 'Pending', assessment: 'Pending', faculty: 'Pending', lastUpdated: 'May 10, 2026' },
-  { id: 'CF-05', college: 'Government PG College Hisar', profile: 'Uploaded', assessment: 'Uploaded', faculty: 'Uploaded', lastUpdated: 'May 19, 2026' },
-];
+/* ── Status Badge Styling ── */
+const STATUS_STYLES = {
+  'Submitted': { bg: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' },
+  'Under Review': { bg: '#fef3c7', color: '#d97706', border: '1px solid #fde68a' },
+  'Shortlisted': { bg: '#fff7ed', color: '#f97316', border: '1px solid #fed7aa' },
+  'Approved': { bg: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' },
+  'Rejected': { bg: '#fef2f2', color: '#ef4444', border: '1px solid #fecaca' },
+};
 
 
-/* ── Main Component ────────────────────────────────────────────── */
-
+/* ── Main Component ── */
 const CollegeAdminDashboardV2 = () => {
   const { user, logout } = useAuth();
-
-  // Safe user variables for clean Admin representation (email and role only)
-  const userFirstName = "Admin";
-  const userFullName = user?.email || "admin@haryana.gov.in";
-  const userEmail = user?.email || "admin@haryana.gov.in";
-  const userInitials = "A";
-  const userRole = user?.role === 'admin' ? "DHE Admin Panel" : "Admin Panel";
-
   const { tab } = useParams();
   const navigate = useNavigate();
-  const activeNav = tab || 'dashboard';
+
+  // Map old tab names to new ones for backwards compat
+  const tabMapping = {
+    'colleges': 'institutions',
+    'datasubmission': 'applications',
+  };
+  const activeNav = tabMapping[tab] || tab || 'dashboard';
+
+  // Safe user variables
+  const userFullName = user?.email || 'admin@haryana.gov.in';
+  const userEmail = user?.email || 'admin@haryana.gov.in';
+  const userInitials = 'A';
+  const userRole = user?.role === 'admin' ? 'DHE Admin' : 'Admin';
+
+  // UI State
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
-  const [selectedCollege, setSelectedCollege] = useState(null);
-  
-  // Settings State
-  const [activeAY, setActiveAY] = useState('AY 2025–26');
-  const [reviewWindowOpen, setReviewWindowOpen] = useState(true);
-  const [broadcastMessage, setBroadcastMessage] = useState('');
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: 'GC Gurugram uploaded NAAC Phase-2 Assessment Report', time: '10 mins ago', unread: true },
-    { id: 2, text: 'New Scheme Application received from Hindu College Sonipat', time: '2 hours ago', unread: true },
-    { id: 3, text: 'Self-Assessment submission window closes in 5 days', time: '1 day ago', unread: false }
-  ]);
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [isLive, setIsLive] = useState(true);
+  const [livePulse, setLivePulse] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedInstitution, setSelectedInstitution] = useState(null);
 
-  // Shortlisting State
-  const [schemeColleges, setSchemeColleges] = useState(MOCK_SCHEME_COLLEGES);
+  // Backend data state
+  const [backendData, setBackendData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Compare Analytics State
-  const [compareCol1, setCompareCol1] = useState(COLLEGES_DATA[0].code);
-  const [compareCol2, setCompareCol2] = useState(COLLEGES_DATA[1].code);
+  // Settings State
+  const [reviewWindowOpen, setReviewWindowOpen] = useState(true);
+  const [broadcastMessage, setBroadcastMessage] = useState('');
+  const [notifications, setNotifications] = useState([]);
 
-  // Toast trigger helper
+  // Toast helper
   const triggerToast = (msg, type = 'success') => {
     setToastMessage(msg);
     setToastType(type);
-    setTimeout(() => {
-      setToastMessage('');
-    }, 4000);
+    setTimeout(() => setToastMessage(''), 4000);
   };
 
-  // Sync Search Query when switching tabs
+  // Load backend data
+  const loadBackendData = useCallback(async () => {
+    try {
+      const result = await fetchAdminDashboard();
+      setBackendData(result);
+
+      // Seed notifications from recent activity on first load
+      if (!backendData && result?.recentActivity?.length) {
+        setNotifications(
+          result.recentActivity.map((act, i) => ({
+            id: Date.now() + i,
+            text: act.text,
+            time: act.time ? formatRelativeTime(act.time) : 'Recently',
+            unread: i < 2,
+          }))
+        );
+      }
+    } catch (err) {
+      console.warn('Failed fetching admin dashboard data', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadBackendData();
+    const interval = setInterval(loadBackendData, 60000);
+    return () => clearInterval(interval);
+  }, [loadBackendData]);
+
+  // Live pulse simulator
+  useEffect(() => {
+    if (!isLive) return;
+    const interval = setInterval(() => setLivePulse((p) => p + 1), 8000);
+    return () => clearInterval(interval);
+  }, [isLive]);
+
+  // Reset search when switching tabs
   useEffect(() => {
     setSearchQuery('');
   }, [activeNav]);
 
-  // Handle live toggle simulation
-  const [isLive, setIsLive] = useState(true);
-  const [livePulse, setLivePulse] = useState(0);
+  // Notification helpers
+  const unreadNotifsCount = notifications.filter((n) => n.unread).length;
 
-  useEffect(() => {
-    if (!isLive) return;
-    const interval = setInterval(() => {
-      setLivePulse(p => p + 1);
-    }, 8000);
-    return () => clearInterval(interval);
-  }, [isLive]);
-
-  // Filter Compliance Submissions
-  const filteredCompliance = useMemo(() => {
-    return COMPLIANCE_FILES.filter(cf => {
-      const matchSearch = cf.college.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchSearch;
-    });
-  }, [searchQuery]);
-
-  // Handle shortlisting status change
-  const handleStatusChange = (id, newStatus) => {
-    setSchemeColleges(prev => 
-      prev.map(col => col.id === id ? { ...col, status: newStatus } : col)
-    );
-    const colName = schemeColleges.find(c => c.id === id)?.college;
-    triggerToast(`Status updated for ${colName} to ${newStatus}`, 'success');
+  const handleBellClick = () => {
+    setShowNotificationDropdown(!showNotificationDropdown);
+    setShowProfileDropdown(false);
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
   };
 
-  // Generate Report Button Action
-  const handleGenerateReport = () => {
-    triggerToast(`Statewide Compliance Report compiled and saved as DHE_Compliance_Report.pdf`, 'success');
-  };
-
-  // Handle Broadcast submit
+  // Broadcast handler
   const handleSendBroadcast = (e) => {
     e.preventDefault();
     if (!broadcastMessage.trim()) return;
-    
-    // Add to notification stack
     const newNotif = {
       id: Date.now(),
       text: `DHE Broadcast: "${broadcastMessage.substring(0, 45)}${broadcastMessage.length > 45 ? '...' : ''}"`,
       time: 'Just now',
-      unread: true
+      unread: true,
     };
-    setNotifications(prev => [newNotif, ...prev]);
+    setNotifications((prev) => [newNotif, ...prev]);
     setBroadcastMessage('');
     triggerToast('Broadcast bulletin dispatched to all Haryana institutions!', 'success');
   };
 
-  // Clear unread notifications count
-  const handleBellClick = () => {
-    setShowNotificationDropdown(!showNotificationDropdown);
-    setShowProfileDropdown(false);
-    // Mark all as read
-    setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
-  };
+  // Derived data
+  const activeAY = backendData?.academic_year || 'AY 2026–27';
+  const kpiStats = backendData?.stats || [];
+  const applications = backendData?.applications || [];
+  const institutions = backendData?.institutions || [];
+  const totalColleges = backendData?.total_colleges ?? institutions.length;
+  const recentActivity = backendData?.recentActivity || [];
+  const actionPlanStats = backendData?.action_plan_stats || { submitted: 0, draft: 0, not_started: 0, total: 0 };
+  const districtCompliance = backendData?.district_compliance || [];
+  const criteriaTrends = backendData?.criteria_trends || [];
 
-  // Unread count calculator
-  const unreadNotifsCount = notifications.filter(n => n.unread).length;
-
-  // Selected Colleges for comparison data
-  const collegeObj1 = COLLEGES_DATA.find(c => c.code === compareCol1) || COLLEGES_DATA[0];
-  const collegeObj2 = COLLEGES_DATA.find(c => c.code === compareCol2) || COLLEGES_DATA[1];
-
-  const comparisonRadarData = [
-    { subject: 'NAAC Score', A: collegeObj1.score, B: collegeObj2.score },
-    { subject: 'Students (x30)', A: Math.round(collegeObj1.students / 30), B: Math.round(collegeObj2.students / 30) },
-    { subject: 'Faculty', A: collegeObj1.faculty, B: collegeObj2.faculty },
-    { subject: 'Established Year (Relative)', A: (2026 - collegeObj1.established) * 1.5, B: (2026 - collegeObj2.established) * 1.5 },
-  ];
+  // Filtered applications for Applications tab
+  const filteredApplications = useMemo(() => {
+    if (!searchQuery) return applications;
+    const q = searchQuery.toLowerCase();
+    return applications.filter(
+      (app) =>
+        (app.collegeName || '').toLowerCase().includes(q) ||
+        (app.district || '').toLowerCase().includes(q) ||
+        (app.status || '').toLowerCase().includes(q)
+    );
+  }, [applications, searchQuery]);
 
   return (
     <div className={styles.dashboardRoot}>
-      
       {/* ── TOAST NOTIFICATION ── */}
       {toastMessage && (
         <div className={`${styles.toastPopup} ${styles[toastType]}`}>
@@ -309,7 +203,6 @@ const CollegeAdminDashboardV2 = () => {
 
       {/* ── SIDEBAR ── */}
       <aside className={`${styles.sidebar} ${mobileMenuOpen ? styles.sidebarOpen : ''}`}>
-        {/* Header / Brand */}
         <div className={styles.sidebarHeader}>
           <div className={styles.brandIcon}>
             <img src={hshecLogo} alt="HSHEC Logo" className={styles.brandLogoImg} />
@@ -320,73 +213,82 @@ const CollegeAdminDashboardV2 = () => {
           </div>
         </div>
 
-        {/* Navigation Groups */}
         <nav className={styles.sidebarNav}>
-          {NAV_SECTIONS.map((section) => (
-            <div key={section.label} className={styles.navGroup}>
-              <div className={styles.navGroupLabel}>{section.label}</div>
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeNav === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
-                    onClick={() => {
-                      if (item.id === 'dashboard') {
-                        navigate('/admin/dashboard');
-                      } else {
-                        navigate(`/admin/dashboard/${item.id}`);
-                      }
-                      setMobileMenuOpen(false);
-                      setShowNotificationDropdown(false);
-                      setShowProfileDropdown(false);
-                    }}
-                  >
-                    <span className={styles.navItemIcon}>
-                      <Icon size={18} />
-                    </span>
-                    <span className={styles.navItemLabel}>{item.label}</span>
-                    {isActive && <span className={styles.activeDot} />}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+          <div className={styles.navGroup}>
+            <div className={styles.navGroupLabel}>Admin Portal</div>
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
+                  onClick={() => {
+                    if (item.id === 'dashboard') {
+                      navigate('/admin/dashboard');
+                    } else {
+                      navigate(`/admin/dashboard/${item.id}`);
+                    }
+                    setMobileMenuOpen(false);
+                    setShowNotificationDropdown(false);
+                    setShowProfileDropdown(false);
+                  }}
+                >
+                  <span className={styles.navItemIcon}>
+                    <Icon size={18} />
+                  </span>
+                  <span className={styles.navItemLabel}>{item.label}</span>
+                  {isActive && <span className={styles.activeDot} />}
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
         {/* Footer / User profile */}
-        <div className={styles.sidebarFooter} onClick={() => { setShowProfileDropdown(!showProfileDropdown); setShowNotificationDropdown(false); }}>
+        <div
+          className={styles.sidebarFooter}
+          onClick={() => {
+            setShowProfileDropdown(!showProfileDropdown);
+            setShowNotificationDropdown(false);
+          }}
+        >
           <div className={styles.footerAvatar}>{userInitials}</div>
           <div className={styles.footerInfo}>
             <div className={styles.footerName}>{userFullName}</div>
-            <div className={styles.footerRole}>{user?.role === 'admin' ? 'DHE Admin' : 'Admin'}</div>
+            <div className={styles.footerRole}>{userRole}</div>
           </div>
           <ChevronDown size={14} className={styles.footerChevron} />
-          
+
           {showProfileDropdown && (
             <div className={styles.profileDropdown}>
               <div className={styles.dropdownHeader}>
-                <strong>{userRole}</strong>
+                <strong>{user?.role === 'admin' ? 'DHE Admin Panel' : 'Admin Panel'}</strong>
                 <span>{userEmail}</span>
               </div>
               <div className={styles.dropdownDivider} />
-              <div className={styles.dropdownItem} onClick={() => triggerToast('Profile editing is restricted in guest sessions', 'warning')}>
-                <Users size={14} /> View Admin Profile
-              </div>
-              <div className={styles.dropdownItem} onClick={() => { navigate('/admin/dashboard/settings'); setShowProfileDropdown(false); }}>
+              <div
+                className={styles.dropdownItem}
+                onClick={() => {
+                  navigate('/admin/dashboard/settings');
+                  setShowProfileDropdown(false);
+                }}
+              >
                 <Settings size={14} /> Portal Settings
               </div>
               <div className={styles.dropdownDivider} />
-              <div className={`${styles.dropdownItem} ${styles.logout}`} onClick={async () => {
-                try {
-                  await logout();
-                  triggerToast('Logged out successfully', 'success');
-                } catch {
-                  triggerToast('Exit session completed', 'success');
-                }
-              }}>
-                Exit Session
+              <div
+                className={`${styles.dropdownItem} ${styles.logout}`}
+                onClick={async () => {
+                  try {
+                    await logout();
+                    triggerToast('Logged out successfully', 'success');
+                  } catch {
+                    triggerToast('Exit session completed', 'success');
+                  }
+                }}
+              >
+                <LogOut size={14} /> Exit Session
               </div>
             </div>
           )}
@@ -395,10 +297,7 @@ const CollegeAdminDashboardV2 = () => {
 
       {/* Mobile overlay */}
       {mobileMenuOpen && (
-        <div
-          className={styles.mobileOverlay}
-          onClick={() => setMobileMenuOpen(false)}
-        />
+        <div className={styles.mobileOverlay} onClick={() => setMobileMenuOpen(false)} />
       )}
 
       {/* ── MAIN PANEL ── */}
@@ -414,83 +313,115 @@ const CollegeAdminDashboardV2 = () => {
               <Menu size={20} />
             </button>
             <h1 className={styles.topbarTitle}>
-              {activeNav.charAt(0).toUpperCase() + activeNav.slice(1).replace('datasubmission', 'Data Submission').replace('research', 'Research & IPR').replace('accreditation', 'Accreditation Metrics')}
+              {activeNav === 'dashboard'
+                ? 'Admin Dashboard'
+                : NAV_ITEMS.find((item) => item.id === activeNav)?.label || 'Dashboard'}
             </h1>
           </div>
           <div className={styles.topbarRight}>
-            
-            {/* Context-aware Top Search Bar */}
-            <div className={styles.searchBox}>
-              <Search size={15} className={styles.searchIcon} />
-              <input
-                type="text"
-                className={styles.searchInput}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  activeNav === 'colleges' ? 'Search by college, principal...' :
-                  activeNav === 'faculty' ? 'Search faculty, subject...' :
-                  activeNav === 'datasubmission' ? 'Search college uploads...' :
-                  'Search in current tab...'
-                }
-              />
-            </div>
-            
+            {/* Search Bar — visible on applications and institutions tabs */}
+            {(activeNav === 'applications' || activeNav === 'institutions') && (
+              <div className={styles.searchBox}>
+                <Search size={15} className={styles.searchIcon} />
+                <input
+                  type="text"
+                  className={styles.searchInput}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    activeNav === 'institutions'
+                      ? 'Search institutions...'
+                      : 'Search applications...'
+                  }
+                />
+              </div>
+            )}
+
             <span className={styles.ayBadge}>{activeAY}</span>
-            
-            <span className={styles.livePill} onClick={() => { setIsLive(!isLive); triggerToast(isLive ? 'Live dashboard data sync paused' : 'Live dashboard data sync resumed'); }}>
+
+            <span
+              className={styles.livePill}
+              onClick={() => {
+                setIsLive(!isLive);
+                triggerToast(isLive ? 'Live data sync paused' : 'Live data sync resumed');
+              }}
+            >
               <span className={`${styles.liveDot} ${isLive ? '' : styles.paused}`} />
               {isLive ? 'Live' : 'Paused'}
             </span>
-            
+
             {/* Notification Bell */}
             <div className={styles.notificationWrapper}>
               <button className={styles.bellBtn} onClick={handleBellClick} aria-label="Notifications">
                 <Bell size={19} />
                 {unreadNotifsCount > 0 && <span className={styles.bellDot} />}
               </button>
-              
+
               {showNotificationDropdown && (
                 <div className={styles.notificationDropdown}>
                   <div className={styles.notifHeader}>
-                    <span>Statewide Bulletin Notifications</span>
+                    <span>Statewide Notifications</span>
                     <span className={styles.notifCount}>{unreadNotifsCount} New</span>
                   </div>
                   <div className={styles.notifList}>
-                    {notifications.map(n => (
-                      <div key={n.id} className={`${styles.notifItem} ${n.unread ? styles.unreadItem : ''}`}>
-                        <div className={styles.notifDot} />
-                        <div className={styles.notifTextContainer}>
-                          <p className={styles.notifText}>{n.text}</p>
-                          <span className={styles.notifTime}>{n.time}</span>
+                    {notifications.length > 0 ? (
+                      notifications.map((n) => (
+                        <div key={n.id} className={`${styles.notifItem} ${n.unread ? styles.unreadItem : ''}`}>
+                          <div className={styles.notifDot} />
+                          <div className={styles.notifTextContainer}>
+                            <p className={styles.notifText}>{n.text}</p>
+                            <span className={styles.notifTime}>{n.time}</span>
+                          </div>
                         </div>
+                      ))
+                    ) : (
+                      <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                        No notifications yet
                       </div>
-                    ))}
+                    )}
                   </div>
                 </div>
               )}
             </div>
 
-             <div className={styles.topbarAvatar} onClick={() => { navigate('/admin/dashboard/settings'); }}>{userInitials}</div>
+            <div
+              className={styles.topbarAvatar}
+              onClick={() => navigate('/admin/dashboard/settings')}
+            >
+              {userInitials}
+            </div>
           </div>
         </header>
 
-        {/* Content Area */}
+        {/* ── CONTENT AREA ── */}
         <div className={styles.contentArea}>
-          
-          {/* TAB 1: OVERVIEW/DASHBOARD */}
-          {activeNav === 'dashboard' && (
+          {/* Loading State */}
+          {loading && (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
+              <div style={{ textAlign: 'center', color: '#94a3b8' }}>
+                <div className={styles.loadingSpinner} />
+                <p style={{ marginTop: '16px', fontSize: '14px' }}>Loading dashboard data...</p>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 1: DASHBOARD OVERVIEW */}
+          {!loading && activeNav === 'dashboard' && (
             <>
               {/* Greeting */}
               <section className={styles.greetingSection}>
                 <div>
                   <div className={styles.greetingKicker}>OVERVIEW · {activeAY}</div>
-                  <h2 className={styles.greetingTitle}>Good morning, {userFirstName} 👋</h2>
+                  <h2 className={styles.greetingTitle}>Welcome, Administrator 👋</h2>
                   <p className={styles.greetingSub}>
-                    Statewide academic compliance is tracking ahead of last quarter by 4.2%.
+                    {totalColleges} institution{totalColleges !== 1 ? 's' : ''} registered across Haryana.
+                    {applications.length > 0 && ` ${applications.length} application${applications.length !== 1 ? 's' : ''} tracked.`}
                   </p>
                 </div>
-                <button className={styles.generateBtn} onClick={handleGenerateReport}>
+                <button
+                  className={styles.generateBtn}
+                  onClick={() => triggerToast('Compiling statewide compliance report...', 'success')}
+                >
                   Generate Report
                   <span className={styles.generateBtnIcon}>
                     <ArrowUpRight size={16} />
@@ -498,342 +429,278 @@ const CollegeAdminDashboardV2 = () => {
                 </button>
               </section>
 
-              {/* KPI Cards */}
+              {/* KPI Cards representing real-time Action Plan metrics */}
               <div className={styles.kpiRow}>
-                {KPI_DATA.map((kpi) => {
-                  const Icon = kpi.icon;
-                  // Inject small fluctuation if live
-                  let displayValue = kpi.value;
-                  if (isLive && livePulse > 0 && kpi.label === 'RESEARCH OUTPUTS') {
-                    displayValue = String(parseInt(kpi.value) + (livePulse % 3));
-                  }
-                  return (
-                    <div key={kpi.label} className={styles.kpiCard}>
-                      <div
-                        className={styles.kpiCardAccent}
-                        style={{ background: kpi.accentColor }}
-                      />
-                      <div
-                        className={styles.kpiCardIcon}
-                        style={{ background: kpi.iconBg, color: kpi.iconColor }}
-                      >
-                        <Icon size={18} />
-                      </div>
-                      <div className={styles.kpiCardLabel}>{kpi.label}</div>
-                      <div className={styles.kpiCardValue}>{displayValue}</div>
-                      <div className={styles.kpiCardDelta}>
-                        <span className={styles.deltaIcon}>
-                          <TrendingUp size={13} />
-                        </span>
-                        {kpi.delta}
-                        <span className={styles.deltaText}>{kpi.deltaText}</span>
-                      </div>
-                    </div>
-                  );
-                })}
+                {/* KPI 1: Active Institutions */}
+                <div className={styles.kpiCard}>
+                  <div className={styles.kpiCardAccent} style={{ background: '#22c55e' }} />
+                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e' }}>
+                    <Building2 size={18} />
+                  </div>
+                  <div className={styles.kpiCardLabel}>Active Institutions</div>
+                  <div className={styles.kpiCardValue}>{totalColleges}</div>
+                  <div className={styles.kpiCardDelta}>
+                    <CheckCircle2 size={13} className={styles.deltaIcon} style={{ color: '#22c55e' }} />
+                    <span className={styles.deltaText}>Statewide Registered</span>
+                  </div>
+                </div>
+
+                {/* KPI 2: Action Plans Submitted */}
+                <div className={styles.kpiCard}>
+                  <div className={styles.kpiCardAccent} style={{ background: '#f97316' }} />
+                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(249,115,22,0.12)', color: '#f97316' }}>
+                    <FileText size={18} />
+                  </div>
+                  <div className={styles.kpiCardLabel}>Submitted Plans</div>
+                  <div className={styles.kpiCardValue}>{actionPlanStats.submitted}</div>
+                  <div className={styles.kpiCardDelta}>
+                    <TrendingUp size={13} className={styles.deltaIcon} style={{ color: '#f97316' }} />
+                    <span className={styles.deltaText}>Compliance Cycle</span>
+                  </div>
+                </div>
+
+                {/* KPI 3: Plans in Draft */}
+                <div className={styles.kpiCard}>
+                  <div className={styles.kpiCardAccent} style={{ background: '#3b82f6' }} />
+                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(59,130,246,0.12)', color: '#3b82f6' }}>
+                    <Clock size={18} />
+                  </div>
+                  <div className={styles.kpiCardLabel}>Draft Phase</div>
+                  <div className={styles.kpiCardValue}>{actionPlanStats.draft}</div>
+                  <div className={styles.kpiCardDelta}>
+                    <Clock size={13} className={styles.deltaIcon} style={{ color: '#3b82f6' }} />
+                    <span className={styles.deltaText}>Work In Progress</span>
+                  </div>
+                </div>
+
+                {/* KPI 4: Not Started */}
+                <div className={styles.kpiCard}>
+                  <div className={styles.kpiCardAccent} style={{ background: '#ef4444' }} />
+                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(239,68,68,0.12)', color: '#ef4444' }}>
+                    <AlertCircle size={18} />
+                  </div>
+                  <div className={styles.kpiCardLabel}>Not Started</div>
+                  <div className={styles.kpiCardValue}>{actionPlanStats.not_started}</div>
+                  <div className={styles.kpiCardDelta}>
+                    <AlertCircle size={13} className={styles.deltaIcon} style={{ color: '#ef4444' }} />
+                    <span className={styles.deltaText}>Awaiting Initiation</span>
+                  </div>
+                </div>
               </div>
 
-              {/* Charts Row */}
-              <div className={styles.chartsRow}>
-                {/* District Bar Chart */}
-                <DistrictSubmissionsChart data={DISTRICT_DATA} />
-
-                {/* NAAC Donut Chart */}
-                <NaacGradeSplitChart data={NAAC_DATA} />
+              {/* Redesigned Charts Section: Highly Visual Grid */}
+              <div className={styles.chartsGridV2}>
+                <div className={styles.chartColLeft}>
+                  <ActionPlanStatusChart data={actionPlanStats} />
+                </div>
+                <div className={styles.chartColRight}>
+                  <DistrictComplianceChart data={districtCompliance} />
+                </div>
               </div>
 
-              {/* Leaderboard Table */}
-              <div className={styles.leaderboardCard}>
-                <div className={styles.leaderboardHeader}>
-                  <div>
-                    <div className={styles.leaderboardLabel}>LEADERBOARD</div>
-                    <div className={styles.leaderboardTitle}>
-                      Top performing colleges
+              {/* Row 2: Statewide criteria projections */}
+              <div className={styles.chartsGridFull}>
+                <CriteriaProjectionsChart data={criteriaTrends} />
+              </div>
+
+              {/* Recent Activity & Latest Submitted Plans Side-by-Side Widgets */}
+              <div className={styles.splitGrid} style={{ marginTop: '24px' }}>
+                {/* Recent Activity Feed */}
+                <div className={styles.splitCard} style={{ padding: '24px' }}>
+                  <div className={styles.chartCardHeader} style={{ marginBottom: '16px' }}>
+                    <div>
+                      <div className={styles.chartLabel}>COMPLIANCE TIMELINE</div>
+                      <div className={styles.chartTitle}>Recent Activity</div>
                     </div>
                   </div>
-                  <button className={styles.viewAllBtn} onClick={() => navigate('/admin/dashboard/colleges')}>
-                    View all <ArrowUpRight size={14} />
-                  </button>
-                </div>
-                <table className={styles.leaderboardTable}>
-                  <thead>
-                    <tr>
-                      <th style={{ width: '40px' }}>Rank</th>
-                      <th>College</th>
-                      <th>District</th>
-                      <th>Students</th>
-                      <th>Grade</th>
-                      <th>Score</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {LEADERBOARD_DATA.map((row) => (
-                      <tr key={row.rank}>
-                        <td className={styles.collegeRank}>{row.rank}</td>
-                        <td className={styles.collegeNameCell} onClick={() => {
-                          const original = COLLEGES_DATA.find(c => c.name === row.college);
-                          if (original) setSelectedCollege(original);
-                        }} style={{ cursor: 'pointer' }}>
-                          {row.college}
-                          <Sparkles size={11} className={styles.sparkIcon} />
-                        </td>
-                        <td>{row.district}</td>
-                        <td>{row.students}</td>
-                        <td>
-                          <span className={styles.gradeBadge}>{row.grade}</span>
-                        </td>
-                        <td>
-                          <div className={styles.scoreContainer}>
-                            <span className={styles.scoreLabel}>{row.score}%</span>
-                            <div className={styles.scoreBar}>
-                              <div
-                                className={styles.scoreBarFill}
-                                style={{ width: `${row.score}%` }}
-                              />
-                            </div>
+                  <div className={styles.activityFeed}>
+                    {recentActivity.length > 0 ? (
+                      recentActivity.map((act, i) => (
+                        <div key={i} className={styles.activityItem}>
+                          <div className={styles.activityDot} />
+                          <div className={styles.activityContent}>
+                            <p className={styles.activityText}>{act.text}</p>
+                            <span className={styles.activityTime}>
+                              {act.time ? formatRelativeTime(act.time) : 'Recently'}
+                            </span>
                           </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </div>
+                      ))
+                    ) : (
+                      <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                        No recent activity
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Latest Submitted Applications */}
+                <div className={styles.splitCard} style={{ padding: '24px' }}>
+                  <div className={styles.chartCardHeader} style={{ marginBottom: '16px' }}>
+                    <div>
+                      <div className={styles.chartLabel}>SUBMISSIONS SUMMARY</div>
+                      <div className={styles.chartTitle}>Latest Application Activity</div>
+                    </div>
+                    <button className={styles.viewAllBtn} onClick={() => navigate('/admin/dashboard/applications')}>
+                      View all <ArrowUpRight size={14} />
+                    </button>
+                  </div>
+                  
+                  <div style={{ overflowX: 'auto' }}>
+                    {applications.length > 0 ? (
+                      <table className={styles.leaderboardTable} style={{ margin: 0, boxShadow: 'none', border: 'none' }}>
+                        <thead>
+                          <tr>
+                            <th style={{ paddingLeft: 0 }}>Institution</th>
+                            <th>District</th>
+                            <th style={{ paddingRight: 0, textAlign: 'right' }}>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {applications.slice(0, 5).map((app, i) => {
+                            const statusStyle = STATUS_STYLES[app.status] || {};
+                            return (
+                              <tr key={app.collegeUserId || i}>
+                                <td className={styles.collegeNameCell} style={{ paddingLeft: 0, fontSize: '13px', fontWeight: '600', color: '#334155' }}>
+                                  {app.collegeName}
+                                </td>
+                                <td style={{ fontSize: '13px', color: '#64748b' }}>{app.district}</td>
+                                <td style={{ paddingRight: 0, textAlign: 'right' }}>
+                                  <span
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                      padding: '3px 8px',
+                                      borderRadius: '6px',
+                                      fontSize: '11px',
+                                      fontWeight: 600,
+                                      background: statusStyle.bg || '#f1f5f9',
+                                      color: statusStyle.color || '#475569',
+                                      border: statusStyle.border || '1px solid #e2e8f0',
+                                    }}
+                                  >
+                                    {app.status}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    ) : (
+                      <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                        No applications submitted yet
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </>
           )}
 
-          {/* TAB 2: COLLEGES DIRECTORY */}
-          {activeNav === 'colleges' && (
-            <CollegesTab onSelectCollege={setSelectedCollege} />
+          {/* TAB 2: INSTITUTIONS */}
+          {!loading && activeNav === 'institutions' && (
+            <InstitutionsTab
+              institutions={institutions}
+              onSelectInstitution={setSelectedInstitution}
+            />
           )}
 
-          {/* TAB 3: FACULTY ANALYTICS */}
-          {activeNav === 'faculty' && (
-            <FacultyTab />
-          )}
-
-          {/* TAB 4: STUDENTS DEMOGRAPHICS */}
-          {activeNav === 'students' && (
-            <StudentsTab />
-          )}
-
-          {/* TAB 5: RESEARCH & IPR */}
-          {activeNav === 'research' && (
+          {/* TAB 3: APPLICATIONS */}
+          {!loading && activeNav === 'applications' && (
             <div className={styles.tabContentCard}>
               <div className={styles.statsOverviewHeader}>
                 <div className={styles.filterLeft}>
-                  <h3>Research & Intellectual Property Tracking</h3>
-                  <p>Fostering academic innovation through centralized DHE research funding and patent filings.</p>
-                </div>
-              </div>
-
-              <div className={styles.splitGrid}>
-                {/* Active Grants List */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>Central DST/HEC Funded Projects</h4>
-                  <table className={styles.miniTable}>
-                    <thead>
-                      <tr>
-                        <th>Project Proposal Title</th>
-                        <th>Principal Investigator</th>
-                        <th>Funding</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {RESEARCH_GRANTS.map(rg => (
-                        <tr key={rg.id}>
-                          <td style={{ fontWeight: 600, fontSize: '13px' }}>{rg.title}</td>
-                          <td>{rg.pi}</td>
-                          <td><strong>{rg.funding}</strong></td>
-                          <td>
-                            <span className={`${styles.statusChip} ${styles[rg.status.toLowerCase().replace(' ', '')]}`}>
-                              {rg.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Patent Registry */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>Recent Patent Disclosures & Registries</h4>
-                  <div className={styles.patentList}>
-                    {PATENTS_DATA.map(pat => (
-                      <div key={pat.id} className={styles.patentItem}>
-                        <FlaskConical className={styles.patentIcon} />
-                        <div className={styles.patentInfo}>
-                          <h5>{pat.title}</h5>
-                          <p>Registry ID: {pat.id} · Lead Researcher: {pat.pi}</p>
-                        </div>
-                        <div className={`${styles.patentStatus} ${styles[pat.status.toLowerCase()]}`}>
-                          {pat.status} ({pat.year})
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 6: ACCREDITATION METRICS */}
-          {activeNav === 'accreditation' && (
-            <AccreditationTab />
-          )}
-
-          {/* TAB 7: MODEL SANSKRITI SCHEME SHORTLISTING */}
-          {activeNav === 'shortlisting' && (
-            <ShortlistingTab triggerToast={triggerToast} />
-          )}
-
-          {/* TAB 8: DATA SUBMISSION COMPLIANCE */}
-          {activeNav === 'datasubmission' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.statsOverviewHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Statewide Data Submission compliance tracker</h3>
-                  <p>Live tracking of statutory document uploads required for final annual academic cycle clearances.</p>
+                  <h3>Application Tracker</h3>
+                  <p>
+                    Track all institution applications across Haryana.
+                    {applications.length > 0 && ` ${applications.length} total application${applications.length !== 1 ? 's' : ''}.`}
+                  </p>
                 </div>
               </div>
 
               <div className={styles.leaderboardCard} style={{ padding: 0, boxShadow: 'none' }}>
-                <table className={styles.leaderboardTable}>
-                  <thead>
-                    <tr>
-                      <th>College Name</th>
-                      <th>Inst. Profile Form</th>
-                      <th>Self Assessment Form</th>
-                      <th>Faculty Audit Log</th>
-                      <th>Last Sync Date</th>
-                      <th>Audits</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredCompliance.map((row) => (
-                      <tr key={row.id}>
-                        <td className={styles.collegeNameCell} style={{ fontWeight: 600 }}>{row.college}</td>
-                        <td>
-                          <span className={`${styles.complianceBadge} ${row.profile === 'Uploaded' ? styles.compDone : styles.compPending}`}>
-                            {row.profile === 'Uploaded' ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
-                            {row.profile}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`${styles.complianceBadge} ${row.assessment === 'Uploaded' ? styles.compDone : styles.compPending}`}>
-                            {row.assessment === 'Uploaded' ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
-                            {row.assessment}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`${styles.complianceBadge} ${row.faculty === 'Uploaded' ? styles.compDone : styles.compPending}`}>
-                            {row.faculty === 'Uploaded' ? <CheckCircle2 size={13} /> : <AlertCircle size={13} />}
-                            {row.faculty}
-                          </span>
-                        </td>
-                        <td>{row.lastUpdated}</td>
-                        <td>
-                          <button className={styles.actionBtnIcon} onClick={() => triggerToast(`Downloading archive for ${row.college.substring(0, 15)}...`)}>
-                            <Download size={15} />
-                          </button>
-                        </td>
+                {filteredApplications.length > 0 ? (
+                  <table className={styles.leaderboardTable}>
+                    <thead>
+                      <tr>
+                        <th>Institution Name</th>
+                        <th>District</th>
+                        <th>Submitted On</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {filteredApplications.map((app, i) => {
+                        const statusStyle = STATUS_STYLES[app.status] || {};
+                        return (
+                          <tr key={app.collegeUserId || i}>
+                            <td className={styles.collegeNameCell} style={{ fontWeight: 600 }}>
+                              {app.collegeName}
+                            </td>
+                            <td>{app.district}</td>
+                            <td>{app.submittedOn}</td>
+                            <td>
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '3px 10px',
+                                  borderRadius: '6px',
+                                  fontSize: '12px',
+                                  fontWeight: 600,
+                                  background: statusStyle.bg || '#f1f5f9',
+                                  color: statusStyle.color || '#475569',
+                                  border: statusStyle.border || '1px solid #e2e8f0',
+                                }}
+                              >
+                                {app.status}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                className={styles.actionBtnIcon}
+                                onClick={() =>
+                                  triggerToast(`Downloading archive for ${(app.collegeName || '').substring(0, 20)}...`)
+                                }
+                              >
+                                <Download size={15} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div
+                    style={{
+                      padding: '60px 20px',
+                      textAlign: 'center',
+                      color: '#94a3b8',
+                      fontSize: '14px',
+                    }}
+                  >
+                    <AlertCircle size={36} style={{ marginBottom: '12px', opacity: 0.5 }} />
+                    <p style={{ margin: 0 }}>
+                      {searchQuery ? 'No applications match your search.' : 'No applications have been submitted yet.'}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          {/* TAB 9: ANALYTICS COMPARISON */}
-          {activeNav === 'analytics' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.filterSectionHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Compare Collegiate Performance</h3>
-                  <p>Select two Haryana colleges to trigger direct side-by-side relative radar scoring charts.</p>
-                </div>
-                <div className={styles.compareSelectorContainer}>
-                  <div className={styles.compareSelector}>
-                    <label>Primary</label>
-                    <select value={compareCol1} onChange={(e) => setCompareCol1(e.target.value)}>
-                      {COLLEGES_DATA.map(c => (
-                        <option key={c.code} value={c.code}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className={styles.compareSelector}>
-                    <label>Secondary</label>
-                    <select value={compareCol2} onChange={(e) => setCompareCol2(e.target.value)}>
-                      {COLLEGES_DATA.map(c => (
-                        <option key={c.code} value={c.code} disabled={c.code === compareCol1}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.chartsRow}>
-                {/* Radar Chart */}
-                <div className={styles.chartCard} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <h4 className={styles.cardSectionTitle} style={{ alignSelf: 'flex-start' }}>Parameters Score Profile</h4>
-                  <ResponsiveContainer width="100%" height={260}>
-                    <RadarChart cx="50%" cy="50%" outerRadius="75%" data={comparisonRadarData}>
-                      <PolarGrid stroke="#e2e8f0" />
-                      <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} />
-                      <Radar name={collegeObj1.name.substring(0, 15)} dataKey="A" stroke="#f97316" fill="#f97316" fillOpacity={0.25} />
-                      <Radar name={collegeObj2.name.substring(0, 15)} dataKey="B" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.25} />
-                      <Tooltip />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </div>
-
-                {/* Legend Comparison Metrics */}
-                <div className={styles.chartCard}>
-                  <h4 className={styles.cardSectionTitle}>Side-by-Side Comparison Index</h4>
-                  
-                  <div className={styles.comparisonTable}>
-                    <div className={styles.comparisonHeaderRow}>
-                      <div className={styles.compLabelCell}>Metric Parameter</div>
-                      <div className={styles.compValueCell} style={{ color: '#f97316' }}>{collegeObj1.code}</div>
-                      <div className={styles.compValueCell} style={{ color: '#3b82f6' }}>{collegeObj2.code}</div>
-                    </div>
-                    
-                    <div className={styles.compRow}>
-                      <div className={styles.compLabelCell}>College Type</div>
-                      <div className={styles.compValueCell}>{collegeObj1.type}</div>
-                      <div className={styles.compValueCell}>{collegeObj2.type}</div>
-                    </div>
-                    <div className={styles.compRow}>
-                      <div className={styles.compLabelCell}>Enrollment</div>
-                      <div className={styles.compValueCell}>{collegeObj1.students.toLocaleString()}</div>
-                      <div className={styles.compValueCell}>{collegeObj2.students.toLocaleString()}</div>
-                    </div>
-                    <div className={styles.compRow}>
-                      <div className={styles.compLabelCell}>Faculty Staff</div>
-                      <div className={styles.compValueCell}>{collegeObj1.faculty}</div>
-                      <div className={styles.compValueCell}>{collegeObj2.faculty}</div>
-                    </div>
-                    <div className={styles.compRow}>
-                      <div className={styles.compLabelCell}>NAAC CGPA Rating</div>
-                      <div className={styles.compValueCell}><strong>{collegeObj1.naac} ({collegeObj1.score} pts)</strong></div>
-                      <div className={styles.compValueCell}><strong>{collegeObj2.naac} ({collegeObj2.score} pts)</strong></div>
-                    </div>
-                    <div className={styles.compRow}>
-                      <div className={styles.compLabelCell}>Established Year</div>
-                      <div className={styles.compValueCell}>Est. {collegeObj1.established}</div>
-                      <div className={styles.compValueCell}>Est. {collegeObj2.established}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* TAB 4: SHORTLISTING */}
+          {!loading && activeNav === 'shortlisting' && (
+            <ShortlistingTab triggerToast={triggerToast} />
           )}
 
-          {/* TAB 10: PORTAL CONFIG & SETTINGS */}
-          {activeNav === 'settings' && (
+          {/* TAB 5: SETTINGS */}
+          {!loading && activeNav === 'settings' && (
             <div className={styles.tabContentCard}>
               <div className={styles.statsOverviewHeader}>
                 <div className={styles.filterLeft}>
@@ -848,27 +715,44 @@ const CollegeAdminDashboardV2 = () => {
                   <h4 className={styles.cardSectionTitle}>Statutory Academic Configuration</h4>
                   <div className={styles.settingsForm}>
                     <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Active Appraisal Academic Cycle</label>
-                      <select 
-                        className={styles.formSelect} 
-                        value={activeAY} 
-                        onChange={(e) => { setActiveAY(e.target.value); triggerToast(`Academic appraisal cycle changed to ${e.target.value}`); }}
-                      >
-                        <option value="AY 2025–26">AY 2025–26 (Active Appraisal Cycle)</option>
-                        <option value="AY 2024–25">AY 2024–25 (Archived Cycle)</option>
-                        <option value="AY 2023–24">AY 2023–24 (Archived Cycle)</option>
-                      </select>
+                      <label className={styles.formLabel}>Active Academic Year</label>
+                      <input
+                        type="text"
+                        className={styles.formSelect}
+                        value={activeAY}
+                        disabled
+                        style={{
+                          background: '#f8fafc',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '8px',
+                          padding: '9px 14px',
+                          fontSize: '13px',
+                          color: '#475569',
+                          width: '100%',
+                          fontFamily: 'inherit',
+                        }}
+                      />
+                      <span style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
+                        Automatically calculated based on Indian academic cycle (June start)
+                      </span>
                     </div>
 
                     <div className={styles.formGroup}>
                       <div className={styles.toggleRow}>
                         <div className={styles.toggleLabelGroup}>
                           <h5>Appraisal Submission Windows</h5>
-                          <p>Toggle statewide college self-appraisal submissions form upload privileges.</p>
+                          <p>Toggle statewide institution self-appraisal submissions form upload privileges.</p>
                         </div>
-                        <button 
+                        <button
                           className={`${styles.toggleSwitch} ${reviewWindowOpen ? styles.toggleOn : ''}`}
-                          onClick={() => { setReviewWindowOpen(!reviewWindowOpen); triggerToast(reviewWindowOpen ? 'Appraisal submission window LOCKED' : 'Appraisal submission window UNLOCKED'); }}
+                          onClick={() => {
+                            setReviewWindowOpen(!reviewWindowOpen);
+                            triggerToast(
+                              reviewWindowOpen
+                                ? 'Appraisal submission window LOCKED'
+                                : 'Appraisal submission window UNLOCKED'
+                            );
+                          }}
                         >
                           <div className={styles.toggleKnob} />
                         </button>
@@ -881,9 +765,14 @@ const CollegeAdminDashboardV2 = () => {
                           <h5>Centralized Portal Mode</h5>
                           <p>Switch dashboard data syncing feed from offline cache to real-time sync.</p>
                         </div>
-                        <button 
+                        <button
                           className={`${styles.toggleSwitch} ${isLive ? styles.toggleOn : ''}`}
-                          onClick={() => { setIsLive(!isLive); triggerToast(isLive ? 'Dashboard mode: Offline Cache' : 'Dashboard mode: Real-Time Live Sync'); }}
+                          onClick={() => {
+                            setIsLive(!isLive);
+                            triggerToast(
+                              isLive ? 'Dashboard mode: Offline Cache' : 'Dashboard mode: Real-Time Live Sync'
+                            );
+                          }}
                         >
                           <div className={styles.toggleKnob} />
                         </button>
@@ -902,7 +791,7 @@ const CollegeAdminDashboardV2 = () => {
                         className={styles.formTextarea}
                         value={broadcastMessage}
                         onChange={(e) => setBroadcastMessage(e.target.value)}
-                        placeholder="Type alert statement here (e.g. 'All colleges are directed to complete the NAAC Phase-2 Statutory Profile uploads before May 30, 2026. Non-compliance will block further developmental funds.')"
+                        placeholder="Type alert statement here (e.g. 'All institutions are directed to complete the NAAC Phase-2 Statutory Profile uploads before May 30, 2026.')"
                       />
                     </div>
                     <button type="submit" className={styles.generateBtn} style={{ marginTop: '10px' }}>
@@ -913,97 +802,140 @@ const CollegeAdminDashboardV2 = () => {
               </div>
             </div>
           )}
-
         </div>
+
+        {/* Footer */}
+        <AdminFooter academicYear={activeAY} adminEmail={userEmail} />
       </div>
 
-      {/* ── COLLEGE PROFILE DETAILS MODAL ── */}
-      {selectedCollege && (
+      {/* ── INSTITUTION DETAILS MODAL ── */}
+      {selectedInstitution && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
               <div className={styles.modalTitleArea}>
-                <span className={styles.modalBadgeCode}>{selectedCollege.code}</span>
-                <h3>{selectedCollege.name}</h3>
+                <span className={styles.modalBadgeCode}>{selectedInstitution.code}</span>
+                <h3>{selectedInstitution.name}</h3>
               </div>
-              <button className={styles.closeBtn} onClick={() => setSelectedCollege(null)}>
+              <button className={styles.closeBtn} onClick={() => setSelectedInstitution(null)}>
                 <X size={20} />
               </button>
             </div>
-            
+
             <div className={styles.modalBody}>
               <div className={styles.modalInfoGrid}>
                 <div className={styles.modalInfoBlock}>
-                  <span className={styles.mInfoLabel}>Principal Officer</span>
-                  <strong>{selectedCollege.principal}</strong>
+                  <span className={styles.mInfoLabel}>Principal</span>
+                  <strong>{selectedInstitution.principalName || '—'}</strong>
                 </div>
                 <div className={styles.modalInfoBlock}>
-                  <span className={styles.mInfoLabel}>Contact Coordinates</span>
-                  <strong>{selectedCollege.contact}</strong>
+                  <span className={styles.mInfoLabel}>Email</span>
+                  <strong>{selectedInstitution.email || '—'}</strong>
                 </div>
                 <div className={styles.modalInfoBlock}>
-                  <span className={styles.mInfoLabel}>Established Year</span>
-                  <strong>Est. {selectedCollege.established}</strong>
+                  <span className={styles.mInfoLabel}>District</span>
+                  <strong>{selectedInstitution.district}</strong>
                 </div>
                 <div className={styles.modalInfoBlock}>
-                  <span className={styles.mInfoLabel}>Sub-Sector Type</span>
-                  <strong>{selectedCollege.type} Institution</strong>
+                  <span className={styles.mInfoLabel}>Institution Type</span>
+                  <strong>{selectedInstitution.type || '—'}</strong>
                 </div>
               </div>
 
               <div className={styles.dropdownDivider} style={{ margin: '20px 0' }} />
 
               <div className={styles.modalSection}>
-                <h4>Academic Metrics Summary</h4>
+                <h4>Institutional Details</h4>
                 <div className={styles.miniStatsRow} style={{ marginTop: '10px', gap: '15px' }}>
                   <div className={styles.miniStatCard}>
-                    <p className={styles.miniLabel}>Total Enrollment</p>
-                    <h3>{selectedCollege.students.toLocaleString()}</h3>
+                    <p className={styles.miniLabel}>NAAC Grade</p>
+                    <h3>{selectedInstitution.naacGrade || '—'}</h3>
                   </div>
                   <div className={styles.miniStatCard}>
-                    <p className={styles.miniLabel}>Assigned Faculty Staff</p>
-                    <h3>{selectedCollege.faculty}</h3>
+                    <p className={styles.miniLabel}>Affiliated University</p>
+                    <h3 style={{ fontSize: '14px', fontWeight: 600 }}>
+                      {selectedInstitution.affiliatedUniversity || '—'}
+                    </h3>
                   </div>
                   <div className={styles.miniStatCard}>
-                    <p className={styles.miniLabel}>UGC NAAC Rating</p>
-                    <h3>Grade {selectedCollege.naac}</h3>
+                    <p className={styles.miniLabel}>Established</p>
+                    <h3>{selectedInstitution.establishedYear || '—'}</h3>
                   </div>
                 </div>
               </div>
 
               <div className={styles.modalSection} style={{ marginTop: '20px' }}>
-                <h4>Institutional Operations & Clearances</h4>
+                <h4>Verification Status</h4>
                 <div className={styles.modalComplianceGrid}>
                   <div className={styles.modalCompItem}>
-                    <CheckCircle2 size={16} className={styles.greenText} />
-                    <span>Statutory Institutional Profile uploaded</span>
+                    {selectedInstitution.isVerified ? (
+                      <CheckCircle2 size={16} className={styles.greenText} />
+                    ) : (
+                      <AlertCircle size={16} style={{ color: '#f59e0b' }} />
+                    )}
+                    <span>
+                      {selectedInstitution.isVerified
+                        ? 'Institution verified by HSHEC'
+                        : 'Verification pending'}
+                    </span>
                   </div>
                   <div className={styles.modalCompItem}>
-                    <CheckCircle2 size={16} className={styles.greenText} />
-                    <span>Self-Assessment clearance verified</span>
-                  </div>
-                  <div className={styles.modalCompItem}>
-                    <CheckCircle2 size={16} className={styles.greenText} />
-                    <span>Faculty audit log registers synced</span>
+                    {selectedInstitution.isModelSanskriti ? (
+                      <CheckCircle2 size={16} className={styles.greenText} />
+                    ) : (
+                      <AlertCircle size={16} style={{ color: '#94a3b8' }} />
+                    )}
+                    <span>
+                      {selectedInstitution.isModelSanskriti
+                        ? 'Model Sanskriti status awarded'
+                        : 'Model Sanskriti status not awarded'}
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className={styles.modalFooter}>
-              <button className={styles.generateBtn} onClick={() => {
-                triggerToast(`Archived audit file downloaded for ${selectedCollege.code}`);
-                setSelectedCollege(null);
-              }}>
-                <Download size={15} /> Download Appraisal PDF Archive
+              <button
+                className={styles.generateBtn}
+                onClick={() => {
+                  triggerToast(`Viewing dashboard for ${selectedInstitution.code}`);
+                  setSelectedInstitution(null);
+                }}
+              >
+                <ArrowUpRight size={15} /> View Institution Dashboard
               </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 };
+
+/* ── Helper: Format ISO timestamp to relative time string ── */
+function formatRelativeTime(isoStr) {
+  if (!isoStr) return 'Recently';
+  try {
+    const date = new Date(isoStr);
+    if (isNaN(date.getTime())) return 'Recently';
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMin = Math.floor(diffMs / 60000);
+
+    if (diffMin < 1) return 'Just now';
+    if (diffMin < 60) return `${diffMin} min${diffMin !== 1 ? 's' : ''} ago`;
+
+    const diffHrs = Math.floor(diffMin / 60);
+    if (diffHrs < 24) return `${diffHrs} hour${diffHrs !== 1 ? 's' : ''} ago`;
+
+    const diffDays = Math.floor(diffHrs / 24);
+    if (diffDays < 7) return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
+
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  } catch {
+    return 'Recently';
+  }
+}
 
 export default CollegeAdminDashboardV2;

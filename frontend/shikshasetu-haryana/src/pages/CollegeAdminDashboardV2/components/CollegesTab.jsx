@@ -1,42 +1,45 @@
 import React, { useState, useMemo } from 'react';
-import { Search, RotateCcw, AlertCircle } from 'lucide-react';
+import { Search, RotateCcw, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
 import styles from '../CollegeAdminDashboardV2.module.css';
 
-// Colleges List from Screenshot
-const COLLEGES_DATA = [
-  { code: 'HR001', name: 'Government College Gurugram', district: 'Gurugram', type: 'Government', students: 3240, faculty: 112, naac: 'A++', score: 92, established: 1959, principal: 'Dr. Savita Gupta', contact: '+91 98765 43210', status: 'Submitted' },
-  { code: 'HR002', name: 'DAV College Karnal', district: 'Karnal', type: 'Private', students: 2890, faculty: 94, naac: 'A+', score: 88, established: 1948, principal: 'Dr. R. K. Sharma', contact: '+91 94160 12345', status: 'Submitted' },
-  { code: 'HR003', name: 'Maharshi Dayanand University Affiliate, Rohtak', district: 'Rohtak', type: 'Government', students: 4120, faculty: 145, naac: 'A+', score: 86, established: 1976, principal: 'Prof. Virender Gill', contact: '+91 98120 98765', status: 'Review' },
-  { code: 'HR004', name: 'Hindu College Sonipat', district: 'Sonipat', type: 'Private', students: 2110, faculty: 78, naac: 'A', score: 84, established: 1956, principal: 'Dr. Ashwani Khurana', contact: '+91 92542 54321', status: 'Submitted' },
-  { code: 'HR005', name: 'Government PG College Hisar', district: 'Hisar', type: 'Government', students: 3680, faculty: 120, naac: 'A', score: 82, established: 1950, principal: 'Dr. P. S. Rohilla', contact: '+91 94661 56789', status: 'Submitted' },
-  { code: 'HR006', name: 'S.D. College Ambala Cantt', district: 'Ambala', type: 'Private', students: 1980, faculty: 58, naac: 'A', score: 79, established: 1993, principal: 'Dr. Suresh Kumar', contact: '+91 94164 55667', status: 'Pending' },
-  { code: 'HR007', name: 'Kurukshetra Government College', district: 'Kurukshetra', type: 'Government', students: 2540, faculty: 82, naac: 'B++', score: 77, established: 1961, principal: 'Dr. Dharamveer Singh', contact: '+91 94165 44332', status: 'Submitted' },
-  { code: 'HR008', name: 'Vaish College Bhiwani', district: 'Bhiwani', type: 'Private', students: 1640, faculty: 65, naac: 'B++', score: 74, established: 1971, principal: 'Dr. Neelam Lamba', contact: '+91 98132 11223', status: 'Submitted' },
-];
-
-const CollegesTab = ({ onSelectCollege }) => {
+const InstitutionsTab = ({ institutions = [], onSelectInstitution = () => {} }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState('All'); // 'All', 'Government', 'Private'
+  const [typeFilter, setTypeFilter] = useState('All');
 
-  const filteredColleges = useMemo(() => {
-    return COLLEGES_DATA.filter((col) => {
+  const filteredInstitutions = useMemo(() => {
+    return institutions.filter((inst) => {
       const matchesSearch =
-        col.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        col.district.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        col.code.toLowerCase().includes(searchQuery.toLowerCase());
+        (inst.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (inst.district || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (inst.code || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (inst.principalName || '').toLowerCase().includes(searchQuery.toLowerCase());
       
-      const matchesType = typeFilter === 'All' || col.type === typeFilter;
+      const matchesType =
+        typeFilter === 'All' ||
+        (inst.type || '').toLowerCase() === typeFilter.toLowerCase() ||
+        (inst.typeValue || '').toLowerCase() === typeFilter.toLowerCase();
       return matchesSearch && matchesType;
     });
-  }, [searchQuery, typeFilter]);
+  }, [institutions, searchQuery, typeFilter]);
+
+  // Derive unique type values from data
+  const typeOptions = useMemo(() => {
+    const types = new Set();
+    institutions.forEach((inst) => {
+      if (inst.type && inst.type !== 'Not Specified') types.add(inst.type);
+    });
+    return ['All', ...Array.from(types).sort()];
+  }, [institutions]);
 
   return (
     <div className={styles.tabContentContainer}>
       <div className={styles.statsOverviewHeader}>
         <div className={styles.filterLeft}>
           <span className={styles.sectionKicker}>DIRECTORY</span>
-          <h3 className={styles.sectionMainTitle}>Affiliated Colleges</h3>
-          <p className={styles.sectionSubtitle}>14 colleges across 14 districts</p>
+          <h3 className={styles.sectionMainTitle}>Registered Institutions</h3>
+          <p className={styles.sectionSubtitle}>
+            {institutions.length} institution{institutions.length !== 1 ? 's' : ''} registered across Haryana
+          </p>
         </div>
       </div>
 
@@ -47,13 +50,13 @@ const CollegesTab = ({ onSelectCollege }) => {
           <input
             type="text"
             className={styles.searchInput}
-            placeholder="Search by college name or district..."
+            placeholder="Search by institution name, district, or code..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
         <div className={styles.filterTabs}>
-          {['All', 'Government', 'Private'].map((type) => (
+          {typeOptions.map((type) => (
             <button
               key={type}
               className={`${styles.filterTab} ${typeFilter === type ? styles.filterTabActive : ''}`}
@@ -65,59 +68,55 @@ const CollegesTab = ({ onSelectCollege }) => {
         </div>
       </div>
 
-      {/* Colleges Table */}
+      {/* Institutions Table */}
       <div className={styles.directoryTableCard}>
-        {filteredColleges.length > 0 ? (
+        {filteredInstitutions.length > 0 ? (
           <table className={styles.directoryTable}>
             <thead>
               <tr>
-                <th>COLLEGE</th>
+                <th>INSTITUTION</th>
                 <th>DISTRICT</th>
                 <th>TYPE</th>
-                <th>STUDENTS</th>
-                <th>GRADE</th>
-                <th>SCORE</th>
+                <th>NAAC</th>
+                <th>PRINCIPAL</th>
                 <th>STATUS</th>
               </tr>
             </thead>
             <tbody>
-              {filteredColleges.map((col) => (
-                <tr key={col.code} className={styles.directoryRow} onClick={() => onSelectCollege(col)}>
+              {filteredInstitutions.map((inst) => (
+                <tr key={inst.code} className={styles.directoryRow} onClick={() => onSelectInstitution(inst)}>
                   <td>
                     <div className={styles.collegeCell}>
-                      <span className={styles.collegeNameText}>{col.name}</span>
-                      <span className={styles.collegeCodeText}>{col.code}</span>
+                      <span className={styles.collegeNameText}>{inst.name}</span>
+                      <span className={styles.collegeCodeText}>{inst.code}</span>
                     </div>
                   </td>
                   <td>
-                    <span className={styles.districtText}>{col.district}</span>
+                    <span className={styles.districtText}>{inst.district}</span>
                   </td>
                   <td>
-                    <span className={`${styles.typePill} ${styles[`type${col.type}`]}`}>
-                      {col.type.toUpperCase()}
+                    <span className={`${styles.typePill} ${styles[`type${(inst.typeValue || '').charAt(0).toUpperCase() + (inst.typeValue || '').slice(1)}`] || ''}`}>
+                      {(inst.type || 'N/A').toUpperCase()}
                     </span>
                   </td>
                   <td>
-                    <span className={styles.studentsCountText}>{col.students.toLocaleString()}</span>
+                    <span className={styles.gradeBadgeText}>{inst.naacGrade || '—'}</span>
                   </td>
                   <td>
-                    <span className={styles.gradeBadgeText}>{col.naac}</span>
-                  </td>
-                  <td>
-                    <div className={styles.scoreCellContainer}>
-                      <span className={styles.scorePercentText}>{col.score}%</span>
-                      <div className={styles.scoreBarBg}>
-                        <div
-                          className={styles.scoreBarFillCol}
-                          style={{ width: `${col.score}%` }}
-                        />
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`${styles.statusPill} ${styles[`status${col.status}`]}`}>
-                      {col.status.toUpperCase()}
+                    <span style={{ fontSize: '13px', color: '#475569', fontWeight: '500' }}>
+                      {inst.principalName || '—'}
                     </span>
+                  </td>
+                  <td>
+                    {inst.isVerified ? (
+                      <span className={styles.verifiedBadge}>
+                        <CheckCircle2 size={12} /> Verified
+                      </span>
+                    ) : (
+                      <span className={styles.pendingBadge}>
+                        <ShieldCheck size={12} /> Pending
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -143,4 +142,4 @@ const CollegesTab = ({ onSelectCollege }) => {
   );
 };
 
-export default CollegesTab;
+export default InstitutionsTab;

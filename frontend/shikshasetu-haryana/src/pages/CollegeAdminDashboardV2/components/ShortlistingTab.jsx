@@ -71,7 +71,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
     }
     const cohortNames = filteredColleges.map(c => c.name).join(', ');
     console.log('Exporting Cohort:', filteredColleges);
-    triggerToast(`Exporting cohort of ${filteredColleges.length} colleges to CSV...`, 'success');
+    triggerToast(`Exporting cohort of ${filteredColleges.length} institutions to CSV...`, 'success');
   };
 
   return (
@@ -80,7 +80,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
       <div className={styles.statsOverviewHeader} style={{ marginBottom: '24px' }}>
         <div className={styles.filterLeft}>
           <span className={styles.greetingKicker} style={{ color: '#64748b' }}>COMPLIANCE TOOL</span>
-          <h3 className={styles.greetingTitle} style={{ fontSize: '24px', margin: '4px 0' }}>Shortlist colleges</h3>
+          <h3 className={styles.greetingTitle} style={{ fontSize: '24px', margin: '4px 0' }}>Shortlist Institutions</h3>
           <p className={styles.greetingSub} style={{ fontSize: '14px', color: '#64748b' }}>
             Build a custom cohort for grants, audits or policy reviews.
           </p>
@@ -168,7 +168,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
           {/* 4. College Type Radios */}
           <div className={styles.filterSection} style={{ marginBottom: 0 }}>
             <span className={styles.filterSectionLabel} style={{ marginBottom: '12px', display: 'block' }}>
-              COLLEGE TYPE
+              INSTITUTION TYPE
             </span>
             <div className={styles.radioGroup}>
               {[
@@ -200,7 +200,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
           {/* Matches Header Controls Bar */}
           <div className={styles.matchHeaderRow}>
             <span className={styles.matchCountPill}>
-              {filteredColleges.length} {filteredColleges.length === 1 ? 'college' : 'colleges'} match
+              {filteredColleges.length} {filteredColleges.length === 1 ? 'institution' : 'institutions'} match
             </span>
             
             <button className={styles.exportCsvBtn} onClick={handleExportCSV}>
@@ -215,7 +215,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
               <table className={styles.shortlistDirectoryTable}>
                 <thead>
                   <tr>
-                    <th>COLLEGE</th>
+                    <th>INSTITUTION</th>
                     <th>DISTRICT</th>
                     <th>STUDENTS</th>
                     <th style={{ textAlign: 'center' }}>GRADE</th>
@@ -266,7 +266,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
               <div className={styles.noResults} style={{ padding: '60px 20px', textAlign: 'center' }}>
                 <AlertCircle size={40} color="#94a3b8" style={{ marginBottom: '16px' }} />
                 <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#1e293b', margin: '0 0 8px' }}>
-                  No Colleges Match Criteria
+                  No Institutions Match Criteria
                 </h4>
                 <p style={{ color: '#64748b', fontSize: '13.5px', margin: '0 0 20px', maxWidth: '340px', marginLeft: 'auto', marginRight: 'auto' }}>
                   Adjust the range sliders, select additional accreditation grades, or clear type constraints to find institutions.
