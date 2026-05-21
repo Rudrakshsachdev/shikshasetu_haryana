@@ -294,7 +294,14 @@ const Signup = () => {
             className={styles.submitBtn}
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Registering..." : "REGISTER"}
+            {isSubmitting ? (
+              <>
+                <span className={styles.btnSpinner} aria-hidden="true" />
+                Registering...
+              </>
+            ) : (
+              "Register"
+            )}
           </button>
 
           <div className={styles.switchAuth}>

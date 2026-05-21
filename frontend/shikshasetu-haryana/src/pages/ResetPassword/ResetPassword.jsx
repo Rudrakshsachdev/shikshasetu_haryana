@@ -251,7 +251,14 @@ const ResetPassword = () => {
         className={styles.submitBtn}
         disabled={isSubmitting}
       >
-        {isSubmitting ? "UPDATING PASSWORD..." : "RESET PASSWORD"}
+        {isSubmitting ? (
+          <>
+            <span className={styles.btnSpinner} aria-hidden="true" />
+            Resetting Password...
+          </>
+        ) : (
+          "Reset Password"
+        )}
       </button>
     </form>,
   );

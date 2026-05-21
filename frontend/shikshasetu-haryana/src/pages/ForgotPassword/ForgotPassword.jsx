@@ -119,7 +119,14 @@ const ForgotPassword = () => {
             className={styles.submitBtn}
             disabled={isSubmitting}
           >
-            {isSubmitting ? "SENDING LINK..." : "SEND RESET LINK"}
+            {isSubmitting ? (
+              <>
+                <span className={styles.btnSpinner} aria-hidden="true" />
+                Sending Link...
+              </>
+            ) : (
+              "Send Reset Link"
+            )}
           </button>
 
           <div className={styles.switchAuth}>

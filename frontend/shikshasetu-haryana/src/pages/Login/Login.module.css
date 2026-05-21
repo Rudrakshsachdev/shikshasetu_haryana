@@ -5,49 +5,71 @@
 
 .pageContainer {
   min-height: calc(100vh - 4.5rem);
-  background: linear-gradient(135deg, rgba(13,27,42,0.95) 0%, rgba(13,27,42,0.85) 100%), url('../../assets/hero-campus-bg.png') center/cover;
+  background-color: #f8fafc;
+  background-image: 
+    radial-gradient(circle at 50% -20%, rgba(244, 121, 32, 0.06) 0%, transparent 60%),
+    radial-gradient(circle at 0% 100%, rgba(26, 45, 66, 0.04) 0%, transparent 50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4rem 1rem; 
+  padding: 3rem 1.5rem; 
   position: relative;
+  overflow: hidden;
 }
+
 .pageContainer::before {
-  content: ''; position: absolute; inset: 0;
-  background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 40px 40px; pointer-events: none; z-index: 0;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#e2e8f0 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* ── Card Container ── */
 .formCard {
   width: 100%;
-  max-width: 480px; /* Narrower than Signup */
+  max-width: 440px; /* Highly optimized login card width */
   background-color: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255,255,255,0.1);
-  padding: 3rem;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 
+    0 1px 2px rgba(15, 23, 42, 0.02),
+    0 8px 16px -4px rgba(15, 23, 42, 0.04),
+    0 20px 32px -8px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(15, 23, 42, 0.01);
+  padding: 3rem 2.5rem;
   position: relative;
   z-index: 1;
   overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* ── Orange Top Accent ── */
+.formCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 4px 6px rgba(15, 23, 42, 0.02),
+    0 16px 24px -6px rgba(15, 23, 42, 0.06),
+    0 32px 48px -12px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(15, 23, 42, 0.02);
+}
+
+/* ── Dual Navy/Saffron Accent Line ── */
 .formCard::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 6px;
-  background: var(--gov-saffron, #f97316);
+  height: 4px;
+  background: linear-gradient(90deg, #1a2d42 0%, #1a2d42 50%, #f47920 50%, #f47920 100%);
 }
 
 /* ── Card Header ── */
 .cardHeader {
   text-align: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(13,27,42,0.08);
+  margin-bottom: 2.25rem;
 }
 
 .emblemsWrapper {
@@ -55,37 +77,41 @@
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .sealIcon {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
   object-fit: contain;
   flex-shrink: 0;
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08));
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sealIcon:hover {
+  transform: scale(1.05);
 }
 
 .emblemDivider {
   display: block;
-  width: 2px;
-  height: 4rem;
-  background-color: rgba(13,27,42,0.1);
-  border-radius: 1px;
+  width: 1px;
+  height: 2.5rem;
+  background-color: #e2e8f0;
 }
 
 .cardTitle {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: #0d1b2a;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #1a2d42;
   margin-bottom: 0.5rem;
   letter-spacing: -0.02em;
 }
 
 .cardSubtitle {
-  font-size: 0.95rem;
-  color: #4b5563;
-  font-weight: 600;
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 400;
+  line-height: 1.5;
 }
 
 /* ── Form Layout ── */
@@ -95,19 +121,20 @@
 }
 
 .apiError {
-  background-color: #FEF2F2;
-  border: 1px solid #FECACA;
-  color: #dc2626;
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 1rem;
+  background-color: #fef2f2;
+  border: 1px solid #fec2c2;
+  color: #ef4444;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
   border-radius: 8px;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  line-height: 1.4;
 }
 
 /* ── Options row (forgot password) ── */
@@ -115,140 +142,123 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin-top: -0.5rem;
-  margin-bottom: 2rem;
+  margin-top: -0.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .forgotLink {
-  font-size: 0.85rem;
-  color: var(--gov-saffron, #f97316);
-  font-weight: 700;
+  font-size: 0.8rem;
+  color: #f47920;
+  font-weight: 600;
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color 0.15s ease;
 }
 
 .forgotLink:hover {
   text-decoration: underline;
-  color: #d96910;
+  color: #d86a1a;
 }
 
 /* ── Submit Button ── */
 .submitBtn {
-  height: 3.5rem;
-  background-color: var(--gov-saffron, #f97316);
-  color: #FFFFFF;
-  font-weight: 800;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: 2px solid var(--gov-saffron, #f97316);
-  border-radius: 10px;
+  height: 3.125rem;
+  background-color: #1a2d42;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0.03em;
+  border: 1px solid #1a2d42;
+  border-radius: 8px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 4px 6px -1px rgba(26, 45, 66, 0.1), 0 2px 4px -1px rgba(26, 45, 66, 0.06);
   width: 100%;
 }
 
 .submitBtn:hover {
-  background-color: #d96910;
-  border-color: #d96910;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.3);
+  background-color: #111e2d;
+  border-color: #111e2d;
+  box-shadow: 0 10px 15px -3px rgba(26, 45, 66, 0.15), 0 4px 6px -2px rgba(26, 45, 66, 0.05);
+}
+
+.submitBtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(26, 45, 66, 0.2);
+}
+
+.submitBtn:active {
+  transform: scale(0.99);
 }
 
 .submitBtn:disabled {
-  background-color: #cbd5e1;
-  border-color: #cbd5e1;
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-/* ── Alternate Login / Divider ── */
-.dividerRow {
-  display: flex;
-  align-items: center;
-  margin: 2rem 0;
+/* ── Spinner animation ── */
+.btnSpinner {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  border-top-color: #ffffff;
+  animation: spin 0.8s linear infinite;
 }
 
-.dividerLine {
-  flex: 1;
-  height: 1px;
-  background-color: rgba(13,27,42,0.1);
-}
-
-.dividerText {
-  margin: 0 1rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.altLoginBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  height: 3.5rem;
-  background-color: #fff;
-  color: #0d1b2a;
-  font-weight: 800;
-  font-size: 1rem;
-  border: 2px solid rgba(13,27,42,0.2);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  width: 100%;
-}
-
-.altLoginBtn:hover {
-  background-color: rgba(13, 27, 42, 0.03);
-  border-color: #0d1b2a;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(13, 27, 42, 0.08);
-}
-
-.altLoginBtn:active {
-  transform: translateY(0);
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ── Switch Auth ── */
 .switchAuth {
   text-align: center;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px dashed #e2e8f0;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #f1f5f9;
 }
 
 .switchAuth p {
-  font-size: 0.95rem;
+  font-size: 0.825rem;
   color: #64748b;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .switchAuth a {
-  color: var(--gov-saffron, #f97316);
-  font-weight: 800;
-  margin-left: 0.5rem;
+  color: #f47920;
+  font-weight: 600;
+  margin-left: 0.375rem;
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color 0.15s ease;
 }
 
 .switchAuth a:hover {
   text-decoration: underline;
-  color: #d96910;
+  color: #d86a1a;
 }
 
 /* ── Responsive ── */
 @media (max-width: 480px) {
   .formCard {
-    padding: 2rem 1.5rem;
-    border-radius: 16px;
+    padding: 2.25rem 1.5rem;
+    border-radius: 12px;
   }
   
   .pageContainer {
     padding: 2rem 1rem;
+  }
+  
+  .cardTitle {
+    font-size: 1.25rem;
   }
 }
