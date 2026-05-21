@@ -23,7 +23,8 @@ import {
   getActionPlan, 
   saveActionPlan, 
   updateActionPlan, 
-  submitActionPlan 
+  submitActionPlan,
+  fetchActionPlanBenchmarks
 } from "../../services/api";
 
 const TABS = [
@@ -36,7 +37,7 @@ const TABS = [
   { id: "tab7", label: "Sports, Culture & Faculty Development", icon: Globe, criteria: [23, 24, 25, 26] }
 ];
 
-import ActionPlanTab, { BENCHMARKS } from "./tabs/ActionPlanTab";
+import ActionPlanTab from "./tabs/ActionPlanTab";
 
 const evaluate = (value, benchmarkValue, type) => {
   if (value === "" || value === null || value === undefined) return "empty";
@@ -79,6 +80,9 @@ const AnnualActionPlanForm = ({ readOnly: defaultReadOnly = false }) => {
   const [toast, setToast] = useState({ show: false, message: "", type: "success" });
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   
+  const [benchmarks, setBenchmarks] = useState({});
+  const [benchmarksLoaded, setBenchmarksLoaded] = useState(false);
+  
   const autoSaveTimerRef = useRef(null);
 
   const evaluateCompletedTabs = (criteriaData) => {
@@ -106,24 +110,44 @@ const AnnualActionPlanForm = ({ readOnly: defaultReadOnly = false }) => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        const res = await getActionPlan(id);
-        
-        if (res.data) {
-          setData(res.data);
-          setPlanId(res.data.id);
-          setStatus(res.data.status);
+        const [benchmarksRes, planRes] = await Promise.all([
+          fetchActionPlanBenchmarks(),
+          getActionPlan(id).catch(err => {
+            if (err.status === 404) return { data: null };
+            throw err;
+          })
+        ]);
+
+        if (benchmarksRes) {
+          const benchmarksMap = {};
+          benchmarksRes.forEach(b => {
+            benchmarksMap[b.criteria_id] = {
+              value: b.benchmark_value,
+              type: b.benchmark_type,
+              label: b.label,
+              helper_text: b.helper_text,
+              display: b.benchmark_display,
+              is_ratio: b.is_ratio
+            };
+          });
+          setBenchmarks(benchmarksMap);
+          setBenchmarksLoaded(true);
+        }
+
+        if (planRes && planRes.data) {
+          setData(planRes.data);
+          setPlanId(planRes.data.id);
+          setStatus(planRes.data.status);
           
-          if (res.data.status === "submitted") {
+          if (planRes.data.status === "submitted") {
             setReadOnly(true);
             setSavedTabs(new Set(TABS.map((_, i) => i)));
           } else {
-            setSavedTabs(evaluateCompletedTabs(res.data.criteria_data));
+            setSavedTabs(evaluateCompletedTabs(planRes.data.criteria_data));
           }
         }
       } catch (err) {
-        if (err.status !== 404) {
-          showToast(err.message || "Failed to load action plan", "error");
-        }
+        showToast(err.message || "Failed to load action plan or benchmarks", "error");
       } finally {
         setIsLoading(false);
       }
@@ -206,7 +230,7 @@ const AnnualActionPlanForm = ({ readOnly: defaultReadOnly = false }) => {
     for (let i = 1; i <= 26; i++) {
       const key = `c${i}`;
       const val = data.criteria_data[key]?.baseline;
-      const benchmark = BENCHMARKS[i];
+      const benchmark = benchmarks[i];
       
       if (val !== undefined && val !== "" && benchmark) {
         totalCriteria++;
@@ -261,7 +285,7 @@ const AnnualActionPlanForm = ({ readOnly: defaultReadOnly = false }) => {
       onChange: handleCriteriaChange, 
       readOnly,
       evaluate,
-      BENCHMARKS
+      benchmarks
     };
     switch (activeTab) {
       case 0: return <ActionPlanTab1 {...props} />;
@@ -278,7 +302,7 @@ const AnnualActionPlanForm = ({ readOnly: defaultReadOnly = false }) => {
   const completionPercent = Math.round((savedTabs.size / TABS.length) * 100);
   const canSubmit = savedTabs.size === TABS.length && activeTab === TABS.length - 1;
 
-  if (isLoading) {
+  if (isLoading || !benchmarksLoaded) {
     return <div className={styles.loader}>Loading...</div>;
   }
 

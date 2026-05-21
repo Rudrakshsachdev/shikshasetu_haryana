@@ -32,7 +32,6 @@ import ActionPlanTab4 from '../AnnualActionPlan/tabs/ActionPlanTab4';
 import ActionPlanTab5 from '../AnnualActionPlan/tabs/ActionPlanTab5';
 import ActionPlanTab6 from '../AnnualActionPlan/tabs/ActionPlanTab6';
 import ActionPlanTab7 from '../AnnualActionPlan/tabs/ActionPlanTab7';
-import { BENCHMARKS } from '../AnnualActionPlan/tabs/ActionPlanTab';
 
 import ConfirmModal from '../../components/ConfirmModal/ConfirmModal';
 import styles from './CollegeFormViewer.module.css';
@@ -49,7 +48,8 @@ import {
   getActionPlan,
   saveActionPlan,
   updateActionPlan,
-  submitActionPlan
+  submitActionPlan,
+  fetchActionPlanBenchmarks
 } from '../../services/api';
 
 const HELP_TEXTS = {
@@ -245,6 +245,8 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
   const [isSaving, setIsSaving] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [lastAutosaved, setLastAutosaved] = useState(null);
+  const [benchmarks, setBenchmarks] = useState({});
+  const [benchmarksLoaded, setBenchmarksLoaded] = useState(false);
 
   const autoSaveTimerRef = useRef(null);
 
@@ -359,11 +361,32 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
             setStatus(res.data.status);
           }
         } else if (isActionPlan) {
-          const res = await getActionPlan(null);
-          if (res.data) {
+          const [res, benchmarksRes] = await Promise.all([
+            getActionPlan(null).catch(err => {
+              if (err.status === 404) return { data: null };
+              throw err;
+            }),
+            fetchActionPlanBenchmarks()
+          ]);
+          if (res && res.data) {
             setData(res.data);
             setRecordId(res.data.id);
             setStatus(res.data.status);
+          }
+          if (benchmarksRes) {
+            const benchmarksMap = {};
+            benchmarksRes.forEach(b => {
+              benchmarksMap[b.criteria_id] = {
+                value: b.benchmark_value,
+                type: b.benchmark_type,
+                label: b.label,
+                helper_text: b.helper_text,
+                display: b.benchmark_display,
+                is_ratio: b.is_ratio
+              };
+            });
+            setBenchmarks(benchmarksMap);
+            setBenchmarksLoaded(true);
           }
         } else {
           const res = await getSelfAssessment(null);
@@ -526,7 +549,7 @@ const CollegeFormViewer = ({ formNameSlug, formId, collegeCode, navigate, trigge
           if (type === "eq") return numValue === target ? "green" : "red";
           return "empty";
         },
-        BENCHMARKS
+        benchmarks
       };
 
       switch (activeTab) {

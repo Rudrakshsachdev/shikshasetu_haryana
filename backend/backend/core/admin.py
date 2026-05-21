@@ -6,6 +6,7 @@ from .models import (
 	College, User, CollegeProfile, StatutoryRecognition,
 	ProgrammeOffered, Department, StudentAdmission,
 	SelfAssessment, CollegeDocument, Application,
+	ActionPlanBenchmark,
 )
 
 
@@ -101,3 +102,10 @@ class ApplicationAdmin(admin.ModelAdmin):
 	search_fields = ('college_name', 'principal_name', 'college_user__email', 'application_id')
 	readonly_fields = ('application_id', 'created_at', 'updated_at', 'last_updated', 'overall_completion')
 	list_per_page = 50
+
+
+@admin.register(ActionPlanBenchmark)
+class ActionPlanBenchmarkAdmin(admin.ModelAdmin):
+	list_display = ['criteria_id', 'label', 'benchmark_display', 'benchmark_type', 'benchmark_value', 'is_active']
+	ordering = ['criteria_id']
+

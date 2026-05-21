@@ -40,8 +40,9 @@ from .serializers import (
 	ApplicationSerializer,
 	PublicCollegeListSerializer,
 	PublicCollegeDetailSerializer,
+	ActionPlanBenchmarkSerializer,
 )
-from .models import College, User, CollegeProfile, SelfAssessment, AnnualActionPlan, CollegeDocument, Application
+from .models import College, User, CollegeProfile, SelfAssessment, AnnualActionPlan, CollegeDocument, Application, ActionPlanBenchmark
 from django.db import models as db_models
 
 
@@ -1277,3 +1278,21 @@ class PublicDistrictStatsView(APIView):
 				'districts': district_data,
 			},
 		)
+
+
+# ──────────────────────────────────────────────────────────────────
+# Action Plan Benchmark Views
+# ──────────────────────────────────────────────────────────────────
+
+class ActionPlanBenchmarkListView(APIView):
+	"""
+	GET /api/action-plan-benchmarks/
+	Returns all active evaluation and scoring benchmarks, ordered by criteria_id.
+	"""
+	permission_classes = [AllowAny]
+
+	def get(self, request):
+		benchmarks = ActionPlanBenchmark.objects.filter(is_active=True).order_by('criteria_id')
+		serializer = ActionPlanBenchmarkSerializer(benchmarks, many=True)
+		return success_response('Action plan benchmarks retrieved successfully.', serializer.data)
+

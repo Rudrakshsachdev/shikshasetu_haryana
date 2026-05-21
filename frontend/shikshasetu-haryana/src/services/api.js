@@ -326,6 +326,12 @@ export async function submitActionPlan(id) {
   });
 }
 
+export async function fetchActionPlanBenchmarks() {
+  const json = await request('/action-plan-benchmarks/');
+  return json.data;
+}
+
+
 /* ── College Documents API ──────────────────────────────────── */
 
 /**

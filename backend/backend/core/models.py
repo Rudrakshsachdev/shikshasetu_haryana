@@ -815,3 +815,35 @@ class Application(models.Model):
 		self.overall_completion = min(100, round(total_weighted))
 		self.can_submit = self.overall_completion >= 100
 		return self.overall_completion
+
+
+# ──────────────────────────────────────────────────────────────────
+# Action Plan Benchmark Model
+# ──────────────────────────────────────────────────────────────────
+
+class ActionPlanBenchmark(models.Model):
+	BENCHMARK_TYPE_CHOICES = [
+		('gte', 'Greater Than or Equal To'),
+		('lte', 'Less Than or Equal To'),
+		('lt',  'Less Than'),
+		('exact', 'Exact or Greater'),
+	]
+
+	criteria_id      = models.IntegerField(unique=True)
+	label            = models.CharField(max_length=500)
+	benchmark_value  = models.FloatField()
+	benchmark_type   = models.CharField(max_length=10, choices=BENCHMARK_TYPE_CHOICES)
+	benchmark_display = models.CharField(max_length=50)  # e.g. ">= 80%" or "< 20:1"
+	unit             = models.CharField(max_length=20)   # "%" or "ratio" or "count" or "lakhs"
+	helper_text      = models.CharField(max_length=500, blank=True)
+	is_ratio         = models.BooleanField(default=False)
+	is_active        = models.BooleanField(default=True)
+	created_at       = models.DateTimeField(auto_now_add=True)
+	updated_at       = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ['criteria_id']
+
+	def __str__(self):
+		return f"Criteria {self.criteria_id} - {self.label}"
+

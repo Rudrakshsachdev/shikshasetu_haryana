@@ -39,6 +39,8 @@ from .views import (
 	PublicCollegeListView,
 	PublicCollegeDetailView,
 	PublicDistrictStatsView,
+	# Action Plan Benchmarks
+	ActionPlanBenchmarkListView,
 )
 
 urlpatterns = [
@@ -81,5 +83,7 @@ urlpatterns = [
 	path('public/colleges/', PublicCollegeListView.as_view(), name='public-college-list'),
 	path('public/colleges/<int:pk>/', PublicCollegeDetailView.as_view(), name='public-college-detail'),
 	path('public/districts/', PublicDistrictStatsView.as_view(), name='public-district-stats'),
+	# Action Plan Benchmarks
+	path('action-plan-benchmarks/', ActionPlanBenchmarkListView.as_view(), name='action-plan-benchmarks'),
 ]
 

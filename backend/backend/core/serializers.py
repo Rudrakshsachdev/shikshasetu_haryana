@@ -18,6 +18,7 @@ from .models import (
 	AnnualActionPlan,
 	CollegeDocument,
 	Application,
+	ActionPlanBenchmark,
 )
 
 
@@ -485,4 +486,24 @@ class ApplicationSerializer(serializers.ModelSerializer):
 			'status_history', 'submitted_at',
 			'reviewed_by', 'reviewed_at',
 			'created_at', 'updated_at', 'last_updated',
-		)
+		)
+
+
+# ──────────────────────────────────────────────────────────────────
+# Action Plan Benchmark Serializer
+# ──────────────────────────────────────────────────────────────────
+
+class ActionPlanBenchmarkSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = ActionPlanBenchmark
+		fields = [
+			'criteria_id',
+			'label',
+			'benchmark_value',
+			'benchmark_type',
+			'benchmark_display',
+			'unit',
+			'helper_text',
+			'is_ratio',
+		]
+
