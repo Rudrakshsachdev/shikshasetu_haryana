@@ -184,15 +184,15 @@ const AppRoutes = () => {
           />
           <Route
             path="/forms"
-            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/forms` : "/auth/login"} replace />}
+            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/dashboard/forms` : "/auth/login"} replace />}
           />
           <Route
             path="/college/profile"
-            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/profile` : "/auth/login"} replace />}
+            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/dashboard/forms/college-profile/ADM-REG-2026-015` : "/auth/login"} replace />}
           />
           <Route
             path="/college/self-assessment"
-            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/self-assessment` : "/auth/login"} replace />}
+            element={<Navigate to={user?.college?.code ? `/institutions/${user.college.code}/dashboard/forms/self-assessment/STU-FORM-0001` : "/auth/login"} replace />}
           />
 
           <Route

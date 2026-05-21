@@ -25,11 +25,13 @@ const DashboardLayout = ({
       if (resolvedPath === "/college/dashboard") {
         resolvedPath = `/institutions/${collegeCode}/dashboard`;
       } else if (resolvedPath === "/forms") {
-        resolvedPath = `/institutions/${collegeCode}/forms`;
+        resolvedPath = `/institutions/${collegeCode}/dashboard/forms`;
+      } else if (resolvedPath === "/college/settings") {
+        resolvedPath = `/institutions/${collegeCode}/dashboard/settings`;
       } else if (resolvedPath === "/college/profile") {
-        resolvedPath = `/institutions/${collegeCode}/profile`;
+        resolvedPath = `/institutions/${collegeCode}/dashboard/forms/college-profile/ADM-REG-2026-015`;
       } else if (resolvedPath === "/college/self-assessment") {
-        resolvedPath = `/institutions/${collegeCode}/self-assessment`;
+        resolvedPath = `/institutions/${collegeCode}/dashboard/forms/self-assessment/STU-FORM-0001`;
       }
       return { ...item, path: resolvedPath };
     });

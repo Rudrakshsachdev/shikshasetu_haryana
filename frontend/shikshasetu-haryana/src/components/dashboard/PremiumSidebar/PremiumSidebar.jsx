@@ -32,6 +32,7 @@ const iconMap = {
   SlidersHorizontal,
   FileUp,
   FileSpreadsheet,
+  Settings,
 };
 
 const PremiumSidebar = ({ title, items, activeItem, onNavigate, isOpen, onClose, onLogout }) => {

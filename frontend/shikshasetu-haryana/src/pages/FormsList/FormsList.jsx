@@ -1,5 +1,5 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Building2, FileSpreadsheet, ArrowRight } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { principalSidebarItems } from "../../data/mockSchemeData";
@@ -8,8 +8,17 @@ import styles from "./FormsList.module.css";
 
 const FormsList = () => {
   const navigate = useNavigate();
+  const { institutionCode } = useParams();
   const { user } = useAuth();
-  const collegeCode = user?.college?.code || "unknown";
+  const collegeCode = user?.college?.code || institutionCode || "unknown";
+
+  useEffect(() => {
+    if (user?.role === "principal") {
+      const code = collegeCode !== "unknown" ? collegeCode : "C-24018";
+      const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
+      navigate(`/${base}/${code}/dashboard/forms`, { replace: true });
+    }
+  }, [user, navigate, collegeCode]);
 
   const forms = [
     {
