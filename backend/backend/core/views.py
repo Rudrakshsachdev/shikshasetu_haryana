@@ -284,29 +284,53 @@ class CollegeDashboardAPIView(APIView):
 		# Fetch action plan benchmarks
 		benchmarks_map = {b.criteria_id: b for b in ActionPlanBenchmark.objects.filter(is_active=True)}
 
+		baseline_on_track = 0
+		yr1_on_track = 0
+		yr2_on_track = 0
+		yr3_on_track = 0
+
 		if action_plan and action_plan.criteria_data:
 			for i in range(1, 27):
 				c_key = f'c{i}'
 				c_data = action_plan.criteria_data.get(c_key, {})
 				baseline_val = c_data.get('baseline')
+				yr1_val = c_data.get('yr1')
+				yr2_val = c_data.get('yr2')
+				yr3_val = c_data.get('yr3')
 				
 				# Check if filled
 				if c_data.get('baseline') or c_data.get('yr1') or c_data.get('yr2') or c_data.get('yr3'):
 					filled_criteria_count += 1
 				
-				# Evaluate baseline for health metrics
-				if baseline_val is not None and baseline_val != "":
-					bm = benchmarks_map.get(i)
-					if bm:
+				bm = benchmarks_map.get(i)
+				if bm:
+					# Evaluate baseline for health metrics
+					if baseline_val is not None and baseline_val != "":
 						status_color = evaluate_criterion(baseline_val, bm.benchmark_value, bm.benchmark_type)
 						if status_color == "green":
 							on_track_count += 1
+							baseline_on_track += 1
 						elif status_color == "red":
 							below_benchmark_count += 1
 						else:
 							unfilled_count += 1
 					else:
 						unfilled_count += 1
+
+					# Evaluate Year 1 Target
+					if yr1_val is not None and yr1_val != "":
+						if evaluate_criterion(yr1_val, bm.benchmark_value, bm.benchmark_type) == "green":
+							yr1_on_track += 1
+
+					# Evaluate Year 2 Target
+					if yr2_val is not None and yr2_val != "":
+						if evaluate_criterion(yr2_val, bm.benchmark_value, bm.benchmark_type) == "green":
+							yr2_on_track += 1
+
+					# Evaluate Year 3 Target
+					if yr3_val is not None and yr3_val != "":
+						if evaluate_criterion(yr3_val, bm.benchmark_value, bm.benchmark_type) == "green":
+							yr3_on_track += 1
 				else:
 					unfilled_count += 1
 		else:
@@ -320,6 +344,12 @@ class CollegeDashboardAPIView(APIView):
 		app_data['action_plan_last_saved'] = action_plan.last_saved.isoformat() if (action_plan and action_plan.last_saved) else None
 		app_data['action_plan_form_status'] = action_plan.status if action_plan else 'not_started'
 		app_data['action_plan_filled_count'] = filled_criteria_count
+		app_data['action_plan_compliance_projection'] = [
+			{ 'year': 'Baseline', 'on_track': baseline_on_track, 'total': 26 },
+			{ 'year': 'Year 1', 'on_track': yr1_on_track, 'total': 26 },
+			{ 'year': 'Year 2', 'on_track': yr2_on_track, 'total': 26 },
+			{ 'year': 'Year 3', 'on_track': yr3_on_track, 'total': 26 },
+		]
 
 		app_data['documents_uploaded'] = docs.count()
 		app_data['documents_total'] = 7

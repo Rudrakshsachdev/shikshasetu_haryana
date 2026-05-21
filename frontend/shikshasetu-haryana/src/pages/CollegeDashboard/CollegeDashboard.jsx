@@ -8,8 +8,8 @@ import {
   Mail, Calendar, ShieldAlert, Sparkles, LogOut, Check, ChevronRight,
   FileSpreadsheet
 } from 'lucide-react';
-import AttendanceTrendChart from './components/AttendanceTrendChart';
-import DepartmentBreakdownChart from './components/DepartmentBreakdownChart';
+import ComplianceProjectionChart from './components/ComplianceProjectionChart';
+import BenchmarkBreakdownChart from './components/BenchmarkBreakdownChart';
 import RecentExamPerformance from './components/RecentExamPerformance';
 import TopFacultyLeaderboard from './components/TopFacultyLeaderboard';
 import { useAuth } from '../../context/AuthContext';
@@ -180,6 +180,19 @@ const CollegeDashboard = () => {
       return 'Not saved yet';
     }
   };
+
+  const complianceProjectionData = useMemo(() => {
+    return backendData?.action_plan_compliance_projection || [];
+  }, [backendData]);
+
+  const benchmarkBreakdownData = useMemo(() => {
+    if (!backendData) return [];
+    return [
+      { name: 'On Track', value: backendData.action_plan_on_track_count ?? 0, color: '#10b981' },
+      { name: 'Below Benchmark', value: backendData.action_plan_below_benchmark_count ?? 0, color: '#ef4444' },
+      { name: 'Not Filled', value: backendData.action_plan_unfilled_count ?? 26, color: '#cbd5e1' }
+    ];
+  }, [backendData]);
 
   /* ── Profile Fallbacks based on user and database details ── */
   const collegeName = user?.college?.name || backendData?.college_name || "";
@@ -536,8 +549,8 @@ const CollegeDashboard = () => {
 
               {/* Charts Row */}
               <div className={styles.chartsRow}>
-                <AttendanceTrendChart data={ATTENDANCE_TREND} />
-                <DepartmentBreakdownChart data={DEPT_DISTRIBUTION} />
+                <ComplianceProjectionChart data={complianceProjectionData} />
+                <BenchmarkBreakdownChart data={benchmarkBreakdownData} />
               </div>
 
               {/* Bottom Section: Exam Results & Top Faculty Leaderboard */}
