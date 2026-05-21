@@ -3,6 +3,7 @@ from django.middleware.csrf import CsrfViewMiddleware
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
+from zoneinfo import ZoneInfo
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
@@ -222,7 +223,7 @@ def evaluate_criterion(value, benchmark_value, benchmark_type):
 
 
 def get_current_academic_year():
-	now = timezone.now()
+	now = timezone.localtime(timezone.now(), ZoneInfo('Asia/Kolkata'))
 	year = now.year
 	month = now.month
 	if month >= 6:
