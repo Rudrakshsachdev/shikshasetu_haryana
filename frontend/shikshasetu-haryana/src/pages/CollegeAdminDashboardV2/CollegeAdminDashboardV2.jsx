@@ -209,7 +209,7 @@ const CollegeAdminDashboardV2 = () => {
           </div>
           <div className={styles.brandText}>
             <span className={styles.brandName}>ShikshaSetu</span>
-            <span className={styles.brandSub}>HARYANA GOVT.</span>
+            <span className={styles.brandSub}>Haryana Govt.</span>
           </div>
         </div>
 
@@ -411,8 +411,8 @@ const CollegeAdminDashboardV2 = () => {
               {/* Greeting */}
               <section className={styles.greetingSection}>
                 <div>
-                  <div className={styles.greetingKicker}>OVERVIEW · {activeAY}</div>
-                  <h2 className={styles.greetingTitle}>Welcome, Administrator 👋</h2>
+                  <div className={styles.greetingKicker}>Statewide Overview · {activeAY}</div>
+                  <h2 className={styles.greetingTitle}>Welcome Back, Administrator 👋</h2>
                   <p className={styles.greetingSub}>
                     {totalColleges} institution{totalColleges !== 1 ? 's' : ''} registered across Haryana.
                     {applications.length > 0 && ` ${applications.length} application${applications.length !== 1 ? 's' : ''} tracked.`}

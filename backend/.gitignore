@@ -38,4 +38,6 @@ Thumbs.db
 # Build artifacts
 build/
 dist/
-*.egg-info/
+*.egg-info/
+db.sqlite3.bak
+.gitignore
