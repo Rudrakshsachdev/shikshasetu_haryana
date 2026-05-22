@@ -1,0 +1,603 @@
+/* ============================================================
+   ComplianceHeatmap.module.css
+   ============================================================ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+/* ── Filters Section ── */
+.filterCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.filterHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.filterTitleGroup h3 {
+  font-size: 18px;
+  fontWeight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.filterTitleGroup p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 4px 0 0;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.controlLabel {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+}
+
+.selectInput {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  font-size: 13.5px;
+  color: #334155;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+  min-width: 180px;
+}
+
+.selectInput:focus {
+  border-color: #ea580c;
+}
+
+/* ── Segmented Control (Year Selector) ── */
+.segmentedControl {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 3px;
+  border: 1px solid #e2e8f0;
+}
+
+.segmentBtn {
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.segmentBtnActive {
+  background: #ffffff;
+  color: #ea580c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Toggle Checkbox */
+.checkboxContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+  user-select: none;
+  margin-top: 18px;
+}
+
+.checkboxInput {
+  width: 16px;
+  height: 16px;
+  accent-color: #ea580c;
+  cursor: pointer;
+}
+
+/* ── Heatmap Grid Card ── */
+.gridCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.gridHeader {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.legendColor {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.colorMet { background-color: #16a34a; border: 1px solid #15803d; }
+.colorApproaching { background-color: #eab308; border: 1px solid #ca8a04; }
+.colorFailed { background-color: #ef4444; border: 1px solid #dc2626; }
+.colorNoData { background-color: #f1f5f9; border: 1px solid #cbd5e1; }
+
+/* ── Scrollable Heatmap Table ── */
+.tableWrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 520px;
+  position: relative;
+}
+
+.heatmapTable {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12.5px;
+}
+
+.heatmapTable th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  padding: 12px 14px;
+  border-bottom: 1.5px solid #e2e8f0;
+  border-right: 1px solid #f1f5f9;
+  text-align: center;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Sticky Y-axis (College Name Column) */
+.heatmapTable td.stickyCol,
+.heatmapTable th.stickyCol {
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  border-right: 1.5px solid #cbd5e1;
+  text-align: left;
+  z-index: 5;
+  box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.05);
+}
+
+.heatmapTable th.stickyCol {
+  z-index: 11;
+  background: #f8fafc;
+}
+
+/* Sticky Overall Score Column */
+.heatmapTable td.stickyScoreCol,
+.heatmapTable th.stickyScoreCol {
+  position: sticky;
+  right: 0;
+  background: #ffffff;
+  border-left: 1.5px solid #cbd5e1;
+  text-align: center;
+  z-index: 5;
+  box-shadow: -2px 0 5px -2px rgba(0, 0, 0, 0.05);
+}
+
+.heatmapTable th.stickyScoreCol {
+  z-index: 11;
+  background: #f8fafc;
+}
+
+.heatmapTable tr:hover td {
+  background-color: #f8fafc;
+}
+
+.heatmapTable tr:hover td.stickyCol {
+  background-color: #f1f5f9;
+}
+
+.heatmapTable tr:hover td.stickyScoreCol {
+  background-color: #f1f5f9;
+}
+
+.heatmapTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.collegeNameCell {
+  min-width: 230px;
+  max-width: 280px;
+  font-weight: 600;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collegeTypeBadge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 3px;
+  background: #f1f5f9;
+  color: #64748b;
+  text-transform: capitalize;
+  font-weight: 600;
+}
+
+.paramHeader {
+  cursor: help;
+}
+
+.paramHeaderId {
+  font-size: 10px;
+  color: #ea580c;
+  display: block;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.paramHeaderLabel {
+  font-size: 12px;
+  color: #1e293b;
+}
+
+/* Cell Colors */
+.heatmapCell {
+  width: 90px;
+  min-width: 90px;
+  height: 38px;
+  font-weight: 600;
+  font-size: 11.5px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  padding: 0 !important;
+}
+
+.heatmapCell:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  z-index: 2;
+}
+
+.cellContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #ffffff;
+}
+
+.cellMet {
+  background-color: #16a34a !important;
+  color: #ffffff;
+}
+
+.cellApproaching {
+  background-color: #eab308 !important;
+  color: #1e293b;
+}
+
+.cellFailed {
+  background-color: #ef4444 !important;
+  color: #ffffff;
+}
+
+.cellNoData {
+  background-color: #f8fafc !important;
+  color: #94a3b8;
+}
+
+.cellNoDataText {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* Sticky bottom row for statewide average */
+.statewideRow td {
+  background: #f8fafc !important;
+  font-weight: 700;
+  border-top: 1.5px solid #cbd5e1;
+  border-bottom: 1.5px solid #cbd5e1;
+  color: #334155;
+}
+
+.statewideRow td.stickyCol {
+  background: #f1f5f9 !important;
+  z-index: 6;
+}
+
+.statewideCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.statewidePercent {
+  font-size: 12px;
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.statewideLabel {
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Overall Compliance column score */
+.overallScoreCell {
+  font-weight: 700;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.overallScoreProgress {
+  font-size: 10px;
+  color: #64748b;
+  display: block;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* ── Custom Tooltip ── */
+.customTooltip {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  max-width: 320px;
+  pointer-events: none;
+}
+
+.tooltipHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.tooltipCollegeName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.tooltipDistrict {
+  font-size: 11px;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tooltipParamName {
+  font-size: 12.5px;
+  color: #334155;
+  margin: 0 0 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 8px;
+}
+
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.tooltipLabel {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.tooltipVal {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.statusBadge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 12px;
+  letter-spacing: 0.03em;
+}
+
+.badgeMet { background-color: #dcfce7; color: #16a34a; }
+.badgeApproaching { background-color: #fef9c3; color: #ca8a04; }
+.badgeFailed { background-color: #fee2e2; color: #ef4444; }
+
+/* ── Analytics Widgets (Bottom) ── */
+.widgetsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.widgetCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.widgetHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.widgetIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.iconWarning { background-color: #fee2e2; color: #ef4444; }
+.iconSupport { background-color: #eff6ff; color: #2563eb; }
+
+.widgetHeader h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.widgetHeader p {
+  font-size: 11px;
+  color: #64748b;
+  margin: 2px 0 0;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.alertText {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.metricValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.metricVal {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.metricLabel {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.collegeList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.collegeItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #f1f5f9;
+}
+
+.collegeItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 70%;
+}
+
+.collegeItemName {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.collegeItemDistrict {
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.collegeItemScore {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ef4444;
+}
+
+/* Animations */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

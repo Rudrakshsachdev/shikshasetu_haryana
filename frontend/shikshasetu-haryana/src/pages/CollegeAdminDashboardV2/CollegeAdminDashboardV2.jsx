@@ -5,7 +5,7 @@ import {
   ArrowUpRight, TrendingUp,
   Menu, X, CheckCircle2, ShieldAlert, FileText,
   Download, Send, Calendar, Clock, FileSpreadsheet,
-  LogOut, AlertCircle,
+  LogOut, AlertCircle, BarChart3,
 } from 'lucide-react';
 import styles from './CollegeAdminDashboardV2.module.css';
 import InstitutionsTab from './components/CollegesTab';
@@ -14,6 +14,7 @@ import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
 import RoadmapProjectionsChart from './components/RoadmapProjectionsChart';
+import ComplianceHeatmap from './components/ComplianceHeatmap';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -22,6 +23,7 @@ import { fetchAdminDashboard } from '../../services/api';
 /* ── Sidebar Navigation (only functional tabs) ── */
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'performance', label: 'Institutional Performance', icon: BarChart3 },
   { id: 'institutions', label: 'Institutions', icon: Building2 },
   { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
   { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
@@ -601,6 +603,14 @@ const CollegeAdminDashboardV2 = () => {
                 </div>
               </div>
             </>
+          )}
+
+          {/* TAB: INSTITUTIONAL PERFORMANCE */}
+          {!loading && activeNav === 'performance' && (
+            <ComplianceHeatmap
+              collegePlans={backendData?.college_plans || []}
+              colleges={backendData?.institutions || []}
+            />
           )}
 
           {/* TAB 2: INSTITUTIONS */}

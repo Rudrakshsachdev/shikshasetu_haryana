@@ -454,7 +454,7 @@ const RoadmapProjectionsChart = ({ criteriaTrends = [], collegePlans = [], colle
             No Annual Action Plan Submitted
           </h4>
           <p style={{ fontSize: '13px', color: '#64748b', maxWidth: '380px', margin: '0 0 16px', lineHeight: '1.5' }}>
-            {selectedCollegeObj ? selectedCollegeObj.name : 'This institution'} has not submitted an Annual Action Plan for {activeAY} yet, or has left this metric blank.
+            {selectedCollegeObj ? selectedCollegeObj.name : 'This institution'} has not submitted an Annual Action Plan for this academic year yet, or has left this metric blank.
           </p>
           <button
             onClick={() => { setSelectedCollege('all'); setSearchQuery(''); }}
