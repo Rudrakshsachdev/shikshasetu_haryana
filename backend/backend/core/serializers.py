@@ -80,7 +80,11 @@ class UserProfileSerializer(serializers.ModelSerializer):
 class UserRegistrationSerializer(serializers.ModelSerializer):
     phone_number = serializers.CharField(required=False, allow_blank=True)
     confirm_password = serializers.CharField(write_only=True, min_length=8)
-    college = serializers.PrimaryKeyRelatedField(queryset=College.objects.filter(is_active=True))
+    college = serializers.PrimaryKeyRelatedField(
+        queryset=College.objects.filter(is_active=True),
+        required=False,
+        allow_null=True
+    )
     password = serializers.CharField(write_only=True, min_length=8)
     role = serializers.ChoiceField(choices=User.Role.choices, required=True)
 
@@ -130,6 +134,16 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        role = attrs.get('role')
+        college = attrs.get('college')
+
+        if role == User.Role.ADMIN:
+            if college is not None:
+                raise serializers.ValidationError({'college': 'Admins cannot select an institution.'})
+        elif role == User.Role.PRINCIPAL:
+            if college is None:
+                raise serializers.ValidationError({'college': 'College Principals must select an institution.'})
+
         if attrs['password'] != self.initial_data.get('confirm_password'):
             raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
         return attrs

@@ -50,14 +50,23 @@ const Signup = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
+    setFormData((prev) => {
+      const updated = {
+        ...prev,
+        [name]: type === "checkbox" ? checked : value,
+      };
+      if (name === "role" && value === "admin") {
+        updated.collegeName = "";
+      }
+      return updated;
+    });
     setApiError("");
 
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    if (name === "role" && value === "admin") {
+      setErrors((prev) => ({ ...prev, collegeName: "" }));
     }
   };
 
@@ -72,7 +81,7 @@ const Signup = () => {
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
-    if (!formData.collegeName) {
+    if (formData.role === "principal" && !formData.collegeName) {
       newErrors.collegeName = "Please select your institution";
     }
     if (!formData.role) {
@@ -112,7 +121,7 @@ const Signup = () => {
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
         confirm_password: formData.confirmPassword,
-        college: parseInt(formData.collegeName, 10),
+        college: formData.role === "principal" ? parseInt(formData.collegeName, 10) : null,
         role: formData.role,
         first_name: firstName,
         last_name: lastName,
@@ -197,27 +206,29 @@ const Signup = () => {
           </div>
 
           <div className={styles.formRow}>
-            <InputField
-              label="Institution"
-              type="select"
-              name="collegeName"
-              value={formData.collegeName}
-              onChange={handleChange}
-              error={errors.collegeName}
-              leftIcon={Building2}
-              required
-            >
-              <option value="" disabled>
-                {collegesLoading
-                  ? "Loading institutions..."
-                  : "Select Institution"}
-              </option>
-              {colleges.map((college) => (
-                <option key={college.id} value={college.id}>
-                  {college.name}
+            {formData.role === "principal" && (
+              <InputField
+                label="Institution"
+                type="select"
+                name="collegeName"
+                value={formData.collegeName}
+                onChange={handleChange}
+                error={errors.collegeName}
+                leftIcon={Building2}
+                required
+              >
+                <option value="" disabled>
+                  {collegesLoading
+                    ? "Loading institutions..."
+                    : "Select Institution"}
                 </option>
-              ))}
-            </InputField>
+                {colleges.map((college) => (
+                  <option key={college.id} value={college.id}>
+                    {college.name}
+                  </option>
+                ))}
+              </InputField>
+            )}
             <InputField
               label="Role"
               type="select"
