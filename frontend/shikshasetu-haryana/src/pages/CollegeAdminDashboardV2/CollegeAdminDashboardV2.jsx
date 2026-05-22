@@ -10,6 +10,7 @@ import {
 import styles from './CollegeAdminDashboardV2.module.css';
 import InstitutionsTab from './components/CollegesTab';
 import ShortlistingTab from './components/ShortlistingTab';
+import ApplicationsTab from './components/ApplicationsTab';
 import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
@@ -632,89 +633,13 @@ const CollegeAdminDashboardV2 = () => {
 
           {/* TAB 3: APPLICATIONS */}
           {!loading && activeNav === 'applications' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.statsOverviewHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Application Tracker</h3>
-                  <p>
-                    Track all institution applications across Haryana.
-                    {applications.length > 0 && ` ${applications.length} total application${applications.length !== 1 ? 's' : ''}.`}
-                  </p>
-                </div>
-              </div>
-
-              <div className={styles.leaderboardCard} style={{ padding: 0, boxShadow: 'none' }}>
-                {filteredApplications.length > 0 ? (
-                  <table className={styles.leaderboardTable}>
-                    <thead>
-                      <tr>
-                        <th>Institution Name</th>
-                        <th>District</th>
-                        <th>Submitted On</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredApplications.map((app, i) => {
-                        const statusStyle = STATUS_STYLES[app.status] || {};
-                        return (
-                          <tr key={app.collegeUserId || i}>
-                            <td className={styles.collegeNameCell} style={{ fontWeight: 600 }}>
-                              {app.collegeName}
-                            </td>
-                            <td>{app.district}</td>
-                            <td>{app.submittedOn}</td>
-                            <td>
-                              <span
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '3px 10px',
-                                  borderRadius: '6px',
-                                  fontSize: '12px',
-                                  fontWeight: 600,
-                                  background: statusStyle.bg || '#f1f5f9',
-                                  color: statusStyle.color || '#475569',
-                                  border: statusStyle.border || '1px solid #e2e8f0',
-                                }}
-                              >
-                                {app.status}
-                              </span>
-                            </td>
-                            <td>
-                              <button
-                                className={styles.actionBtnIcon}
-                                onClick={() =>
-                                  triggerToast(`Downloading archive for ${(app.collegeName || '').substring(0, 20)}...`)
-                                }
-                              >
-                                <Download size={15} />
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                ) : (
-                  <div
-                    style={{
-                      padding: '60px 20px',
-                      textAlign: 'center',
-                      color: '#94a3b8',
-                      fontSize: '14px',
-                    }}
-                  >
-                    <AlertCircle size={36} style={{ marginBottom: '12px', opacity: 0.5 }} />
-                    <p style={{ margin: 0 }}>
-                      {searchQuery ? 'No applications match your search.' : 'No applications have been submitted yet.'}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+            <ApplicationsTab
+              applications={applications}
+              institutions={institutions}
+              kpiStats={kpiStats}
+              onRefresh={loadBackendData}
+              triggerToast={triggerToast}
+            />
           )}
 
           {/* TAB 4: SHORTLISTING */}

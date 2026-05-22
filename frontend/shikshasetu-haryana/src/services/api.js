@@ -488,6 +488,16 @@ export async function submitApplication(declarationAccepted) {
 }
 
 /**
+ * Fetch a specific college's application details (Admin/Committee).
+ * @param {number} collegeUserId
+ * @returns {Promise<object>}
+ */
+export async function fetchApplicationStatus(collegeUserId) {
+  const json = await request(`/application/status/${collegeUserId}/`);
+  return json.data;
+}
+
+/**
  * Update the status of an application (Admin/Committee).
  * @param {number} collegeUserId 
  * @param {string} status 

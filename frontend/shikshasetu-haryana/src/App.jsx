@@ -203,7 +203,14 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
-
+          <Route
+            path="/admin/forms/college-profile/:id/:collegeId"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+                <CollegeProfileForm readOnly={true} />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/admin/self-assessment/:id"
@@ -213,9 +220,25 @@ const AppRoutes = () => {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/admin/forms/self-assessment/:id/:collegeId"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+                <SelfAssessmentForm readOnly={true} />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/admin/action-plan/:id"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+                <AnnualActionPlanForm readOnly={true} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/forms/action-plan/:id/:collegeId"
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
                 <AnnualActionPlanForm readOnly={true} />

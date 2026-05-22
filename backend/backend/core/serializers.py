@@ -482,6 +482,9 @@ class CollegeDocumentSerializer(serializers.ModelSerializer):
 
 class ApplicationSerializer(serializers.ModelSerializer):
 	application_id = serializers.CharField(read_only=True)
+	college_profile_id = serializers.SerializerMethodField()
+	self_assessment_id = serializers.SerializerMethodField()
+	annual_action_plan_id = serializers.SerializerMethodField()
 
 	class Meta:
 		model = Application
@@ -494,6 +497,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 			'declaration_accepted', 'declaration_accepted_at',
 			'application_id',
 			'created_at', 'updated_at',
+			'college_profile_id', 'self_assessment_id', 'annual_action_plan_id',
 		)
 		read_only_fields = (
 			'id', 'college_user', 'application_id',
@@ -502,6 +506,19 @@ class ApplicationSerializer(serializers.ModelSerializer):
 			'reviewed_by', 'reviewed_at',
 			'created_at', 'updated_at', 'last_updated',
 		)
+
+	def get_college_profile_id(self, obj):
+		profile = getattr(obj.college_user, 'college_profile', None)
+		return profile.id if profile else None
+
+	def get_self_assessment_id(self, obj):
+		assessment = getattr(obj.college_user, 'self_assessment', None)
+		return assessment.id if assessment else None
+
+	def get_annual_action_plan_id(self, obj):
+		plan = getattr(obj.college_user, 'annual_action_plan', None)
+		return plan.id if plan else None
+
 
 
 # ──────────────────────────────────────────────────────────────────
