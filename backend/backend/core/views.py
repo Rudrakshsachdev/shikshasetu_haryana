@@ -736,6 +736,19 @@ class AdminDashboardAPIView(APIView):
 				"yr3": avg_yr3
 			})
 
+		# Calculate individual college action plan data for the admin chart filtering
+		college_plans = []
+		for plan in AnnualActionPlan.objects.select_related('college_user__college').all():
+			college = plan.college_user.college
+			if college:
+				college_plans.append({
+					'college_id': college.id,
+					'college_code': college.code,
+					'college_name': college.name,
+					'status': plan.status,
+					'criteria_data': plan.criteria_data
+				})
+
 		data = {
 			'stats': [
 				{'title': 'Total Applications', 'value': str(total_received), 'icon': 'FileText'},
@@ -756,7 +769,8 @@ class AdminDashboardAPIView(APIView):
 				'total': total_colleges
 			},
 			'district_compliance': district_compliance,
-			'criteria_trends': criteria_trends
+			'criteria_trends': criteria_trends,
+			'college_plans': college_plans,
 		}
 		return success_response('Admin dashboard data retrieved successfully.', data)
 

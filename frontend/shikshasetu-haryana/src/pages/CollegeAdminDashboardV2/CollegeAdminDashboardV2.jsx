@@ -13,7 +13,7 @@ import ShortlistingTab from './components/ShortlistingTab';
 import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
-import CriteriaProjectionsChart from './components/CriteriaProjectionsChart';
+import RoadmapProjectionsChart from './components/RoadmapProjectionsChart';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -500,7 +500,11 @@ const CollegeAdminDashboardV2 = () => {
 
               {/* Row 2: Statewide criteria projections */}
               <div className={styles.chartsGridFull}>
-                <CriteriaProjectionsChart data={criteriaTrends} />
+                <RoadmapProjectionsChart
+                  criteriaTrends={backendData?.criteria_trends || []}
+                  collegePlans={backendData?.college_plans || []}
+                  colleges={backendData?.institutions || []}
+                />
               </div>
 
               {/* Recent Activity & Latest Submitted Plans Side-by-Side Widgets */}
