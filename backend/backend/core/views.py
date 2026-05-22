@@ -606,10 +606,12 @@ class AdminDashboardAPIView(APIView):
 			district = profile.city if profile and profile.city else "Not Specified"
 			# Use CollegeProfile's own pk (not the user id) so the View link resolves correctly
 			profile_id = profile.pk if profile else None
+			college_code = app.college_user.college.code if (app.college_user and hasattr(app.college_user, 'college') and app.college_user.college) else ""
 			
 			district_applications.append({
 				'collegeId': profile_id,
 				'collegeUserId': app.college_user_id,
+				'collegeCode': college_code,
 				'district': district,
 				'collegeName': app.college_name,
 				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A",
@@ -804,10 +806,12 @@ class CommitteeDashboardAPIView(APIView):
 			
 			# Assume score is calculated or stored somewhere. For mock purposes if empty:
 			score = '—'
+			college_code = app.college_user.college.code if (app.college_user and hasattr(app.college_user, 'college') and app.college_user.college) else ""
 			
 			committee_assignments.append({
 				'collegeId': profile.pk if profile else None,
 				'collegeUserId': app.college_user_id,
+				'collegeCode': college_code,
 				'collegeName': app.college_name,
 				'district': district,
 				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A",

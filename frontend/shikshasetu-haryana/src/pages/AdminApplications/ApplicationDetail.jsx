@@ -1,0 +1,240 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { RefreshCw, AlertTriangle } from 'lucide-react';
+import MetadataHeader from './components/MetadataHeader';
+import FormSectionRenderer from './components/FormSectionRenderer';
+import DocumentViewer from './components/DocumentViewer';
+import StatusAction from './components/StatusAction';
+import ActivityTimeline from './components/ActivityTimeline';
+import {
+  getCollegeProfile,
+  getSelfAssessment,
+  getActionPlan,
+  fetchApplicationStatus,
+  updateApplicationStatus,
+  fetchActionPlanBenchmarks,
+} from '../../services/api';
+import styles from './ApplicationDetail.module.css';
+
+const ApplicationDetail = () => {
+  const { formName, formCode } = useParams();
+  const navigate = useNavigate();
+
+  // Page States
+  const [formData, setFormData] = useState({});
+  const [appStatus, setAppStatus] = useState(null);
+  const [benchmarks, setBenchmarks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Virtual active tab state (for local non-form views: 'documents', 'timeline')
+  const [virtualTab, setVirtualTab] = useState(null);
+
+  // Review Status submission state
+  const [isSubmittingStatus, setIsSubmittingStatus] = useState(false);
+
+  // Safe numeric conversion for endpoint keys
+  const recordId = Number(formCode);
+
+  const loadData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      if (isNaN(recordId) || recordId <= 0) {
+        throw new Error(`Invalid record ID: "${formCode}". Access parameters are incorrect.`);
+      }
+
+      // 1. Fetch the active form payload
+      let formPayload = null;
+      const normalizedFormName = formName.toLowerCase();
+
+      if (normalizedFormName === 'college-profile') {
+        const res = await getCollegeProfile(recordId);
+        formPayload = res.data || res;
+      } else if (normalizedFormName === 'self-assessment') {
+        const res = await getSelfAssessment(recordId);
+        formPayload = res.data || res;
+      } else if (normalizedFormName === 'annual-action-plan' || normalizedFormName === 'action-plan') {
+        const res = await getActionPlan(recordId);
+        formPayload = res.data || res;
+      } else {
+        throw new Error(`Unsupported form tab type: "${formName}"`);
+      }
+
+      if (!formPayload) {
+        throw new Error(`Could not find submissions for ${formName} under ID ${formCode}`);
+      }
+
+      setFormData(formPayload);
+
+      // 2. Fetch compliance benchmarks if rendering Action Plan
+      if (normalizedFormName === 'annual-action-plan' || normalizedFormName === 'action-plan') {
+        try {
+          const benchData = await fetchActionPlanBenchmarks();
+          setBenchmarks(benchData || []);
+        } catch (bErr) {
+          console.warn('Failed to load benchmarks. Form will still render.', bErr);
+        }
+      }
+
+      // 3. Extract college user ID and fetch the application tracking state
+      const collegeUserId = formPayload.college_user;
+      if (!collegeUserId) {
+        throw new Error('This submission does not reference a valid College User ID.');
+      }
+
+      const trackerData = await fetchApplicationStatus(collegeUserId);
+      setAppStatus(trackerData);
+
+    } catch (err) {
+      console.error('Error fetching application detail page:', err);
+      setError(err.message || 'An error occurred while loading the application detailed review page.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Trigger load when route parameters shift
+  useEffect(() => {
+    loadData();
+    // Clear virtual tab override on route parameter change
+    setVirtualTab(null);
+  }, [formName, formCode]);
+
+  // Handle status update submission
+  const handleUpdateStatus = async (statusValue, remarksText) => {
+    if (!appStatus?.college_user) return;
+    setIsSubmittingStatus(true);
+    try {
+      const updatedTracker = await updateApplicationStatus(
+        appStatus.college_user,
+        statusValue,
+        remarksText
+      );
+      setAppStatus(updatedTracker);
+      // Optional: Refresh local page form details if status affects read-only settings
+      // loadData();
+    } catch (err) {
+      console.error('Failed to update application status:', err);
+      alert(err.message || 'Could not save application review decision.');
+    } finally {
+      setIsSubmittingStatus(false);
+    }
+  };
+
+  // Tab mapping config for navigation header
+  const tabIds = {
+    profileId: appStatus?.college_profile_id || null,
+    selfAssessmentId: appStatus?.self_assessment_id || null,
+    actionPlanId: appStatus?.annual_action_plan_id || null,
+  };
+
+  const handleTabChange = (tabId) => {
+    if (['college-profile', 'self-assessment', 'annual-action-plan'].includes(tabId)) {
+      setVirtualTab(null);
+      const targetCode = tabId === 'college-profile'
+        ? tabIds.profileId
+        : tabId === 'self-assessment'
+          ? tabIds.selfAssessmentId
+          : tabIds.actionPlanId;
+
+      if (!targetCode) {
+        alert('This sub-form has not been initiated by the institution yet.');
+        return;
+      }
+      navigate(`/admin/dashboard/applications/${tabId}/${targetCode}/view`);
+    } else {
+      setVirtualTab(tabId);
+    }
+  };
+
+  // Loader UI
+  if (loading) {
+    return (
+      <div className={styles.loadingContainer}>
+        <RefreshCw size={36} className={`${styles.spin} ${styles.loaderIcon}`} style={{ color: '#f47920' }} />
+        <h3 style={{ marginTop: '16px', color: 'var(--gov-navy)' }}>Loading Institutional Submissions...</h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>Compiling active form records, attachments, and tracker audit history.</p>
+      </div>
+    );
+  }
+
+  // Error UI
+  if (error) {
+    return (
+      <div className={styles.errorContainer}>
+        <AlertTriangle size={48} style={{ color: 'var(--error-color)' }} />
+        <h3 className={styles.errorTitle}>Detail Loading Failed</h3>
+        <p className={styles.errorMessage}>{error}</p>
+        <button className={styles.retryBtn} onClick={loadData}>
+          <RefreshCw size={14} />
+          <span>Retry Loading</span>
+        </button>
+      </div>
+    );
+  }
+
+  const activeHeaderTab = virtualTab || formName;
+  const isFormTab = !virtualTab;
+
+  return (
+    <div className={styles.container}>
+      {/* 1. Header Metadata & Form Navigator */}
+      <MetadataHeader
+        collegeName={appStatus?.college_name || formData?.college_name || 'Model Sanskriti College'}
+        collegeCode={appStatus?.college_code || formData?.application_id || 'N/A'}
+        district={formData?.city || formData?.communication?.district || 'Not Specified'}
+        status={appStatus?.status}
+        applicationId={appStatus?.application_id}
+        submittedAt={appStatus?.submitted_at}
+        activeTab={activeHeaderTab}
+        onTabChange={handleTabChange}
+        tabIds={tabIds}
+        onBack={() => navigate('/admin/dashboard/applications')}
+      />
+
+      {/* 2. Main Page Grid Section */}
+      <div className={pageLayoutSelector(activeHeaderTab)}>
+        {/* Left main area (either forms or files or full timeline) */}
+        <div className={styles.mainContent}>
+          {isFormTab && (
+            <FormSectionRenderer
+              formName={formName}
+              formData={formData}
+              benchmarks={benchmarks}
+              collegeUserId={appStatus?.college_user}
+            />
+          )}
+
+          {virtualTab === 'documents' && (
+            <DocumentViewer collegeUserId={appStatus?.college_user} />
+          )}
+
+          {virtualTab === 'timeline' && (
+            <ActivityTimeline history={appStatus?.status_history} />
+          )}
+        </div>
+
+        {/* Right Sticky Sidebar Panel (Only shown on form/documents view for decision tracking) */}
+        {activeHeaderTab !== 'timeline' && (
+          <div className={styles.sidePanel}>
+            <StatusAction
+              currentStatus={appStatus?.status}
+              onUpdateStatus={handleUpdateStatus}
+              isSubmitting={isSubmittingStatus}
+            />
+            {/* Quick history timeline component shown on form panels */}
+            <ActivityTimeline history={appStatus?.status_history?.slice().reverse().slice(0, 3)} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Helper function to dynamically adjust layout columns when timeline has full page layout width
+const pageLayoutSelector = (activeTab) => {
+  return activeTab === 'timeline' ? styles.pageLayoutFullWidth : styles.pageLayout;
+};
+
+export default ApplicationDetail;

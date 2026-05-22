@@ -485,6 +485,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 	college_profile_id = serializers.SerializerMethodField()
 	self_assessment_id = serializers.SerializerMethodField()
 	annual_action_plan_id = serializers.SerializerMethodField()
+	college_code = serializers.SerializerMethodField()
 
 	class Meta:
 		model = Application
@@ -498,6 +499,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 			'application_id',
 			'created_at', 'updated_at',
 			'college_profile_id', 'self_assessment_id', 'annual_action_plan_id',
+			'college_code',
 		)
 		read_only_fields = (
 			'id', 'college_user', 'application_id',
@@ -518,6 +520,11 @@ class ApplicationSerializer(serializers.ModelSerializer):
 	def get_annual_action_plan_id(self, obj):
 		plan = getattr(obj.college_user, 'annual_action_plan', None)
 		return plan.id if plan else None
+
+	def get_college_code(self, obj):
+		if obj.college_user and hasattr(obj.college_user, 'college') and obj.college_user.college:
+			return obj.college_user.college.code
+		return ""
 
 
 

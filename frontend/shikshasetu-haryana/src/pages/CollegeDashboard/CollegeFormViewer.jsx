@@ -43,6 +43,7 @@ import ActionPlanTab6 from "../AnnualActionPlan/tabs/ActionPlanTab6";
 import ActionPlanTab7 from "../AnnualActionPlan/tabs/ActionPlanTab7";
 
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
+import DashboardLayout from "../../layouts/DashboardLayout";
 import styles from "./CollegeFormViewer.module.css";
 
 import {
@@ -376,6 +377,11 @@ const CollegeFormViewer = ({
   collegeCode,
   navigate,
   triggerToast,
+  isAdminView = false,
+  backPath = null,
+  sidebarItems = null,
+  sidebarTitle = null,
+  topbarMode = "college",
 }) => {
   const isProfile = formNameSlug === "college-profile";
   const isActionPlan = formNameSlug === "action-plan";
@@ -525,7 +531,7 @@ const CollegeFormViewer = ({
   };
 
   const completedTabs = getCompletedTabs();
-  const readOnly = status === "submitted";
+  const readOnly = isAdminView || status === "submitted";
   const completionPercent = readOnly
     ? 100
     : Math.round((completedTabs.size / TABS.length) * 100);
@@ -543,7 +549,7 @@ const CollegeFormViewer = ({
     const fetchData = async () => {
       try {
         if (isProfile) {
-          const res = await getCollegeProfile(null);
+          const res = await getCollegeProfile(formId || null);
           if (res.data) {
             setData(res.data);
             setRecordId(res.data.id);
@@ -551,7 +557,7 @@ const CollegeFormViewer = ({
           }
         } else if (isActionPlan) {
           const [res, benchmarksRes] = await Promise.all([
-            getActionPlan(null).catch((err) => {
+            getActionPlan(formId || null).catch((err) => {
               if (err.status === 404) return { data: null };
               throw err;
             }),
@@ -578,7 +584,7 @@ const CollegeFormViewer = ({
             setBenchmarksLoaded(true);
           }
         } else {
-          const res = await getSelfAssessment(null);
+          const res = await getSelfAssessment(formId || null);
           if (res.data) {
             setData(res.data);
             setRecordId(res.data.id);
@@ -595,7 +601,7 @@ const CollegeFormViewer = ({
     };
 
     fetchData();
-  }, [formNameSlug]);
+  }, [formNameSlug, formId]);
 
   // Set up Autosave
   useEffect(() => {
@@ -838,23 +844,35 @@ const CollegeFormViewer = ({
     ? "institution"
     : "institutions";
 
-  return (
+  const content = (
     <div className={styles.viewerRoot}>
       {/* 1. High-Fidelity Breadcrumb Navigation */}
       <div className={styles.breadcrumbHeader}>
         <div className={styles.breadcrumbs}>
           <span
             className={styles.crumbLink}
-            onClick={() => navigate(`/${base}/${collegeCode}/dashboard`)}
+            onClick={() => {
+              if (isAdminView) {
+                navigate(backPath || "/admin/dashboard/applications");
+              } else {
+                navigate(`/${base}/${collegeCode}/dashboard`);
+              }
+            }}
           >
             Dashboard
           </span>
           <ChevronRight size={14} className={styles.crumbSeparator} />
           <span
             className={styles.crumbLink}
-            onClick={() => navigate(`/${base}/${collegeCode}/dashboard/forms`)}
+            onClick={() => {
+              if (isAdminView) {
+                navigate(backPath || "/admin/dashboard/applications");
+              } else {
+                navigate(`/${base}/${collegeCode}/dashboard/forms`);
+              }
+            }}
           >
-            Forms
+            {isAdminView ? (backPath?.includes("committee") ? "Assignments" : "Applications") : "Forms"}
           </span>
           <ChevronRight size={14} className={styles.crumbSeparator} />
           <span className={styles.crumbActive}>
@@ -868,10 +886,16 @@ const CollegeFormViewer = ({
 
         <button
           className={styles.backBtn}
-          onClick={() => navigate(`/${base}/${collegeCode}/dashboard/forms`)}
+          onClick={() => {
+            if (isAdminView) {
+              navigate(backPath || "/admin/dashboard/applications");
+            } else {
+              navigate(`/${base}/${collegeCode}/dashboard/forms`);
+            }
+          }}
         >
           <ArrowLeft size={16} />
-          <span>Back to Forms</span>
+          <span>{isAdminView ? (backPath?.includes("committee") ? "Back to Assignments" : "Back to Applications") : "Back to Forms"}</span>
         </button>
       </div>
 
@@ -1110,6 +1134,27 @@ const CollegeFormViewer = ({
       />
     </div>
   );
+
+  if (isAdminView) {
+    const topbarTitle = isProfile
+      ? "Institution Profile (Annexure I)"
+      : isActionPlan
+        ? "Annual Action Plan (Annexure III)"
+        : "Self-Assessment (Annexure II)";
+
+    return (
+      <DashboardLayout
+        sidebarItems={sidebarItems}
+        sidebarTitle={sidebarTitle || "Admin Portal"}
+        topbarTitle={topbarTitle}
+        topbarMode={topbarMode}
+      >
+        {content}
+      </DashboardLayout>
+    );
+  }
+
+  return content;
 };
 
 export default CollegeFormViewer;

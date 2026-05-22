@@ -307,7 +307,7 @@ const CommitteeDashboard = () => {
                       <div className={styles.actionGroup}>
                         <button 
                           className={styles.reviewBtn}
-                          onClick={() => navigate(`/admin/college-profile/${app.collegeId}`)}
+                          onClick={() => navigate(`/institutions/${app.collegeCode || 'unknown'}/dashboard/forms/college-profile/${app.collegeId}`)}
                           title="Review Application"
                         >
                           <Eye size={14} /> Review

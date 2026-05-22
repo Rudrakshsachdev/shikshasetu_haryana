@@ -5,6 +5,8 @@ import {
   Route,
   Navigate,
   useLocation,
+  useParams,
+  useNavigate,
 } from "react-router-dom";
 import Navbar from "./components/Navbar/Navbar";
 import Login from "./pages/Login/Login";
@@ -24,8 +26,11 @@ import AnnualActionPlanForm from "./pages/AnnualActionPlan/AnnualActionPlanForm"
 import FormsList from "./pages/FormsList/FormsList";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
 import GlobalLoader from "./components/GlobalLoader/GlobalLoader";
+import CollegeFormViewer from "./pages/CollegeDashboard/CollegeFormViewer";
+import Toast from "./components/Toast/Toast";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { getDefaultDashboardPath } from "./utils/auth";
+import ApplicationDetail from "./pages/AdminApplications/ApplicationDetail";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, isAuthenticated } = useAuth();
@@ -43,6 +48,96 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   }
 
   return children;
+};
+
+const AdminFormViewerWrapper = ({ formNameSlug: propFormNameSlug }) => {
+  const { id, collegeId, formNameSlug: pathFormNameSlug, formId, institutionCode } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const resolvedFormNameSlug = propFormNameSlug || pathFormNameSlug;
+  const resolvedFormId = formId || id;
+  const resolvedCollegeCode = institutionCode || collegeId;
+
+  const isCommittee = user?.role === "committee";
+  const backPath = isCommittee
+    ? "/committee/dashboard"
+    : "/admin/dashboard/applications";
+
+  const sidebarItems = isCommittee
+    ? [
+        {
+          id: "dashboard",
+          label: "Dashboard",
+          path: "/committee/dashboard",
+          icon: "LayoutDashboard",
+        },
+        {
+          id: "assigned",
+          label: "My Assignments",
+          path: "/committee/dashboard",
+          icon: "FolderOpen",
+        },
+      ]
+    : [
+        {
+          id: "dashboard",
+          label: "Dashboard",
+          path: "/admin/dashboard",
+          icon: "LayoutDashboard",
+        },
+        {
+          id: "applications",
+          label: "Applications",
+          path: "/admin/dashboard/applications",
+          icon: "FileSpreadsheet",
+        },
+      ];
+
+  const sidebarTitle = isCommittee ? "Committee Portal" : "Admin Portal";
+  const topbarMode = isCommittee ? "committee" : "admin";
+
+  const [toast, setToast] = useState({
+    show: false,
+    message: "",
+    type: "success",
+  });
+
+  const triggerToast = (message, type = "success") => {
+    setToast({ show: true, message, type });
+  };
+
+  return (
+    <>
+      <CollegeFormViewer
+        formNameSlug={resolvedFormNameSlug}
+        formId={resolvedFormId}
+        collegeCode={resolvedCollegeCode}
+        navigate={navigate}
+        triggerToast={triggerToast}
+        isAdminView={true}
+        readOnly={true}
+        backPath={backPath}
+        sidebarItems={sidebarItems}
+        sidebarTitle={sidebarTitle}
+        topbarMode={topbarMode}
+      />
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.show}
+        onClose={() => setToast((prev) => ({ ...prev, show: false }))}
+      />
+    </>
+  );
+};
+
+const DynamicFormViewer = () => {
+  const { user } = useAuth();
+  if (user?.role === "principal") {
+    return <CollegeDashboard />;
+  }
+  return <AdminFormViewerWrapper />;
 };
 
 const AppRoutes = () => {
@@ -111,8 +206,8 @@ const AppRoutes = () => {
           <Route
             path="/institutions/:institutionCode/dashboard/forms/:formNameSlug/:formId"
             element={
-              <ProtectedRoute allowedRoles={["principal"]}>
-                <CollegeDashboard />
+              <ProtectedRoute allowedRoles={["principal", "admin", "committee"]}>
+                <DynamicFormViewer />
               </ProtectedRoute>
             }
           />
@@ -135,8 +230,8 @@ const AppRoutes = () => {
           <Route
             path="/institution/:institutionCode/dashboard/forms/:formNameSlug/:formId"
             element={
-              <ProtectedRoute allowedRoles={["principal"]}>
-                <CollegeDashboard />
+              <ProtectedRoute allowedRoles={["principal", "admin", "committee"]}>
+                <DynamicFormViewer />
               </ProtectedRoute>
             }
           />
@@ -199,7 +294,7 @@ const AppRoutes = () => {
             path="/admin/college-profile/:id"
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
-                <CollegeProfileForm readOnly={true} />
+                <AdminFormViewerWrapper formNameSlug="college-profile" />
               </ProtectedRoute>
             }
           />
@@ -207,7 +302,7 @@ const AppRoutes = () => {
             path="/admin/forms/college-profile/:id/:collegeId"
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
-                <CollegeProfileForm readOnly={true} />
+                <AdminFormViewerWrapper formNameSlug="college-profile" />
               </ProtectedRoute>
             }
           />
@@ -216,7 +311,7 @@ const AppRoutes = () => {
             path="/admin/self-assessment/:id"
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
-                <SelfAssessmentForm readOnly={true} />
+                <AdminFormViewerWrapper formNameSlug="self-assessment" />
               </ProtectedRoute>
             }
           />
@@ -224,7 +319,7 @@ const AppRoutes = () => {
             path="/admin/forms/self-assessment/:id/:collegeId"
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
-                <SelfAssessmentForm readOnly={true} />
+                <AdminFormViewerWrapper formNameSlug="self-assessment" />
               </ProtectedRoute>
             }
           />
@@ -233,7 +328,7 @@ const AppRoutes = () => {
             path="/admin/action-plan/:id"
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
-                <AnnualActionPlanForm readOnly={true} />
+                <AdminFormViewerWrapper formNameSlug="action-plan" />
               </ProtectedRoute>
             }
           />
@@ -241,7 +336,7 @@ const AppRoutes = () => {
             path="/admin/forms/action-plan/:id/:collegeId"
             element={
               <ProtectedRoute allowedRoles={["admin", "committee"]}>
-                <AnnualActionPlanForm readOnly={true} />
+                <AdminFormViewerWrapper formNameSlug="action-plan" />
               </ProtectedRoute>
             }
           />
@@ -259,6 +354,14 @@ const AppRoutes = () => {
             element={
               <ProtectedRoute allowedRoles={["admin"]}>
                 <CollegeAdminDashboardV2 />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/dashboard/applications/:formName/:formCode/view"
+            element={
+              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+                <ApplicationDetail />
               </ProtectedRoute>
             }
           />
