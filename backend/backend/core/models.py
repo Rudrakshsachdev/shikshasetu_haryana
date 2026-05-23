@@ -327,12 +327,26 @@ class CollegeProfile(models.Model):
 	def __str__(self):
 		return f'{self.college_name or "Untitled"} — {self.get_status_display()}'
 
+	@property
+	def display_application_id(self):
+		if self.application_id:
+			return self.application_id
+		if self.college_user and self.college_user.college:
+			college_code = self.college_user.college.code.upper()
+			year = timezone.now().year
+			return f"MSC-{college_code}-ANX1-{year}-{self.college_user.id:04d}"
+		return None
+
 	def save(self, *args, **kwargs):
 		if not self.application_id and self.college_user and self.college_user.college:
 			college_code = self.college_user.college.code.upper()
 			year = timezone.now().year
 			# MSC-CODE-ANX1-YEAR-USERID
 			self.application_id = f"MSC-{college_code}-ANX1-{year}-{self.college_user.id:04d}"
+			if 'update_fields' in kwargs:
+				update_fields = set(kwargs['update_fields'])
+				update_fields.add('application_id')
+				kwargs['update_fields'] = list(update_fields)
 		super().save(*args, **kwargs)
 
 
@@ -523,12 +537,26 @@ class SelfAssessment(models.Model):
 	def __str__(self):
 		return f'Self-Assessment — {self.college_user.email} — {self.get_status_display()}'
 
+	@property
+	def display_application_id(self):
+		if self.application_id:
+			return self.application_id
+		if self.college_user and self.college_user.college:
+			college_code = self.college_user.college.code.upper()
+			year = timezone.now().year
+			return f"MSC-{college_code}-ANX2-{year}-{self.college_user.id:04d}"
+		return None
+
 	def save(self, *args, **kwargs):
 		if not self.application_id and self.college_user and self.college_user.college:
 			college_code = self.college_user.college.code.upper()
 			year = timezone.now().year
 			# MSC-CODE-ANX2-YEAR-USERID
 			self.application_id = f"MSC-{college_code}-ANX2-{year}-{self.college_user.id:04d}"
+			if 'update_fields' in kwargs:
+				update_fields = set(kwargs['update_fields'])
+				update_fields.add('application_id')
+				kwargs['update_fields'] = list(update_fields)
 		super().save(*args, **kwargs)
 
 
@@ -591,12 +619,26 @@ class AnnualActionPlan(models.Model):
 	def __str__(self):
 		return f'Action Plan — {self.college_user.email} — {self.get_status_display()}'
 
+	@property
+	def display_application_id(self):
+		if self.application_id:
+			return self.application_id
+		if self.college_user and self.college_user.college:
+			college_code = self.college_user.college.code.upper()
+			year = timezone.now().year
+			return f"MSC-{college_code}-ANX3-{year}-{self.college_user.id:04d}"
+		return None
+
 	def save(self, *args, **kwargs):
 		if not self.application_id and self.college_user and self.college_user.college:
 			college_code = self.college_user.college.code.upper()
 			year = timezone.now().year
 			# MSC-CODE-ANX3-YEAR-USERID
 			self.application_id = f"MSC-{college_code}-ANX3-{year}-{self.college_user.id:04d}"
+			if 'update_fields' in kwargs:
+				update_fields = set(kwargs['update_fields'])
+				update_fields.add('application_id')
+				kwargs['update_fields'] = list(update_fields)
 		super().save(*args, **kwargs)
 
 
@@ -808,12 +850,27 @@ class Application(models.Model):
 	def __str__(self):
 		return f'{self.college_name or "Untitled"} — {self.get_status_display()}'
 
+	@property
+	def display_application_id(self):
+		if self.application_id:
+			return self.application_id
+		if self.college_user:
+			college = self.college_user.college
+			code = college.code.upper() if college else 'NONE'
+			year = timezone.now().year
+			return f"MSC-{code}-APP-{year}-{self.college_user.id:04d}"
+		return None
+
 	def save(self, *args, **kwargs):
 		if not self.application_id and self.college_user:
 			college = self.college_user.college
 			code = college.code.upper() if college else 'NONE'
 			year = timezone.now().year
 			self.application_id = f"MSC-{code}-APP-{year}-{self.college_user.id:04d}"
+			if 'update_fields' in kwargs:
+				update_fields = set(kwargs['update_fields'])
+				update_fields.add('application_id')
+				kwargs['update_fields'] = list(update_fields)
 		super().save(*args, **kwargs)
 
 	def recalculate_completion(self):

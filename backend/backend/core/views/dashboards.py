@@ -31,45 +31,17 @@ class CollegeDashboardAPIView(APIView):
 	def get(self, request):
 		user = request.user
 		institution_college = _get_institution_college(user)
-		# Get or create the application
 		app = Application.objects.filter(college_user__college=institution_college).first() if institution_college else None
 		if not app:
-			app, created = Application.objects.get_or_create(
-				college_user=user,
-				defaults={
-					'college_name': user.college.name if user.college else '',
-					'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
-					'status_history': [{
-						'status': 'draft',
-						'changed_at': timezone.now().isoformat(),
-						'changed_by': user.id,
-						'remarks': 'Application created.',
-					}],
-				}
-			)
-
-		# Sync only missing shared details; keep institution-level data stable across accounts.
-		expected_principal = f'{user.first_name} {user.last_name}'.strip() or user.email
-		expected_college = user.college.name if user.college else ''
-
-		db_changed = False
-		if not app.principal_name and expected_principal:
-			app.principal_name = expected_principal
-			db_changed = True
-		if not app.college_name and expected_college:
-			app.college_name = expected_college
-			db_changed = True
-
-		if db_changed:
-			app.save(update_fields=['principal_name', 'college_name'])
+			app = Application.objects.filter(college_user=user).first()
+		if not app:
+			return error_response('Application record not found.', status_code=status.HTTP_404_NOT_FOUND)
 
 		# Collect real form data
 		profile = _institution_queryset(CollegeProfile, user).first()
 		assessment = _institution_queryset(SelfAssessment, user).first()
 		action_plan = _institution_queryset(AnnualActionPlan, user).first()
 		docs = _institution_queryset(CollegeDocument, user).filter(is_active=True)
-
-		sync_application_completion(app, user)
 
 		app_data = ApplicationSerializer(app).data
 		app_data['profile_id'] = profile.id if profile else None
@@ -393,10 +365,8 @@ class AdminDashboardAPIView(APIView):
 			
 			if app:
 				profile = profile_map.get(app.college_user_id)
-				if profile and not profile.application_id:
-					profile.save()
 				district = profile.city if profile and profile.city else (college.district or "Not Specified")
-				college_id = profile.application_id if profile else None
+				college_id = profile.display_application_id if profile else None
 				college_code = college.code
 				overall_pct = app.overall_completion or 0
 				app_status = app.status
@@ -659,8 +629,6 @@ class CommitteeDashboardAPIView(APIView):
 		committee_assignments = []
 		for app in applications.order_by('-submitted_at'):
 			profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
-			if profile and not profile.application_id:
-				profile.save()
 			district = profile.city if profile and profile.city else "Not Specified"
 			
 			status_label_map = {
@@ -674,7 +642,7 @@ class CommitteeDashboardAPIView(APIView):
 			college_code = app.college_user.college.code if (app.college_user and hasattr(app.college_user, 'college') and app.college_user.college) else ""
 			
 			committee_assignments.append({
-				'collegeId': profile.application_id if profile else None,
+				'collegeId': profile.display_application_id if profile else None,
 				'collegeUserId': app.college_user_id,
 				'collegeCode': college_code,
 				'collegeName': app.college_name,

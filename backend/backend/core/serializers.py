@@ -512,25 +512,19 @@ class ApplicationSerializer(serializers.ModelSerializer):
 	def get_college_profile_id(self, obj):
 		profile = getattr(obj.college_user, 'college_profile', None)
 		if profile:
-			if not profile.application_id:
-				profile.save()
-			return profile.application_id
+			return profile.display_application_id
 		return None
 
 	def get_self_assessment_id(self, obj):
 		assessment = getattr(obj.college_user, 'self_assessment', None)
 		if assessment:
-			if not assessment.application_id:
-				assessment.save()
-			return assessment.application_id
+			return assessment.display_application_id
 		return None
 
 	def get_annual_action_plan_id(self, obj):
 		plan = getattr(obj.college_user, 'annual_action_plan', None)
 		if plan:
-			if not plan.application_id:
-				plan.save()
-			return plan.application_id
+			return plan.display_application_id
 		return None
 
 	def get_college_code(self, obj):

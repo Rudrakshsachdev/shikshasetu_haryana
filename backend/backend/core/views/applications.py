@@ -22,22 +22,9 @@ class MyApplicationView(APIView):
 		user = request.user
 		app = _institution_queryset(Application, user).first()
 		if not app:
-			app, created = Application.objects.get_or_create(
-				college_user=user,
-				defaults={
-					'college_name': user.college.name if user.college else '',
-					'principal_name': f'{user.first_name} {user.last_name}'.strip() or user.email,
-					'status_history': [{
-						'status': 'draft',
-						'changed_at': timezone.now().isoformat(),
-						'changed_by': user.id,
-						'remarks': 'Application created.',
-					}],
-				}
-			)
-
-		# Auto-sync completion from database models
-		sync_application_completion(app, user)
+			app = Application.objects.filter(college_user=user).first()
+		if not app:
+			return error_response('Application record not found.', status_code=status.HTTP_404_NOT_FOUND)
 
 		serializer = ApplicationSerializer(app)
 		return success_response('Application retrieved successfully.', serializer.data)
