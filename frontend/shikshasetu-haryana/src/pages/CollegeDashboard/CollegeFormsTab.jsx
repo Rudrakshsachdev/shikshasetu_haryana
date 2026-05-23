@@ -205,7 +205,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               <Building2 size={22} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure I · {backendData?.college_profile_id || "ADM-REG-2026-015"}</span>
+              <span className={styles.formIdBadge}>Annexure I · {backendData?.college_profile_id || "Pending"}</span>
               {getStatusBadge(profileStatus)}
             </div>
           </div>
@@ -267,7 +267,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               <FileSpreadsheet size={22} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure II · {backendData?.self_assessment_id || "STU-FORM-0001"}</span>
+              <span className={styles.formIdBadge}>Annexure II · {backendData?.self_assessment_id || "Pending"}</span>
               {getStatusBadge(assessmentStatus)}
             </div>
           </div>
@@ -331,7 +331,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               <FileText size={22} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure III · {backendData?.annual_action_plan_id || "STU-FORM-0002"}</span>
+              <span className={styles.formIdBadge}>Annexure III · {backendData?.annual_action_plan_id || "Pending"}</span>
               {getStatusBadge(actionPlanStatus)}
             </div>
           </div>

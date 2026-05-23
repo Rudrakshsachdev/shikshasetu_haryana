@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PremiumSidebar from "../components/dashboard/PremiumSidebar/PremiumSidebar";
 import Topbar from "../components/dashboard/Topbar/Topbar";
 import { useAuth } from "../context/AuthContext";
+import { fetchCollegeDashboard } from "../services/api";
 import styles from "./DashboardLayout.module.css";
 
 const DashboardLayout = ({
@@ -17,6 +18,15 @@ const DashboardLayout = ({
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const collegeCode = user?.college?.code;
+  const [backendData, setBackendData] = useState(null);
+
+  useEffect(() => {
+    if (user?.role === "principal" && collegeCode) {
+      fetchCollegeDashboard()
+        .then((data) => setBackendData(data))
+        .catch((err) => console.warn("Failed to fetch dashboard data in layout:", err));
+    }
+  }, [user, collegeCode]);
 
   const resolvedSidebarItems = useMemo(() => {
     if (!collegeCode) return sidebarItems;
@@ -29,13 +39,15 @@ const DashboardLayout = ({
       } else if (resolvedPath === "/college/settings") {
         resolvedPath = `/institutions/${collegeCode}/dashboard/settings`;
       } else if (resolvedPath === "/college/profile") {
-        resolvedPath = `/institutions/${collegeCode}/dashboard/forms/college-profile/ADM-REG-2026-015`;
+        const profileId = backendData?.college_profile_id || "new";
+        resolvedPath = `/institutions/${collegeCode}/dashboard/forms/college-profile/${profileId}`;
       } else if (resolvedPath === "/college/self-assessment") {
-        resolvedPath = `/institutions/${collegeCode}/dashboard/forms/self-assessment/STU-FORM-0001`;
+        const assessmentId = backendData?.self_assessment_id || "new";
+        resolvedPath = `/institutions/${collegeCode}/dashboard/forms/self-assessment/${assessmentId}`;
       }
       return { ...item, path: resolvedPath };
     });
-  }, [sidebarItems, collegeCode]);
+  }, [sidebarItems, collegeCode, backendData]);
 
   const activeItem = useMemo(
     () =>

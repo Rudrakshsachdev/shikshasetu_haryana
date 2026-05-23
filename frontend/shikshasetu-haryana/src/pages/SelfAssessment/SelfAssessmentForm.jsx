@@ -102,7 +102,7 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
         ? "institution"
         : "institutions";
       navigate(
-        `/${base}/${code}/dashboard/forms/self-assessment/STU-FORM-0001`,
+        `/${base}/${code}/dashboard/forms/self-assessment/new`,
         { replace: true },
       );
     }

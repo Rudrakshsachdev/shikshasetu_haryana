@@ -106,7 +106,7 @@ const AnnualActionPlanForm = ({ readOnly: defaultReadOnly = false }) => {
       const base = window.location.pathname.includes("/institution/")
         ? "institution"
         : "institutions";
-      navigate(`/${base}/${code}/dashboard/forms/action-plan/STU-FORM-0002`, {
+      navigate(`/${base}/${code}/dashboard/forms/action-plan/new`, {
         replace: true,
       });
     }

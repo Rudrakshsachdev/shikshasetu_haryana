@@ -73,7 +73,7 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
         ? "institution"
         : "institutions";
       navigate(
-        `/${base}/${code}/dashboard/forms/college-profile/ADM-REG-2026-015`,
+        `/${base}/${code}/dashboard/forms/college-profile/new`,
         { replace: true },
       );
     }
