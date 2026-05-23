@@ -693,7 +693,20 @@ class AdminDashboardAPIView(APIView):
 				college_code = college.code
 				overall_pct = app.overall_completion or 0
 				app_status = app.status
-				submitted_on = app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A"
+				
+				# Smart fallback for submission date
+				sub_date = app.submitted_at
+				if not sub_date:
+					if profile and profile.submitted_at:
+						sub_date = profile.submitted_at
+					else:
+						assessment = SelfAssessment.objects.filter(college_user=app.college_user).first()
+						if assessment and assessment.submitted_at:
+							sub_date = assessment.submitted_at
+				if not sub_date and app_status not in ['draft', 'not_started']:
+					sub_date = app.updated_at or app.created_at
+				
+				submitted_on = sub_date.strftime('%d %b %Y') if sub_date else "N/A"
 				college_user_id = app.college_user_id
 			else:
 				district = college.district or "Not Specified"

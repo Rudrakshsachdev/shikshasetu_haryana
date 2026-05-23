@@ -123,8 +123,8 @@ const ApplicationsTab = ({
           aVal = parseDate(a.submittedOn).getTime();
           bVal = parseDate(b.submittedOn).getTime();
         } else if (sortConfig.key === 'overall_completion') {
-          aVal = a.overall_completion || 100;
-          bVal = b.overall_completion || 100;
+          aVal = a.overall_completion ?? 0;
+          bVal = b.overall_completion ?? 0;
         }
 
         if (typeof aVal === 'string' && typeof bVal === 'string') {
@@ -371,7 +371,7 @@ const ApplicationsTab = ({
                   const collegeCode = app.collegeCode || matchingInst?.code || `CLG-${1000 + index}`;
                   
                   // Fetch section completion percentage if pre-calculated
-                  const overallPct = app.overall_completion || 100;
+                  const overallPct = app.overall_completion ?? 0;
 
                   return (
                     <tr key={app.collegeUserId || index} className={styles.appsRow}>
