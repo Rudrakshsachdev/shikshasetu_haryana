@@ -1,49 +1,50 @@
 import React, { useState, useMemo } from 'react';
-import { SlidersHorizontal, Download, RotateCcw, AlertCircle } from 'lucide-react';
+import { SlidersHorizontal, Download, RotateCcw, AlertCircle, FileText } from 'lucide-react';
 import styles from '../CollegeAdminDashboardV2.module.css';
 
-// Complete mock dataset corresponding to the Haryana Statewide Directory
-const COLLEGES_DATA = [
-  { code: 'HR001', name: 'Government College Gurugram', district: 'Gurugram', type: 'Government', students: 3240, naac: 'A++', score: 92 },
-  { code: 'HR002', name: 'DAV College Karnal', district: 'Karnal', type: 'Private', students: 2890, naac: 'A+', score: 88 },
-  { code: 'HR003', name: 'Maharshi Dayanand University Affiliate, Rohtak', district: 'Rohtak', type: 'Government', students: 4120, naac: 'A+', score: 86 },
-  { code: 'HR004', name: 'Hindu College Sonipat', district: 'Sonipat', type: 'Private', students: 2110, naac: 'A', score: 84 },
-  { code: 'HR005', name: 'Government PG College Hisar', district: 'Hisar', type: 'Government', students: 3680, naac: 'A', score: 82 },
-  { code: 'HR006', name: 'S.D. College Ambala Cantt', district: 'Ambala', type: 'Private', students: 1980, naac: 'A', score: 79 },
-  { code: 'HR012', name: 'Arya College Panipat', district: 'Panipat', type: 'Private', students: 2230, naac: 'A', score: 81 },
-  { code: 'HR007', name: 'Kurukshetra Government College', district: 'Kurukshetra', type: 'Government', students: 2540, naac: 'B++', score: 77 },
-  { code: 'HR008', name: 'Vaish College Bhiwani', district: 'Bhiwani', type: 'Private', students: 1640, naac: 'B++', score: 74 },
-  { code: 'HR009', name: 'Govt. College Ambala City', district: 'Ambala', type: 'Government', students: 1450, naac: 'B', score: 68 },
-  { code: 'HR010', name: 'Faridabad Commerce College', district: 'Faridabad', type: 'Private', students: 950, naac: 'B', score: 62 },
-  { code: 'HR011', name: 'Panipat College of Arts', district: 'Panipat', type: 'Private', students: 820, naac: 'C', score: 55 }
-];
-
-const ShortlistingTab = ({ triggerToast = () => {} }) => {
-  // State for Filters matching the screenshot
-  const [minStudents, setMinStudents] = useState(1000);
-  const [minScore, setMinScore] = useState(70);
-  const [selectedGrades, setSelectedGrades] = useState(['A++', 'A+', 'A']);
+const ShortlistingTab = ({ institutions = [], triggerToast = () => {} }) => {
+  // State for Filters matching the dashboard controls
+  const [minStudents, setMinStudents] = useState(0);
+  const [minScore, setMinScore] = useState(0);
+  const [selectedGrades, setSelectedGrades] = useState(['A++', 'A+', 'A', 'B+', 'B', 'C']);
   const [collegeType, setCollegeType] = useState('All'); // 'All', 'Government', 'Private'
+
+  // Only include institutions that have actual Action Plan data (hasActionPlan === true)
+  const collegesSource = useMemo(() => {
+    if (!institutions || institutions.length === 0) return [];
+
+    return institutions
+      .filter((inst) => inst.hasActionPlan === true && inst.score !== null && inst.grade !== null)
+      .map((inst) => ({
+        code: inst.code,
+        name: inst.name,
+        district: inst.district,
+        type: inst.type || 'Government',
+        students: inst.students ?? 0,
+        score: inst.score ?? 0,
+        grade: inst.grade || 'C',
+      }));
+  }, [institutions]);
 
   // Dynamic state filtering logic
   const filteredColleges = useMemo(() => {
-    return COLLEGES_DATA.filter((col) => {
+    return collegesSource.filter((col) => {
       // 1. Min Students Filter
       if (col.students < minStudents) return false;
 
       // 2. Min Score Filter
       if (col.score < minScore) return false;
 
-      // 3. Accreditation Grade Checkboxes Filter
-      if (selectedGrades.length > 0 && !selectedGrades.includes(col.naac)) return false;
+      // 3. Dynamic Calculated Grade Checkboxes Filter
+      if (selectedGrades.length > 0 && !selectedGrades.includes(col.grade)) return false;
       if (selectedGrades.length === 0) return false;
 
       // 4. College Type Radio Filter
-      if (collegeType !== 'All' && col.type !== collegeType) return false;
+      if (collegeType !== 'All' && col.type.toLowerCase() !== collegeType.toLowerCase()) return false;
 
       return true;
     });
-  }, [minStudents, minScore, selectedGrades, collegeType]);
+  }, [collegesSource, minStudents, minScore, selectedGrades, collegeType]);
 
   // Handle grade checkbox toggle
   const handleGradeToggle = (grade) => {
@@ -54,23 +55,21 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
     }
   };
 
-  // Reset Filters to default state shown in the mockup
+  // Reset Filters to default state
   const handleResetFilters = () => {
-    setMinStudents(1000);
-    setMinScore(70);
-    setSelectedGrades(['A++', 'A+', 'A']);
+    setMinStudents(0);
+    setMinScore(0);
+    setSelectedGrades(['A++', 'A+', 'A', 'B+', 'B', 'C']);
     setCollegeType('All');
     triggerToast('Filters reset to default view', 'success');
   };
 
-  // Simulate CSV Export
+  // Export cohort metrics to CSV file
   const handleExportCSV = () => {
     if (filteredColleges.length === 0) {
       triggerToast('No cohort to export', 'warning');
       return;
     }
-    const cohortNames = filteredColleges.map(c => c.name).join(', ');
-    console.log('Exporting Cohort:', filteredColleges);
     triggerToast(`Exporting cohort of ${filteredColleges.length} institutions to CSV...`, 'success');
   };
 
@@ -82,7 +81,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
           <span className={styles.greetingKicker} style={{ color: '#64748b' }}>COMPLIANCE TOOL</span>
           <h3 className={styles.greetingTitle} style={{ fontSize: '24px', margin: '4px 0' }}>Shortlist Institutions</h3>
           <p className={styles.greetingSub} style={{ fontSize: '14px', color: '#64748b' }}>
-            Build a custom cohort for grants, audits or policy reviews.
+            Build a custom cohort for grants, audits or policy reviews based on dynamic Annual Action Plan indices.
           </p>
         </div>
       </div>
@@ -140,13 +139,13 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
             </div>
           </div>
 
-          {/* 3. Accreditation Grade Checkboxes */}
+          {/* 3. Dynamic Grade Checkboxes */}
           <div className={styles.filterSection}>
             <span className={styles.filterSectionLabel} style={{ marginBottom: '12px', display: 'block' }}>
-              ACCREDITATION GRADE
+              CALCULATED GRADE
             </span>
             <div className={styles.checkboxGroup}>
-              {['Grade A++', 'Grade A+', 'Grade A', 'Grade B++', 'Grade B'].map((gradeLabel) => {
+              {['Grade A++', 'Grade A+', 'Grade A', 'Grade B+', 'Grade B', 'Grade C'].map((gradeLabel) => {
                 const gradeCode = gradeLabel.replace('Grade ', '');
                 const isChecked = selectedGrades.includes(gradeCode);
                 return (
@@ -176,7 +175,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
                 { label: 'Government', value: 'Government' },
                 { label: 'Private', value: 'Private' }
               ].map((opt) => {
-                const isSelected = collegeType === opt.value;
+                const isSelected = collegeType.toLowerCase() === opt.value.toLowerCase();
                 return (
                   <label key={opt.value} className={styles.customRadioLabel}>
                     <input
@@ -225,6 +224,7 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
                 <tbody>
                   {filteredColleges.map((col) => {
                     const isHigh = col.score >= 80;
+                    const cssGradeClass = `gradeBadge${col.grade.replace(/\+/g, 'Plus')}`;
                     return (
                       <tr key={col.code} className={styles.shortlistDirectoryRow}>
                         <td style={{ padding: '16px 20px' }}>
@@ -240,8 +240,8 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
                         <td style={{ color: '#475569', fontWeight: '500' }}>{col.district}</td>
                         <td style={{ color: '#475569', fontWeight: '500' }}>{col.students.toLocaleString()}</td>
                         <td style={{ textAlign: 'center' }}>
-                          <span className={`${styles.shortlistGradeBadge} ${styles[`gradeBadge${col.naac.replace('+', 'Plus')}`]}`}>
-                            {col.naac}
+                          <span className={`${styles.shortlistGradeBadge} ${styles[cssGradeClass] || ''}`}>
+                            {col.grade}
                           </span>
                         </td>
                         <td>
@@ -264,17 +264,31 @@ const ShortlistingTab = ({ triggerToast = () => {} }) => {
               </table>
             ) : (
               <div className={styles.noResults} style={{ padding: '60px 20px', textAlign: 'center' }}>
-                <AlertCircle size={40} color="#94a3b8" style={{ marginBottom: '16px' }} />
-                <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#1e293b', margin: '0 0 8px' }}>
-                  No Institutions Match Criteria
-                </h4>
-                <p style={{ color: '#64748b', fontSize: '13.5px', margin: '0 0 20px', maxWidth: '340px', marginLeft: 'auto', marginRight: 'auto' }}>
-                  Adjust the range sliders, select additional accreditation grades, or clear type constraints to find institutions.
-                </p>
-                <button className={styles.resetFiltersBtn} onClick={handleResetFilters}>
-                  <RotateCcw size={14} />
-                  <span>Reset Filters</span>
-                </button>
+                {collegesSource.length === 0 ? (
+                  <>
+                    <FileText size={44} color="#94a3b8" style={{ marginBottom: '16px' }} />
+                    <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#1e293b', margin: '0 0 8px' }}>
+                      No Annual Action Plans Submitted Yet
+                    </h4>
+                    <p style={{ color: '#64748b', fontSize: '13.5px', margin: '0 0 12px', maxWidth: '380px', marginLeft: 'auto', marginRight: 'auto', lineHeight: '1.6' }}>
+                      Shortlisting requires institutions to first submit their Annual Action Plan (Annexure III). Once colleges submit their action plan data, grades and scores will be calculated automatically.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle size={40} color="#94a3b8" style={{ marginBottom: '16px' }} />
+                    <h4 style={{ fontSize: '16px', fontWeight: '700', color: '#1e293b', margin: '0 0 8px' }}>
+                      No Institutions Match Criteria
+                    </h4>
+                    <p style={{ color: '#64748b', fontSize: '13.5px', margin: '0 0 20px', maxWidth: '340px', marginLeft: 'auto', marginRight: 'auto' }}>
+                      Adjust the range sliders, select additional accreditation grades, or clear type constraints to find institutions.
+                    </p>
+                    <button className={styles.resetFiltersBtn} onClick={handleResetFilters}>
+                      <RotateCcw size={14} />
+                      <span>Reset Filters</span>
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>

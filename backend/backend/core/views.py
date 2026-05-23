@@ -728,6 +728,9 @@ class AdminDashboardAPIView(APIView):
 				'overall_completion': overall_pct
 			})
 
+		# Fetch action plan benchmarks
+		benchmarks_map = {b.criteria_id: b for b in ActionPlanBenchmark.objects.filter(is_active=True)}
+
 		# Institutions list from College model for the Institutions tab
 		institutions_list = []
 		for college in College.objects.filter(is_active=True).order_by('name'):
@@ -738,6 +741,49 @@ class AdminDashboardAPIView(APIView):
 				principal_name = f"{principal_user.first_name or ''} {principal_user.last_name or ''}".strip()
 				if not principal_name:
 					principal_name = principal_user.email
+
+			# 1. Fetch Annual Action Plan for scoring/grading
+			plan = AnnualActionPlan.objects.filter(college_user=principal_user).first() if principal_user else None
+			score = None
+			grade = None
+			has_action_plan = False
+			if plan and plan.criteria_data:
+				has_action_plan = True
+				on_track_count = 0
+				for i in range(1, 27):
+					c_key = f'c{i}'
+					c_data = plan.criteria_data.get(c_key, {})
+					baseline_val = c_data.get('baseline')
+					bm = benchmarks_map.get(i)
+					if bm and baseline_val is not None and baseline_val != "":
+						status_baseline = evaluate_criterion(baseline_val, bm.benchmark_value, bm.benchmark_type)
+						if status_baseline == "green":
+							on_track_count += 1
+				score = int((on_track_count / 26) * 100)
+				
+				# Grade Logic
+				if score >= 90:
+					grade = 'A++'
+				elif score >= 80:
+					grade = 'A+'
+				elif score >= 70:
+					grade = 'A'
+				elif score >= 60:
+					grade = 'B+'
+				elif score >= 50:
+					grade = 'B'
+				else:
+					grade = 'C'
+
+			# 2. Fetch CollegeProfile to extract real student count
+			profile = CollegeProfile.objects.filter(college_user=principal_user).first() if principal_user else None
+			students = 0
+			if profile and profile.student_enrollment:
+				try:
+					students = sum(int(v) for v in profile.student_enrollment.values() if str(v).isdigit())
+				except:
+					pass
+			# No fake fallback — if student enrollment data is not available, students stays 0
 
 			institutions_list.append({
 				'code': college.code,
@@ -752,6 +798,10 @@ class AdminDashboardAPIView(APIView):
 				'principalName': principal_name,
 				'isVerified': college.is_verified,
 				'isModelSanskriti': college.is_model_sanskriti,
+				'score': score,
+				'grade': grade,
+				'students': students,
+				'hasActionPlan': has_action_plan,
 			})
 
 		# Calculate Annual Action Plan compliance stats in real-time

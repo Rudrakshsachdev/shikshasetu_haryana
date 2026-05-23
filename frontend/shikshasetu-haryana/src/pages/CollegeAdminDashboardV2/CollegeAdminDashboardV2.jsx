@@ -645,7 +645,10 @@ const CollegeAdminDashboardV2 = () => {
 
           {/* TAB 4: SHORTLISTING */}
           {!loading && activeNav === 'shortlisting' && (
-            <ShortlistingTab triggerToast={triggerToast} />
+            <ShortlistingTab 
+              institutions={institutions} 
+              triggerToast={triggerToast} 
+            />
           )}
 
           {/* TAB 5: SETTINGS */}
