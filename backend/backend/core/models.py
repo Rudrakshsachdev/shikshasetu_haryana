@@ -227,6 +227,9 @@ class CollegeProfile(models.Model):
 	class Status(models.TextChoices):
 		DRAFT = 'draft', 'Draft'
 		SUBMITTED = 'submitted', 'Submitted'
+		UNDER_REVIEW = 'under_review', 'Under Review'
+		APPROVED = 'approved', 'Approved'
+		REJECTED = 'rejected', 'Rejected'
 
 	class LocationType(models.TextChoices):
 		URBAN = 'Urban', 'Urban'
@@ -480,6 +483,9 @@ class SelfAssessment(models.Model):
 	class Status(models.TextChoices):
 		DRAFT = 'draft', 'Draft'
 		SUBMITTED = 'submitted', 'Submitted'
+		UNDER_REVIEW = 'under_review', 'Under Review'
+		APPROVED = 'approved', 'Approved'
+		REJECTED = 'rejected', 'Rejected'
 
 	college_user = models.OneToOneField(
 		User,
@@ -545,6 +551,9 @@ class AnnualActionPlan(models.Model):
 	class Status(models.TextChoices):
 		DRAFT = 'draft', 'Draft'
 		SUBMITTED = 'submitted', 'Submitted'
+		UNDER_REVIEW = 'under_review', 'Under Review'
+		APPROVED = 'approved', 'Approved'
+		REJECTED = 'rejected', 'Rejected'
 
 	college_user = models.OneToOneField(
 		User,

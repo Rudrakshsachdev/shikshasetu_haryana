@@ -1688,8 +1688,10 @@ class ApplicationStatusView(APIView):
 		if new_status not in valid_statuses:
 			return error_response(f'Invalid status. Allowed: {valid_statuses}', status_code=status.HTTP_400_BAD_REQUEST)
 
+		# 1. Update overall Application status
 		app.status = new_status
 		
+		# 2. Append to audit status history
 		now = timezone.now()
 		history = app.status_history or []
 		history.append({
@@ -1700,6 +1702,24 @@ class ApplicationStatusView(APIView):
 		})
 		app.status_history = history
 		app.save(update_fields=['status', 'status_history'])
+
+		# 3. Update the targeted specific form's status if college_id matches a form ANX ID
+		if str(college_id).startswith("MSC-"):
+			if "ANX1" in college_id:
+				profile = CollegeProfile.objects.filter(application_id=college_id).first()
+				if profile:
+					profile.status = new_status
+					profile.save(update_fields=['status'])
+			elif "ANX2" in college_id:
+				assessment = SelfAssessment.objects.filter(application_id=college_id).first()
+				if assessment:
+					assessment.status = new_status
+					assessment.save(update_fields=['status'])
+			elif "ANX3" in college_id:
+				plan = AnnualActionPlan.objects.filter(application_id=college_id).first()
+				if plan:
+					plan.status = new_status
+					plan.save(update_fields=['status'])
 
 		serializer = ApplicationSerializer(app)
 		return success_response('Application status updated.', serializer.data)

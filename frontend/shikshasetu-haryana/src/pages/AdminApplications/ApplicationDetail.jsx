@@ -99,14 +99,20 @@ const ApplicationDetail = () => {
     if (!appStatus?.college_user) return;
     setIsSubmittingStatus(true);
     try {
+      const activeFormId = formName === 'college-profile'
+        ? tabIds.profileId
+        : formName === 'self-assessment'
+          ? tabIds.selfAssessmentId
+          : tabIds.actionPlanId;
+
       const updatedTracker = await updateApplicationStatus(
-        appStatus.college_user,
+        activeFormId || appStatus.college_user,
         statusValue,
         remarksText
       );
       setAppStatus(updatedTracker);
-      // Optional: Refresh local page form details if status affects read-only settings
-      // loadData();
+      // Refresh local page form details to pick up individual form status changes!
+      loadData();
     } catch (err) {
       console.error('Failed to update application status:', err);
       alert(err.message || 'Could not save application review decision.');
@@ -177,7 +183,7 @@ const ApplicationDetail = () => {
         collegeName={appStatus?.college_name || formData?.college_name || 'Model Sanskriti College'}
         collegeCode={appStatus?.college_code || formData?.application_id || 'N/A'}
         district={formData?.city || formData?.communication?.district || 'Not Specified'}
-        status={appStatus?.status}
+        status={formData?.status || appStatus?.status}
         applicationId={appStatus?.application_id}
         submittedAt={appStatus?.submitted_at}
         activeTab={activeHeaderTab}
@@ -212,7 +218,7 @@ const ApplicationDetail = () => {
         {activeHeaderTab !== 'timeline' && (
           <div className={styles.sidePanel}>
             <StatusAction
-              currentStatus={appStatus?.status}
+              currentStatus={formData?.status || appStatus?.status}
               onUpdateStatus={handleUpdateStatus}
               isSubmitting={isSubmittingStatus}
             />
