@@ -394,23 +394,59 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
         <div className={styles.bannerInfo}>
           <div className={styles.bannerKicker}>Unified Scheme Application</div>
           <h4 className={styles.bannerTitle}>
-            Overall Application Progress · {backendData?.overall_completion || 0}% Complete
+            {backendData?.status === 'approved' 
+              ? 'Application Approved & Verified'
+              : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted'
+              ? 'Application Under State Review'
+              : backendData?.status === 'rejected'
+              ? 'Application Returned for Revision'
+              : `Overall Application Progress · ${backendData?.overall_completion || 0}% Complete`}
           </h4>
           <p className={styles.bannerDesc}>
-            Both forms must be 100% completed and submitted in draft form before the overall institution application can be submitted for review.
+            {backendData?.status === 'approved'
+              ? 'Your institution has successfully completed all quality benchmarks and has been officially approved under the Model Sanskriti Scheme.'
+              : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted'
+              ? 'Your completed profile, self-assessment, and annual action plan have been secured and are locked in read-only mode during the review cycle.'
+              : backendData?.status === 'rejected'
+              ? 'The committee has returned your application with notes. Please update the flagged parameters and resubmit your forms.'
+              : 'Both forms must be 100% completed and submitted in draft form before the overall institution application can be submitted for review.'}
           </p>
         </div>
         <div className={styles.bannerProgressWrapper}>
           <div className={styles.bannerStatusLabel}>
-            Status: <span className={styles.highlightText}>{backendData?.status?.replace('_', ' ').toUpperCase() || 'DRAFT'}</span>
+            Status: <span className={styles.highlightText} style={{ color: backendData?.status === 'approved' ? '#34d399' : backendData?.status === 'rejected' ? '#f87171' : '#f97316' }}>{backendData?.status?.replace('_', ' ').toUpperCase() || 'DRAFT'}</span>
           </div>
           <div className={styles.bannerProgressBar}>
             <div 
               className={styles.bannerProgressFill} 
-              style={{ width: `${backendData?.overall_completion || 0}%` }} 
+              style={{ 
+                width: `${backendData?.overall_completion || 0}%`,
+                background: backendData?.status === 'approved' 
+                  ? 'linear-gradient(90deg, #10b981, #34d399)' 
+                  : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted'
+                  ? 'linear-gradient(90deg, #3b82f6, #60a5fa)'
+                  : backendData?.status === 'rejected'
+                  ? 'linear-gradient(90deg, #ef4444, #f87171)'
+                  : 'linear-gradient(90deg, #f97316, #fb923c)'
+              }} 
             />
           </div>
-          {backendData?.can_submit ? (
+          {backendData?.status === 'approved' ? (
+            <div className={styles.bannerAlertSuccess} style={{ backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.2)', color: '#34d399' }}>
+              <CheckCircle2 size={16} />
+              <span>Application approved! All criteria have been successfully verified by HSHEC.</span>
+            </div>
+          ) : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted' ? (
+            <div className={styles.bannerAlertSuccess} style={{ backgroundColor: 'rgba(59, 130, 246, 0.12)', borderColor: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa' }}>
+              <Clock size={16} />
+              <span>Application submitted! Currently under active HSHEC administrative review.</span>
+            </div>
+          ) : backendData?.status === 'rejected' ? (
+            <div className={styles.bannerAlertWarning} style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.2)', color: '#f87171' }}>
+              <AlertCircle size={16} />
+              <span>Returned with remarks. Please review comments in the "My Submissions" tab.</span>
+            </div>
+          ) : backendData?.can_submit ? (
             <div className={styles.bannerAlertSuccess}>
               <Sparkles size={16} />
               <span>Ready for final submission! Go to the home dashboard overview to finalize.</span>

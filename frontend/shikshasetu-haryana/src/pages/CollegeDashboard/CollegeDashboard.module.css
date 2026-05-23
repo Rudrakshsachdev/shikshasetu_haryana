@@ -1703,13 +1703,14 @@
 .bannerTitle {
   font-size: 20px;
   font-weight: 700;
+  color: #ffffff; /* Explicitly white to override any dark global heading styles */
   margin: 0 0 8px 0;
   letter-spacing: -0.01em;
 }
 
 .bannerDesc {
   font-size: 13px;
-  color: #94a3b8;
+  color: #94a3b8; /* Clear legible grey color */
   line-height: 1.5;
   margin: 0;
 }
