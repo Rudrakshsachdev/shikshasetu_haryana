@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Search, RotateCcw, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
-import styles from '../CollegeAdminDashboardV2.module.css';
+import { Search, RotateCcw, AlertCircle } from 'lucide-react';
+import styles from './CollegesTab.module.css';
 
 const InstitutionsTab = ({
   institutions = [],
@@ -29,7 +29,7 @@ const InstitutionsTab = ({
     });
   }, [institutions, searchQuery, typeFilter]);
 
-  // Derive unique type values from data
+  // Derive unique type values dynamically from backend payload
   const typeOptions = useMemo(() => {
     const types = new Set();
     institutions.forEach((inst) => {
@@ -38,22 +38,39 @@ const InstitutionsTab = ({
     return ['All', ...Array.from(types).sort()];
   }, [institutions]);
 
+  // Premium CSS styling mappings based on dynamic backend inputs
+  const getTypeBadgeClass = (typeValue, typeDisplay) => {
+    const val = (typeValue || typeDisplay || '').toLowerCase().trim();
+    if (val === 'government') return styles.typeGovernment;
+    if (val === 'aided' || val === 'government-aided' || val === 'govt-aided') return styles.typeAided;
+    if (val === 'private') return styles.typePrivate;
+    if (val === 'autonomous') return styles.typeAutonomous;
+    return styles.typeOther;
+  };
+
+  const getNaacBadgeClass = (grade) => {
+    if (!grade || grade === '—') return styles.naacNone;
+    const g = grade.trim().toUpperCase();
+    if (g.startsWith('A')) return styles.naacExcellent;
+    if (g.startsWith('B')) return styles.naacGood;
+    if (g.startsWith('C') || g.startsWith('D')) return styles.naacAverage;
+    return styles.naacNone;
+  };
+
   return (
-    <div className={styles.tabContentContainer}>
-      <div className={styles.statsOverviewHeader}>
-        <div className={styles.filterLeft}>
-          <span className={styles.sectionKicker}>DIRECTORY</span>
-          <h3 className={styles.sectionMainTitle}>Registered Institutions</h3>
-          <p className={styles.sectionSubtitle}>
-            {institutions.length} institution{institutions.length !== 1 ? 's' : ''} registered across Haryana
-          </p>
-        </div>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <span className={styles.kicker}>DIRECTORY</span>
+        <h3 className={styles.title}>Registered Institutions</h3>
+        <p className={styles.subtitle}>
+          {institutions.length} institution{institutions.length !== 1 ? 's' : ''} registered across Haryana
+        </p>
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className={styles.searchFilterCard}>
-        <div className={styles.searchBox} style={{ border: 'none', background: '#f8fafc', flex: 1, marginRight: '16px' }}>
-          <Search size={16} className={styles.searchIcon} style={{ color: '#94a3b8' }} />
+      {/* Search & Filter Control Row */}
+      <div className={styles.controlCard}>
+        <div className={styles.searchBox}>
+          <Search size={16} className={styles.searchIcon} />
           <input
             type="text"
             className={styles.searchInput}
@@ -75,55 +92,45 @@ const InstitutionsTab = ({
         </div>
       </div>
 
-      {/* Institutions Table */}
-      <div className={styles.directoryTableCard}>
+      {/* Registry Table Card */}
+      <div className={styles.tableCard}>
         {filteredInstitutions.length > 0 ? (
-          <table className={styles.directoryTable}>
+          <table className={styles.table}>
             <thead>
               <tr>
-                <th>INSTITUTION</th>
-                <th>DISTRICT</th>
-                <th>TYPE</th>
-                <th>NAAC</th>
-                <th>PRINCIPAL</th>
-                <th>STATUS</th>
+                <th className={styles.th}>INSTITUTION</th>
+                <th className={styles.th}>DISTRICT</th>
+                <th className={styles.th}>TYPE</th>
+                <th className={styles.th}>NAAC GRADE</th>
+                <th className={styles.th}>PRINCIPAL</th>
               </tr>
             </thead>
             <tbody>
               {filteredInstitutions.map((inst) => (
-                <tr key={inst.code} className={styles.directoryRow} onClick={() => onSelectInstitution(inst)}>
-                  <td>
+                <tr key={inst.code} className={styles.tr} onClick={() => onSelectInstitution(inst)}>
+                  <td className={styles.td}>
                     <div className={styles.collegeCell}>
-                      <span className={styles.collegeNameText}>{inst.name}</span>
-                      <span className={styles.collegeCodeText}>{inst.code}</span>
+                      <span className={styles.collegeName}>{inst.name}</span>
+                      <span className={styles.collegeCode}>{inst.code}</span>
                     </div>
                   </td>
-                  <td>
+                  <td className={styles.td}>
                     <span className={styles.districtText}>{inst.district}</span>
                   </td>
-                  <td>
-                    <span className={`${styles.typePill} ${styles[`type${(inst.typeValue || '').charAt(0).toUpperCase() + (inst.typeValue || '').slice(1)}`] || ''}`}>
+                  <td className={styles.td}>
+                    <span className={`${styles.typePill} ${getTypeBadgeClass(inst.typeValue, inst.type)}`}>
                       {(inst.type || 'N/A').toUpperCase()}
                     </span>
                   </td>
-                  <td>
-                    <span className={styles.gradeBadgeText}>{inst.naacGrade || '—'}</span>
-                  </td>
-                  <td>
-                    <span style={{ fontSize: '13px', color: '#475569', fontWeight: '500' }}>
-                      {inst.principalName || '—'}
+                  <td className={styles.td}>
+                    <span className={`${styles.naacBadge} ${getNaacBadgeClass(inst.naacGrade)}`}>
+                      {inst.naacGrade || '—'}
                     </span>
                   </td>
-                  <td>
-                    {inst.isVerified ? (
-                      <span className={styles.verifiedBadge}>
-                        <CheckCircle2 size={12} /> Verified
-                      </span>
-                    ) : (
-                      <span className={styles.pendingBadge}>
-                        <ShieldCheck size={12} /> Pending
-                      </span>
-                    )}
+                  <td className={styles.td}>
+                    <span className={styles.principalText}>
+                      {inst.principalName || '—'}
+                    </span>
                   </td>
                 </tr>
               ))}
