@@ -175,15 +175,21 @@
 
 .mainInfoCard {
   background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: var(--space-5) var(--space-6);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 16px;
+  padding: 22px 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-6);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
   background-image: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  transition: all 0.3s ease;
+}
+
+.mainInfoCard:hover {
+  box-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.06);
+  border-color: rgba(203, 213, 225, 0.8);
 }
 
 @media (max-width: 768px) {
@@ -204,40 +210,50 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background-color: var(--primary-light);
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  background-color: rgba(244, 121, 32, 0.08);
   color: var(--primary-color);
   flex-shrink: 0;
-  border: 2px solid rgba(244, 121, 32, 0.15);
+  border: 1.5px solid rgba(244, 121, 32, 0.18);
+  box-shadow: 0 4px 10px rgba(244, 121, 32, 0.04);
+  transition: all 0.25s ease;
+}
+
+.mainInfoCard:hover .logoCircle {
+  transform: scale(1.05);
+  background-color: rgba(244, 121, 32, 0.12);
+  border-color: rgba(244, 121, 32, 0.28);
 }
 
 .titleInfo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .collegeTitle {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
   color: var(--gov-navy);
   margin: 0;
-  line-height: 1.3;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .metaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: 16px;
   align-items: center;
+  margin-top: 2px;
 }
 
 .metaItem {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 6px;
   font-size: 13px;
   color: var(--text-secondary);
 }
@@ -248,12 +264,12 @@
 }
 
 .metaValue {
-  font-weight: 600;
-  color: var(--text-main);
+  font-weight: 700;
+  color: #1e293b;
 }
 
 .metaIcon {
-  color: var(--text-muted);
+  color: #94a3b8;
   flex-shrink: 0;
 }
 
@@ -261,10 +277,11 @@
   font-family: monospace;
   font-weight: 700;
   background: #f1f5f9;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
   color: var(--gov-navy);
+  border: 1px solid #e2e8f0;
 }
 
 .headerRight {
@@ -285,7 +302,7 @@
 .submissionMeta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-end;
 }
 
@@ -298,27 +315,28 @@
 .submissionDateRow {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   font-size: 13px;
   color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .calendarIcon {
-  color: var(--text-muted);
+  color: #94a3b8;
 }
 
 /* Status Badges */
 .statusBadge {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   padding: 6px 14px;
-  border-radius: var(--space-2);
-  font-size: 12px;
+  border-radius: 9999px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  letter-spacing: 0.05em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .statusSubmitted {
@@ -330,13 +348,13 @@
 .statusReview {
   background-color: #fffbeb;
   color: #b45309;
-  border: 1px solid #fef3c7;
+  border: 1px solid #fde68a;
 }
 
 .statusShortlisted {
   background-color: #f0fdf4;
   color: #15803d;
-  border: 1px solid #dcfce7;
+  border: 1px solid #bbf7d0;
 }
 
 .statusApproved {
@@ -355,24 +373,25 @@
 .tabNavBar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  border-bottom: 2px solid var(--border-subtle);
-  padding-top: var(--space-2);
+  gap: 8px;
+  border-bottom: 2px solid #e2e8f0;
+  padding-top: 16px;
+  margin-bottom: 4px;
 }
 
 .navTabButton {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
+  gap: 8px;
+  padding: 12px 20px;
   background: transparent;
   border: none;
   border-bottom: 3px solid transparent;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: #64748b;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all 0.2s ease;
   margin-bottom: -2px;
 }
 
@@ -386,15 +405,19 @@
 }
 
 .navTabButtonDisabled {
-  color: var(--text-muted);
-  opacity: 0.65;
+  color: #cbd5e1;
+  opacity: 0.8;
   cursor: not-allowed;
 }
 
 .notStartedLabel {
   font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: #94a3b8;
+  background: #f1f5f9;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 2px;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -413,9 +436,9 @@
 }
 
 .subTabSidebar {
-  border-right: 1px solid var(--border-subtle);
+  border-right: 1px solid rgba(226, 232, 240, 0.8);
   background: #f8fafc;
-  padding: var(--space-5) var(--space-3);
+  padding: 24px 16px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -429,59 +452,69 @@
 }
 
 .sidebarTitle {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: #94a3b8;
   letter-spacing: 0.08em;
-  padding-left: var(--space-3);
+  padding-left: 12px;
+  margin-bottom: 6px;
 }
 
 .sidebarNavList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .sidebarNavItem {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: 10px var(--space-3);
+  gap: 12px;
+  padding: 11px 16px;
   background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   text-align: left;
   cursor: pointer;
-  transition: all var(--transition-fast);
-  color: var(--text-secondary);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #475569;
+  font-weight: 500;
 }
 
 .sidebarNavItem:hover {
-  background-color: #f1f5f9;
-  color: var(--text-main);
+  background-color: #e2e8f0;
+  color: #0f172a;
+  transform: translateX(3px);
 }
 
 .sidebarNavItemActive {
-  background-color: var(--primary-light);
-  color: var(--primary-color) !important;
-  font-weight: 700;
+  background-color: #f47920;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(244, 121, 32, 0.25);
+}
+
+.sidebarNavItemActive .sidebarNavNumber {
+  color: rgba(255, 255, 255, 0.8);
+  opacity: 1;
 }
 
 .sidebarNavNumber {
   font-family: monospace;
   font-size: 12px;
   font-weight: 700;
-  opacity: 0.6;
+  color: #94a3b8;
+  transition: all 0.2s ease;
 }
 
 .sidebarNavLabel {
   font-size: 13.5px;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .sectionContentArea {
-  padding: var(--space-6);
+  padding: 30px;
   overflow-y: auto;
   background-color: #ffffff;
 }
@@ -702,19 +735,20 @@
    ────────────────────────────────────────────────────────────────────────── */
 .decisionPanelCard {
   background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: var(--space-5) var(--space-6);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+  background-image: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
 }
 
 .panelHeader {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-4);
+  gap: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .panelHeaderIcon {
@@ -722,18 +756,18 @@
 }
 
 .panelTitle {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 800;
-  color: var(--gov-navy);
+  color: #0f172a;
   margin: 0;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.06em;
 }
 
 .decisionForm {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 16px;
 }
 
 .formGroup {
@@ -743,52 +777,54 @@
 }
 
 .formLabel {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: #64748b;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
 .statusDropdownSelect {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
   font-size: 14px;
-  color: var(--text-main);
+  color: #0f172a;
   background: #ffffff;
   outline: none;
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all 0.2s ease;
 }
 
 .statusDropdownSelect:focus {
-  border-color: var(--primary-color);
-  box-shadow: var(--shadow-focus);
+  border-color: #f47920;
+  box-shadow: 0 0 0 3px rgba(244, 121, 32, 0.12);
+  background-color: #ffffff;
 }
 
 .inputHelpText {
   font-size: 11px;
-  color: var(--text-muted);
+  color: #94a3b8;
+  margin-top: 2px;
 }
 
 .remarksTextarea {
-  padding: 10px var(--space-3);
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
   font-size: 13.5px;
-  color: var(--text-main);
+  color: #0f172a;
   background: #ffffff;
   outline: none;
   resize: vertical;
-  transition: all var(--transition-fast);
-  line-height: 1.4;
+  transition: all 0.2s ease;
+  line-height: 1.5;
 }
 
 .remarksTextarea:focus {
-  border-color: var(--primary-color);
-  box-shadow: var(--shadow-focus);
+  border-color: #f47920;
+  box-shadow: 0 0 0 3px rgba(244, 121, 32, 0.12);
 }
 
 .fieldErrorMsg {
@@ -802,7 +838,7 @@
 
 .infoTipBox {
   display: flex;
-  gap: var(--space-2);
+  gap: 8px;
   background: #fafafb;
   border: 1px solid #f1f5f9;
   border-radius: 8px;
@@ -810,41 +846,49 @@
 }
 
 .infoTipIcon {
-  color: var(--text-muted);
+  color: #94a3b8;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
 .infoTipText {
-  font-size: 11.5px;
-  color: var(--text-muted);
+  font-size: 11px;
+  color: #64748b;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .saveStatusBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: 12px;
-  background-color: var(--primary-color);
+  gap: 8px;
+  padding: 13px;
+  background-color: #f47920;
   color: #ffffff;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 14px rgba(244, 121, 32, 0.2);
 }
 
 .saveStatusBtn:hover:not(:disabled) {
-  background-color: var(--primary-hover);
+  background-color: #d86a1a;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(244, 121, 32, 0.3);
+}
+
+.saveStatusBtn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .saveStatusBtn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -918,13 +962,19 @@
 
 .timelineContentCard {
   background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  padding: var(--space-4);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.03);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 12px;
+  transition: all 0.2s ease;
+}
+
+.timelineContentCard:hover {
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+  border-color: #cbd5e1;
 }
 
 .timelineCardHeader {
@@ -934,45 +984,49 @@
 }
 
 .timelineStatusTag {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--gov-navy);
-  background: var(--primary-light);
-  padding: 3px 8px;
-  border-radius: 4px;
+  color: #1e3a5f;
+  background: rgba(30, 58, 95, 0.08);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
 }
 
 .timelineDateWrap {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
-  color: var(--text-muted);
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
 }
 
 .timelineRemarksBox {
   display: flex;
-  gap: var(--space-2);
+  gap: 8px;
   background: #f8fafc;
-  border-left: 3px solid var(--primary-color);
-  border-radius: 0 6px 6px 0;
-  padding: 10px 12px;
+  border-radius: 0 8px 8px 0;
+  padding: 11px 14px;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid #f47920;
 }
 
 .quoteIcon {
-  color: var(--primary-color);
-  opacity: 0.6;
+  color: #f47920;
+  opacity: 0.7;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
 .timelineRemarksText {
   font-size: 13px;
-  color: var(--text-main);
+  color: #334155;
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.5;
   font-style: italic;
+  font-weight: 500;
 }
 
 .timelineMetaRow {
