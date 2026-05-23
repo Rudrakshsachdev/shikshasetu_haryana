@@ -680,12 +680,32 @@ class AdminDashboardAPIView(APIView):
 			'approved': 'Approved',
 			'rejected': 'Rejected'
 		}
-		for college in College.objects.filter(is_active=True).order_by('name'):
-			principal = User.objects.filter(college=college, role='principal').first()
-			app = Application.objects.filter(college_user=principal).first() if principal else None
+
+		# Prefetch all active colleges and batch load related records to resolve N+1 performance bottlenecks
+		active_colleges = list(College.objects.filter(is_active=True).order_by('name'))
+		
+		# Batch fetch principals, applications, profiles, assessments, and action plans in bulk
+		principals = list(User.objects.filter(role='principal', college__in=active_colleges))
+		principal_map = {p.college_id: p for p in principals}
+		
+		apps = list(Application.objects.filter(college_user__in=principals))
+		app_map = {app.college_user_id: app for app in apps}
+		
+		profiles = list(CollegeProfile.objects.filter(college_user__in=principals))
+		profile_map = {prof.college_user_id: prof for prof in profiles}
+		
+		assessments = list(SelfAssessment.objects.filter(college_user__in=principals))
+		assessment_map = {ass.college_user_id: ass for ass in assessments}
+		
+		plans = list(AnnualActionPlan.objects.filter(college_user__in=principals))
+		plan_map = {plan.college_user_id: plan for plan in plans}
+
+		for college in active_colleges:
+			principal = principal_map.get(college.id)
+			app = app_map.get(principal.id) if principal else None
 			
 			if app:
-				profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
+				profile = profile_map.get(app.college_user_id)
 				if profile and not profile.application_id:
 					profile.save()
 				district = profile.city if profile and profile.city else (college.district or "Not Specified")
@@ -700,7 +720,7 @@ class AdminDashboardAPIView(APIView):
 					if profile and profile.submitted_at:
 						sub_date = profile.submitted_at
 					else:
-						assessment = SelfAssessment.objects.filter(college_user=app.college_user).first()
+						assessment = assessment_map.get(app.college_user_id)
 						if assessment and assessment.submitted_at:
 							sub_date = assessment.submitted_at
 				if not sub_date and app_status not in ['draft', 'not_started']:
@@ -733,9 +753,8 @@ class AdminDashboardAPIView(APIView):
 
 		# Institutions list from College model for the Institutions tab
 		institutions_list = []
-		for college in College.objects.filter(is_active=True).order_by('name'):
-			# Try to find the principal user for this college
-			principal_user = User.objects.filter(college=college, role='principal').first()
+		for college in active_colleges:
+			principal_user = principal_map.get(college.id)
 			principal_name = ''
 			if principal_user:
 				principal_name = f"{principal_user.first_name or ''} {principal_user.last_name or ''}".strip()
@@ -743,7 +762,7 @@ class AdminDashboardAPIView(APIView):
 					principal_name = principal_user.email
 
 			# 1. Fetch Annual Action Plan for scoring/grading
-			plan = AnnualActionPlan.objects.filter(college_user=principal_user).first() if principal_user else None
+			plan = plan_map.get(principal_user.id) if principal_user else None
 			score = None
 			grade = None
 			has_action_plan = False
@@ -776,7 +795,7 @@ class AdminDashboardAPIView(APIView):
 					grade = 'C'
 
 			# 2. Fetch CollegeProfile to extract real student count
-			profile = CollegeProfile.objects.filter(college_user=principal_user).first() if principal_user else None
+			profile = profile_map.get(principal_user.id) if principal_user else None
 			students = 0
 			if profile and profile.student_enrollment:
 				try:
@@ -812,15 +831,15 @@ class AdminDashboardAPIView(APIView):
 		
 		# Group colleges by district and count submissions
 		districts_data = {}
-		for col in College.objects.filter(is_active=True):
+		for col in active_colleges:
 			d = col.district or "Not Specified"
 			if d not in districts_data:
 				districts_data[d] = {"submitted": 0, "pending": 0, "total": 0}
 			districts_data[d]["total"] += 1
 			
-			principal = User.objects.filter(college=col, role='principal').first()
+			principal = principal_map.get(col.id)
 			if principal:
-				plan = AnnualActionPlan.objects.filter(college_user=principal).first()
+				plan = plan_map.get(principal.id)
 				if plan and plan.status == 'submitted':
 					districts_data[d]["submitted"] += 1
 				else:
@@ -829,6 +848,7 @@ class AdminDashboardAPIView(APIView):
 				districts_data[d]["pending"] += 1
 
 		district_compliance = []
+
 		for d, vals in districts_data.items():
 			district_compliance.append({
 				"district": d,
