@@ -234,7 +234,7 @@ export async function saveCollegeProfile(data) {
 }
 
 export async function getCollegeProfile(id = null) {
-  if (!id || isNaN(Number(id))) {
+  if (!id || id === "new") {
     // If no ID is provided, try to create/get an empty draft using POST
     return await request("/college/profile/", {
       method: "POST",
@@ -270,7 +270,7 @@ export async function saveSelfAssessment(data) {
 }
 
 export async function getSelfAssessment(id = null) {
-  if (!id || isNaN(Number(id))) {
+  if (!id || id === "new") {
     return await request("/college/self-assessment/", {
       method: "POST",
       body: {}
@@ -304,7 +304,7 @@ export async function saveActionPlan(data) {
 }
 
 export async function getActionPlan(id = null) {
-  if (!id || isNaN(Number(id))) {
+  if (!id || id === "new") {
     return await request('/college/action-plan/', {
       method: 'POST',
       body: {},

@@ -59,16 +59,16 @@ urlpatterns = [
 	path('dashboard/committee/', CommitteeDashboardAPIView.as_view(), name='committee-dashboard'),
 	# College Profile (Annexure I)
 	path('college/profile/', CollegeProfileCreateView.as_view(), name='college-profile-create'),
-	path('college/profile/<int:pk>/', CollegeProfileDetailView.as_view(), name='college-profile-detail'),
-	path('college/profile/<int:pk>/submit/', CollegeProfileSubmitView.as_view(), name='college-profile-submit'),
+	path('college/profile/<str:pk>/', CollegeProfileDetailView.as_view(), name='college-profile-detail'),
+	path('college/profile/<str:pk>/submit/', CollegeProfileSubmitView.as_view(), name='college-profile-submit'),
 	# Self-Assessment (Annexure II)
 	path('college/self-assessment/', SelfAssessmentCreateView.as_view(), name='self-assessment-create'),
-	path('college/self-assessment/<int:pk>/', SelfAssessmentDetailView.as_view(), name='self-assessment-detail'),
-	path('college/self-assessment/<int:pk>/submit/', SelfAssessmentSubmitView.as_view(), name='self-assessment-submit'),
+	path('college/self-assessment/<str:pk>/', SelfAssessmentDetailView.as_view(), name='self-assessment-detail'),
+	path('college/self-assessment/<str:pk>/submit/', SelfAssessmentSubmitView.as_view(), name='self-assessment-submit'),
 	# Annual Action Plan (Annexure III)
 	path('college/action-plan/', AnnualActionPlanCreateView.as_view(), name='action-plan-create'),
-	path('college/action-plan/<int:pk>/', AnnualActionPlanDetailView.as_view(), name='action-plan-detail'),
-	path('college/action-plan/<int:pk>/submit/', AnnualActionPlanSubmitView.as_view(), name='action-plan-submit'),
+	path('college/action-plan/<str:pk>/', AnnualActionPlanDetailView.as_view(), name='action-plan-detail'),
+	path('college/action-plan/<str:pk>/submit/', AnnualActionPlanSubmitView.as_view(), name='action-plan-submit'),
 	# College Documents
 	path('college/documents/', DocumentSaveView.as_view(), name='document-save'),
 	path('college/documents/my/', DocumentListView.as_view(), name='document-list-mine'),
@@ -78,7 +78,7 @@ urlpatterns = [
 	path('application/my/', MyApplicationView.as_view(), name='application-my'),
 	path('application/completion/', UpdateCompletionView.as_view(), name='application-completion'),
 	path('application/submit/', SubmitApplicationView.as_view(), name='application-submit'),
-	path('application/status/<int:college_id>/', ApplicationStatusView.as_view(), name='application-status'),
+	path('application/status/<str:college_id>/', ApplicationStatusView.as_view(), name='application-status'),
 	# Public College Directory
 	path('public/colleges/', PublicCollegeListView.as_view(), name='public-college-list'),
 	path('public/colleges/<int:pk>/', PublicCollegeDetailView.as_view(), name='public-college-detail'),

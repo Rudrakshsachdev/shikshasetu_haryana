@@ -33,29 +33,22 @@ const ApplicationDetail = () => {
   // Review Status submission state
   const [isSubmittingStatus, setIsSubmittingStatus] = useState(false);
 
-  // Safe numeric conversion for endpoint keys
-  const recordId = Number(formCode);
-
   const loadData = async () => {
     setLoading(true);
     setError(null);
     try {
-      if (isNaN(recordId) || recordId <= 0) {
-        throw new Error(`Invalid record ID: "${formCode}". Access parameters are incorrect.`);
-      }
-
       // 1. Fetch the active form payload
       let formPayload = null;
       const normalizedFormName = formName.toLowerCase();
 
       if (normalizedFormName === 'college-profile') {
-        const res = await getCollegeProfile(recordId);
+        const res = await getCollegeProfile(formCode);
         formPayload = res.data || res;
       } else if (normalizedFormName === 'self-assessment') {
-        const res = await getSelfAssessment(recordId);
+        const res = await getSelfAssessment(formCode);
         formPayload = res.data || res;
       } else if (normalizedFormName === 'annual-action-plan' || normalizedFormName === 'action-plan') {
-        const res = await getActionPlan(recordId);
+        const res = await getActionPlan(formCode);
         formPayload = res.data || res;
       } else {
         throw new Error(`Unsupported form tab type: "${formName}"`);

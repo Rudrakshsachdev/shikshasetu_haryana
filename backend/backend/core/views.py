@@ -256,6 +256,83 @@ def _same_institution(record_user, user):
 	return record_user.id == user.id
 
 
+def _get_object_polymorphic(model, pk):
+	"""
+	Retrieve a record polymorphically by its numeric PK or its alphanumeric application_id.
+	"""
+	if not pk:
+		return None
+	if str(pk).isdigit():
+		try:
+			return model.objects.get(pk=pk)
+		except (model.DoesNotExist, ValueError):
+			return None
+	else:
+		try:
+			return model.objects.get(application_id=pk)
+		except (model.DoesNotExist, ValueError):
+			return None
+
+
+def _get_application_polymorphic(college_id):
+	"""
+	Resolve college_id polymorphically to an Application object:
+	1. Numeric college_user_id
+	2. Alphanumeric application_id (starts with "MSC-")
+	3. Alphanumeric college slug/code (e.g. pjn-gov-college-faridabad)
+	"""
+	if not college_id:
+		return None
+
+	# 1. Numeric college_user_id
+	if str(college_id).isdigit():
+		try:
+			return Application.objects.get(college_user_id=int(college_id))
+		except Application.DoesNotExist:
+			pass
+
+	# 2. Alphanumeric application_id (starts with "MSC-")
+	if str(college_id).startswith("MSC-"):
+		# Try looking up direct Application by application_id
+		try:
+			return Application.objects.get(application_id=college_id)
+		except Application.DoesNotExist:
+			pass
+
+		# Try looking up via CollegeProfile
+		try:
+			profile = CollegeProfile.objects.get(application_id=college_id)
+			return Application.objects.get(college_user=profile.college_user)
+		except (CollegeProfile.DoesNotExist, Application.DoesNotExist):
+			pass
+
+		# Try looking up via SelfAssessment
+		try:
+			assessment = SelfAssessment.objects.get(application_id=college_id)
+			return Application.objects.get(college_user=assessment.college_user)
+		except (SelfAssessment.DoesNotExist, Application.DoesNotExist):
+			pass
+
+		# Try looking up via AnnualActionPlan
+		try:
+			plan = AnnualActionPlan.objects.get(application_id=college_id)
+			return Application.objects.get(college_user=plan.college_user)
+		except (AnnualActionPlan.DoesNotExist, Application.DoesNotExist):
+			pass
+
+	# 3. Alphanumeric college slug/code
+	try:
+		college = College.objects.get(code=college_id)
+		principal = User.objects.filter(college=college, role=User.Role.PRINCIPAL).first()
+		if principal:
+			return Application.objects.get(college_user=principal)
+	except (College.DoesNotExist, Application.DoesNotExist):
+		pass
+
+	return None
+
+
+
 class CollegeDashboardAPIView(APIView):
 	"""
 	GET /api/dashboard/college/
@@ -304,6 +381,8 @@ class CollegeDashboardAPIView(APIView):
 		assessment = _institution_queryset(SelfAssessment, user).first()
 		action_plan = _institution_queryset(AnnualActionPlan, user).first()
 		docs = _institution_queryset(CollegeDocument, user).filter(is_active=True)
+
+		sync_application_completion(app, user)
 
 		app_data = ApplicationSerializer(app).data
 		app_data['profile_id'] = profile.id if profile else None
@@ -590,9 +669,10 @@ class AdminDashboardAPIView(APIView):
 				'time': act['time']
 			})
 
-		# District Applications (from Application and CollegeProfile)
+		# District Applications (Consolidated statewide registry of all colleges)
 		district_applications = []
 		status_label_map = {
+			'not_started': 'Not Started',
 			'draft': 'Draft',
 			'submitted': 'Submitted',
 			'under_review': 'Under Review',
@@ -600,22 +680,39 @@ class AdminDashboardAPIView(APIView):
 			'approved': 'Approved',
 			'rejected': 'Rejected'
 		}
-		for app in applications.order_by('-submitted_at'):
-			# Try to get district from CollegeProfile
-			profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
-			district = profile.city if profile and profile.city else "Not Specified"
-			# Use CollegeProfile's own pk (not the user id) so the View link resolves correctly
-			profile_id = profile.pk if profile else None
-			college_code = app.college_user.college.code if (app.college_user and hasattr(app.college_user, 'college') and app.college_user.college) else ""
+		for college in College.objects.filter(is_active=True).order_by('name'):
+			principal = User.objects.filter(college=college, role='principal').first()
+			app = Application.objects.filter(college_user=principal).first() if principal else None
 			
+			if app:
+				profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
+				if profile and not profile.application_id:
+					profile.save()
+				district = profile.city if profile and profile.city else (college.district or "Not Specified")
+				college_id = profile.application_id if profile else None
+				college_code = college.code
+				overall_pct = app.overall_completion or 0
+				app_status = app.status
+				submitted_on = app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A"
+				college_user_id = app.college_user_id
+			else:
+				district = college.district or "Not Specified"
+				college_id = f"NEW-{college.code.upper()}"
+				college_code = college.code
+				overall_pct = 0
+				app_status = 'not_started'
+				submitted_on = "N/A"
+				college_user_id = principal.id if principal else None
+
 			district_applications.append({
-				'collegeId': profile_id,
-				'collegeUserId': app.college_user_id,
+				'collegeId': college_id,
+				'collegeUserId': college_user_id,
 				'collegeCode': college_code,
 				'district': district,
-				'collegeName': app.college_name,
-				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A",
-				'status': status_label_map.get(app.status, 'Unknown')
+				'collegeName': college.name,
+				'submittedOn': submitted_on,
+				'status': status_label_map.get(app_status, 'Not Started'),
+				'overall_completion': overall_pct
 			})
 
 		# Institutions list from College model for the Institutions tab
@@ -795,6 +892,8 @@ class CommitteeDashboardAPIView(APIView):
 		committee_assignments = []
 		for app in applications.order_by('-submitted_at'):
 			profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
+			if profile and not profile.application_id:
+				profile.save()
 			district = profile.city if profile and profile.city else "Not Specified"
 			
 			status_label_map = {
@@ -809,7 +908,7 @@ class CommitteeDashboardAPIView(APIView):
 			college_code = app.college_user.college.code if (app.college_user and hasattr(app.college_user, 'college') and app.college_user.college) else ""
 			
 			committee_assignments.append({
-				'collegeId': profile.pk if profile else None,
+				'collegeId': profile.application_id if profile else None,
 				'collegeUserId': app.college_user_id,
 				'collegeCode': college_code,
 				'collegeName': app.college_name,
@@ -958,10 +1057,7 @@ class CollegeProfileDetailView(APIView):
 	permission_classes = [IsAuthenticated]
 
 	def get_object(self, pk):
-		try:
-			return CollegeProfile.objects.get(pk=pk)
-		except CollegeProfile.DoesNotExist:
-			return None
+		return _get_object_polymorphic(CollegeProfile, pk)
 
 	def get(self, request, pk):
 		profile = self.get_object(pk)
@@ -1010,9 +1106,8 @@ class CollegeProfileSubmitView(APIView):
 	permission_classes = [IsAuthenticated, IsPrincipalRole]
 
 	def post(self, request, pk):
-		try:
-			profile = CollegeProfile.objects.get(pk=pk)
-		except CollegeProfile.DoesNotExist:
+		profile = _get_object_polymorphic(CollegeProfile, pk)
+		if not profile:
 			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
 
 		if not _same_institution(profile.college_user, request.user):
@@ -1068,10 +1163,7 @@ class SelfAssessmentDetailView(APIView):
 	permission_classes = [IsAuthenticated]
 
 	def get_object(self, pk):
-		try:
-			return SelfAssessment.objects.get(pk=pk)
-		except SelfAssessment.DoesNotExist:
-			return None
+		return _get_object_polymorphic(SelfAssessment, pk)
 
 	def get(self, request, pk):
 		assessment = self.get_object(pk)
@@ -1114,9 +1206,8 @@ class SelfAssessmentSubmitView(APIView):
 	permission_classes = [IsAuthenticated, IsPrincipalRole]
 
 	def post(self, request, pk):
-		try:
-			assessment = SelfAssessment.objects.get(pk=pk)
-		except SelfAssessment.DoesNotExist:
+		assessment = _get_object_polymorphic(SelfAssessment, pk)
+		if not assessment:
 			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
 
 		if not _same_institution(assessment.college_user, request.user):
@@ -1163,10 +1254,7 @@ class AnnualActionPlanDetailView(APIView):
 	permission_classes = [IsAuthenticated]
 
 	def get_object(self, pk):
-		try:
-			return AnnualActionPlan.objects.get(pk=pk)
-		except AnnualActionPlan.DoesNotExist:
-			return None
+		return _get_object_polymorphic(AnnualActionPlan, pk)
 
 	def get(self, request, pk):
 		plan = self.get_object(pk)
@@ -1204,9 +1292,8 @@ class AnnualActionPlanSubmitView(APIView):
 	permission_classes = [IsAuthenticated, IsPrincipalRole]
 
 	def post(self, request, pk):
-		try:
-			plan = AnnualActionPlan.objects.get(pk=pk)
-		except AnnualActionPlan.DoesNotExist:
+		plan = _get_object_polymorphic(AnnualActionPlan, pk)
+		if not plan:
 			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
 
 		if not _same_institution(plan.college_user, request.user):
@@ -1243,7 +1330,7 @@ class DocumentListView(APIView):
 	def get(self, request, college_user_id=None):
 		if college_user_id is not None:
 			# Only admin/committee may view other users' docs
-			if request.user.role == User.Role.PRINCIPAL:
+			if request.user.role == User.Role.PRINCIPAL and college_user_id != request.user.id:
 				raise PermissionDenied('You can only view your own documents.')
 			documents = CollegeDocument.objects.filter(
 				college_user_id=college_user_id,
@@ -1325,6 +1412,79 @@ class DocumentDeleteView(APIView):
 # ──────────────────────────────────────────────────────────────────
 
 
+def sync_application_completion(app, user):
+	sections = app.section_completion or {}
+	
+	# 1. Check Annexure I (CollegeProfile)
+	profile = _institution_queryset(CollegeProfile, user).first()
+	if profile:
+		is_submitted = profile.status == 'submitted' or app.status == 'submitted'
+		
+		has_basic = is_submitted or bool(profile.college_name and profile.city)
+		sections['basicInfo'] = {'isComplete': has_basic, 'completionPercent': 100 if has_basic else 0}
+		
+		has_comm = is_submitted or bool(profile.communication and profile.communication.get('principal', {}).get('mobile'))
+		sections['communication'] = {'isComplete': has_comm, 'completionPercent': 100 if has_comm else 0}
+		
+		has_inst = is_submitted or bool(profile.affiliated_university)
+		sections['institutionalDetails'] = {'isComplete': has_inst, 'completionPercent': 100 if has_inst else 0}
+		
+		has_stat = is_submitted or (profile.statutory_recognitions.exists() if profile.id else False)
+		sections['statutoryRecognitions'] = {'isComplete': has_stat, 'completionPercent': 100 if has_stat else 0}
+		
+		has_loc = is_submitted or bool(profile.location_type)
+		sections['locationArea'] = {'isComplete': has_loc, 'completionPercent': 100 if has_loc else 0}
+		
+		has_prog = is_submitted or (profile.programmes_offered.exists() if profile.id else False)
+		sections['programmesOffered'] = {'isComplete': has_prog, 'completionPercent': 100 if has_prog else 0}
+		
+		has_dept = is_submitted or (profile.departments.exists() if profile.id else False)
+		sections['departments'] = {'isComplete': has_dept, 'completionPercent': 100 if has_dept else 0}
+		
+		has_staff = is_submitted or bool(profile.staff_positions)
+		sections['staffPositions'] = {'isComplete': has_staff, 'completionPercent': 100 if has_staff else 0}
+		
+		has_qual = is_submitted or bool(profile.staff_qualifications)
+		sections['staffQualifications'] = {'isComplete': has_qual, 'completionPercent': 100 if has_qual else 0}
+		
+		has_adm = is_submitted or (profile.student_admissions.exists() if profile.id else False)
+		sections['studentAdmissions'] = {'isComplete': has_adm, 'completionPercent': 100 if has_adm else 0}
+		
+		has_enr = is_submitted or bool(profile.student_enrollment)
+		sections['studentEnrollment'] = {'isComplete': has_enr, 'completionPercent': 100 if has_enr else 0}
+
+	# 2. Check Annexure II (SelfAssessment)
+	assessment = _institution_queryset(SelfAssessment, user).first()
+	if assessment:
+		is_submitted = assessment.status == 'submitted' or app.status == 'submitted'
+		for i in range(1, 8):
+			key = f'selfAssessmentCriterion{i}'
+			c_data = assessment.criteria_data.get(f'criteria_{i}') if (assessment.criteria_data and isinstance(assessment.criteria_data, dict)) else None
+			is_comp = is_submitted or bool(c_data)
+			sections[key] = {'isComplete': is_comp, 'completionPercent': 100 if is_comp else 0}
+	
+	# 3. Check Documents
+	docs_count = _institution_queryset(CollegeDocument, user).filter(is_active=True).count()
+	is_profile_submitted = (profile.status == 'submitted' or app.status == 'submitted') if profile else False
+	docs_comp = is_profile_submitted or docs_count >= 7
+	sections['documents'] = {
+		'isComplete': docs_comp,
+		'completionPercent': 100 if docs_comp else min(100, round((docs_count / 7) * 100)),
+		'uploaded': docs_count,
+		'total': 7
+	}
+
+	app.section_completion = sections
+	app.recalculate_completion()
+	
+	# Auto-bypass missing validation if profile/app are submitted
+	if (profile and profile.status == 'submitted') or app.status == 'submitted':
+		app.overall_completion = 100
+		app.can_submit = True
+		
+	app.save()
+
+
 class MyApplicationView(APIView):
 	"""
 	GET /api/application/my/
@@ -1352,71 +1512,7 @@ class MyApplicationView(APIView):
 			)
 
 		# Auto-sync completion from database models
-		sections = app.section_completion or {}
-		
-		# 1. Check Annexure I (CollegeProfile)
-		profile = _institution_queryset(CollegeProfile, user).first()
-		if profile:
-			# Mock evaluation logic for backend sync
-			has_basic = bool(profile.college_name and profile.city)
-			sections['basicInfo'] = {'isComplete': has_basic, 'completionPercent': 100 if has_basic else 0}
-			
-			has_comm = bool(profile.communication and profile.communication.get('principal', {}).get('mobile'))
-			sections['communication'] = {'isComplete': has_comm, 'completionPercent': 100 if has_comm else 0}
-			
-			has_inst = bool(profile.affiliated_university)
-			sections['institutionalDetails'] = {'isComplete': has_inst, 'completionPercent': 100 if has_inst else 0}
-			
-			has_loc = bool(profile.location_type)
-			sections['locationArea'] = {'isComplete': has_loc, 'completionPercent': 100 if has_loc else 0}
-			
-			has_prog = profile.programmes_offered.exists() if profile.id else False
-			sections['programmesOffered'] = {'isComplete': has_prog, 'completionPercent': 100 if has_prog else 0}
-			
-			has_dept = profile.departments.exists() if profile.id else False
-			sections['departments'] = {'isComplete': has_dept, 'completionPercent': 100 if has_dept else 0}
-			
-			has_staff = bool(profile.staff_positions)
-			sections['staffPositions'] = {'isComplete': has_staff, 'completionPercent': 100 if has_staff else 0}
-			
-			has_qual = bool(profile.staff_qualifications)
-			sections['staffQualifications'] = {'isComplete': has_qual, 'completionPercent': 100 if has_qual else 0}
-			
-			has_adm = profile.student_admissions.exists() if profile.id else False
-			sections['studentAdmissions'] = {'isComplete': has_adm, 'completionPercent': 100 if has_adm else 0}
-			
-			has_enr = bool(profile.student_enrollment)
-			sections['studentEnrollment'] = {'isComplete': has_enr, 'completionPercent': 100 if has_enr else 0}
-
-		# 2. Check Annexure II (SelfAssessment)
-		assessment = _institution_queryset(SelfAssessment, user).first()
-		if assessment and assessment.criteria_data:
-			for i in range(1, 8):
-				key = f'selfAssessmentCriterion{i}'
-				# Simplified logic: if there is any data for the criteria, mark it complete
-				c_data = assessment.criteria_data.get(f'criteria_{i}')
-				is_comp = bool(c_data)
-				sections[key] = {'isComplete': is_comp, 'completionPercent': 100 if is_comp else 0}
-		
-		# 3. Check Documents
-		docs_count = _institution_queryset(CollegeDocument, user).filter(is_active=True).count()
-		docs_comp = docs_count >= 7
-		sections['documents'] = {
-			'isComplete': docs_comp,
-			'completionPercent': min(100, round((docs_count / 7) * 100)),
-			'uploaded': docs_count,
-			'total': 7
-		}
-
-		app.section_completion = sections
-		app.recalculate_completion()
-		
-		# Optional: Auto-bypass missing validation if profile and assessment are marked SUBMITTED
-		if profile and profile.status == 'submitted' and assessment and assessment.status == 'submitted' and docs_comp:
-			app.overall_completion = 100
-			app.can_submit = True
-			
-		app.save()
+		sync_application_completion(app, user)
 
 		serializer = ApplicationSerializer(app)
 		return success_response('Application retrieved successfully.', serializer.data)
@@ -1567,9 +1663,8 @@ class ApplicationStatusView(APIView):
 		if request.user.role == User.Role.PRINCIPAL:
 			raise PermissionDenied('Only admin/committee can view other applications.')
 
-		try:
-			app = Application.objects.get(college_user_id=college_id)
-		except Application.DoesNotExist:
+		app = _get_application_polymorphic(college_id)
+		if not app:
 			return error_response(
 				'Application not found.',
 				status_code=status.HTTP_404_NOT_FOUND,
@@ -1582,9 +1677,8 @@ class ApplicationStatusView(APIView):
 		if request.user.role not in [User.Role.ADMIN, User.Role.COMMITTEE]:
 			raise PermissionDenied('Only admin/committee can update application status.')
 
-		try:
-			app = Application.objects.get(college_user_id=college_id)
-		except Application.DoesNotExist:
+		app = _get_application_polymorphic(college_id)
+		if not app:
 			return error_response('Application not found.', status_code=status.HTTP_404_NOT_FOUND)
 
 		new_status = request.data.get('status')

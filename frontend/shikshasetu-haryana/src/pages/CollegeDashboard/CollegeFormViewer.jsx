@@ -45,6 +45,7 @@ import ActionPlanTab7 from "../AnnualActionPlan/tabs/ActionPlanTab7";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import styles from "./CollegeFormViewer.module.css";
+import { useAuth } from "../../context/AuthContext";
 
 import {
   getCollegeProfile,
@@ -60,6 +61,8 @@ import {
   updateActionPlan,
   submitActionPlan,
   fetchActionPlanBenchmarks,
+  fetchMyDocuments,
+  fetchCollegeDocuments,
 } from "../../services/api";
 
 const HELP_TEXTS = {
@@ -382,7 +385,9 @@ const CollegeFormViewer = ({
   sidebarItems = null,
   sidebarTitle = null,
   topbarMode = "college",
+  backendData = null,
 }) => {
+  const { user } = useAuth();
   const isProfile = formNameSlug === "college-profile";
   const isActionPlan = formNameSlug === "action-plan";
   const TABS = isProfile
@@ -401,93 +406,320 @@ const CollegeFormViewer = ({
   const [lastAutosaved, setLastAutosaved] = useState(null);
   const [benchmarks, setBenchmarks] = useState({});
   const [benchmarksLoaded, setBenchmarksLoaded] = useState(false);
+  const [uploadedDocs, setUploadedDocs] = useState([]);
 
   const autoSaveTimerRef = useRef(null);
 
   // Profile fields validation helper
-  const evaluateCompletedProfileTabs = (profileData) => {
+  const evaluateCompletedProfileTabs = (profileData, docsList = []) => {
     const completed = new Set();
     if (!profileData) return completed;
 
+    // 0: Basic Info
+    const stateVal = profileData.state || "Haryana";
     if (
       profileData.college_name &&
       profileData.address &&
       profileData.city &&
-      profileData.pin
-    )
+      profileData.pin &&
+      stateVal &&
+      profileData.website
+    ) {
       completed.add(0);
+    }
 
+    // 1: Communication
     const p = profileData.communication?.principal;
-    const n = profileData.communication?.nodal_officer;
-    if (p?.name && p?.mobile && p?.email && n?.name && n?.mobile)
+    const vp = profileData.communication?.vicePrincipal;
+    if (
+      p?.name && p?.telephone && p?.mobile && p?.email &&
+      vp?.name && vp?.telephone && vp?.mobile && vp?.email
+    ) {
       completed.add(1);
+    }
 
-    if (profileData.established_date && profileData.affiliated_university)
+    // 2: Institutional
+    const hasStatutory = (profileData.statutory_recognitions || []).length > 0 &&
+      profileData.statutory_recognitions.every(rec => 
+        rec.authority && rec.recognition_details && rec.institution && 
+        rec.programme && rec.date && rec.validity && rec.remarks
+      );
+    if (
+      profileData.established_date &&
+      profileData.affiliated_university &&
+      hasStatutory
+    ) {
       completed.add(2);
+    }
 
+    // 3: Location
     if (
       profileData.location_type &&
       profileData.campus_area &&
       profileData.built_up_area
-    )
+    ) {
       completed.add(3);
+    }
 
-    if (profileData.programmes_offered?.length > 0) completed.add(4);
+    // 4: Programmes
+    const hasProgrammes = (profileData.programmes_offered || []).length > 0 &&
+      profileData.programmes_offered.every(prog => 
+        prog.programme_level && prog.programme_name && prog.duration && 
+        prog.entry_qualification && prog.medium_of_instruction && 
+        prog.sanctioned_strength !== undefined && prog.sanctioned_strength !== "" && 
+        prog.students_admitted !== undefined && prog.students_admitted !== ""
+      );
+    if (hasProgrammes) {
+      completed.add(4);
+    }
 
-    if (profileData.departments?.length > 0) completed.add(5);
+    // 5: Departments
+    const hasDepts = (profileData.departments || []).length > 0 &&
+      profileData.departments.every(dept => dept.faculty && dept.department_name);
+    if (hasDepts) {
+      completed.add(5);
+    }
 
-    if (
-      profileData.staff_positions &&
-      Object.keys(profileData.staff_positions).length > 0
-    )
+    // 6: Staff Positions
+    let staffPositionsFilled = true;
+    const categories = ['sanctioned', 'recruited'];
+    const types = ['professor', 'associateProfessor', 'assistantProfessor', 'nonTeaching', 'technical'];
+    const genders = ['male', 'female'];
+    
+    if (profileData.staff_positions?.vacant === undefined || profileData.staff_positions?.vacant === "") {
+      staffPositionsFilled = false;
+    } else {
+      for (const cat of categories) {
+        for (const type of types) {
+          for (const gen of genders) {
+            let val;
+            if (['professor', 'associateProfessor', 'assistantProfessor'].includes(type)) {
+              val = profileData.staff_positions?.[cat]?.teaching?.[type]?.[gen];
+            } else {
+              val = profileData.staff_positions?.[cat]?.[type]?.[gen];
+            }
+            if (val === undefined || val === null || val === "") {
+              staffPositionsFilled = false;
+              break;
+            }
+          }
+          if (!staffPositionsFilled) break;
+        }
+        if (!staffPositionsFilled) break;
+      }
+    }
+    if (staffPositionsFilled) {
       completed.add(6);
+    }
 
-    if (
-      profileData.staff_qualifications &&
-      Object.keys(profileData.staff_qualifications).length > 0
-    )
+    // 7: Staff Qualifications
+    let qualificationsFilled = true;
+    const employmentTypes = ['permanent', 'temporary'];
+    const qualifications = ['dsclitt', 'phd', 'mphil', 'pgNet'];
+    const sqRoles = ['professor', 'associate', 'assistant'];
+    const sqGenders = ['m', 'f'];
+    
+    for (const emp of employmentTypes) {
+      for (const qual of qualifications) {
+        for (const role of sqRoles) {
+          for (const gen of sqGenders) {
+            const val = profileData.staff_qualifications?.[emp]?.[qual]?.[role]?.[gen];
+            if (val === undefined || val === null || val === "") {
+              qualificationsFilled = false;
+              break;
+            }
+          }
+          if (!qualificationsFilled) break;
+        }
+        if (!qualificationsFilled) break;
+      }
+      if (!qualificationsFilled) break;
+    }
+    if (qualificationsFilled) {
       completed.add(7);
+    }
 
-    if (
-      profileData.student_admissions?.some(
-        (a) => a.year && Object.keys(a).length > 1,
-      )
-    )
+    // 8: Student Admissions
+    const hasAdmissions = (profileData.student_admissions || []).length === 3 &&
+      profileData.student_admissions.every(adm => {
+        if (!adm.year) return false;
+        const categories = ['sc', 'st', 'obc', 'general', 'others'];
+        const genders = ['male', 'female'];
+        for (const cat of categories) {
+          for (const gen of genders) {
+            const val = adm[cat]?.[gen];
+            if (val === undefined || val === null || val === "") {
+              return false;
+            }
+          }
+        }
+        return true;
+      });
+    if (hasAdmissions) {
       completed.add(8);
+    }
 
-    if (
-      profileData.student_enrollment &&
-      Object.keys(profileData.student_enrollment).length > 0
-    )
+    // 9: Student Enrollment
+    let enrollmentFilled = true;
+    const origins = ['sameState', 'otherStates', 'nri', 'foreign'];
+    const levels = ['diploma', 'ug', 'pg', 'phd'];
+    for (const origin of origins) {
+      for (const lvl of levels) {
+        const val = profileData.student_enrollment?.[lvl]?.[origin];
+        if (val === undefined || val === null || val === "") {
+          enrollmentFilled = false;
+          break;
+        }
+      }
+      if (!enrollmentFilled) break;
+    }
+    if (enrollmentFilled) {
       completed.add(9);
+    }
 
-    completed.add(10); // Supporting documents default
+    // 10: Supporting Documents
+    const requiredTypes = ["affiliation_letter", "naac_certificate"];
+    const hasAllDocs = requiredTypes.every((type) =>
+      docsList.some((doc) => doc.document_type === type && doc.is_active !== false)
+    );
+    if (hasAllDocs) {
+      completed.add(10);
+    }
+
     return completed;
   };
 
-  // Self assessment validation helper
-  const evaluateCompletedAssessmentTabs = (criteriaData) => {
-    const completed = new Set();
-    if (!criteriaData || Object.keys(criteriaData).length === 0)
-      return completed;
+  const collegeUserId = data.college_user || null;
+  const readOnly = isAdminView || status === "submitted" || backendData?.status === "submitted";
+  const docUpdateTrigger = data._last_doc_update || data.criteria_data?._last_doc_update || null;
 
-    ASSESSMENT_TABS.forEach((tab, index) => {
-      let isComplete = true;
-      if (tab.criteria && tab.criteria.length > 0) {
-        for (const cNum of tab.criteria) {
-          const key = `c${cNum}`;
-          if (criteriaData[key] === undefined || criteriaData[key] === "") {
-            isComplete = false;
-            break;
-          }
+  // Fetch documents list to evaluate Supporting Documents tab completeness
+  useEffect(() => {
+    const loadDocs = async () => {
+      try {
+        let docs;
+        if (readOnly && collegeUserId && user?.role !== "principal") {
+          docs = await fetchCollegeDocuments(collegeUserId);
+        } else if (user) {
+          docs = await fetchMyDocuments();
         }
-      } else {
-        isComplete = false;
+        setUploadedDocs(docs || []);
+      } catch (err) {
+        console.error("Failed to load documents for completeness check:", err);
       }
-      if (isComplete) completed.add(index);
-    });
+    };
 
-    if (criteriaData._last_doc_update) completed.add(7);
+    if (user && (isProfile || formNameSlug === "self-assessment")) {
+      loadDocs();
+    }
+  }, [collegeUserId, readOnly, docUpdateTrigger, user, isProfile, formNameSlug]);
+
+  // Self assessment validation helper
+  const evaluateCompletedAssessmentTabs = (criteriaData, docsList = []) => {
+    const completed = new Set();
+    if (!criteriaData) return completed;
+
+    const isVal = (v) => v !== undefined && v !== null && String(v).trim() !== "";
+    const isObjVal = (obj, keys) => {
+      if (!obj) return false;
+      return keys.every(k => isVal(obj[k]));
+    };
+
+    // Tab 0: Criterion 1 (c1, c2, c3)
+    const t0_c1 = isVal(criteriaData.c1);
+    const t0_c2 = isObjVal(criteriaData.c2, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t0_c3 = isObjVal(criteriaData.c3, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    if (t0_c1 && t0_c2 && t0_c3) {
+      completed.add(0);
+    }
+
+    // Tab 1: Criterion 2 (c5, c6, c7, c8, c9, c10, c11, c12, c13, c14)
+    const t1_c5 = isObjVal(criteriaData.c5, ['y3', 'y4', 'y5']);
+    const t1_c6 = isObjVal(criteriaData.c6, ['y3', 'y4', 'y5']);
+    const t1_c7 = isObjVal(criteriaData.c7, ['y3', 'y4', 'y5']);
+    const t1_c8 = isObjVal(criteriaData.c8, ['y3', 'y4', 'y5']);
+    const t1_c9 = isObjVal(criteriaData.c9, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t1_c10 = isObjVal(criteriaData.c10, ['y3', 'y4', 'y5']);
+    const t1_c11 = isObjVal(criteriaData.c11, ['y3', 'y4', 'y5']);
+    const t1_c12 = isVal(criteriaData.c12);
+    const t1_c13 = isVal(criteriaData.c13);
+    const t1_c14 = isObjVal(criteriaData.c14, ['y3', 'y4', 'y5']);
+    if (t1_c5 && t1_c6 && t1_c7 && t1_c8 && t1_c9 && t1_c10 && t1_c11 && t1_c12 && t1_c13 && t1_c14) {
+      completed.add(1);
+    }
+
+    // Tab 2: Criterion 3 (c15, c16, c17, c18, c19, c20, c21)
+    const t2_c15 = isObjVal(criteriaData.c15, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t2_c16 = isVal(criteriaData.c16);
+    const t2_c17 = isObjVal(criteriaData.c17, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t2_c18 = isObjVal(criteriaData.c18, ['y3', 'y4', 'y5']);
+    const t2_c19 = isObjVal(criteriaData.c19, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t2_c20 = isObjVal(criteriaData.c20, ['y3', 'y4', 'y5']);
+    const t2_c21 = isObjVal(criteriaData.c21, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    if (t2_c15 && t2_c16 && t2_c17 && t2_c18 && t2_c19 && t2_c20 && t2_c21) {
+      completed.add(2);
+    }
+
+    // Tab 3: Criterion 4 (c23_ncc, c23_nss, c24, c25, c26, c27, c28, c29, c30)
+    const t3_c23_ncc = isObjVal(criteriaData.c23_ncc, ['y3', 'y4', 'y5']);
+    const t3_c23_nss = isObjVal(criteriaData.c23_nss, ['y3', 'y4', 'y5']);
+    const t3_c24 = isObjVal(criteriaData.c24, ['y3', 'y4', 'y5']);
+    const t3_c25 = isObjVal(criteriaData.c25, ['y3', 'y4', 'y5']);
+    const t3_c26 = isObjVal(criteriaData.c26, ['y3', 'y4', 'y5']);
+    const t3_c27 = isObjVal(criteriaData.c27, ['y3', 'y4', 'y5']);
+    const t3_c28 = isObjVal(criteriaData.c28, ['y3', 'y4', 'y5']) && isVal(criteriaData.c28?.note);
+    const t3_c29 = isObjVal(criteriaData.c29, ['y4', 'y5']);
+    const t3_c30 = isObjVal(criteriaData.c30, ['y4', 'y5']);
+    if (t3_c23_ncc && t3_c23_nss && t3_c24 && t3_c25 && t3_c26 && t3_c27 && t3_c28 && t3_c29 && t3_c30) {
+      completed.add(3);
+    }
+
+    // Tab 4: Criterion 5 (c31, c32, c33, c34, c35, c36, c37, c38, c39)
+    const t4_c31 = isObjVal(criteriaData.c31, ['y4', 'y5']);
+    const t4_c32 = isObjVal(criteriaData.c32, ['y4', 'y5']);
+    const t4_c33 = isObjVal(criteriaData.c33, ['y4', 'y5']);
+    const t4_c34 = isObjVal(criteriaData.c34, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t4_c35 = isObjVal(criteriaData.c35, ['y3', 'y4', 'y5']);
+    const t4_c36 = isObjVal(criteriaData.c36, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t4_c37 = isObjVal(criteriaData.c37, ['y3', 'y4', 'y5']) && isVal(criteriaData.c37?.note);
+    const t4_c38 = isObjVal(criteriaData.c38, ['y3', 'y4', 'y5']);
+    const t4_c39 = isObjVal(criteriaData.c39, ['y3', 'y4', 'y5']);
+    if (t4_c31 && t4_c32 && t4_c33 && t4_c34 && t4_c35 && t4_c36 && t4_c37 && t4_c38 && t4_c39) {
+      completed.add(4);
+    }
+
+    // Tab 5: Criterion 6 (c41, c42, c43, c44, c45, c46, c47_sub1, c47_sub2, c47_sub3, c47_sub4)
+    const t5_c41 = isObjVal(criteriaData.c41, ['y3', 'y4', 'y5']);
+    const t5_c42 = isObjVal(criteriaData.c42, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t5_c43 = isObjVal(criteriaData.c43, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t5_c44 = isObjVal(criteriaData.c44, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t5_c45 = isObjVal(criteriaData.c45, ['y3', 'y4', 'y5']);
+    const t5_c46 = isObjVal(criteriaData.c46, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t5_c47_sub1 = isObjVal(criteriaData.c47_sub1, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t5_c47_sub2 = isObjVal(criteriaData.c47_sub2, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t5_c47_sub3 = isObjVal(criteriaData.c47_sub3, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t5_c47_sub4 = isObjVal(criteriaData.c47_sub4, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    if (t5_c41 && t5_c42 && t5_c43 && t5_c44 && t5_c45 && t5_c46 && t5_c47_sub1 && t5_c47_sub2 && t5_c47_sub3 && t5_c47_sub4) {
+      completed.add(5);
+    }
+
+    // Tab 6: Criterion 7 (c48, c49, c50)
+    const t6_c48 = isObjVal(criteriaData.c48, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t6_c49 = isObjVal(criteriaData.c49, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    const t6_c50 = isObjVal(criteriaData.c50, ['y1', 'y2', 'y3', 'y4', 'y5']);
+    if (t6_c48 && t6_c49 && t6_c50) {
+      completed.add(6);
+    }
+
+    // Tab 7: Supporting Documents (five mandatory uploads)
+    const requiredTypes = ["ability_enhancement", "nss_list", "ncc_list", "infrastructure_list", "vision_mission"];
+    const hasAllDocs = requiredTypes.every((type) =>
+      docsList.some((doc) => doc.document_type === type && doc.is_active !== false)
+    );
+    if (hasAllDocs) {
+      completed.add(7);
+    }
+
     return completed;
   };
 
@@ -524,14 +756,13 @@ const CollegeFormViewer = ({
   };
 
   const getCompletedTabs = () => {
-    if (isProfile) return evaluateCompletedProfileTabs(data);
+    if (isProfile) return evaluateCompletedProfileTabs(data, uploadedDocs);
     if (isActionPlan)
       return evaluateCompletedActionPlanTabs(data.criteria_data);
-    return evaluateCompletedAssessmentTabs(data.criteria_data);
+    return evaluateCompletedAssessmentTabs(data.criteria_data, uploadedDocs);
   };
 
   const completedTabs = getCompletedTabs();
-  const readOnly = isAdminView || status === "submitted";
   const completionPercent = readOnly
     ? 100
     : Math.round((completedTabs.size / TABS.length) * 100);
@@ -623,7 +854,11 @@ const CollegeFormViewer = ({
     // Local validation checks before manual save
     if (!isAutoSave && isProfile) {
       if (activeTab === 0) {
-        if (!data.college_name || !data.address || !data.city || !data.pin) {
+        const stateVal = data.state || "Haryana";
+        if (
+          !data.college_name || !data.address || !data.city || !data.pin || 
+          !String(stateVal).trim() || !data.website
+        ) {
           triggerToast(
             "Please fill all required fields in Basic Info",
             "error",
@@ -632,9 +867,13 @@ const CollegeFormViewer = ({
         }
       } else if (activeTab === 1) {
         const p = data.communication?.principal;
-        if (!p?.name || !p?.mobile || !p?.email) {
+        const vp = data.communication?.vicePrincipal;
+        if (
+          !p?.name || !p?.telephone || !p?.mobile || !p?.email ||
+          !vp?.name || !vp?.telephone || !vp?.mobile || !vp?.email
+        ) {
           triggerToast(
-            "Principal Name, Mobile, and Email are required",
+            "All fields for Principal and Vice Principal are required",
             "error",
           );
           return null;
@@ -651,10 +890,14 @@ const CollegeFormViewer = ({
 
       let currentId = recordId;
       if (isProfile) {
+        const payload = {
+          ...data,
+          state: data.state || "Haryana"
+        };
         if (currentId) {
-          await updateCollegeProfile(currentId, data);
+          await updateCollegeProfile(currentId, payload);
         } else {
-          const res = await saveCollegeProfile(data);
+          const res = await saveCollegeProfile(payload);
           currentId = res.data.id;
           setRecordId(currentId);
         }

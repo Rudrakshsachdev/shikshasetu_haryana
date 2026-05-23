@@ -43,7 +43,7 @@ const InstitutionalDetailsTab = ({ data, onChange, readOnly }) => {
       
       <div className={styles.row}>
         <div className={styles.formGroup}>
-          <label>Date of Establishment</label>
+          <label>Date of Establishment <span className={styles.required}>*</span></label>
           <input 
             type="date" 
             name="established_date" 
@@ -55,7 +55,7 @@ const InstitutionalDetailsTab = ({ data, onChange, readOnly }) => {
           <span className={styles.fieldHelpText}>Select the exact date the institution was registered/established as per the official foundation charter.</span>
         </div>
         <div className={styles.formGroup}>
-          <label>Name of the Affiliating University</label>
+          <label>Name of the Affiliating University <span className={styles.required}>*</span></label>
           <input 
             type="text" 
             name="affiliated_university" 

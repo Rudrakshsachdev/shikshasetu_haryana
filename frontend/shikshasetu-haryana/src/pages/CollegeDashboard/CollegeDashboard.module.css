@@ -1252,49 +1252,109 @@
 }
 
 /* ── 13. Forms Tab Panels ── */
+/* ── 13. Forms Tab Panels ── */
 .formsTabRoot {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tabKicker {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #3b82f6;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+
+.statsOverviewHeader h3 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px 0;
+}
+
+.statsOverviewHeader p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+  max-width: 720px;
 }
 
 .formsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
+  gap: 28px;
 }
 
 .formCard {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease;
-  border: 1px solid #f1f5f9;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.formCard:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  transform: translateY(-2px);
-  border-color: #e2e8f0;
+.formCardAccentBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+/* Theme specific hover glows */
+.profileCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.08), 0 10px 10px -5px rgba(59, 130, 246, 0.04);
+}
+
+.assessmentCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(249, 115, 22, 0.3);
+  box-shadow: 0 20px 25px -5px rgba(249, 115, 22, 0.08), 0 10px 10px -5px rgba(249, 115, 22, 0.04);
+}
+
+.actionPlanCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.08), 0 10px 10px -5px rgba(16, 185, 129, 0.04);
 }
 
 .formCardHeader {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .formIconWrapper {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.formCard:hover .formIconWrapper {
+  transform: scale(1.08) rotate(3deg);
 }
 
 .formHeaderMeta {
@@ -1305,7 +1365,7 @@
 }
 
 .formIdBadge {
-  font-size: 11px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #94a3b8;
@@ -1317,11 +1377,11 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 11px;
+  border-radius: 9999px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
 .statusSubmitted {
@@ -1349,48 +1409,130 @@
 .formCardTitle {
   font-size: 18px;
   font-weight: 700;
-  color: #1e293b;
+  color: #0f172a;
   margin: 0 0 8px 0;
+  letter-spacing: -0.01em;
 }
 
 .formCardDesc {
-  font-size: 13.5px;
+  font-size: 13px;
   color: #64748b;
   line-height: 1.5;
   margin: 0 0 20px 0;
 }
 
 .formSectionsList {
-  background: #f8fafc;
-  border-radius: 8px;
-  padding: 16px;
+  background: rgba(248, 250, 252, 0.7);
+  border-radius: 12px;
+  padding: 20px;
   margin-bottom: 24px;
   flex: 1;
+  border: 1px solid rgba(241, 245, 249, 0.8);
 }
 
 .sectionHeading {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   color: #475569;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+  padding-bottom: 6px;
 }
 
 .bulletList {
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Checklist Items */
+.checklistItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: transform 0.2s ease;
+}
+
+.checklistItem:hover {
+  transform: translateX(2px);
+}
+
+.bulletIconWrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.bulletLabel {
   font-size: 12.5px;
+  line-height: 1.4;
+  color: #475569;
+  transition: color 0.2s ease;
+}
+
+/* Checklist states colors and markers */
+.checkIconNotStarted {
+  color: #cbd5e1;
+}
+
+.checkIconInProgress {
+  color: #f97316;
+  animation: spinSlow 4s linear infinite;
+}
+
+.checkIconComplete {
+  color: #10b981;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.checkItemComplete .bulletLabel {
+  color: #0f172a;
+  font-weight: 500;
+}
+
+.checkItemInProgress .bulletLabel {
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.checkItemNotStarted .bulletLabel {
   color: #64748b;
-  line-height: 1.6;
 }
 
-.bulletList li {
-  margin-bottom: 4px;
+/* Action Plan Bullet Items */
+.actionPlanBulletItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.2s ease;
 }
 
-.bulletList li:last-child {
-  margin-bottom: 0;
+.actionPlanBulletItem:hover {
+  transform: translateX(2px);
+}
+
+.actionPlanBulletIcon {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  flex-shrink: 0;
+  margin-left: 5px;
+  margin-right: 5px;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
 }
 
 .formProgressSection {
@@ -1404,38 +1546,79 @@
   font-size: 12px;
   font-weight: 600;
   color: #475569;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .percentText {
   font-weight: 700;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.percentBlue {
+  color: #2563eb;
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.percentOrange {
+  color: #ea580c;
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.percentGreen {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.08);
 }
 
 .formProgressBar {
   width: 100%;
-  height: 8px;
-  background: #e2e8f0;
-  border-radius: 4px;
+  height: 6px;
+  background: #f1f5f9;
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .formProgressFill {
   height: 100%;
-  border-radius: 4px;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 10px;
+  position: relative;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Shimmer pulse effect for active/progress fills */
+.formProgressFill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: progressShine 2s infinite linear;
+  background-size: 200% 100%;
+}
+
+@keyframes progressShine {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .formCardFooter {
-  border-top: 1px solid #f1f5f9;
-  padding-top: 16px;
+  border-top: 1px dashed rgba(226, 232, 240, 0.8);
+  padding-top: 20px;
 }
 
 .formActionBtn {
   width: 100%;
-  background: #3b82f6;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 12px 18px;
   font-size: 13.5px;
   font-weight: 600;
@@ -1444,26 +1627,63 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   font-family: inherit;
 }
 
-.formActionBtn:hover {
-  filter: brightness(0.9);
+.btnBlue {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+}
+
+.btnBlue:hover {
   transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(59, 130, 246, 0.3);
+  filter: brightness(1.05);
+}
+
+.btnOrange {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  box-shadow: 0 4px 10px rgba(249, 115, 22, 0.2);
+}
+
+.btnOrange:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(249, 115, 22, 0.3);
+  filter: brightness(1.05);
+}
+
+.btnGreen {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+}
+
+.btnGreen:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.3);
+  filter: brightness(1.05);
+}
+
+.arrowIcon {
+  transition: transform 0.2s ease;
+}
+
+.formActionBtn:hover .arrowIcon {
+  transform: translateX(4px);
 }
 
 /* Unified Submission Banner */
 .overallSubmissionBanner {
-  background: linear-gradient(135deg, #0f172a, #1e293b);
-  border-radius: 12px;
-  padding: 24px 32px;
+  background: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
+  border-radius: 16px;
+  padding: 28px 36px;
   color: white;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 32px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
+  gap: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3), 0 0 30px rgba(59, 130, 246, 0.03);
 }
 
 .bannerInfo {
@@ -1471,12 +1691,13 @@
 }
 
 .bannerKicker {
-  font-size: 11px;
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: #f97316;
   font-weight: 700;
   margin-bottom: 6px;
+  text-shadow: 0 0 10px rgba(249, 115, 22, 0.2);
 }
 
 .bannerTitle {
@@ -1501,40 +1722,42 @@
 }
 
 .bannerStatusLabel {
-  font-size: 13px;
+  font-size: 12px;
   color: #cbd5e1;
-  font-weight: 500;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .highlightText {
   color: #f97316;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .bannerProgressBar {
   width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .bannerProgressFill {
   height: 100%;
-  background: linear-gradient(90deg, #f97316, #f97316);
-  border-radius: 4px;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(90deg, #f97316, #fb923c);
+  border-radius: 10px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bannerAlertSuccess {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px dashed rgba(34, 197, 94, 0.3);
-  color: #4ade80;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #34d399;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 500;
 }
@@ -1544,10 +1767,10 @@
   align-items: center;
   gap: 8px;
   background: rgba(249, 115, 22, 0.08);
-  border: 1px dashed rgba(249, 115, 22, 0.25);
-  color: #ff9800;
+  border: 1px dashed rgba(249, 115, 22, 0.2);
+  color: #fb923c;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 500;
 }
@@ -1555,12 +1778,13 @@
 @media (max-width: 1024px) {
   .formsGrid {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
   .overallSubmissionBanner {
     flex-direction: column;
     align-items: stretch;
     gap: 20px;
-    padding: 20px;
+    padding: 24px;
   }
 }
 

@@ -80,7 +80,7 @@ const CommunicationTab = ({ data, onChange, readOnly }) => {
           </thead>
           <tbody>
             {renderRow("principal", "Principal", true)}
-            {renderRow("vicePrincipal", "Vice Principal / Nodal Officer")}
+            {renderRow("vicePrincipal", "Vice Principal / Nodal Officer", true)}
           </tbody>
         </table>
       </div>

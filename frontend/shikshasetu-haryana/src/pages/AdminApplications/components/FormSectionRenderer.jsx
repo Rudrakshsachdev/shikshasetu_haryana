@@ -164,7 +164,7 @@ const FormSectionRenderer = ({
         case 4: return <CriterionTab5 {...props} />;
         case 5: return <CriterionTab6 {...props} />;
         case 6: return <CriterionTab7 {...props} />;
-        case 7: return <SupportingDocumentsTab {...props} />;
+        case 7: return <SupportingDocumentsTab {...props} collegeUserId={collegeUserId} />;
         default: return null;
       }
     }

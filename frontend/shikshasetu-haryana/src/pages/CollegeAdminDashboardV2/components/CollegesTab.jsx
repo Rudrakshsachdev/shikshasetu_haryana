@@ -2,8 +2,15 @@ import React, { useState, useMemo } from 'react';
 import { Search, RotateCcw, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
 import styles from '../CollegeAdminDashboardV2.module.css';
 
-const InstitutionsTab = ({ institutions = [], onSelectInstitution = () => {} }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+const InstitutionsTab = ({
+  institutions = [],
+  onSelectInstitution = () => {},
+  searchQuery: externalSearchQuery,
+  setSearchQuery: externalSetSearchQuery,
+}) => {
+  const [localSearchQuery, setLocalSearchQuery] = useState('');
+  const searchQuery = externalSearchQuery !== undefined ? externalSearchQuery : localSearchQuery;
+  const setSearchQuery = externalSetSearchQuery !== undefined ? externalSetSearchQuery : setLocalSearchQuery;
   const [typeFilter, setTypeFilter] = useState('All');
 
   const filteredInstitutions = useMemo(() => {

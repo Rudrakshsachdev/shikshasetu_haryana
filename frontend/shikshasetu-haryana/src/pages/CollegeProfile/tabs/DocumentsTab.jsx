@@ -40,7 +40,7 @@ const DocumentsTab = ({ data, onChange, readOnly, collegeUserId }) => {
       setLoading(true);
       let docs;
       // Admin/committee viewing a specific college — fetch by the college owner's user ID
-      if (readOnly && collegeUserId) {
+      if (readOnly && collegeUserId && user?.role !== "principal") {
         docs = await fetchCollegeDocuments(collegeUserId);
       } else {
         docs = await fetchMyDocuments();

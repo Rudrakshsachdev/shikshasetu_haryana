@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import {
   Search, Eye, Clock, CheckCircle2, AlertCircle, X,
   FileText, Calendar, Building2, ExternalLink, RefreshCw,
-  SlidersHorizontal, ChevronRight, AlertTriangle, XCircle, Info
+  SlidersHorizontal, ChevronRight, AlertTriangle, XCircle, Info,
+  ArrowUpDown, ChevronUp, ChevronDown, Trash2
 } from 'lucide-react';
 import { fetchApplicationStatus, updateApplicationStatus } from '../../../services/api';
 import styles from './ApplicationsTab.module.css';
@@ -33,6 +34,7 @@ const SECTION_LABELS = {
 
 // Styling for status badges in the main table
 const STATUS_BADGE_CLASSES = {
+  'Draft': styles.statusReview,
   'Submitted': styles.statusSubmitted,
   'Under Review': styles.statusReview,
   'Shortlisted': styles.statusShortlisted,
@@ -46,13 +48,18 @@ const ApplicationsTab = ({
   kpiStats = [],
   onRefresh = () => {},
   triggerToast = () => {},
+  searchQuery: externalSearchQuery,
+  setSearchQuery: externalSetSearchQuery,
 }) => {
   const navigate = useNavigate();
 
-  // Search & Filter State
-  const [searchQuery, setSearchQuery] = useState('');
+  // Search, Filter & Sort State
+  const [localSearchQuery, setLocalSearchQuery] = useState('');
+  const searchQuery = externalSearchQuery !== undefined ? externalSearchQuery : localSearchQuery;
+  const setSearchQuery = externalSetSearchQuery !== undefined ? externalSetSearchQuery : setLocalSearchQuery;
   const [selectedDistrict, setSelectedDistrict] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
+  const [sortConfig, setSortConfig] = useState({ key: 'collegeName', direction: 'asc' });
 
   // Dynamic lists for filter dropdowns
   const districtsList = useMemo(() => {
@@ -76,25 +83,94 @@ const ApplicationsTab = ({
     return { total, underReview, shortlisted, approved, rejected };
   }, [applications]);
 
-  // Filtered Applications for the table
-  const filteredApps = useMemo(() => {
-    return applications.filter(app => {
+  // Sort handler
+  const requestSort = (key) => {
+    let direction = 'asc';
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  // Filtered and Sorted Applications
+  const filteredAndSortedApps = useMemo(() => {
+    // 1. Filter
+    const filtered = applications.filter(app => {
       const matchesSearch =
         (app.collegeName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (app.district || '').toLowerCase().includes(searchQuery.toLowerCase());
+        (app.district || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (app.collegeCode || '').toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesDistrict = selectedDistrict === 'All' || app.district === selectedDistrict;
       const matchesStatus = selectedStatus === 'All' || app.status === selectedStatus;
 
       return matchesSearch && matchesDistrict && matchesStatus;
     });
-  }, [applications, searchQuery, selectedDistrict, selectedStatus]);
+
+    // 2. Sort
+    if (sortConfig.key) {
+      filtered.sort((a, b) => {
+        let aVal = a[sortConfig.key] || '';
+        let bVal = b[sortConfig.key] || '';
+
+        // Clean values for specialized keys
+        if (sortConfig.key === 'submittedOn') {
+          const parseDate = (dStr) => {
+            if (!dStr || dStr === 'N/A') return new Date(0);
+            // Expected date format: "22 May 2026"
+            return new Date(dStr);
+          };
+          aVal = parseDate(a.submittedOn).getTime();
+          bVal = parseDate(b.submittedOn).getTime();
+        } else if (sortConfig.key === 'overall_completion') {
+          aVal = a.overall_completion || 100;
+          bVal = b.overall_completion || 100;
+        }
+
+        if (typeof aVal === 'string' && typeof bVal === 'string') {
+          return sortConfig.direction === 'asc' 
+            ? aVal.localeCompare(bVal) 
+            : bVal.localeCompare(aVal);
+        }
+
+        if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+        if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+        return 0;
+      });
+    }
+
+    return filtered;
+  }, [applications, searchQuery, selectedDistrict, selectedStatus, sortConfig]);
+
+  // Check if any filters are active
+  const isFilterActive = useMemo(() => {
+    return searchQuery !== '' || selectedDistrict !== 'All' || selectedStatus !== 'All';
+  }, [searchQuery, selectedDistrict, selectedStatus]);
+
+  // Reset all filters to default
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setSelectedDistrict('All');
+    setSelectedStatus('All');
+    setSortConfig({ key: 'collegeName', direction: 'asc' });
+    triggerToast("Filters cleared.", "success");
+  };
 
   // Helper for progress bar color
   const getProgressColor = (pct) => {
-    if (pct < 50) return '#ef4444'; // Red
+    if (pct < 50) return 'var(--error-color)'; // Red
     if (pct < 85) return '#f59e0b'; // Amber
-    return '#10b981'; // Green
+    return 'var(--success-color)'; // Green
+  };
+
+  // Sort arrow renderer
+  const renderSortIndicator = (key) => {
+    if (sortConfig.key !== key) {
+      return <ArrowUpDown size={12} className={styles.sortIconInactive} />;
+    }
+    return sortConfig.direction === 'asc' 
+      ? <ChevronUp size={12} className={styles.sortIconActive} /> 
+      : <ChevronDown size={12} className={styles.sortIconActive} />;
   };
 
   return (
@@ -133,7 +209,7 @@ const ApplicationsTab = ({
         </div>
 
         <div className={styles.statCard}>
-          <div className={`${styles.statIcon} ${styles.iconShortlist}`} style={{ backgroundColor: '#ecfdf5', color: '#047857' }}>
+          <div className={`${styles.statIcon} ${styles.iconApproved}`}>
             <Building2 size={20} />
           </div>
           <div className={styles.statInfo}>
@@ -157,19 +233,35 @@ const ApplicationsTab = ({
       <div className={styles.filterCard}>
         <div className={styles.filterHeader}>
           <div className={styles.filterTitleGroup}>
-            <h3>Application Registry</h3>
+            <div className={styles.titleWithIcon}>
+              <SlidersHorizontal size={18} className={styles.titleIcon} />
+              <h3>Application Registry</h3>
+            </div>
             <p>Search, filter, and review action plan applications from Sanskriti Model Colleges.</p>
           </div>
-          <button 
-            className={styles.actionBtn} 
-            onClick={() => {
-              onRefresh();
-              triggerToast("Syncing application data...", "success");
-            }}
-            style={{ gap: '8px' }}
-          >
-            <RefreshCw size={14} /> Refresh Data
-          </button>
+          
+          <div className={styles.headerActions}>
+            {isFilterActive && (
+              <button 
+                className={styles.clearBtn} 
+                onClick={handleResetFilters}
+                title="Clear all active filters"
+              >
+                <Trash2 size={13} />
+                <span>Clear Filters</span>
+              </button>
+            )}
+            <button 
+              className={styles.refreshBtn} 
+              onClick={() => {
+                onRefresh();
+                triggerToast("Syncing application data...", "success");
+              }}
+            >
+              <RefreshCw size={13} />
+              <span>Refresh Registry</span>
+            </button>
+          </div>
         </div>
 
         <div className={styles.controlsRow}>
@@ -181,39 +273,48 @@ const ApplicationsTab = ({
               <input
                 type="text"
                 className={styles.searchInput}
-                placeholder="Search by college name or district..."
+                placeholder="Search by college name, code, or district..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
+              {searchQuery && (
+                <button className={styles.searchClear} onClick={() => setSearchQuery('')}>
+                  <X size={14} />
+                </button>
+              )}
             </div>
           </div>
 
           {/* District Dropdown */}
           <div className={styles.controlGroup}>
             <span className={styles.controlLabel}>District Filter</span>
-            <select
-              className={styles.selectInput}
-              value={selectedDistrict}
-              onChange={(e) => setSelectedDistrict(e.target.value)}
-            >
-              {districtsList.map(dist => (
-                <option key={dist} value={dist}>{dist}</option>
-              ))}
-            </select>
+            <div className={styles.selectWrapper}>
+              <select
+                className={styles.selectInput}
+                value={selectedDistrict}
+                onChange={(e) => setSelectedDistrict(e.target.value)}
+              >
+                {districtsList.map(dist => (
+                  <option key={dist} value={dist}>{dist === 'All' ? 'All Districts' : dist}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {/* Status Dropdown */}
           <div className={styles.controlGroup}>
             <span className={styles.controlLabel}>Status Filter</span>
-            <select
-              className={styles.selectInput}
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-            >
-              {statusesList.map(status => (
-                <option key={status} value={status}>{status}</option>
-              ))}
-            </select>
+            <div className={styles.selectWrapper}>
+              <select
+                className={styles.selectInput}
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+              >
+                {statusesList.map(status => (
+                  <option key={status} value={status}>{status === 'All' ? 'All Statuses' : status}</option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -221,20 +322,47 @@ const ApplicationsTab = ({
       {/* ── Table Card ── */}
       <div className={styles.tableCard}>
         <div className={styles.tableWrapper}>
-          {filteredApps.length > 0 ? (
+          {filteredAndSortedApps.length > 0 ? (
             <table className={styles.appsTable}>
               <thead>
                 <tr>
-                  <th>Institution Details</th>
-                  <th>District</th>
-                  <th>Submission Date</th>
-                  <th>Progress</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th onClick={() => requestSort('collegeName')} className={styles.sortableHeader}>
+                    <div className={styles.headerLabelGroup}>
+                      <span>Institution Details</span>
+                      {renderSortIndicator('collegeName')}
+                    </div>
+                  </th>
+                  <th onClick={() => requestSort('district')} className={styles.sortableHeader}>
+                    <div className={styles.headerLabelGroup}>
+                      <span>District</span>
+                      {renderSortIndicator('district')}
+                    </div>
+                  </th>
+                  <th onClick={() => requestSort('submittedOn')} className={styles.sortableHeader}>
+                    <div className={styles.headerLabelGroup}>
+                      <span>Submission Date</span>
+                      {renderSortIndicator('submittedOn')}
+                    </div>
+                  </th>
+                  <th onClick={() => requestSort('overall_completion')} className={styles.sortableHeader}>
+                    <div className={styles.headerLabelGroup}>
+                      <span>Review Progress</span>
+                      {renderSortIndicator('overall_completion')}
+                    </div>
+                  </th>
+                  <th onClick={() => requestSort('status')} className={styles.sortableHeader}>
+                    <div className={styles.headerLabelGroup}>
+                      <span>Status</span>
+                      {renderSortIndicator('status')}
+                    </div>
+                  </th>
+                  <th>
+                    <span className={styles.nonSortableHeader}>Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {filteredApps.map((app, index) => {
+                {filteredAndSortedApps.map((app, index) => {
                   const statusLabel = app.status || 'Submitted';
                   const badgeClass = STATUS_BADGE_CLASSES[statusLabel] || styles.statusSubmitted;
                   
@@ -253,10 +381,12 @@ const ApplicationsTab = ({
                           <span className={styles.collegeSub}>Code: {collegeCode}</span>
                         </div>
                       </td>
-                      <td style={{ fontWeight: 500 }}>{app.district || 'Not Specified'}</td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
-                          <Calendar size={14} style={{ opacity: 0.7 }} />
+                        <span className={styles.districtBadge}>{app.district || 'Not Specified'}</span>
+                      </td>
+                      <td>
+                        <div className={styles.dateDisplay}>
+                          <Calendar size={14} className={styles.dateIcon} />
                           <span>{app.submittedOn || 'N/A'}</span>
                         </div>
                       </td>
@@ -276,6 +406,7 @@ const ApplicationsTab = ({
                       </td>
                       <td>
                         <span className={`${styles.statusBadge} ${badgeClass}`}>
+                          <span className={styles.statusDot} />
                           {statusLabel}
                         </span>
                       </td>
@@ -283,9 +414,11 @@ const ApplicationsTab = ({
                         <button 
                           className={styles.actionBtn}
                           onClick={() => navigate(`/admin/dashboard/applications/college-profile/${app.collegeId}/view`)}
+                          title="Open detailed institutional portfolio view"
                         >
                           <Eye size={13} />
                           <span>View Application</span>
+                          <ChevronRight size={12} className={styles.btnChevron} />
                         </button>
                       </td>
                     </tr>
@@ -294,21 +427,21 @@ const ApplicationsTab = ({
               </tbody>
             </table>
           ) : (
-            <div style={{ padding: '64px 24px', textAlign: 'center', color: '#64748b' }}>
-              <AlertTriangle size={32} style={{ margin: '0 auto 12px', color: '#94a3b8' }} />
-              <h4 style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: 600, color: '#334155' }}>
-                No Applications Found
-              </h4>
-              <p style={{ margin: 0, fontSize: '13px' }}>
-                Try adjusting your search query or dropdown filters to find records.
+            <div className={styles.emptyState}>
+              <AlertTriangle size={40} className={styles.emptyStateIcon} />
+              <h4>No matching applications found</h4>
+              <p>
+                We couldn't find any results matching your search terms. Try clearing filters or revising your query.
               </p>
+              {isFilterActive && (
+                <button className={styles.emptyStateResetBtn} onClick={handleResetFilters}>
+                  Clear Search Filters
+                </button>
+              )}
             </div>
           )}
         </div>
       </div>
-
-
-
     </div>
   );
 };

@@ -1,7 +1,8 @@
 import React from 'react';
 import { 
   Building2, FileSpreadsheet, ArrowRight, CheckCircle2, 
-  AlertCircle, MinusCircle, FileText, Sparkles, HelpCircle 
+  AlertCircle, MinusCircle, FileText, Sparkles, HelpCircle,
+  Check, Clock, Circle, Lock
 } from 'lucide-react';
 import styles from './CollegeDashboard.module.css';
 
@@ -9,6 +10,9 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
   // Dynamic calculation of Profile Form (Annexure I) average completion percentage
   const getProfileCompletion = () => {
+    if (backendData?.profile_status === 'submitted' || backendData?.status === 'submitted') {
+      return 100;
+    }
     if (!backendData || !backendData.section_completion) return 0;
     const sections = [
       'basicInfo', 'communication', 'institutionalDetails',
@@ -25,6 +29,9 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
   // Dynamic calculation of Self-Assessment (Annexure II) average completion percentage
   const getAssessmentCompletion = () => {
+    if (backendData?.assessment_status === 'submitted' || backendData?.status === 'submitted') {
+      return 100;
+    }
     if (!backendData || !backendData.section_completion) return 0;
     const sections = [
       'selfAssessmentCriterion1', 'selfAssessmentCriterion2',
@@ -44,26 +51,87 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
   const actionPlanPct = backendData?.action_plan_completion || 0;
   const actionPlanStatus = backendData?.action_plan_status || (actionPlanPct > 0 ? 'draft' : 'not_started');
 
+  // Helper to dynamically calculate completion status for a group of keys
+  const getSectionGroupStatus = (keys) => {
+    if (!backendData) return 'not_started';
+    
+    // If the overall application is submitted, everything is complete
+    if (backendData.status === 'submitted') {
+      return 'complete';
+    }
+
+    // Determine if these are profile keys or assessment keys
+    const isProfileGroup = keys.some(k => !k.startsWith('selfAssessmentCriterion'));
+    if (isProfileGroup && backendData.profile_status === 'submitted') {
+      return 'complete';
+    }
+    if (!isProfileGroup && backendData.assessment_status === 'submitted') {
+      return 'complete';
+    }
+
+    if (!backendData.section_completion) return 'not_started';
+    const completions = keys.map(k => backendData.section_completion[k]);
+    const allComplete = completions.every(c => c?.isComplete);
+    if (allComplete) return 'complete';
+    
+    const anyProgress = completions.some(c => (c?.completionPercent || 0) > 0);
+    if (anyProgress) return 'in_progress';
+    
+    return 'not_started';
+  };
+
+  // Render a single checklist item with dynamic status icon
+  const renderChecklistItem = (label, keys) => {
+    const status = getSectionGroupStatus(keys);
+    let icon = <Circle size={14} className={styles.checkIconNotStarted} />;
+    let itemClass = styles.checkItemNotStarted;
+
+    if (status === 'complete') {
+      icon = <Check size={13} className={styles.checkIconComplete} />;
+      itemClass = styles.checkItemComplete;
+    } else if (status === 'in_progress') {
+      icon = <Clock size={13} className={styles.checkIconInProgress} />;
+      itemClass = styles.checkItemInProgress;
+    }
+
+    return (
+      <li className={`${styles.checklistItem} ${itemClass}`}>
+        <span className={styles.bulletIconWrapper}>{icon}</span>
+        <span className={styles.bulletLabel}>{label}</span>
+      </li>
+    );
+  };
+
+  // Render bullet item for Action Plan
+  const renderActionPlanItem = (label) => {
+    return (
+      <li className={styles.actionPlanBulletItem}>
+        <span className={styles.actionPlanBulletIcon}></span>
+        <span className={styles.bulletLabel}>{label}</span>
+      </li>
+    );
+  };
+
   // Status mapping and badge renderers
   const getStatusBadge = (status) => {
     if (status === 'submitted') {
       return (
         <span className={`${styles.statusBadge} ${styles.statusSubmitted}`}>
-          <CheckCircle2 size={13} />
+          <CheckCircle2 size={12} />
           Submitted
         </span>
       );
     } else if (status === 'draft') {
       return (
         <span className={`${styles.statusBadge} ${styles.statusDraft}`}>
-          <AlertCircle size={13} />
+          <AlertCircle size={12} />
           In Progress
         </span>
       );
     } else {
       return (
         <span className={`${styles.statusBadge} ${styles.statusNotStarted}`}>
-          <MinusCircle size={13} />
+          <MinusCircle size={12} />
           Not Started
         </span>
       );
@@ -79,6 +147,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
       
       {/* Tab Header */}
       <div className={styles.statsOverviewHeader}>
+        <span className={styles.tabKicker}>HSHEC Accreditation Process</span>
         <h3>Model Sanskriti Scheme Application Forms</h3>
         <p>Complete both Annexure I and Annexure II forms to qualify and submit your institution's application to HSHEC.</p>
       </div>
@@ -87,13 +156,14 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
       <div className={styles.formsGrid}>
         
         {/* Form 1: College Profile */}
-        <div className={styles.formCard}>
+        <div className={`${styles.formCard} ${styles.profileCard}`}>
+          <div className={styles.formCardAccentBar} style={{ background: 'linear-gradient(90deg, #3b82f6, #60a5fa)' }} />
           <div className={styles.formCardHeader}>
-            <div className={styles.formIconWrapper} style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>
-              <Building2 size={24} />
+            <div className={styles.formIconWrapper} style={{ background: 'rgba(59, 130, 246, 0.08)', color: '#3b82f6', boxShadow: '0 0 15px rgba(59, 130, 246, 0.15)' }}>
+              <Building2 size={22} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure I · ADM-REG-2026-015</span>
+              <span className={styles.formIdBadge}>Annexure I · {backendData?.college_profile_id || "ADM-REG-2026-015"}</span>
               {getStatusBadge(profileStatus)}
             </div>
           </div>
@@ -106,13 +176,13 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
             {/* Included Sections List */}
             <div className={styles.formSectionsList}>
-              <div className={styles.sectionHeading}>Included Sections:</div>
+              <div className={styles.sectionHeading}>Included Sections Progress:</div>
               <ul className={styles.bulletList}>
-                <li>Basic Information & statutory recognitions</li>
-                <li>Campus location, land and built-up area</li>
-                <li>Academic departments & programs offered</li>
-                <li>Sanctioned, recruited and vacant staff positions</li>
-                <li>Student enrollment & admissions metrics</li>
+                {renderChecklistItem("Basic Information & statutory recognitions", ['basicInfo', 'communication', 'institutionalDetails', 'statutoryRecognitions'])}
+                {renderChecklistItem("Campus location, land and built-up area", ['locationArea'])}
+                {renderChecklistItem("Academic departments & programs offered", ['departments', 'programmesOffered'])}
+                {renderChecklistItem("Sanctioned, recruited and vacant staff positions", ['staffPositions', 'staffQualifications'])}
+                {renderChecklistItem("Student enrollment & admissions metrics", ['studentEnrollment', 'studentAdmissions'])}
               </ul>
             </div>
 
@@ -120,12 +190,12 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
             <div className={styles.formProgressSection}>
               <div className={styles.progressText}>
                 <span>Form Progress</span>
-                <span className={styles.percentText}>{profilePct}%</span>
+                <span className={`${styles.percentText} ${styles.percentBlue}`}>{profilePct}%</span>
               </div>
               <div className={styles.formProgressBar}>
                 <div 
-                  className={styles.formProgressFill} 
-                  style={{ width: `${profilePct}%`, background: '#3b82f6' }} 
+                  className={`${styles.formProgressFill} ${styles.progressFillBlue}`} 
+                  style={{ width: `${profilePct}%`, background: 'linear-gradient(90deg, #3b82f6, #60a5fa)' }} 
                 />
               </div>
             </div>
@@ -134,27 +204,28 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
           <div className={styles.formCardFooter}>
             <button
               type="button"
-              className={styles.formActionBtn}
+              className={`${styles.formActionBtn} ${styles.btnBlue}`}
               onClick={() => {
                 const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
                 triggerToast("Opening Institutional Profile...", "info");
-                navigate(`/${base}/${collegeCode}/dashboard/forms/college-profile/ADM-REG-2026-015`);
+                navigate(`/${base}/${collegeCode}/dashboard/forms/college-profile/${backendData?.college_profile_id || 'new'}`);
               }}
             >
-              {profileStatus === 'submitted' ? 'View Profile' : profileStatus === 'draft' ? 'Continue Form' : 'Start Filling'}
-              <ArrowRight size={15} />
+              <span>{profileStatus === 'submitted' ? 'View Profile' : profileStatus === 'draft' ? 'Continue Form' : 'Start Filling'}</span>
+              <ArrowRight size={15} className={styles.arrowIcon} />
             </button>
           </div>
         </div>
 
         {/* Form 2: Self-Assessment */}
-        <div className={styles.formCard}>
+        <div className={`${styles.formCard} ${styles.assessmentCard}`}>
+          <div className={styles.formCardAccentBar} style={{ background: 'linear-gradient(90deg, #f97316, #fb923c)' }} />
           <div className={styles.formCardHeader}>
-            <div className={styles.formIconWrapper} style={{ background: 'rgba(249, 115, 22, 0.1)', color: '#f97316' }}>
-              <FileSpreadsheet size={24} />
+            <div className={styles.formIconWrapper} style={{ background: 'rgba(249, 115, 22, 0.08)', color: '#f97316', boxShadow: '0 0 15px rgba(249, 115, 22, 0.15)' }}>
+              <FileSpreadsheet size={22} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure II · STU-FORM-0001</span>
+              <span className={styles.formIdBadge}>Annexure II · {backendData?.self_assessment_id || "STU-FORM-0001"}</span>
               {getStatusBadge(assessmentStatus)}
             </div>
           </div>
@@ -167,15 +238,15 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
             {/* Included Sections List */}
             <div className={styles.formSectionsList}>
-              <div className={styles.sectionHeading}>Included Sections:</div>
+              <div className={styles.sectionHeading}>Included Sections Progress:</div>
               <ul className={styles.bulletList}>
-                <li>Criterion 1: Curricular Aspects & Electives</li>
-                <li>Criterion 2: Teaching, Learning & Evaluation</li>
-                <li>Criterion 3: Research, Innovations & Extension</li>
-                <li>Criterion 4: Infrastructure & Learning Resources</li>
-                <li>Criterion 5: Student Support & Progression</li>
-                <li>Criterion 6: Governance, Leadership & Management</li>
-                <li>Criterion 7: Institutional Values & Best Practices</li>
+                {renderChecklistItem("Criterion 1: Curricular Aspects & Electives", ['selfAssessmentCriterion1'])}
+                {renderChecklistItem("Criterion 2: Teaching, Learning & Evaluation", ['selfAssessmentCriterion2'])}
+                {renderChecklistItem("Criterion 3: Research, Innovations & Extension", ['selfAssessmentCriterion3'])}
+                {renderChecklistItem("Criterion 4: Infrastructure & Learning Resources", ['selfAssessmentCriterion4'])}
+                {renderChecklistItem("Criterion 5: Student Support & Progression", ['selfAssessmentCriterion5'])}
+                {renderChecklistItem("Criterion 6: Governance, Leadership & Management", ['selfAssessmentCriterion6'])}
+                {renderChecklistItem("Criterion 7: Institutional Values & Best Practices", ['selfAssessmentCriterion7'])}
               </ul>
             </div>
 
@@ -183,12 +254,12 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
             <div className={styles.formProgressSection}>
               <div className={styles.progressText}>
                 <span>Form Progress</span>
-                <span className={styles.percentText}>{assessmentPct}%</span>
+                <span className={`${styles.percentText} ${styles.percentOrange}`}>{assessmentPct}%</span>
               </div>
               <div className={styles.formProgressBar}>
                 <div 
-                  className={styles.formProgressFill} 
-                  style={{ width: `${assessmentPct}%`, background: '#f97316' }} 
+                  className={`${styles.formProgressFill} ${styles.progressFillOrange}`} 
+                  style={{ width: `${assessmentPct}%`, background: 'linear-gradient(90deg, #f97316, #fb923c)' }} 
                 />
               </div>
             </div>
@@ -197,28 +268,28 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
           <div className={styles.formCardFooter}>
             <button
               type="button"
-              className={styles.formActionBtn}
-              style={{ background: '#f97316' }}
+              className={`${styles.formActionBtn} ${styles.btnOrange}`}
               onClick={() => {
                 const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
                 triggerToast("Opening Self-Assessment criteria sheet...", "info");
-                navigate(`/${base}/${collegeCode}/dashboard/forms/self-assessment/STU-FORM-0001`);
+                navigate(`/${base}/${collegeCode}/dashboard/forms/self-assessment/${backendData?.self_assessment_id || 'new'}`);
               }}
             >
-              {assessmentStatus === 'submitted' ? 'View Assessment' : assessmentStatus === 'draft' ? 'Continue Form' : 'Start Assessment'}
-              <ArrowRight size={15} />
+              <span>{assessmentStatus === 'submitted' ? 'View Assessment' : assessmentStatus === 'draft' ? 'Continue Form' : 'Start Assessment'}</span>
+              <ArrowRight size={15} className={styles.arrowIcon} />
             </button>
           </div>
         </div>
 
         {/* Form 3: Annual Action Plan */}
-        <div className={styles.formCard}>
+        <div className={`${styles.formCard} ${styles.actionPlanCard}`}>
+          <div className={styles.formCardAccentBar} style={{ background: 'linear-gradient(90deg, #10b981, #34d399)' }} />
           <div className={styles.formCardHeader}>
-            <div className={styles.formIconWrapper} style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981' }}>
-              <FileText size={24} />
+            <div className={styles.formIconWrapper} style={{ background: 'rgba(16, 185, 129, 0.08)', color: '#10b981', boxShadow: '0 0 15px rgba(16, 185, 129, 0.15)' }}>
+              <FileText size={22} />
             </div>
             <div className={styles.formHeaderMeta}>
-              <span className={styles.formIdBadge}>Annexure III · STU-FORM-0002</span>
+              <span className={styles.formIdBadge}>Annexure III · {backendData?.annual_action_plan_id || "STU-FORM-0002"}</span>
               {getStatusBadge(actionPlanStatus)}
             </div>
           </div>
@@ -231,15 +302,15 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
             {/* Included Sections List */}
             <div className={styles.formSectionsList}>
-              <div className={styles.sectionHeading}>Included Sections:</div>
+              <div className={styles.sectionHeading}>Included Target Areas:</div>
               <ul className={styles.bulletList}>
-                <li>Criterion 1: Enrolment & Academic Structure</li>
-                <li>Criterion 2: Add-On Programs & Skill Development</li>
-                <li>Criterion 3: Faculty strength & credentials</li>
-                <li>Criterion 4: Academic Outcomes & Research grants</li>
-                <li>Criterion 5: Outreach, MoUs & computer-student ratios</li>
-                <li>Criterion 6: Scholarship support & progression rates</li>
-                <li>Criterion 7: Sports, cultural and FDP activities</li>
+                {renderActionPlanItem("Criterion 1: Enrolment & Academic Structure")}
+                {renderActionPlanItem("Criterion 2: Add-On Programs & Skill Development")}
+                {renderActionPlanItem("Criterion 3: Faculty strength & credentials")}
+                {renderActionPlanItem("Criterion 4: Academic Outcomes & Research grants")}
+                {renderActionPlanItem("Criterion 5: Outreach, MoUs & computer-student ratios")}
+                {renderActionPlanItem("Criterion 6: Scholarship support & progression rates")}
+                {renderActionPlanItem("Criterion 7: Sports, cultural and FDP activities")}
               </ul>
             </div>
 
@@ -247,12 +318,12 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
             <div className={styles.formProgressSection}>
               <div className={styles.progressText}>
                 <span>Form Progress</span>
-                <span className={styles.percentText}>{actionPlanPct}%</span>
+                <span className={`${styles.percentText} ${styles.percentGreen}`}>{actionPlanPct}%</span>
               </div>
               <div className={styles.formProgressBar}>
                 <div 
-                  className={styles.formProgressFill} 
-                  style={{ width: `${actionPlanPct}%`, background: '#10b981' }} 
+                  className={`${styles.formProgressFill} ${styles.progressFillGreen}`} 
+                  style={{ width: `${actionPlanPct}%`, background: 'linear-gradient(90deg, #10b981, #34d399)' }} 
                 />
               </div>
             </div>
@@ -261,16 +332,15 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
           <div className={styles.formCardFooter}>
             <button
               type="button"
-              className={styles.formActionBtn}
-              style={{ background: '#10b981' }}
+              className={`${styles.formActionBtn} ${styles.btnGreen}`}
               onClick={() => {
                 const base = window.location.pathname.includes('/institution/') ? 'institution' : 'institutions';
                 triggerToast("Opening Annual Action Plan form...", "info");
-                navigate(`/${base}/${collegeCode}/dashboard/forms/action-plan/STU-FORM-0002`);
+                navigate(`/${base}/${collegeCode}/dashboard/forms/action-plan/${backendData?.annual_action_plan_id || 'new'}`);
               }}
             >
-              {actionPlanStatus === 'submitted' ? 'View Action Plan' : actionPlanStatus === 'draft' ? 'Continue Form' : 'Start Form'}
-              <ArrowRight size={15} />
+              <span>{actionPlanStatus === 'submitted' ? 'View Action Plan' : actionPlanStatus === 'draft' ? 'Continue Form' : 'Start Form'}</span>
+              <ArrowRight size={15} className={styles.arrowIcon} />
             </button>
           </div>
         </div>

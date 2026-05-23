@@ -42,6 +42,8 @@ import {
   saveCollegeProfile,
   updateCollegeProfile,
   submitCollegeProfile,
+  fetchMyDocuments,
+  fetchCollegeDocuments,
 } from "../../services/api";
 
 const TABS = [
@@ -85,6 +87,7 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [readOnly, setReadOnly] = useState(defaultReadOnly);
+  const [uploadedDocs, setUploadedDocs] = useState([]);
 
   const [toast, setToast] = useState({
     show: false,
@@ -96,94 +99,206 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
   const autoSaveTimerRef = useRef(null);
 
   // Evaluate which tabs have actual required data filled
-  const evaluateCompletedTabs = (profileData) => {
+  const evaluateCompletedTabs = (profileData, docsList = []) => {
     const completed = new Set();
     if (!profileData) return completed;
 
     // 0: Basic Info
+    const stateVal = profileData.state || "Haryana";
     if (
       profileData.college_name &&
       profileData.address &&
       profileData.city &&
-      profileData.pin
+      profileData.pin &&
+      stateVal &&
+      profileData.website
     ) {
       completed.add(0);
     }
 
     // 1: Communication
     const p = profileData.communication?.principal;
-    if (p?.name && p?.mobile && p?.email) {
+    const vp = profileData.communication?.vicePrincipal;
+    if (
+      p?.name && p?.telephone && p?.mobile && p?.email &&
+      vp?.name && vp?.telephone && vp?.mobile && vp?.email
+    ) {
       completed.add(1);
     }
 
     // 2: Institutional
+    const hasStatutory = (profileData.statutory_recognitions || []).length > 0 &&
+      profileData.statutory_recognitions.every(rec => 
+        rec.authority && rec.recognition_details && rec.institution && 
+        rec.programme && rec.date && rec.validity && rec.remarks
+      );
     if (
-      profileData.established_date ||
-      profileData.affiliated_university ||
-      profileData.statutory_recognitions?.length > 0
+      profileData.established_date &&
+      profileData.affiliated_university &&
+      hasStatutory
     ) {
       completed.add(2);
     }
 
     // 3: Location
     if (
-      profileData.location_type ||
-      profileData.campus_area ||
+      profileData.location_type &&
+      profileData.campus_area &&
       profileData.built_up_area
     ) {
       completed.add(3);
     }
 
     // 4: Programmes
-    if (profileData.programmes_offered?.length > 0) {
+    const hasProgrammes = (profileData.programmes_offered || []).length > 0 &&
+      profileData.programmes_offered.every(prog => 
+        prog.programme_level && prog.programme_name && prog.duration && 
+        prog.entry_qualification && prog.medium_of_instruction && 
+        prog.sanctioned_strength !== undefined && prog.sanctioned_strength !== "" && 
+        prog.students_admitted !== undefined && prog.students_admitted !== ""
+      );
+    if (hasProgrammes) {
       completed.add(4);
     }
 
     // 5: Departments
-    if (profileData.departments?.length > 0) {
+    const hasDepts = (profileData.departments || []).length > 0 &&
+      profileData.departments.every(dept => dept.faculty && dept.department_name);
+    if (hasDepts) {
       completed.add(5);
     }
 
     // 6: Staff Positions
-    if (
-      profileData.staff_positions &&
-      Object.keys(profileData.staff_positions).length > 0
-    ) {
+    let staffPositionsFilled = true;
+    const categories = ['sanctioned', 'recruited'];
+    const types = ['professor', 'associateProfessor', 'assistantProfessor', 'nonTeaching', 'technical'];
+    const genders = ['male', 'female'];
+    
+    if (profileData.staff_positions?.vacant === undefined || profileData.staff_positions?.vacant === "") {
+      staffPositionsFilled = false;
+    } else {
+      for (const cat of categories) {
+        for (const type of types) {
+          for (const gen of genders) {
+            let val;
+            if (['professor', 'associateProfessor', 'assistantProfessor'].includes(type)) {
+              val = profileData.staff_positions?.[cat]?.teaching?.[type]?.[gen];
+            } else {
+              val = profileData.staff_positions?.[cat]?.[type]?.[gen];
+            }
+            if (val === undefined || val === null || val === "") {
+              staffPositionsFilled = false;
+              break;
+            }
+          }
+          if (!staffPositionsFilled) break;
+        }
+        if (!staffPositionsFilled) break;
+      }
+    }
+    if (staffPositionsFilled) {
       completed.add(6);
     }
 
     // 7: Staff Qualifications
-    if (
-      profileData.staff_qualifications &&
-      Object.keys(profileData.staff_qualifications).length > 0
-    ) {
+    let qualificationsFilled = true;
+    const employmentTypes = ['permanent', 'temporary'];
+    const qualifications = ['dsclitt', 'phd', 'mphil', 'pgNet'];
+    const sqRoles = ['professor', 'associate', 'assistant'];
+    const sqGenders = ['m', 'f'];
+    
+    for (const emp of employmentTypes) {
+      for (const qual of qualifications) {
+        for (const role of sqRoles) {
+          for (const gen of sqGenders) {
+            const val = profileData.staff_qualifications?.[emp]?.[qual]?.[role]?.[gen];
+            if (val === undefined || val === null || val === "") {
+              qualificationsFilled = false;
+              break;
+            }
+          }
+          if (!qualificationsFilled) break;
+        }
+        if (!qualificationsFilled) break;
+      }
+      if (!qualificationsFilled) break;
+    }
+    if (qualificationsFilled) {
       completed.add(7);
     }
 
     // 8: Student Admissions
-    if (
-      profileData.student_admissions?.some(
-        (a) => a.year && Object.keys(a).length > 1,
-      )
-    ) {
+    const hasAdmissions = (profileData.student_admissions || []).length === 3 &&
+      profileData.student_admissions.every(adm => {
+        if (!adm.year) return false;
+        const categories = ['sc', 'st', 'obc', 'general', 'others'];
+        const genders = ['male', 'female'];
+        for (const cat of categories) {
+          for (const gen of genders) {
+            const val = adm[cat]?.[gen];
+            if (val === undefined || val === null || val === "") {
+              return false;
+            }
+          }
+        }
+        return true;
+      });
+    if (hasAdmissions) {
       completed.add(8);
     }
 
     // 9: Student Enrollment
-    if (
-      profileData.student_enrollment &&
-      Object.keys(profileData.student_enrollment).length > 0
-    ) {
+    let enrollmentFilled = true;
+    const origins = ['sameState', 'otherStates', 'nri', 'foreign'];
+    const levels = ['diploma', 'ug', 'pg', 'phd'];
+    for (const origin of origins) {
+      for (const lvl of levels) {
+        const val = profileData.student_enrollment?.[lvl]?.[origin];
+        if (val === undefined || val === null || val === "") {
+          enrollmentFilled = false;
+          break;
+        }
+      }
+      if (!enrollmentFilled) break;
+    }
+    if (enrollmentFilled) {
       completed.add(9);
     }
 
-    // 10: Documents
-    // Document validation is handled at the overall application submission level.
-    // Marking it complete here so users who uploaded docs in a previous session aren't stuck at 91%.
-    completed.add(10);
+    // 10: Supporting Documents
+    const requiredTypes = ["affiliation_letter", "naac_certificate"];
+    const hasAllDocs = requiredTypes.every((type) =>
+      docsList.some((doc) => doc.document_type === type && doc.is_active !== false)
+    );
+    if (hasAllDocs) {
+      completed.add(10);
+    }
 
     return completed;
   };
+
+  const collegeUserId = data.college_user || null;
+
+  // Fetch documents list to evaluate Supporting Documents tab completeness
+  useEffect(() => {
+    const loadDocs = async () => {
+      try {
+        let docs;
+        if (readOnly && collegeUserId) {
+          docs = await fetchCollegeDocuments(collegeUserId);
+        } else if (user) {
+          docs = await fetchMyDocuments();
+        }
+        setUploadedDocs(docs || []);
+      } catch (err) {
+        console.error("Failed to load documents for completeness check:", err);
+      }
+    };
+
+    if (user) {
+      loadDocs();
+    }
+  }, [collegeUserId, readOnly, data._last_doc_update, user]);
 
   // Fetch data
   useEffect(() => {
@@ -233,11 +348,12 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
 
   const validateBasicInfo = () => {
     if (activeTab !== 0) return true;
-    const required = ["college_name", "address", "city", "pin", "state"];
+    const required = ["college_name", "address", "city", "pin", "website"];
     const missing = required.filter(
-      (field) => !data[field] || data[field].trim() === "",
+      (field) => !data[field] || String(data[field]).trim() === "",
     );
-    if (missing.length > 0) {
+    const stateVal = data.state || "Haryana";
+    if (missing.length > 0 || !String(stateVal).trim()) {
       showToast("Please fill all required fields in Basic Info", "error");
       return false;
     }
@@ -247,8 +363,12 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
   const validateCommunication = () => {
     if (activeTab !== 1) return true;
     const p = data?.communication?.principal;
-    if (!p?.name || !p?.mobile || !p?.email) {
-      showToast("Principal Name, Mobile, and Email are required", "error");
+    const vp = data?.communication?.vicePrincipal;
+    if (
+      !p?.name || !p?.telephone || !p?.mobile || !p?.email ||
+      !vp?.name || !vp?.telephone || !vp?.mobile || !vp?.email
+    ) {
+      showToast("All fields for Principal and Vice Principal are required", "error");
       return false;
     }
     return true;
@@ -262,12 +382,16 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
 
     try {
       if (!isAutoSave) setIsSaving(true);
+      const payload = {
+        ...data,
+        state: data.state || "Haryana"
+      };
 
       let res;
       if (profileId) {
-        res = await updateCollegeProfile(profileId, data);
+        res = await updateCollegeProfile(profileId, payload);
       } else {
-        res = await saveCollegeProfile(data);
+        res = await saveCollegeProfile(payload);
         setProfileId(res.data.id);
       }
 
@@ -333,7 +457,7 @@ const CollegeProfileForm = ({ readOnly: defaultReadOnly = false }) => {
     }
   };
 
-  const completedTabs = evaluateCompletedTabs(data);
+  const completedTabs = evaluateCompletedTabs(data, uploadedDocs);
   const completionPercent = readOnly
     ? 100
     : Math.round((completedTabs.size / TABS.length) * 100);

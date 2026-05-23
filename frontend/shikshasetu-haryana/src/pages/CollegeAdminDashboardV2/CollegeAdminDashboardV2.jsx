@@ -49,6 +49,7 @@ const KPI_COLOR_MAP = {
 
 /* ── Status Badge Styling ── */
 const STATUS_STYLES = {
+  'Draft': { bg: '#f8fafc', color: '#64748b', border: '1px solid #cbd5e1' },
   'Submitted': { bg: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' },
   'Under Review': { bg: '#fef3c7', color: '#d97706', border: '1px solid #fde68a' },
   'Shortlisted': { bg: '#fff7ed', color: '#f97316', border: '1px solid #fed7aa' },

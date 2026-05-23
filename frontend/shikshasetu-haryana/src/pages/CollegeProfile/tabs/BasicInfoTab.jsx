@@ -80,7 +80,7 @@ const BasicInfoTab = ({ data, onChange, readOnly }) => {
       </div>
 
       <div className={styles.formGroup}>
-        <label>Website URL</label>
+        <label>Website URL <span className={styles.required}>*</span></label>
         <input 
           type="url" 
           name="website" 
