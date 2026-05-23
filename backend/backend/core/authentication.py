@@ -80,15 +80,8 @@ class CookieJWTAuthentication(JWTAuthentication):
             # here, in this line we return None.
             return None
 
-        try:
-            # here, in this line we get the validated token from the raw token.
-            validated_token = self.get_validated_token(raw_token)
-
-        except Exception:
-            # Token is invalid/expired — return None so AllowAny views
-            # still work. Protected views will get a 401 from the
-            # permission layer instead.
-            return None
+        # here, in this line we get the validated token from the raw token.
+        validated_token = self.get_validated_token(raw_token)
 
         # here, in this line we enforce the CSRF check.
         self.enforce_csrf(request)
