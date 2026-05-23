@@ -28,6 +28,7 @@ import {
 } from "../../services/api";
 import CollegeFormsTab from "./CollegeFormsTab";
 import CollegeFormViewer from "./CollegeFormViewer";
+import MySubmissionsTab from "./components/MySubmissionsTab";
 import InstitutionFooter from "./components/InstitutionFooter";
 import styles from "./CollegeDashboard.module.css";
 
@@ -252,6 +253,7 @@ const CollegeDashboard = () => {
   const NAV_ITEMS = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "forms", label: "Forms", icon: FileSpreadsheet },
+    { id: "submissions", label: "My Submissions", icon: FileText },
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
@@ -667,6 +669,14 @@ const CollegeDashboard = () => {
                 triggerToast={triggerToast}
               />
             ))}
+
+          {/* TAB 10: MY SUBMISSIONS TAB */}
+          {activeNav === "submissions" && (
+            <MySubmissionsTab
+              backendData={backendData}
+              triggerToast={triggerToast}
+            />
+          )}
 
           {/* TAB 9: SETTINGS TAB */}
           {activeNav === "settings" && (
