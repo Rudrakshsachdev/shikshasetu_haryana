@@ -10,7 +10,11 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
   // Dynamic calculation of Profile Form (Annexure I) average completion percentage
   const getProfileCompletion = () => {
-    if (backendData?.profile_status === 'submitted' || backendData?.status === 'submitted') {
+    const status = backendData?.profile_status;
+    if (status && status !== 'draft' && status !== 'not_started') {
+      return 100;
+    }
+    if (backendData?.status && backendData?.status !== 'draft' && backendData?.status !== 'not_started') {
       return 100;
     }
     if (!backendData || !backendData.section_completion) return 0;
@@ -29,7 +33,11 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
   // Dynamic calculation of Self-Assessment (Annexure II) average completion percentage
   const getAssessmentCompletion = () => {
-    if (backendData?.assessment_status === 'submitted' || backendData?.status === 'submitted') {
+    const status = backendData?.assessment_status;
+    if (status && status !== 'draft' && status !== 'not_started') {
+      return 100;
+    }
+    if (backendData?.status && backendData?.status !== 'draft' && backendData?.status !== 'not_started') {
       return 100;
     }
     if (!backendData || !backendData.section_completion) return 0;
@@ -56,17 +64,22 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
     if (!backendData) return 'not_started';
     
     // If the overall application is submitted, everything is complete
-    if (backendData.status === 'submitted') {
+    if (backendData.status && backendData.status !== 'draft' && backendData.status !== 'not_started') {
       return 'complete';
     }
 
     // Determine if these are profile keys or assessment keys
     const isProfileGroup = keys.some(k => !k.startsWith('selfAssessmentCriterion'));
-    if (isProfileGroup && backendData.profile_status === 'submitted') {
-      return 'complete';
-    }
-    if (!isProfileGroup && backendData.assessment_status === 'submitted') {
-      return 'complete';
+    if (isProfileGroup) {
+      const pStatus = backendData.profile_status;
+      if (pStatus && pStatus !== 'draft' && pStatus !== 'not_started') {
+        return 'complete';
+      }
+    } else {
+      const aStatus = backendData.assessment_status;
+      if (aStatus && aStatus !== 'draft' && aStatus !== 'not_started') {
+        return 'complete';
+      }
     }
 
     if (!backendData.section_completion) return 'not_started';
@@ -114,27 +127,56 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
 
   // Status mapping and badge renderers
   const getStatusBadge = (status) => {
-    if (status === 'submitted') {
-      return (
-        <span className={`${styles.statusBadge} ${styles.statusSubmitted}`}>
-          <CheckCircle2 size={12} />
-          Submitted
-        </span>
-      );
-    } else if (status === 'draft') {
-      return (
-        <span className={`${styles.statusBadge} ${styles.statusDraft}`}>
-          <AlertCircle size={12} />
-          In Progress
-        </span>
-      );
-    } else {
-      return (
-        <span className={`${styles.statusBadge} ${styles.statusNotStarted}`}>
-          <MinusCircle size={12} />
-          Not Started
-        </span>
-      );
+    switch (status) {
+      case 'approved':
+        return (
+          <span className={`${styles.statusBadge}`} style={{ backgroundColor: '#ecfdf5', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+            <CheckCircle2 size={12} />
+            Approved
+          </span>
+        );
+      case 'submitted':
+        return (
+          <span className={`${styles.statusBadge} ${styles.statusSubmitted}`}>
+            <CheckCircle2 size={12} />
+            Submitted
+          </span>
+        );
+      case 'under_review':
+        return (
+          <span className={`${styles.statusBadge}`} style={{ backgroundColor: '#fffbeb', color: '#d97706', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+            <Clock size={12} />
+            Under Review
+          </span>
+        );
+      case 'shortlisted':
+        return (
+          <span className={`${styles.statusBadge}`} style={{ backgroundColor: '#f5f3ff', color: '#7c3aed', border: '1px solid rgba(139, 92, 246, 0.3)' }}>
+            <Sparkles size={12} />
+            Shortlisted
+          </span>
+        );
+      case 'rejected':
+        return (
+          <span className={`${styles.statusBadge}`} style={{ backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+            <AlertCircle size={12} />
+            Returned
+          </span>
+        );
+      case 'draft':
+        return (
+          <span className={`${styles.statusBadge} ${styles.statusDraft}`}>
+            <AlertCircle size={12} />
+            In Progress
+          </span>
+        );
+      default:
+        return (
+          <span className={`${styles.statusBadge} ${styles.statusNotStarted}`}>
+            <MinusCircle size={12} />
+            Not Started
+          </span>
+        );
     }
   };
 

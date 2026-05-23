@@ -21,7 +21,11 @@ import styles from "./MySubmissionsTab.module.css";
 const MySubmissionsTab = ({ backendData, triggerToast }) => {
   // Calculate average completion percentages identical to CollegeFormsTab
   const profilePct = useMemo(() => {
-    if (backendData?.profile_status === "submitted" || backendData?.status === "submitted") {
+    const status = backendData?.profile_status;
+    if (status && status !== "draft" && status !== "not_started") {
+      return 100;
+    }
+    if (backendData?.status && backendData?.status !== "draft" && backendData?.status !== "not_started") {
       return 100;
     }
     if (!backendData || !backendData.section_completion) return 0;
@@ -46,7 +50,11 @@ const MySubmissionsTab = ({ backendData, triggerToast }) => {
   }, [backendData]);
 
   const assessmentPct = useMemo(() => {
-    if (backendData?.assessment_status === "submitted" || backendData?.status === "submitted") {
+    const status = backendData?.assessment_status;
+    if (status && status !== "draft" && status !== "not_started") {
+      return 100;
+    }
+    if (backendData?.status && backendData?.status !== "draft" && backendData?.status !== "not_started") {
       return 100;
     }
     if (!backendData || !backendData.section_completion) return 0;
