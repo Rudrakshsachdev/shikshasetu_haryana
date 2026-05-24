@@ -197,6 +197,57 @@ class CollegeDashboardAPIView(APIView):
 		app_data['below_benchmark_list'] = below_benchmark_list
 		app_data['roadmap_list'] = roadmap_list
 
+		# Parse Student Progression Funnel Data (Criterion 5) from SelfAssessment
+		funnel_data = {
+			"y4": {
+				"career_guided": 0.0,
+				"placed": 0.0,
+				"higher_ed": 0.0,
+				"comp_exams": 0.0,
+			},
+			"y5": {
+				"career_guided": 0.0,
+				"placed": 0.0,
+				"higher_ed": 0.0,
+				"comp_exams": 0.0,
+			}
+		}
+
+		if assessment and assessment.criteria_data:
+			c_data = assessment.criteria_data
+			
+			def clean_float(val, fallback):
+				if val is None or val == "":
+					return fallback
+				try:
+					cleaned = str(val).replace("%", "").strip()
+					return float(cleaned)
+				except:
+					return fallback
+
+			c32_data = c_data.get("c32", {})
+			c33_data = c_data.get("c33", {})
+			c35_data = c_data.get("c35", {})
+			c36_data = c_data.get("c36", {})
+
+			if isinstance(c32_data, dict):
+				funnel_data["y4"]["placed"] = clean_float(c32_data.get("y4"), 0.0)
+				funnel_data["y5"]["placed"] = clean_float(c32_data.get("y5"), 0.0)
+			
+			if isinstance(c33_data, dict):
+				funnel_data["y4"]["higher_ed"] = clean_float(c33_data.get("y4"), 0.0)
+				funnel_data["y5"]["higher_ed"] = clean_float(c33_data.get("y5"), 0.0)
+
+			if isinstance(c35_data, dict):
+				funnel_data["y4"]["career_guided"] = clean_float(c35_data.get("y4"), 0.0)
+				funnel_data["y5"]["career_guided"] = clean_float(c35_data.get("y5"), 0.0)
+
+			if isinstance(c36_data, dict):
+				funnel_data["y4"]["comp_exams"] = clean_float(c36_data.get("y4"), 0.0)
+				funnel_data["y5"]["comp_exams"] = clean_float(c36_data.get("y5"), 0.0)
+
+		app_data['student_progression_funnel'] = funnel_data
+
 		app_data['documents_uploaded'] = docs.count()
 		app_data['documents_total'] = 7
 		app_data['document_types_uploaded'] = list(docs.values_list('document_type', flat=True))

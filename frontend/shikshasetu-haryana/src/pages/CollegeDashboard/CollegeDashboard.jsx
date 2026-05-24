@@ -21,6 +21,7 @@ import ComplianceProjectionChart from "./components/ComplianceProjectionChart";
 import BenchmarkBreakdownChart from "./components/BenchmarkBreakdownChart";
 import CriticalGapAnalysis from "./components/CriticalGapAnalysis";
 import RoadmapMilestones from "./components/RoadmapMilestones";
+import StudentProgressionFunnelChart from "./components/StudentProgressionFunnelChart";
 import { useAuth } from "../../context/AuthContext";
 import {
   fetchCollegeDashboard,
@@ -225,6 +226,10 @@ const CollegeDashboard = () => {
         color: "#cbd5e1",
       },
     ];
+  }, [backendData]);
+
+  const studentProgressionFunnelData = useMemo(() => {
+    return backendData?.student_progression_funnel || null;
   }, [backendData]);
 
   /* ── Profile Fallbacks based on user and database details ── */
@@ -638,6 +643,11 @@ const CollegeDashboard = () => {
               <div className={styles.chartsRow}>
                 <ComplianceProjectionChart data={complianceProjectionData} />
                 <BenchmarkBreakdownChart data={benchmarkBreakdownData} />
+              </div>
+
+              {/* Student Progression & Success Funnel Row */}
+              <div className={styles.chartsRow} style={{ marginTop: '8px' }}>
+                <StudentProgressionFunnelChart data={studentProgressionFunnelData} />
               </div>
 
               {/* Bottom Section: Gap Analysis & Target Roadmap */}
