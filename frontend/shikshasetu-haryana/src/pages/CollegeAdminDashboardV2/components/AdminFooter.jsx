@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Building2, Mail, MapPin, ShieldCheck } from "lucide-react";
+import { Building2, Mail, MapPin, ShieldCheck, Lock, FileDown } from "lucide-react";
 import styles from "./AdminFooter.module.css";
 
 const AdminFooter = ({
@@ -10,11 +10,13 @@ const AdminFooter = ({
 
   return (
     <footer className={styles.footer}>
+      <div className={styles.glowEffect} />
       <div className={styles.inner}>
+        {/* Left Column: Brand & Description */}
         <div className={styles.leftColumn}>
           <div className={styles.brandRow}>
             <div className={styles.brandMark}>
-              <Building2 size={18} />
+              <Building2 size={20} />
             </div>
             <div>
               <div className={styles.kicker}>Administrative Control Center</div>
@@ -22,42 +24,77 @@ const AdminFooter = ({
             </div>
           </div>
           <p className={styles.description}>
-            Central administrative dashboard for statewide institution compliance,
-            academic planning, and regulatory oversight.
+            Statewide compliance monitoring system for higher education. Tracking performance metrics, action plans, and quality benchmarks for colleges across Haryana.
           </p>
           <div className={styles.badgeRow}>
-            {academicYear && <span className={styles.badgeMuted}>{academicYear}</span>}
+            {academicYear && (
+              <span className={styles.badge}>
+                <Lock size={12} className={styles.badgeIcon} />
+                Cycle: {academicYear}
+              </span>
+            )}
+            <span className={styles.badgeVerified}>
+              <ShieldCheck size={12} className={styles.badgeIcon} />
+              DHE Verified
+            </span>
           </div>
         </div>
 
+        {/* Middle Column: Support & Contact Details */}
         <div className={styles.middleColumn}>
-          <div className={styles.infoRow}>
-            <ShieldCheck size={16} />
-            <span>Authorized DHE administrative access only.</span>
-          </div>
-          <div className={styles.infoRow}>
-            <Mail size={16} />
-            <span>support@shikshasetu.hry.gov.in</span>
-          </div>
-          <div className={styles.infoRow}>
-            <MapPin size={16} />
-            <span>Government of Haryana • Higher Education Portal</span>
+          <h4 className={styles.sectionHeading}>System Channels</h4>
+          <div className={styles.linkList}>
+            <a href="mailto:support@shikshasetu.hry.gov.in" className={styles.infoRow}>
+              <div className={styles.iconWrapper}>
+                <Mail size={15} />
+              </div>
+              <div className={styles.infoContent}>
+                <span className={styles.infoLabel}>Technical Support</span>
+                <span className={styles.infoValue}>support@shikshasetu.hry.gov.in</span>
+              </div>
+            </a>
+            <div className={styles.infoRow}>
+              <div className={styles.iconWrapper}>
+                <MapPin size={15} />
+              </div>
+              <div className={styles.infoContent}>
+                <span className={styles.infoLabel}>Department HQ</span>
+                <span className={styles.infoValue}>Panchkula, Haryana</span>
+              </div>
+            </div>
           </div>
         </div>
 
+        {/* Right Column: Administrator & Export Card */}
         <div className={styles.rightColumn}>
-          <div className={styles.metaLabel}>DHE Administrator</div>
-          <div className={styles.metaValue}>{adminEmail}</div>
-          <div className={styles.metaLabel}>Ready for export</div>
-          <button className={styles.actionLink} type="button">
-            Review dashboard report <ArrowUpRight size={14} />
-          </button>
+          <div className={styles.adminCard}>
+            <div className={styles.adminHeader}>
+              <div className={styles.adminIndicator} />
+              <span className={styles.adminLabel}>Logged in as</span>
+            </div>
+            <div className={styles.adminEmail} title={adminEmail}>{adminEmail}</div>
+            
+            <button className={styles.exportButton} type="button">
+              <span className={styles.exportText}>Review Dashboard Report</span>
+              <div className={styles.exportIconWrapper}>
+                <FileDown size={14} />
+              </div>
+            </button>
+          </div>
         </div>
       </div>
 
+      {/* Bottom bar */}
       <div className={styles.bottomBar}>
-        <span>© {currentYear} ShikshaSetu Haryana</span>
-        <span>{academicYear ? `Active cycle: ${academicYear}` : "Administrative records managed securely"}</span>
+        <div className={styles.copyright}>
+          © {currentYear} Department of Higher Education (DHE), Government of Haryana. All rights reserved.
+        </div>
+        <div className={styles.bottomLinks}>
+          <span className={styles.systemStatus}>
+            <span className={styles.statusPulse} />
+            Secure Portal Session
+          </span>
+        </div>
       </div>
     </footer>
   );
