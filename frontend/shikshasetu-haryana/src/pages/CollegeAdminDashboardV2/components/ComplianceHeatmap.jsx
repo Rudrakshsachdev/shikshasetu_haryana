@@ -67,6 +67,7 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedYear, setSelectedYear] = useState('yr3');
   const [modelSanskritiOnly, setModelSanskritiOnly] = useState(true);
+  const [selectedCollegeCode, setSelectedCollegeCode] = useState('all');
 
   // Benchmarks State
   const [benchmarks, setBenchmarks] = useState([]);
@@ -98,6 +99,22 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
     return Array.from(set).sort();
   }, [colleges]);
 
+  // Compute unique types dynamically from colleges list
+  const types = useMemo(() => {
+    const map = new Map();
+    colleges.forEach(c => {
+      if (c.typeValue && c.type && c.type !== 'Not Specified') {
+        map.set(c.typeValue, c.type);
+      }
+    });
+    return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+  }, [colleges]);
+
+  // Sorted list of all colleges for the dropdown filter
+  const allCollegesSorted = useMemo(() => {
+    return [...colleges].sort((a, b) => a.name.localeCompare(b.name));
+  }, [colleges]);
+
   // Map college plans for faster lookup by college code
   const plansLookup = useMemo(() => {
     const map = {};
@@ -119,6 +136,11 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
   // Filter colleges based on user selections
   const filteredColleges = useMemo(() => {
     return colleges.filter(c => {
+      // If a specific college is selected, bypass all other filters
+      if (selectedCollegeCode !== 'all') {
+        return c.code === selectedCollegeCode;
+      }
+
       // District Filter
       if (selectedDistrict !== 'all' && c.district !== selectedDistrict) return false;
       
@@ -138,7 +160,7 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
 
       return true;
     });
-  }, [colleges, selectedDistrict, selectedType, modelSanskritiOnly, collegeSearch]);
+  }, [colleges, selectedCollegeCode, selectedDistrict, selectedType, modelSanskritiOnly, collegeSearch]);
 
   // Compliance evaluation logic
   const evaluateCompliance = (value, benchmark) => {
@@ -348,15 +370,50 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
             </button>
           </div>
         </div>
-
         <div className={styles.controlsRow}>
+          {/* Specific Institution Filter */}
+          <div className={styles.controlGroup}>
+            <label className={styles.controlLabel}>Select Institution</label>
+            <select 
+              className={styles.selectInput}
+              value={selectedCollegeCode}
+              onChange={(e) => {
+                const code = e.target.value;
+                setSelectedCollegeCode(code);
+                if (code !== 'all') {
+                  const selected = colleges.find(c => c.code === code);
+                  if (selected) {
+                    if (!selected.isModelSanskriti) {
+                      setModelSanskritiOnly(false);
+                    }
+                    if (selected.district) {
+                      setSelectedDistrict(selected.district);
+                    }
+                    if (selected.typeValue) {
+                      setSelectedType(selected.typeValue);
+                    }
+                    setCollegeSearch('');
+                  }
+                }
+              }}
+            >
+              <option value="all">All Institutions</option>
+              {allCollegesSorted.map(c => (
+                <option key={c.code} value={c.code}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
           {/* District Filter */}
           <div className={styles.controlGroup}>
             <label className={styles.controlLabel}>District</label>
             <select 
               className={styles.selectInput}
               value={selectedDistrict}
-              onChange={(e) => setSelectedDistrict(e.target.value)}
+              onChange={(e) => {
+                setSelectedDistrict(e.target.value);
+                setSelectedCollegeCode('all');
+              }}
             >
               <option value="all">All Districts ({districts.length})</option>
               {districts.map(d => (
@@ -371,11 +428,15 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
             <select 
               className={styles.selectInput}
               value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
+              onChange={(e) => {
+                setSelectedType(e.target.value);
+                setSelectedCollegeCode('all');
+              }}
             >
               <option value="all">All Types</option>
-              <option value="government">Government</option>
-              <option value="aided">Government-Aided</option>
+              {types.map(([val, display]) => (
+                <option key={val} value={val}>{display}</option>
+              ))}
             </select>
           </div>
 
@@ -404,7 +465,10 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
                 type="text"
                 placeholder="Search college by name or code..."
                 value={collegeSearch}
-                onChange={(e) => setCollegeSearch(e.target.value)}
+                onChange={(e) => {
+                  setCollegeSearch(e.target.value);
+                  setSelectedCollegeCode('all');
+                }}
                 style={{
                   width: '100%',
                   padding: '10px 14px 10px 36px',
@@ -426,7 +490,10 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
             type="checkbox" 
             className={styles.checkboxInput}
             checked={modelSanskritiOnly}
-            onChange={(e) => setModelSanskritiOnly(e.target.checked)}
+            onChange={(e) => {
+              setModelSanskritiOnly(e.target.checked);
+              setSelectedCollegeCode('all');
+            }}
           />
           Show Model Sanskriti Colleges Only
         </label>
