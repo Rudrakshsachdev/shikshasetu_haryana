@@ -136,9 +136,9 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '60/min',
         'user': '1000/day',
-        'auth': '5/min',
-        'auth_forgot': '3/hour',
-        'auth_reset': '3/hour',
+        'auth': '50/min',
+        'auth_forgot': '30/hour',
+        'auth_reset': '30/hour',
     },
     'EXCEPTION_HANDLER': 'core.exceptions.custom_exception_handler',
 }

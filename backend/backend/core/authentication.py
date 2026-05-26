@@ -81,13 +81,17 @@ class CookieJWTAuthentication(JWTAuthentication):
             return None
 
         # here, in this line we get the validated token from the raw token.
-        validated_token = self.get_validated_token(raw_token)
+        try:
+            validated_token = self.get_validated_token(raw_token)
+            user = self.get_user(validated_token)
+        except Exception:
+            return None
 
         # here, in this line we enforce the CSRF check.
         self.enforce_csrf(request)
 
         # here, in this line we return the user and token.
-        return self.get_user(validated_token), validated_token
+        return user, validated_token
 
     """
     This method enforces the CSRF check. In simple terms, it checks if the request 
