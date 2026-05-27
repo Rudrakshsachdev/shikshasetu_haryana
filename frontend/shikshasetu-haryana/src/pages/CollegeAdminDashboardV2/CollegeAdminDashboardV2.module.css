@@ -3756,9 +3756,26 @@
   min-width: 0;
 }
 
+.chartsGridV3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.chartCol {
+  min-width: 0;
+}
+
 .chartsGridFull {
   width: 100%;
   margin-bottom: 24px;
+}
+
+@media (max-width: 1200px) {
+  .chartsGridV3 {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 1024px) {

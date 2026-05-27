@@ -18,6 +18,7 @@ import RoadmapProjectionsChart from './components/RoadmapProjectionsChart';
 import ComplianceHeatmap from './components/ComplianceHeatmap';
 import NaacReadinessRadar from './components/NaacReadinessRadar';
 import AnalyticsTab from './components/AnalyticsTab';
+import ActionPlanGradingSplitChart from './components/ActionPlanGradingSplitChart';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -496,11 +497,14 @@ const CollegeAdminDashboardV2 = () => {
               </div>
 
               {/* Redesigned Charts Section: Highly Visual Grid */}
-              <div className={styles.chartsGridV2}>
-                <div className={styles.chartColLeft}>
+              <div className={styles.chartsGridV3}>
+                <div className={styles.chartCol}>
                   <ActionPlanStatusChart data={actionPlanStats} />
                 </div>
-                <div className={styles.chartColRight}>
+                <div className={styles.chartCol}>
+                  <ActionPlanGradingSplitChart institutions={institutions} />
+                </div>
+                <div className={styles.chartCol}>
                   <DistrictComplianceChart data={districtCompliance} />
                 </div>
               </div>
