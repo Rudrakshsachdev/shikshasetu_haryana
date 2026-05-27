@@ -17,6 +17,7 @@ import DistrictComplianceChart from './components/DistrictComplianceChart';
 import RoadmapProjectionsChart from './components/RoadmapProjectionsChart';
 import ComplianceHeatmap from './components/ComplianceHeatmap';
 import NaacReadinessRadar from './components/NaacReadinessRadar';
+import AnalyticsTab from './components/AnalyticsTab';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -25,6 +26,7 @@ import { fetchAdminDashboard } from '../../services/api';
 /* ── Sidebar Navigation (only functional tabs) ── */
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'analytics', label: 'Analytics', icon: TrendingUp },
   { id: 'performance', label: 'Institutional Performance', icon: BarChart3 },
   { id: 'institutions', label: 'Institutions', icon: Building2 },
   { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
@@ -614,6 +616,14 @@ const CollegeAdminDashboardV2 = () => {
                 </div>
               </div>
             </>
+          )}
+
+          {/* TAB: ANALYTICS */}
+          {!loading && activeNav === 'analytics' && (
+            <AnalyticsTab
+              collegePlans={backendData?.college_plans || []}
+              colleges={backendData?.institutions || []}
+            />
           )}
 
           {/* TAB: INSTITUTIONAL PERFORMANCE */}
