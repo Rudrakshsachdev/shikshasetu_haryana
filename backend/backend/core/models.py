@@ -70,8 +70,22 @@ class College(models.Model):
 
 	def save(self, *args, **kwargs):
 		if not self.code:
-			self.code = self.generate_institution_code()
-		super().save(*args, **kwargs)
+			from django.db import IntegrityError, transaction
+			
+			max_attempts = 5
+			for attempt in range(max_attempts):
+				try:
+					with transaction.atomic():
+						self.code = self.generate_institution_code()
+						super().save(*args, **kwargs)
+						return
+				except IntegrityError as e:
+					self.code = None
+					# If we reached max attempts, raise the original exception
+					if attempt == max_attempts - 1:
+						raise e
+		else:
+			super().save(*args, **kwargs)
 
 	def generate_institution_code(self):
 		import re
