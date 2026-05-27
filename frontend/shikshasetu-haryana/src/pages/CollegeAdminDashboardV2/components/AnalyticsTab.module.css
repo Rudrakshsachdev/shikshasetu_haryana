@@ -123,3 +123,43 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* ── Sub-Navigation Toggle Bar ── */
+.subNavBar {
+  display: flex;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.subNavBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+  justify-content: center;
+}
+
+.subNavBtn:hover {
+  background: #f8fafc;
+  color: #334155;
+}
+
+.subNavBtnActive {
+  background: linear-gradient(135deg, #fff7ed, #ffedd5);
+  color: #ea580c;
+  border-color: #fed7aa;
+  box-shadow: 0 1px 3px rgba(249, 115, 22, 0.15);
+}

@@ -1,0 +1,898 @@
+/* ============================================================
+   ComplianceMatrixTable.module.css  — Premium Redesign
+   ============================================================ */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* ── Header Card ── */
+.headerCard {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.3);
+}
+
+.headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 22px 26px;
+}
+
+.headerInfo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.headerIconBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.headerInfo h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.headerInfo p {
+  font-size: 13px;
+  color: #94a3b8;
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.yearToggle {
+  display: flex;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.yearBtn {
+  padding: 8px 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.yearBtn:hover {
+  color: #e2e8f0;
+}
+
+.yearBtnActive {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+}
+
+/* Quick Stats */
+.quickStats {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 14px 26px;
+  background: rgba(0, 0, 0, 0.15);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-x: auto;
+}
+
+.quickStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 90px;
+  padding: 0 18px;
+}
+
+.quickStatValue {
+  font-size: 18px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.02em;
+}
+
+.quickStatLabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.quickStatDivider {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+/* ── Filter Bar ── */
+.filterBar {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.filterBarInner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 10px;
+  border-right: 1px solid #e2e8f0;
+  margin-right: 2px;
+}
+
+.filterLabelIcon {
+  color: #64748b;
+}
+
+.filterLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Status Pills */
+.statusPills {
+  display: flex;
+  gap: 6px;
+  padding-right: 10px;
+  border-right: 1px solid #e2e8f0;
+  margin-right: 2px;
+}
+
+.statusPill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 20px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.statusPill:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.statusPillActive {
+  border-color: #1e293b;
+  background: #1e293b;
+  color: #fff;
+}
+
+.statusPillActive .pillCount {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.pill_submitted.statusPillActive {
+  border-color: #16a34a;
+  background: #16a34a;
+}
+
+.pill_draft.statusPillActive {
+  border-color: #d97706;
+  background: #d97706;
+}
+
+.pill_not_started.statusPillActive {
+  border-color: #94a3b8;
+  background: #64748b;
+}
+
+.pillCount {
+  font-size: 10px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 1px 6px;
+  border-radius: 10px;
+  min-width: 16px;
+  text-align: center;
+}
+
+/* Selects */
+.selectWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.selectIcon {
+  position: absolute;
+  left: 10px;
+  color: #94a3b8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.selectInput {
+  padding: 8px 12px 8px 30px;
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+  background: #fff;
+  font-size: 12.5px;
+  color: #334155;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  min-width: 160px;
+  transition: border-color 0.15s ease;
+  appearance: auto;
+}
+
+.selectInput:focus {
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+/* Search */
+.searchBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  min-width: 140px;
+  max-width: 220px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 12px 8px 30px;
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #334155;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.searchInput:focus {
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+.resetBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid #fecaca;
+  background: #fef2f2;
+  color: #ef4444;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.resetBtn:hover {
+  background: #fee2e2;
+  transform: rotate(-45deg);
+}
+
+.exportBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2);
+  flex-shrink: 0;
+}
+
+.exportBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.3);
+}
+
+/* ── Legend Bar ── */
+.legendBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.legendDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.legendPass {
+  background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+  border: 1.5px solid #22c55e;
+}
+
+.legendFail {
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  border: 1.5px solid #ef4444;
+}
+
+.legendEmpty {
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+}
+
+.legendNote {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* ── Table Card ── */
+.tableCard {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+/* ── Table Scroll ── */
+.tableScroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 620px;
+  position: relative;
+}
+
+.matrixTable {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12px;
+}
+
+/* ── Table Head ── */
+.matrixTable thead tr {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.matrixTable th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  padding: 10px 10px;
+  border-bottom: 2px solid #e2e8f0;
+  border-right: 1px solid #f1f5f9;
+  text-align: center;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  font-size: 11.5px;
+}
+
+.sortableHeader {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.sortableHeader:hover {
+  background: #eef2f7;
+}
+
+.thContent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+}
+
+.criteriaHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 68px;
+}
+
+.criteriaId {
+  font-size: 9px;
+  font-weight: 800;
+  color: #f97316;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.criteriaName {
+  font-size: 10px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+.criteriaTarget {
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Column hover highlight */
+.colHighlight {
+  background-color: rgba(249, 115, 22, 0.04) !important;
+}
+
+/* ── Sticky Columns ── */
+.matrixTable td.stickyCol,
+.matrixTable th.stickyCol {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  border-right: 2px solid #e2e8f0;
+  text-align: left;
+  z-index: 5;
+  box-shadow: 3px 0 6px -3px rgba(0, 0, 0, 0.06);
+  min-width: 200px;
+  max-width: 240px;
+}
+
+.matrixTable th.stickyCol {
+  z-index: 12;
+  background: #f8fafc;
+}
+
+.matrixTable td.stickyStatusCol,
+.matrixTable th.stickyStatusCol {
+  position: sticky;
+  left: 200px;
+  background: #fff;
+  border-right: 1px solid #f1f5f9;
+  text-align: center;
+  z-index: 5;
+  min-width: 100px;
+}
+
+.matrixTable th.stickyStatusCol {
+  z-index: 12;
+  background: #f8fafc;
+}
+
+.matrixTable td.stickyScoreCol,
+.matrixTable th.stickyScoreCol {
+  position: sticky;
+  left: 300px;
+  background: #fff;
+  border-right: 2px solid #e2e8f0;
+  text-align: center;
+  z-index: 5;
+  box-shadow: 3px 0 6px -3px rgba(0, 0, 0, 0.06);
+  min-width: 72px;
+}
+
+.matrixTable th.stickyScoreCol {
+  z-index: 12;
+  background: #f8fafc;
+}
+
+/* ── Body Rows ── */
+.matrixTable td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f8fafc;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.evenRow td {
+  background-color: #fcfcfd;
+}
+
+.evenRow td.stickyCol {
+  background-color: #fcfcfd;
+}
+
+.evenRow td.stickyStatusCol {
+  background-color: #fcfcfd;
+}
+
+.evenRow td.stickyScoreCol {
+  background-color: #fcfcfd;
+}
+
+.matrixTable tbody tr:hover td {
+  background-color: #f8fafc;
+}
+
+.matrixTable tbody tr:hover td.stickyCol,
+.matrixTable tbody tr:hover td.stickyStatusCol,
+.matrixTable tbody tr:hover td.stickyScoreCol {
+  background-color: #f1f5f9;
+}
+
+/* ── College Cell ── */
+.collegeCell {
+  padding: 10px 14px !important;
+}
+
+.collegeName {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 210px;
+  line-height: 1.3;
+}
+
+.collegeMeta {
+  display: block;
+  font-size: 10px;
+  color: #94a3b8;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+/* ── Status Badge ── */
+.statusCell {
+  padding: 6px 8px !important;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.statusSubmitted {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.statusDraft {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.statusNotStarted {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.statusReview {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* ── Score Cell ── */
+.scoreCell {
+  padding: 4px 6px !important;
+}
+
+.scoreContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.scoreRing {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scoreRingText {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.scoreFraction {
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.scoreNA {
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ── Criteria Cells — GREEN/RED BOX ── */
+.cellPass {
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7) !important;
+  border-left: 3px solid #22c55e !important;
+}
+
+.cellPass .cellInner {
+  color: #15803d;
+}
+
+.cellFail {
+  background: linear-gradient(135deg, #fef2f2, #fee2e2) !important;
+  border-left: 3px solid #ef4444 !important;
+}
+
+.cellFail .cellInner {
+  color: #b91c1c;
+}
+
+.cellEmpty {
+  background: #fafbfc !important;
+}
+
+.cellInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-weight: 700;
+  font-size: 11px;
+  min-width: 62px;
+  padding: 3px 0;
+}
+
+.cellIcon {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.naText {
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* ── Summary Row ── */
+.summaryRow td {
+  background: #f8fafc !important;
+  border-top: 2px solid #e2e8f0;
+  border-bottom: none;
+  font-weight: 700;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+
+.summaryRow td.stickyCol {
+  background: #f1f5f9 !important;
+  z-index: 6;
+}
+
+.summaryRow td.stickyStatusCol {
+  background: #f1f5f9 !important;
+  z-index: 6;
+}
+
+.summaryRow td.stickyScoreCol {
+  background: #f1f5f9 !important;
+  z-index: 6;
+}
+
+.summaryLabel {
+  padding: 10px 14px !important;
+}
+
+.summaryCell {
+  padding: 8px 6px !important;
+}
+
+.summaryPctLarge {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.summaryInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.summaryPct {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.summarySubLabel {
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+/* ── Empty State ── */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 16px;
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  margin-bottom: 16px;
+}
+
+.emptyState h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #334155;
+  margin: 0 0 6px;
+}
+
+.emptyState p {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 20px;
+}
+
+.resetBtnLarge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #1e293b;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.resetBtnLarge:hover {
+  background: #0f172a;
+  transform: translateY(-1px);
+}
+
+/* ── Loading ── */
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 14px;
+}
+
+.loadingContainer p {
+  color: #334155;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.loadingSub {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.spinnerRing {
+  width: 42px;
+  height: 42px;
+  border: 3.5px solid #e2e8f0;
+  border-top-color: #f97316;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinnerInner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid #f1f5f9;
+  border-bottom-color: #1e293b;
+  border-radius: 50%;
+  animation: spin 1.2s linear reverse infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

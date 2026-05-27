@@ -7,15 +7,19 @@ import {
   Layers,
   Award,
   BookOpen,
-  ArrowRight
+  ArrowRight,
+  BarChart3,
+  Table2
 } from 'lucide-react';
 import { fetchActionPlanBenchmarks } from '../../../services/api';
 import StatewideInterventionGrid from './StatewideInterventionGrid';
+import ComplianceMatrixTable from './ComplianceMatrixTable';
 import styles from './AnalyticsTab.module.css';
 
 const AnalyticsTab = ({ collegePlans = [], colleges = [] }) => {
   const [benchmarks, setBenchmarks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeView, setActiveView] = useState('grid'); // 'grid' or 'table'
 
   // Fetch benchmarks from backend
   useEffect(() => {
@@ -187,11 +191,38 @@ const AnalyticsTab = ({ collegePlans = [], colleges = [] }) => {
         </div>
       </div>
 
-      {/* ── Main Bubble Grid Component ── */}
-      <StatewideInterventionGrid
-        collegePlans={collegePlans}
-        colleges={colleges}
-      />
+      {/* ── Sub-Navigation Toggle ── */}
+      <div className={styles.subNavBar}>
+        <button
+          className={`${styles.subNavBtn} ${activeView === 'grid' ? styles.subNavBtnActive : ''}`}
+          onClick={() => setActiveView('grid')}
+        >
+          <BarChart3 size={16} />
+          Statewide Intervention Grid
+        </button>
+        <button
+          className={`${styles.subNavBtn} ${activeView === 'table' ? styles.subNavBtnActive : ''}`}
+          onClick={() => setActiveView('table')}
+        >
+          <Table2 size={16} />
+          Compliance Matrix Table
+        </button>
+      </div>
+
+      {/* ── Conditionally Rendered Views ── */}
+      {activeView === 'grid' && (
+        <StatewideInterventionGrid
+          collegePlans={collegePlans}
+          colleges={colleges}
+        />
+      )}
+
+      {activeView === 'table' && (
+        <ComplianceMatrixTable
+          collegePlans={collegePlans}
+          colleges={colleges}
+        />
+      )}
     </div>
   );
 };
