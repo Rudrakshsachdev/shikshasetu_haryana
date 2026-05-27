@@ -307,7 +307,14 @@ const CommitteeDashboard = () => {
                       <div className={styles.actionGroup}>
                         <button 
                           className={styles.reviewBtn}
-                          onClick={() => navigate(`/admin/dashboard/applications/college-profile/${app.collegeId}/view`)}
+                          onClick={() => {
+                            const navId = app.collegeUserId || app.collegeCode;
+                            if (!navId) {
+                              alert('This institution has not started their application yet.');
+                              return;
+                            }
+                            navigate(`/admin/dashboard/applications/college-profile/${navId}/view`);
+                          }}
                           title="Review Application"
                         >
                           <Eye size={14} /> Review

@@ -413,8 +413,16 @@ const ApplicationsTab = ({
                       <td>
                         <button 
                           className={styles.actionBtn}
-                          onClick={() => navigate(`/admin/dashboard/applications/college-profile/${app.collegeId}/view`)}
+                          onClick={() => {
+                            const navId = app.collegeUserId || app.collegeCode;
+                            if (!navId) {
+                              alert('This institution has not started their application yet.');
+                              return;
+                            }
+                            navigate(`/admin/dashboard/applications/college-profile/${navId}/view`);
+                          }}
                           title="Open detailed institutional portfolio view"
+                          disabled={!app.collegeUserId && !app.collegeCode}
                         >
                           <Eye size={13} />
                           <span>View Application</span>

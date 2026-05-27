@@ -37,21 +37,59 @@ const ApplicationDetail = () => {
     setLoading(true);
     setError(null);
     try {
-      // 1. Fetch the active form payload
+      // 1. Fetch the application tracking state first using the polymorphic formCode!
+      let trackerData;
+      try {
+        trackerData = await fetchApplicationStatus(formCode);
+      } catch (trackerErr) {
+        // If the application tracker itself doesn't exist, this college hasn't started yet
+        const msg = trackerErr?.message || '';
+        if (msg.includes('not found') || msg.includes('404')) {
+          throw new Error(
+            'This institution has not submitted an application yet. ' +
+            'No application tracker record was found for this identifier. ' +
+            'The college principal needs to begin filling their forms before a review can be initiated.'
+          );
+        }
+        throw trackerErr;
+      }
+      setAppStatus(trackerData);
+
+      const collegeUserId = trackerData.college_user;
+      if (!collegeUserId) {
+        throw new Error('This submission does not reference a valid College User ID.');
+      }
+
+      // 2. Fetch the active form payload using the resolved sub-form ID from trackerData
       let formPayload = null;
       const normalizedFormName = formName.toLowerCase();
-
+      
+      let activeFormCode = null;
       if (normalizedFormName === 'college-profile') {
-        const res = await getCollegeProfile(formCode);
-        formPayload = res.data || res;
+        activeFormCode = trackerData.college_profile_id;
       } else if (normalizedFormName === 'self-assessment') {
-        const res = await getSelfAssessment(formCode);
-        formPayload = res.data || res;
+        activeFormCode = trackerData.self_assessment_id;
       } else if (normalizedFormName === 'annual-action-plan' || normalizedFormName === 'action-plan') {
-        const res = await getActionPlan(formCode);
-        formPayload = res.data || res;
+        activeFormCode = trackerData.annual_action_plan_id;
+      }
+
+      if (activeFormCode && activeFormCode !== "null") {
+        if (normalizedFormName === 'college-profile') {
+          const res = await getCollegeProfile(activeFormCode);
+          formPayload = res.data || res;
+        } else if (normalizedFormName === 'self-assessment') {
+          const res = await getSelfAssessment(activeFormCode);
+          formPayload = res.data || res;
+        } else if (normalizedFormName === 'annual-action-plan' || normalizedFormName === 'action-plan') {
+          const res = await getActionPlan(activeFormCode);
+          formPayload = res.data || res;
+        }
       } else {
-        throw new Error(`Unsupported form tab type: "${formName}"`);
+        // Form has not been initiated yet! Set graceful default empty payload
+        formPayload = {
+          status: 'not_started',
+          college_user: collegeUserId,
+        };
       }
 
       if (!formPayload) {
@@ -60,7 +98,7 @@ const ApplicationDetail = () => {
 
       setFormData(formPayload);
 
-      // 2. Fetch compliance benchmarks if rendering Action Plan
+      // 3. Fetch compliance benchmarks if rendering Action Plan
       if (normalizedFormName === 'annual-action-plan' || normalizedFormName === 'action-plan') {
         try {
           const benchData = await fetchActionPlanBenchmarks();
@@ -69,15 +107,6 @@ const ApplicationDetail = () => {
           console.warn('Failed to load benchmarks. Form will still render.', bErr);
         }
       }
-
-      // 3. Extract college user ID and fetch the application tracking state
-      const collegeUserId = formPayload.college_user;
-      if (!collegeUserId) {
-        throw new Error('This submission does not reference a valid College User ID.');
-      }
-
-      const trackerData = await fetchApplicationStatus(collegeUserId);
-      setAppStatus(trackerData);
 
     } catch (err) {
       console.error('Error fetching application detail page:', err);
