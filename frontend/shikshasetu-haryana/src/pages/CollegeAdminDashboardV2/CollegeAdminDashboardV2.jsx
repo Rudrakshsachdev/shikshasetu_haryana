@@ -19,6 +19,7 @@ import ComplianceHeatmap from './components/ComplianceHeatmap';
 import NaacReadinessRadar from './components/NaacReadinessRadar';
 import AnalyticsTab from './components/AnalyticsTab';
 import ActionPlanGradingSplitChart from './components/ActionPlanGradingSplitChart';
+import StatewideBenchmarkTrajectoryChart from './components/StatewideBenchmarkTrajectoryChart';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -521,6 +522,14 @@ const CollegeAdminDashboardV2 = () => {
               {/* Row 3: Quality Assurance & NAAC Readiness (Radar Chart) */}
               <div className={styles.chartsGridFull} style={{ marginTop: '24px' }}>
                 <NaacReadinessRadar
+                  collegePlans={backendData?.college_plans || []}
+                  colleges={backendData?.institutions || []}
+                />
+              </div>
+
+              {/* Row 4: Statewide Benchmark Trajectory */}
+              <div className={styles.chartsGridFull} style={{ marginTop: '24px' }}>
+                <StatewideBenchmarkTrajectoryChart
                   collegePlans={backendData?.college_plans || []}
                   colleges={backendData?.institutions || []}
                 />
