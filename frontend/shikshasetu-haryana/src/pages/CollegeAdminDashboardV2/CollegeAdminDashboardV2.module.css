@@ -891,6 +891,14 @@
   color: #ea580c;
 }
 
+.viewAllBtn svg {
+  transition: transform 0.2s ease;
+}
+
+.viewAllBtn:hover svg {
+  transform: translate(2px, -2px);
+}
+
 .leaderboardTable {
   width: 100%;
   border-collapse: separate;
@@ -3394,45 +3402,106 @@
 .activityFeed {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  padding-top: 6px;
 }
 
 .activityItem {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid #f1f5f9;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 20px;
 }
 
 .activityItem:last-child {
-  border-bottom: none;
+  padding-bottom: 0;
 }
 
-.activityDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #f97316;
-  margin-top: 6px;
+/* Timeline Track */
+.activityTimelineTrack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 28px;
   flex-shrink: 0;
+}
+
+.activityTimelineLine {
+  position: absolute;
+  top: 28px;
+  bottom: -20px;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.activityIconWrapper {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 2px solid #ffffff;
+  transition: all 0.2s ease;
+}
+
+.activityItem:hover .activityIconWrapper {
+  transform: scale(1.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Status colors for icon wrappers */
+.activityApproved {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.activityRejected {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.activitySubmitted {
+  background-color: #fff7ed;
+  color: #c2410c;
+}
+
+.activityDraft {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.activityReview {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.activityDefault {
+  background-color: #f3e8ff;
+  color: #7e22ce;
 }
 
 .activityContent {
   flex: 1;
   min-width: 0;
+  padding-top: 3px;
 }
 
 .activityText {
-  font-size: 13px;
-  color: #334155;
-  line-height: 1.5;
-  margin: 0 0 2px;
+  font-size: 13.5px;
+  color: #1e293b;
+  line-height: 1.45;
+  margin: 0 0 4px;
+  font-weight: 500;
 }
 
 .activityTime {
   font-size: 11px;
-  color: #94a3b8;
+  color: #64748b;
+  font-weight: 500;
 }
 
 /* ── NEW: Status Breakdown Chart (Dashboard) ── */

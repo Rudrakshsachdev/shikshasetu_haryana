@@ -53,12 +53,13 @@ const KPI_COLOR_MAP = {
 
 /* ── Status Badge Styling ── */
 const STATUS_STYLES = {
-  'Draft': { bg: '#f8fafc', color: '#64748b', border: '1px solid #cbd5e1' },
-  'Submitted': { bg: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' },
-  'Under Review': { bg: '#fef3c7', color: '#d97706', border: '1px solid #fde68a' },
-  'Shortlisted': { bg: '#fff7ed', color: '#f97316', border: '1px solid #fed7aa' },
-  'Approved': { bg: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' },
-  'Rejected': { bg: '#fef2f2', color: '#ef4444', border: '1px solid #fecaca' },
+  'Draft': { bg: '#f8fafc', color: '#475569', border: '1px solid #cbd5e1', dot: '#94a3b8' },
+  'Submitted': { bg: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', dot: '#10b981' },
+  'Under Review': { bg: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', dot: '#f59e0b' },
+  'Shortlisted': { bg: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', dot: '#f97316' },
+  'Approved': { bg: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', dot: '#3b82f6' },
+  'Rejected': { bg: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', dot: '#ef4444' },
+  'Not Started': { bg: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', dot: '#94a3b8' },
 };
 
 
@@ -547,17 +548,28 @@ const CollegeAdminDashboardV2 = () => {
                   </div>
                   <div className={styles.activityFeed}>
                     {recentActivity.length > 0 ? (
-                      recentActivity.map((act, i) => (
-                        <div key={i} className={styles.activityItem}>
-                          <div className={styles.activityDot} />
-                          <div className={styles.activityContent}>
-                            <p className={styles.activityText}>{act.text}</p>
-                            <span className={styles.activityTime}>
-                              {act.time ? formatRelativeTime(act.time) : 'Recently'}
-                            </span>
+                      recentActivity.map((act, i) => {
+                        const actClass = getActivityClass(act.text);
+                        const icon = getActivityIcon(act.text);
+                        const isLast = i === recentActivity.length - 1;
+
+                        return (
+                          <div key={i} className={styles.activityItem}>
+                            <div className={styles.activityTimelineTrack}>
+                              <div className={`${styles.activityIconWrapper} ${styles[actClass]}`}>
+                                {icon}
+                              </div>
+                              {!isLast && <div className={styles.activityTimelineLine} />}
+                            </div>
+                            <div className={styles.activityContent}>
+                              <p className={styles.activityText}>{act.text}</p>
+                              <span className={styles.activityTime}>
+                                {act.time ? formatRelativeTime(act.time) : 'Recently'}
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     ) : (
                       <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
                         No recent activity
@@ -590,28 +602,39 @@ const CollegeAdminDashboardV2 = () => {
                         </thead>
                         <tbody>
                           {applications.slice(0, 5).map((app, i) => {
-                            const statusStyle = STATUS_STYLES[app.status] || {};
+                            const statusStyle = STATUS_STYLES[app.status] || STATUS_STYLES['Not Started'];
                             return (
-                              <tr key={app.collegeUserId || i}>
-                                <td className={styles.collegeNameCell} style={{ paddingLeft: 0, fontSize: '13px', fontWeight: '600', color: '#334155' }}>
+                              <tr key={app.collegeUserId || i} className={styles.tableRowHover}>
+                                <td className={styles.collegeNameCell} style={{ paddingLeft: 0, fontSize: '13.5px', fontWeight: '600', color: '#1e293b' }}>
                                   {app.collegeName}
                                 </td>
-                                <td style={{ fontSize: '13px', color: '#64748b' }}>{app.district}</td>
+                                <td style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>{app.district}</td>
                                 <td style={{ paddingRight: 0, textAlign: 'right' }}>
                                   <span
                                     style={{
                                       display: 'inline-flex',
                                       alignItems: 'center',
-                                      gap: '4px',
-                                      padding: '3px 8px',
-                                      borderRadius: '6px',
-                                      fontSize: '11px',
-                                      fontWeight: 600,
-                                      background: statusStyle.bg || '#f1f5f9',
-                                      color: statusStyle.color || '#475569',
-                                      border: statusStyle.border || '1px solid #e2e8f0',
+                                      gap: '6px',
+                                      padding: '4px 10px',
+                                      borderRadius: '12px',
+                                      fontSize: '10.5px',
+                                      fontWeight: 700,
+                                      background: statusStyle.bg,
+                                      color: statusStyle.color,
+                                      border: statusStyle.border,
+                                      textTransform: 'uppercase',
+                                      letterSpacing: '0.02em',
                                     }}
                                   >
+                                    <span
+                                      style={{
+                                        width: '6px',
+                                        height: '6px',
+                                        borderRadius: '50%',
+                                        background: statusStyle.dot,
+                                        display: 'inline-block'
+                                      }}
+                                    />
                                     {app.status}
                                   </span>
                                 </td>
@@ -887,6 +910,30 @@ const CollegeAdminDashboardV2 = () => {
     </div>
   );
 };
+
+/* ── Helper: Get CSS class name for activity icon wrapper ── */
+function getActivityClass(text) {
+  if (!text) return 'activityDefault';
+  const t = text.toLowerCase();
+  if (t.includes('approved')) return 'activityApproved';
+  if (t.includes('rejected') || t.includes('declined')) return 'activityRejected';
+  if (t.includes('submitted')) return 'activitySubmitted';
+  if (t.includes('draft')) return 'activityDraft';
+  if (t.includes('review') || t.includes('changed status')) return 'activityReview';
+  return 'activityDefault';
+}
+
+/* ── Helper: Get Lucide icon component for activity text ── */
+function getActivityIcon(text) {
+  if (!text) return <AlertCircle size={12} />;
+  const t = text.toLowerCase();
+  if (t.includes('approved')) return <CheckCircle2 size={12} />;
+  if (t.includes('rejected') || t.includes('declined')) return <X size={12} />;
+  if (t.includes('submitted')) return <Send size={12} />;
+  if (t.includes('draft')) return <FileText size={12} />;
+  if (t.includes('review') || t.includes('changed status')) return <Clock size={12} />;
+  return <AlertCircle size={12} />;
+}
 
 /* ── Helper: Format ISO timestamp to relative time string ── */
 function formatRelativeTime(isoStr) {
