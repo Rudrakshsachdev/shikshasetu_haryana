@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { CheckCircle2, AlertCircle, BarChart3, FileText } from 'lucide-react';
 
 /* --- College Profile Sub-Tabs Imports --- */
 import BasicInfoTab from "../../CollegeProfile/tabs/BasicInfoTab";
@@ -22,7 +23,7 @@ import CriterionTab5 from "../../SelfAssessment/tabs/CriterionTab5";
 import CriterionTab6 from "../../SelfAssessment/tabs/CriterionTab6";
 import CriterionTab7 from "../../SelfAssessment/tabs/CriterionTab7";
 import SupportingDocumentsTab from "../../SelfAssessment/tabs/SupportingDocumentsTab";
-import { calculateRealtimeScores } from "../../SelfAssessment/utils/scoring";
+import { calculateRealtimeScores, CRITERION_GROUPS } from "../../SelfAssessment/utils/scoring";
 
 
 /* --- Annual Action Plan Sub-Tabs Imports --- */
@@ -51,14 +52,14 @@ const PROFILE_SUB_TABS = [
 ];
 
 const ASSESSMENT_SUB_TABS = [
-  { id: 0, label: "Criterion 1: Curricular & NEP" },
-  { id: 1, label: "Criterion 2: Teaching-Learning" },
-  { id: 2, label: "Criterion 3: Research Innovation" },
-  { id: 3, label: "Criterion 4: Infrastructure" },
-  { id: 4, label: "Criterion 5: Student Support" },
-  { id: 5, label: "Criterion 6: Governance" },
-  { id: 6, label: "Criterion 7: Institutional Values" },
-  { id: 7, label: "Supporting Documents" },
+  { id: 0, label: "Criterion 1: Curricular & NEP", criterionKey: "Criterion 1" },
+  { id: 1, label: "Criterion 2: Teaching-Learning", criterionKey: "Criterion 2" },
+  { id: 2, label: "Criterion 3: Research Innovation", criterionKey: "Criterion 3" },
+  { id: 3, label: "Criterion 4: Infrastructure", criterionKey: "Criterion 4" },
+  { id: 4, label: "Criterion 5: Student Support", criterionKey: "Criterion 5" },
+  { id: 5, label: "Criterion 6: Governance", criterionKey: "Criterion 6" },
+  { id: 6, label: "Criterion 7: Institutional Values", criterionKey: "Criterion 7" },
+  { id: 7, label: "Supporting Documents", criterionKey: null },
 ];
 
 const ACTION_PLAN_SUB_TABS = [
@@ -69,6 +70,29 @@ const ACTION_PLAN_SUB_TABS = [
   { id: 4, label: "Outreach & Infrastructure" },
   { id: 5, label: "Student Welfare & Placements" },
   { id: 6, label: "Sports, Culture & Staff Training" },
+];
+
+// Criterion accent colors (matches CollegeFormViewer)
+const CRITERION_COLORS = {
+  'Criterion 1': '#3b82f6',
+  'Criterion 2': '#10b981',
+  'Criterion 3': '#8b5cf6',
+  'Criterion 4': '#ec4899',
+  'Criterion 5': '#f59e0b',
+  'Criterion 6': '#06b6d4',
+  'Criterion 7': '#14b8a6'
+};
+
+// Criterion tab IDs mapped to their data keys for completion detection  
+const ASSESSMENT_CRITERIA_KEYS = [
+  [1, 2, 3, 4],         // C1
+  [5, 6, 7, 8, 9, 10, 11, 12, 13, 14],  // C2
+  [15, 16, 17, 18, 19, 20, 21, 22],      // C3
+  [23, 24, 25, 26, 27, 28, 29, 30],      // C4
+  [31, 32, 33, 34, 35, 36, 37, 38, 39],  // C5
+  [40, 41, 42, 43, 44, 45, 46, 47],      // C6
+  [48, 49, 50],                           // C7
+  [],                                      // Documents
 ];
 
 const FormSectionRenderer = ({
@@ -96,11 +120,66 @@ const FormSectionRenderer = ({
         ? ASSESSMENT_SUB_TABS 
         : [];
 
+  // Compute scores for self-assessment
+  const scores = useMemo(() => {
+    if (!isAssessment) return null;
+    return calculateRealtimeScores(formData.criteria_data || {});
+  }, [isAssessment, formData.criteria_data]);
+
+  // Evaluate completed tabs for self-assessment
+  const completedTabs = useMemo(() => {
+    const completed = new Set();
+    if (!isAssessment) return completed;
+    const criteriaData = formData.criteria_data || {};
+
+    ASSESSMENT_CRITERIA_KEYS.forEach((criteriaList, tabIndex) => {
+      if (tabIndex === 7) return; // Documents tab handled separately
+      let hasData = false;
+      for (const cNum of criteriaList) {
+        const key = `c${cNum}`;
+        const val = criteriaData[key];
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          if (typeof val === "object") {
+            const hasSubData = Object.values(val).some(
+              (v) => v !== undefined && v !== null && String(v).trim() !== ""
+            );
+            if (hasSubData) { hasData = true; break; }
+          } else {
+            hasData = true; break;
+          }
+        }
+      }
+      if (hasData) completed.add(tabIndex);
+    });
+
+    return completed;
+  }, [isAssessment, formData.criteria_data]);
+
+  const completionPercent = isAssessment 
+    ? Math.round((completedTabs.size / 7) * 100) // 7 criterion tabs (exclude documents)
+    : 0;
+
+  const isNotStarted = formData?.status === 'not_started';
+
   const handleOnChange = () => {
     // Read-only view, no updates allowed
   };
 
   const renderActiveTabContent = () => {
+    // Show "not started" empty state
+    if (isNotStarted) {
+      return (
+        <div className={styles.notStartedState}>
+          <FileText size={56} strokeWidth={1.2} style={{ color: '#cbd5e1' }} />
+          <h3>Form Not Initiated</h3>
+          <p>
+            This institution has not yet started filling out this form section. 
+            The college principal needs to begin filling their {formName === 'college-profile' ? 'Institutional Profile' : formName === 'self-assessment' ? 'Self-Assessment Sheet' : 'Annual Action Plan'} before data can be reviewed.
+          </p>
+        </div>
+      );
+    }
+
     if (isProfile) {
       const props = { data: formData, onChange: handleOnChange, readOnly: true };
       switch (activeSubTab) {
@@ -152,14 +231,12 @@ const FormSectionRenderer = ({
     }
 
     if (isAssessment) {
-      const scores = calculateRealtimeScores(formData.criteria_data || {});
       const props = {
         data: formData.criteria_data || {},
         onChange: handleOnChange,
         readOnly: true,
         scores,
       };
-
 
       switch (activeSubTab) {
         case 0: return <CriterionTab1 {...props} />;
@@ -177,33 +254,165 @@ const FormSectionRenderer = ({
     return null;
   };
 
+  // NAAC grade label from CGPA
+  const getGradeLabel = (cgpa) => {
+    if (cgpa >= 3.51) return { grade: 'A++', color: '#059669' };
+    if (cgpa >= 3.01) return { grade: 'A+', color: '#10b981' };
+    if (cgpa >= 2.76) return { grade: 'A', color: '#22c55e' };
+    if (cgpa >= 2.51) return { grade: 'B++', color: '#3b82f6' };
+    if (cgpa >= 2.01) return { grade: 'B+', color: '#6366f1' };
+    if (cgpa >= 1.51) return { grade: 'B', color: '#8b5cf6' };
+    if (cgpa >= 1.01) return { grade: 'C', color: '#f59e0b' };
+    return { grade: 'D', color: '#ef4444' };
+  };
+
   return (
-    <div className={styles.sectionRendererRoot}>
-      {/* Sub-tab sidebar navigator */}
-      <div className={styles.subTabSidebar}>
-        <div className={styles.sidebarTitle}>Form Sections</div>
-        <div className={styles.sidebarNavList}>
-          {subTabs.map((tab) => {
-            const isSelected = activeSubTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveSubTab(tab.id)}
-                className={`${styles.sidebarNavItem} ${isSelected ? styles.sidebarNavItemActive : ''}`}
-              >
-                <span className={styles.sidebarNavNumber}>
-                  {(tab.id + 1).toString().padStart(2, '0')}
-                </span>
-                <span className={styles.sidebarNavLabel}>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+    <div className={styles.formSectionWrapper}>
+      {/* Read-Only Admin Banner */}
+      <div className={styles.adminReadOnlyBanner}>
+        <AlertCircle size={16} />
+        <span>
+          <strong>Admin Review Mode</strong> — You are viewing this form in read-only mode. All data shown reflects the institution's submitted responses.
+        </span>
       </div>
 
-      {/* Rendered sub-tab content */}
-      <div className={styles.sectionContentArea}>
-        {renderActiveTabContent()}
+      {/* NAAC Scorecard Overview (Self-Assessment only) */}
+      {isAssessment && scores && !isNotStarted && (
+        <div className={styles.scorecardBanner}>
+          <div className={styles.scorecardHeader}>
+            <div className={styles.scorecardTitleRow}>
+              <BarChart3 size={20} style={{ color: '#f47920' }} />
+              <h3>NAAC Self-Assessment Scorecard</h3>
+            </div>
+            <p>Real-time computed scores based on {Object.keys(scores.metricScores).length} NAAC metrics across 7 criteria</p>
+          </div>
+
+          <div className={styles.scorecardContent}>
+            {/* Radial CGPA Gauge */}
+            <div className={styles.cgpaGaugeSection}>
+              <div className={styles.cgpaRadial}>
+                <svg width="160" height="160" viewBox="0 0 160 160">
+                  <circle cx="80" cy="80" r="65" fill="none" stroke="#f1f5f9" strokeWidth="12" />
+                  <circle
+                    cx="80" cy="80" r="65"
+                    fill="none"
+                    stroke={getGradeLabel(scores.cgpa).color}
+                    strokeWidth="12"
+                    strokeDasharray={`${(scores.cgpa / 4.0) * 408.4} 408.4`}
+                    strokeLinecap="round"
+                    transform="rotate(-90 80 80)"
+                    style={{ transition: 'stroke-dasharray 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }}
+                  />
+                </svg>
+                <div className={styles.cgpaTextOverlay}>
+                  <span className={styles.cgpaValue}>{scores.cgpa.toFixed(2)}</span>
+                  <span className={styles.cgpaLabel}>CGPA</span>
+                </div>
+              </div>
+              <div className={styles.cgpaMeta}>
+                <span className={styles.cgpaGradeBadge} style={{ backgroundColor: `${getGradeLabel(scores.cgpa).color}15`, color: getGradeLabel(scores.cgpa).color, borderColor: `${getGradeLabel(scores.cgpa).color}30` }}>
+                  Grade {getGradeLabel(scores.cgpa).grade}
+                </span>
+                <span className={styles.cgpaSubLabel}>NAAC Estimated Grade</span>
+              </div>
+            </div>
+
+            {/* Criterion Score Cards Grid */}
+            <div className={styles.criterionScoreGrid}>
+              {Object.entries(scores.criterionScores).map(([critName, critGpa]) => {
+                const fillPct = (critGpa / 4) * 100;
+                const color = CRITERION_COLORS[critName] || '#f97316';
+                const metricsCount = CRITERION_GROUPS[critName]?.length || 0;
+                const scoredMetrics = (CRITERION_GROUPS[critName] || []).filter(m => scores.metricScores[m] > 0).length;
+
+                return (
+                  <div key={critName} className={styles.criterionScoreCard}>
+                    <div className={styles.critScoreHeader}>
+                      <span className={styles.critScoreName}>{critName}</span>
+                      <span className={styles.critScoreMetrics}>{scoredMetrics}/{metricsCount} metrics</span>
+                    </div>
+                    <div className={styles.critScoreValueRow}>
+                      <span className={styles.critScoreValue} style={{ color }}>{critGpa.toFixed(2)}</span>
+                      <span className={styles.critScoreMax}>/ 4.00</span>
+                    </div>
+                    <div className={styles.critScoreBar}>
+                      <div className={styles.critScoreBarFill} style={{ width: `${fillPct}%`, backgroundColor: color }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Progress Bar (Self-Assessment) */}
+      {isAssessment && !isNotStarted && (
+        <div className={styles.progressBanner}>
+          <div className={styles.progressInfo}>
+            <span className={styles.progressLabel}>Section Completion</span>
+            <span className={styles.progressPct}>{completedTabs.size}/7 Criteria Filled</span>
+          </div>
+          <div className={styles.progressTrack}>
+            <div className={styles.progressFill} style={{ width: `${completionPercent}%` }} />
+          </div>
+        </div>
+      )}
+
+      {/* Main Layout: Sidebar + Content */}
+      <div className={styles.sectionRendererRoot}>
+        {/* Sub-tab sidebar navigator */}
+        <div className={styles.subTabSidebar}>
+          <div className={styles.sidebarTitle}>
+            {isProfile ? 'Profile Sections' : isActionPlan ? 'Action Plan Sections' : 'Assessment Criteria'}
+          </div>
+          <div className={styles.sidebarNavList}>
+            {subTabs.map((tab) => {
+              const isSelected = activeSubTab === tab.id;
+              const isCompleted = isAssessment && completedTabs.has(tab.id);
+              const criterionGpa = isAssessment && tab.criterionKey
+                ? scores?.criterionScores?.[tab.criterionKey]
+                : null;
+              const criterionColor = tab.criterionKey ? CRITERION_COLORS[tab.criterionKey] : null;
+
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveSubTab(tab.id)}
+                  className={`${styles.sidebarNavItem} ${isSelected ? styles.sidebarNavItemActive : ''} ${isCompleted ? styles.sidebarNavItemCompleted : ''}`}
+                >
+                  <span className={styles.sidebarNavNumber}>
+                    {isCompleted && !isSelected ? (
+                      <CheckCircle2 size={15} style={{ color: isSelected ? '#fff' : '#10b981' }} />
+                    ) : (
+                      (tab.id + 1).toString().padStart(2, '0')
+                    )}
+                  </span>
+                  <div className={styles.sidebarNavContent}>
+                    <span className={styles.sidebarNavLabel}>{tab.label}</span>
+                    {criterionGpa !== null && criterionGpa !== undefined && (
+                      <span
+                        className={styles.sidebarScorePill}
+                        style={{
+                          backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${criterionColor}12`,
+                          color: isSelected ? '#fff' : criterionColor,
+                          borderColor: isSelected ? 'rgba(255,255,255,0.3)' : `${criterionColor}25`,
+                        }}
+                      >
+                        {criterionGpa.toFixed(1)} / 4
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Rendered sub-tab content */}
+        <div className={styles.sectionContentArea}>
+          {renderActiveTabContent()}
+        </div>
       </div>
     </div>
   );

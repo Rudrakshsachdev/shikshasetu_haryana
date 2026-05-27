@@ -421,11 +421,294 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   FormSectionRenderer Styles
+   FormSectionRenderer Styles (Enhanced Admin View)
    ────────────────────────────────────────────────────────────────────────── */
+
+/* Top-level wrapper for the entire form section */
+.formSectionWrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Admin Read-Only Banner */
+.adminReadOnlyBanner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+  border-bottom: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.adminReadOnlyBanner strong {
+  font-weight: 700;
+}
+
+/* NAAC Scorecard Banner */
+.scorecardBanner {
+  padding: 28px;
+  background: linear-gradient(135deg, #fefce8 0%, #fff7ed 50%, #fef2f2 100%);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.scorecardHeader {
+  margin-bottom: 24px;
+}
+
+.scorecardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.scorecardTitleRow h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.scorecardHeader p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+  font-weight: 500;
+}
+
+.scorecardContent {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+@media (max-width: 1100px) {
+  .scorecardContent {
+    flex-direction: column;
+    gap: 24px;
+  }
+}
+
+/* CGPA Gauge Section */
+.cgpaGaugeSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  min-width: 180px;
+}
+
+.cgpaRadial {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cgpaTextOverlay {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.cgpaValue {
+  font-size: 32px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.cgpaLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+}
+
+.cgpaMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cgpaGradeBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border: 1.5px solid;
+}
+
+.cgpaSubLabel {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Criterion Score Grid */
+.criterionScoreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  flex: 1;
+}
+
+@media (max-width: 700px) {
+  .criterionScoreGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.criterionScoreCard {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.03);
+  transition: all 0.2s ease;
+}
+
+.criterionScoreCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -2px rgba(15, 23, 42, 0.06);
+  border-color: #cbd5e1;
+}
+
+.critScoreHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.critScoreName {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.critScoreMetrics {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.critScoreValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.critScoreValue {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.critScoreMax {
+  font-size: 13px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.critScoreBar {
+  height: 6px;
+  background: #f1f5f9;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.critScoreBarFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Progress Banner */
+.progressBanner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 28px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+@media (max-width: 600px) {
+  .progressBanner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+.progressInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.progressLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.progressPct {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  background: #f1f5f9;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 8px;
+  background: #f1f5f9;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 120px;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #f97316, #f59e0b);
+  border-radius: 4px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Main Grid: Sidebar + Content */
 .sectionRendererRoot {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 300px 1fr;
   width: 100%;
 }
 
@@ -437,8 +720,8 @@
 
 .subTabSidebar {
   border-right: 1px solid rgba(226, 232, 240, 0.8);
-  background: #f8fafc;
-  padding: 24px 16px;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  padding: 24px 14px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -464,14 +747,14 @@
 .sidebarNavList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .sidebarNavItem {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 16px;
+  padding: 12px 14px;
   background: transparent;
   border: none;
   border-radius: 10px;
@@ -480,10 +763,11 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   color: #475569;
   font-weight: 500;
+  position: relative;
 }
 
 .sidebarNavItem:hover {
-  background-color: #e2e8f0;
+  background-color: rgba(226, 232, 240, 0.6);
   color: #0f172a;
   transform: translateX(3px);
 }
@@ -496,21 +780,52 @@
 }
 
 .sidebarNavItemActive .sidebarNavNumber {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85) !important;
   opacity: 1;
 }
 
+.sidebarNavItemCompleted:not(.sidebarNavItemActive) {
+  background-color: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+
 .sidebarNavNumber {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
   font-family: monospace;
   font-size: 12px;
   font-weight: 700;
   color: #94a3b8;
   transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sidebarNavContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
 }
 
 .sidebarNavLabel {
-  font-size: 13.5px;
-  line-height: 1.35;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.sidebarScorePill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid;
+  letter-spacing: 0.02em;
+  font-family: monospace;
 }
 
 .sectionContentArea {
@@ -518,6 +833,32 @@
   overflow-y: auto;
   background-color: #ffffff;
 }
+
+/* Not Started State */
+.notStartedState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 40px;
+  text-align: center;
+}
+
+.notStartedState h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #334155;
+  margin: 20px 0 8px;
+}
+
+.notStartedState p {
+  font-size: 14px;
+  color: #64748b;
+  max-width: 480px;
+  line-height: 1.6;
+  margin: 0;
+}
+
 
 /* ──────────────────────────────────────────────────────────────────────────
    DocumentViewer Styles
