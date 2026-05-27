@@ -573,6 +573,583 @@ class SelfAssessment(models.Model):
 				kwargs['update_fields'] = list(update_fields)
 		super().save(*args, **kwargs)
 
+	def calculate_scores(self):
+		data = self.criteria_data or {}
+		
+		# Helper function to parse numeric values safely
+		def get_num(key, year=None):
+			val = data.get(key)
+			if isinstance(val, dict) and year:
+				val = val.get(year)
+			if val is None or val == "":
+				return 0.0
+			# strip percent signs, ratio marks, spaces
+			val_str = str(val).strip().replace('%', '')
+			if ':' in val_str:
+				val_str = val_str.split(':')[0].strip()
+			try:
+				return float(val_str)
+			except ValueError:
+				return 0.0
+
+		# Helper to average over given list of years
+		def avg_years(key, years):
+			vals = [get_num(key, y) for y in years]
+			return sum(vals) / len(years) if years else 0.0
+
+		# Helper to sum over given list of years
+		def sum_years(key, years):
+			return sum(get_num(key, y) for y in years)
+
+		scores = {}
+		metric_details = {}
+
+		# CRITERION 1
+		# 1.2.1: Number of Add-on programs (last 5 years)
+		# S.No. 2 -> key c2 (y1..y5)
+		c2_sum = sum_years('c2', ['y1', 'y2', 'y3', 'y4', 'y5'])
+		if c2_sum >= 25:
+			scores['1.2.1'] = 4
+		elif c2_sum >= 15:
+			scores['1.2.1'] = 3
+		elif c2_sum >= 5:
+			scores['1.2.1'] = 2
+		elif c2_sum >= 1:
+			scores['1.2.1'] = 1
+		else:
+			scores['1.2.1'] = 0
+		metric_details['1.2.1'] = {'value': c2_sum, 'benchmark': '>=25'}
+
+		# 1.2.2: % students enrolled in Add-on programs (last 5 years)
+		# S.No. 3 -> key c3 (y1..y5)
+		c3_avg = avg_years('c3', ['y1', 'y2', 'y3', 'y4', 'y5'])
+		if c3_avg >= 50:
+			scores['1.2.2'] = 4
+		elif c3_avg >= 35:
+			scores['1.2.2'] = 3
+		elif c3_avg >= 20:
+			scores['1.2.2'] = 2
+		elif c3_avg >= 10:
+			scores['1.2.2'] = 1
+		else:
+			scores['1.2.2'] = 0
+		metric_details['1.2.2'] = {'value': f"{round(c3_avg, 2)}%", 'benchmark': '>=50%'}
+
+		# 1.3.2: % students doing project/fieldwork/internships (latest year)
+		# S.No. 5 -> key c5 (y3, y4, y5) -> y5
+		c5_val = get_num('c5', 'y5') or get_num('c5', 'y4') or get_num('c5', 'y3')
+		if c5_val >= 35:
+			scores['1.3.2'] = 4
+		elif c5_val >= 20:
+			scores['1.3.2'] = 3
+		elif c5_val >= 10:
+			scores['1.3.2'] = 2
+		elif c5_val >= 5:
+			scores['1.3.2'] = 1
+		else:
+			scores['1.3.2'] = 0
+		metric_details['1.3.2'] = {'value': f"{c5_val}%", 'benchmark': '>=35%'}
+
+		# 1.4.1: Feedback collected from stakeholders
+		# key: c1_4_1. Options A, B, C, D, E. Fallback: if not set, check if we have c4 or general feedback.
+		c1_4_1_val = str(data.get('c1_4_1', 'E')).upper().strip()
+		# Fallback if it's Yes/No or empty:
+		if c1_4_1_val not in ['A', 'B', 'C', 'D', 'E']:
+			if c1_4_1_val == 'YES' or data.get('c4') is not None:
+				c1_4_1_val = 'C'  # moderate fallback
+			else:
+				c1_4_1_val = 'E'
+		scores['1.4.1'] = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}.get(c1_4_1_val, 0)
+		metric_details['1.4.1'] = {'value': c1_4_1_val, 'benchmark': 'A'}
+
+
+		# CRITERION 2
+		# 2.1.1: Enrolment percentage
+		# S.No. 6 -> key c6 (y3..y5)
+		c6_avg = avg_years('c6', ['y3', 'y4', 'y5'])
+		if c6_avg >= 80:
+			scores['2.1.1'] = 4
+		elif c6_avg >= 60:
+			scores['2.1.1'] = 3
+		elif c6_avg >= 40:
+			scores['2.1.1'] = 2
+		elif c6_avg >= 30:
+			scores['2.1.1'] = 1
+		else:
+			scores['2.1.1'] = 0
+		metric_details['2.1.1'] = {'value': f"{round(c6_avg, 2)}%", 'benchmark': '>=80%'}
+
+		# 2.1.2: % seats filled reserved SC/ST/OBC
+		# S.No. 7 -> key c7 (y3..y5)
+		c7_avg = avg_years('c7', ['y3', 'y4', 'y5'])
+		if c7_avg >= 80:
+			scores['2.1.2'] = 4
+		elif c7_avg >= 60:
+			scores['2.1.2'] = 3
+		elif c7_avg >= 50:
+			scores['2.1.2'] = 2
+		elif c7_avg >= 40:
+			scores['2.1.2'] = 1
+		else:
+			scores['2.1.2'] = 0
+		metric_details['2.1.2'] = {'value': f"{round(c7_avg, 2)}%", 'benchmark': '>=80%'}
+
+		# 2.2.1: Student-Teacher Ratio (latest year)
+		# S.No. 8 -> key c8 (y3..y5) -> latest year is y5
+		c8_val = get_num('c8', 'y5') or get_num('c8', 'y4') or get_num('c8', 'y3')
+		if c8_val > 0:
+			if c8_val < 20:
+				scores['2.2.1'] = 4
+			elif c8_val <= 30:
+				scores['2.2.1'] = 3
+			elif c8_val <= 40:
+				scores['2.2.1'] = 2
+			elif c8_val <= 50:
+				scores['2.2.1'] = 1
+			else:
+				scores['2.2.1'] = 0
+		else:
+			scores['2.2.1'] = 0
+		metric_details['2.2.1'] = {'value': f"{c8_val}:1" if c8_val else "N/A", 'benchmark': '<20:1'}
+
+		# 2.4.1: % full-time teachers vs sanctioned posts (last 5 years)
+		# S.No. 10 -> key c10 (y3..y5)
+		c10_avg = avg_years('c10', ['y3', 'y4', 'y5'])
+		if c10_avg >= 75:
+			scores['2.4.1'] = 4
+		elif c10_avg >= 65:
+			scores['2.4.1'] = 3
+		elif c10_avg >= 50:
+			scores['2.4.1'] = 2
+		elif c10_avg >= 40:
+			scores['2.4.1'] = 1
+		else:
+			scores['2.4.1'] = 0
+		metric_details['2.4.1'] = {'value': f"{round(c10_avg, 2)}%", 'benchmark': '>=75%'}
+
+		# 2.4.2: % full-time teachers with NET/PhD/D.Sc./D.Litt.
+		# S.No. 11 -> key c11 (y3..y5)
+		c11_avg = avg_years('c11', ['y3', 'y4', 'y5'])
+		if c11_avg >= 75:
+			scores['2.4.2'] = 4
+		elif c11_avg >= 60:
+			scores['2.4.2'] = 3
+		elif c11_avg >= 50:
+			scores['2.4.2'] = 2
+		elif c11_avg >= 30:
+			scores['2.4.2'] = 1
+		else:
+			scores['2.4.2'] = 0
+		metric_details['2.4.2'] = {'value': f"{round(c11_avg, 2)}%", 'benchmark': '>=75%'}
+
+		# 2.6.3: Pass percentage of students (last 5 years)
+		# S.No. 14 -> key c14 (y3..y5)
+		c14_avg = avg_years('c14', ['y3', 'y4', 'y5'])
+		if c14_avg >= 90:
+			scores['2.6.3'] = 4
+		elif c14_avg >= 80:
+			scores['2.6.3'] = 3
+		elif c14_avg >= 70:
+			scores['2.6.3'] = 2
+		elif c14_avg >= 60:
+			scores['2.6.3'] = 1
+		else:
+			scores['2.6.3'] = 0
+		metric_details['2.6.3'] = {'value': f"{round(c14_avg, 2)}%", 'benchmark': '>=90%'}
+
+
+		# CRITERION 3
+		# 3.1.1: Research grants received (INR in Lakhs, last 5 years)
+		# S.No. 15 -> key c15 (y1..y5)
+		c15_sum = sum_years('c15', ['y1', 'y2', 'y3', 'y4', 'y5'])
+		if c15_sum >= 15:
+			scores['3.1.1'] = 4
+		elif c15_sum >= 10:
+			scores['3.1.1'] = 3
+		elif c15_sum >= 5:
+			scores['3.1.1'] = 2
+		elif c15_sum >= 1:
+			scores['3.1.1'] = 1
+		else:
+			scores['3.1.1'] = 0
+		metric_details['3.1.1'] = {'value': f"{c15_sum} Lakhs", 'benchmark': '>=15 Lakhs'}
+
+		# 3.2.2: Workshops/seminars/conferences conducted (last 5 years)
+		# S.No. 17 -> key c17 (y1..y5)
+		c17_sum = sum_years('c17', ['y1', 'y2', 'y3', 'y4', 'y5'])
+		if c17_sum >= 40:
+			scores['3.2.2'] = 4
+		elif c17_sum >= 30:
+			scores['3.2.2'] = 3
+		elif c17_sum >= 20:
+			scores['3.2.2'] = 2
+		elif c17_sum >= 5:
+			scores['3.2.2'] = 1
+		else:
+			scores['3.2.2'] = 0
+		metric_details['3.2.2'] = {'value': c17_sum, 'benchmark': '>=40'}
+
+		# 3.3.1: Research papers per teacher in UGC care list journals
+		# S.No. 18 -> key c18 (y3..y5)
+		c18_avg = avg_years('c18', ['y3', 'y4', 'y5'])
+		if c18_avg >= 10:
+			scores['3.3.1'] = 4
+		elif c18_avg >= 5:
+			scores['3.3.1'] = 3
+		elif c18_avg >= 3:
+			scores['3.3.1'] = 2
+		elif c18_avg > 0:
+			scores['3.3.1'] = 1
+		else:
+			scores['3.3.1'] = 0
+		metric_details['3.3.1'] = {'value': round(c18_avg, 2), 'benchmark': '>=10'}
+
+		# 3.3.2: Books/chapters/conference papers per teacher (last 5 years)
+		# S.No. 20 -> key c20 (y3..y5)
+		c20_avg = avg_years('c20', ['y3', 'y4', 'y5'])
+		if c20_avg >= 10:
+			scores['3.3.2'] = 4
+		elif c20_avg >= 5:
+			scores['3.3.2'] = 3
+		elif c20_avg >= 3:
+			scores['3.3.2'] = 2
+		elif c20_avg > 0:
+			scores['3.3.2'] = 1
+		else:
+			scores['3.3.2'] = 0
+		metric_details['3.3.2'] = {'value': round(c20_avg, 2), 'benchmark': '>=10'}
+
+		# 3.4.3: NSS/NCC extension & outreach programs (last 5 years)
+		# S.No. 23 -> key c23_ncc (y3..y5), c23_nss (y3..y5)
+		c23_sum = sum_years('c23_ncc', ['y3', 'y4', 'y5']) + sum_years('c23_nss', ['y3', 'y4', 'y5'])
+		if c23_sum >= 40:
+			scores['3.4.3'] = 4
+		elif c23_sum >= 20:
+			scores['3.4.3'] = 3
+		elif c23_sum >= 10:
+			scores['3.4.3'] = 2
+		elif c23_sum >= 5:
+			scores['3.4.3'] = 1
+		else:
+			scores['3.4.3'] = 0
+		metric_details['3.4.3'] = {'value': c23_sum, 'benchmark': '>=40'}
+
+		# 3.5.1: MoUs/collaborations/linkages (last 5 years)
+		# S.No. 24 -> key c24 (y3..y5)
+		c24_sum = sum_years('c24', ['y3', 'y4', 'y5'])
+		if c24_sum >= 20:
+			scores['3.5.1'] = 4
+		elif c24_sum >= 15:
+			scores['3.5.1'] = 3
+		elif c24_sum >= 10:
+			scores['3.5.1'] = 2
+		elif c24_sum >= 1:
+			scores['3.5.1'] = 1
+		else:
+			scores['3.5.1'] = 0
+		metric_details['3.5.1'] = {'value': c24_sum, 'benchmark': '>=20'}
+
+
+		# CRITERION 4
+		# 4.1.2: % expenditure on infrastructure augmentation (excl. salary, last 5 years)
+		# S.No. 26 -> key c26 (y3..y5)
+		c26_avg = avg_years('c26', ['y3', 'y4', 'y5'])
+		if c26_avg >= 25:
+			scores['4.1.2'] = 4
+		elif c26_avg >= 10:
+			scores['4.1.2'] = 3
+		elif c26_avg >= 5:
+			scores['4.1.2'] = 2
+		elif c26_avg >= 1:
+			scores['4.1.2'] = 1
+		else:
+			scores['4.1.2'] = 0
+		metric_details['4.1.2'] = {'value': f"{round(c26_avg, 2)}%", 'benchmark': '>=25%'}
+
+		# 4.3.2: Student–Computer ratio (latest year)
+		# S.No. 29 -> key c29 (y4, y5) -> y5
+		c29_val = get_num('c29', 'y5') or get_num('c29', 'y4')
+		if c29_val > 0:
+			if c29_val <= 5:
+				scores['4.3.2'] = 4
+			elif c29_val <= 15:
+				scores['4.3.2'] = 3
+			elif c29_val <= 30:
+				scores['4.3.2'] = 2
+			elif c29_val <= 40:
+				scores['4.3.2'] = 1
+			else:
+				scores['4.3.2'] = 0
+		else:
+			scores['4.3.2'] = 0
+		metric_details['4.3.2'] = {'value': f"{c29_val}:1" if c29_val else "N/A", 'benchmark': '<=5:1'}
+
+		# 4.4.1: % expenditure on infrastructure maintenance (excl. salary, last 5 years)
+		# S.No. 30 -> key c30 (y4, y5)
+		c30_avg = avg_years('c30', ['y4', 'y5'])
+		if c30_avg >= 25:
+			scores['4.4.1'] = 4
+		elif c30_avg >= 20:
+			scores['4.4.1'] = 3
+		elif c30_avg >= 10:
+			scores['4.4.1'] = 2
+		elif c30_avg >= 1:
+			scores['4.4.1'] = 1
+		else:
+			scores['4.4.1'] = 0
+		metric_details['4.4.1'] = {'value': f"{round(c30_avg, 2)}%", 'benchmark': '>=25%'}
+
+
+		# CRITERION 5
+		# 5.1.1: % students benefited by scholarships/freeships (last 5 years)
+		# S.No. 31 -> key c31 (y4, y5)
+		c31_avg = avg_years('c31', ['y4', 'y5'])
+		if c31_avg >= 70:
+			scores['5.1.1'] = 4
+		elif c31_avg >= 60:
+			scores['5.1.1'] = 3
+		elif c31_avg >= 50:
+			scores['5.1.1'] = 2
+		elif c31_avg >= 40:
+			scores['5.1.1'] = 1
+		else:
+			scores['5.1.1'] = 0
+		metric_details['5.1.1'] = {'value': f"{round(c31_avg, 2)}%", 'benchmark': '>=70%'}
+
+		# 5.1.2: Capacity building initiatives
+		# key: c5_1_2. List/string. Score: count items. A=4, B=3, C=2, D=1, E=0.
+		# Fallback: if not set, check if we have any text in other fields.
+		c5_1_2_val = str(data.get('c5_1_2', 'E')).upper().strip()
+		if c5_1_2_val not in ['A', 'B', 'C', 'D', 'E']:
+			if len(c5_1_2_val) > 1 and ',' in c5_1_2_val:
+				# user checked checkbox items
+				count = len([x for x in c5_1_2_val.split(',') if x.strip()])
+				c5_1_2_val = {4: 'A', 3: 'B', 2: 'C', 1: 'D', 0: 'E'}.get(count, 'E')
+			else:
+				c5_1_2_val = 'E'
+		scores['5.1.2'] = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}.get(c5_1_2_val, 0)
+		metric_details['5.1.2'] = {'value': c5_1_2_val, 'benchmark': 'A'}
+
+		# 5.1.3: % students guided for competitive exams/career counselling
+		# S.No. 35 -> key c35 (y3..y5)
+		c35_avg = avg_years('c35', ['y3', 'y4', 'y5'])
+		if c35_avg >= 40:
+			scores['5.1.3'] = 4
+		elif c35_avg >= 30:
+			scores['5.1.3'] = 3
+		elif c35_avg >= 20:
+			scores['5.1.3'] = 2
+		elif c35_avg >= 5:
+			scores['5.1.3'] = 1
+		else:
+			scores['5.1.3'] = 0
+		metric_details['5.1.3'] = {'value': f"{round(c35_avg, 2)}%", 'benchmark': '>=40%'}
+
+		# 5.1.4: Transparent grievance redressal mechanism
+		# key: c5_1_4. Options A, B, C, D, E.
+		c5_1_4_val = str(data.get('c5_1_4', 'E')).upper().strip()
+		if c5_1_4_val not in ['A', 'B', 'C', 'D', 'E']:
+			if len(c5_1_4_val) > 1 and ',' in c5_1_4_val:
+				count = len([x for x in c5_1_4_val.split(',') if x.strip()])
+				c5_1_4_val = {4: 'A', 3: 'B', 2: 'C', 1: 'D', 0: 'E'}.get(count, 'E')
+			else:
+				# Fallback: if c39 (notified committees) is Yes, give D or C
+				c39_y5 = str(data.get('c39', {}).get('y5', 'No')).strip()
+				c5_1_4_val = 'C' if c39_y5 == 'Yes' else 'E'
+		scores['5.1.4'] = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}.get(c5_1_4_val, 0)
+		metric_details['5.1.4'] = {'value': c5_1_4_val, 'benchmark': 'A'}
+
+		# 5.2.1: % placement + higher education progression (last 5 years)
+		# S.No. 32 (placement) + S.No. 33 (progression) (y4, y5)
+		c32_avg = avg_years('c32', ['y4', 'y5'])
+		c33_avg = avg_years('c33', ['y4', 'y5'])
+		c521_sum = c32_avg + c33_avg
+		if c521_sum >= 60:
+			scores['5.2.1'] = 4
+		elif c521_sum >= 40:
+			scores['5.2.1'] = 3
+		elif c521_sum >= 30:
+			scores['5.2.1'] = 2
+		elif c521_sum >= 10:
+			scores['5.2.1'] = 1
+		else:
+			scores['5.2.1'] = 0
+		metric_details['5.2.1'] = {'value': f"{round(c521_sum, 2)}%", 'benchmark': '>=60%'}
+
+		# 5.2.2: % students qualifying national/state/international exams
+		# S.No. 36 -> key c36 (y1..y5)
+		c36_avg = avg_years('c36', ['y1', 'y2', 'y3', 'y4', 'y5'])
+		if c36_avg >= 10:
+			scores['5.2.2'] = 4
+		elif c36_avg >= 7:
+			scores['5.2.2'] = 3
+		elif c36_avg >= 4:
+			scores['5.2.2'] = 2
+		elif c36_avg >= 1:
+			scores['5.2.2'] = 1
+		else:
+			scores['5.2.2'] = 0
+		metric_details['5.2.2'] = {'value': f"{round(c36_avg, 2)}%", 'benchmark': '>=10%'}
+
+		# 5.3.1: Awards/medals in sports/cultural (last 5 years)
+		# S.No. 37 -> key c37 (y3..y5)
+		c37_sum = sum_years('c37', ['y3', 'y4', 'y5'])
+		if c37_sum >= 30:
+			scores['5.3.1'] = 4
+		elif c37_sum >= 20:
+			scores['5.3.1'] = 3
+		elif c37_sum >= 10:
+			scores['5.3.1'] = 2
+		elif c37_sum >= 5:
+			scores['5.3.1'] = 1
+		else:
+			scores['5.3.1'] = 0
+		metric_details['5.3.1'] = {'value': c37_sum, 'benchmark': '>=30'}
+
+		# 5.3.2: Avg sports/cultural programs participated (last 5 years)
+		# S.No. 38 -> key c38 (y3..y5)
+		c38_avg = avg_years('c38', ['y3', 'y4', 'y5'])
+		if c38_avg >= 30:
+			scores['5.3.2'] = 4
+		elif c38_avg >= 20:
+			scores['5.3.2'] = 3
+		elif c38_avg >= 10:
+			scores['5.3.2'] = 2
+		elif c38_avg >= 5:
+			scores['5.3.2'] = 1
+		else:
+			scores['5.3.2'] = 0
+		metric_details['5.3.2'] = {'value': round(c38_avg, 2), 'benchmark': '>=30'}
+
+
+		# CRITERION 6
+		# 6.2.2: E-governance implementation
+		# key: c6_2_2. Options A, B, C, D, E.
+		c6_2_2_val = str(data.get('c6_2_2', 'E')).upper().strip()
+		if c6_2_2_val not in ['A', 'B', 'C', 'D', 'E']:
+			if len(c6_2_2_val) > 1 and ',' in c6_2_2_val:
+				count = len([x for x in c6_2_2_val.split(',') if x.strip()])
+				c6_2_2_val = {4: 'A', 3: 'B', 2: 'C', 1: 'D', 0: 'E'}.get(count, 'E')
+			else:
+				# Fallback: check c42 (e-governance y1..y5 Yes/No)
+				c42_y5 = str(data.get('c42', {}).get('y5', 'No')).strip()
+				c6_2_2_val = 'A' if c42_y5 == 'Yes' else 'E'
+		scores['6.2.2'] = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}.get(c6_2_2_val, 0)
+		metric_details['6.2.2'] = {'value': c6_2_2_val, 'benchmark': 'A'}
+
+		# 6.3.2: % teachers with financial support for conferences (last 5 years)
+		# S.No. 44 -> key c44 (y1..y5)
+		c44_avg = avg_years('c44', ['y1', 'y2', 'y3', 'y4', 'y5'])
+		if c44_avg >= 50:
+			scores['6.3.2'] = 4
+		elif c44_avg >= 40:
+			scores['6.3.2'] = 3
+		elif c44_avg >= 20:
+			scores['6.3.2'] = 2
+		elif c44_avg >= 5:
+			scores['6.3.2'] = 1
+		else:
+			scores['6.3.2'] = 0
+		metric_details['6.3.2'] = {'value': f"{round(c44_avg, 2)}%", 'benchmark': '>=50%'}
+
+		# 6.3.3: % staff in FDP/professional development programs (last 5 years)
+		# S.No. 45 -> key c45 (y3..y5)
+		c45_avg = avg_years('c45', ['y3', 'y4', 'y5'])
+		if c45_avg >= 50:
+			scores['6.3.3'] = 4
+		elif c45_avg >= 40:
+			scores['6.3.3'] = 3
+		elif c45_avg >= 30:
+			scores['6.3.3'] = 2
+		elif c45_avg >= 10:
+			scores['6.3.3'] = 1
+		else:
+			scores['6.3.3'] = 0
+		metric_details['6.3.3'] = {'value': f"{round(c45_avg, 2)}%", 'benchmark': '>=50%'}
+
+		# 6.5.2: Quality assurance initiatives
+		# key: c47. Sub1..Sub4. Count how many of these 4 are Yes or populated
+		sub1_val = str(data.get('c47_sub1', {}).get('y5', 'No')).strip() == 'Yes'
+		sub2_val = str(data.get('c47_sub2', {}).get('y5', 'No')).strip() == 'Yes'
+		sub3_val = str(data.get('c47_sub3', {}).get('y5', 'No')).strip() == 'Yes'
+		sub4_val = bool(data.get('c47_sub4', {}).get('y5'))
+		
+		qa_count = sum([sub1_val, sub2_val, sub3_val, sub4_val])
+		c652_val = {4: 'A', 3: 'B', 2: 'C', 1: 'D', 0: 'E'}.get(qa_count, 'E')
+		scores['6.5.2'] = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}.get(c652_val, 0)
+		metric_details['6.5.2'] = {'value': f"{qa_count}/4 active", 'benchmark': 'A'}
+
+
+		# CRITERION 7
+		# 7.1.2: Facilities for energy/waste/water/green/disabled-friendly
+		# key: c7_1_2.
+		c7_1_2_val = str(data.get('c7_1_2', 'E')).upper().strip()
+		if c7_1_2_val not in ['A', 'B', 'C', 'D', 'E']:
+			if len(c7_1_2_val) > 1 and ',' in c7_1_2_val:
+				count = len([x for x in c7_1_2_val.split(',') if x.strip()])
+				c7_1_2_val = {5: 'A', 4: 'B', 3: 'C', 2: 'D', 1: 'E', 0: 'E'}.get(count, 'E')
+			else:
+				# Fallback: check c49 (Yes/No y1..y5)
+				c49_y5 = str(data.get('c49', {}).get('y5', 'No')).strip()
+				c7_1_2_val = 'B' if c49_y5 == 'Yes' else 'E'
+		scores['7.1.2'] = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}.get(c7_1_2_val, 0)
+		metric_details['7.1.2'] = {'value': c7_1_2_val, 'benchmark': 'A'}
+
+		# 7.1.3: Quality audits on environment and energy
+		# key: c7_1_3.
+		c7_1_3_val = str(data.get('c7_1_3', 'E')).upper().strip()
+		if c7_1_3_val not in ['A', 'B', 'C', 'D', 'E']:
+			if len(c7_1_3_val) > 1 and ',' in c7_1_3_val:
+				count = len([x for x in c7_1_3_val.split(',') if x.strip()])
+				c7_1_3_val = {4: 'A', 3: 'B', 2: 'C', 1: 'D', 0: 'E'}.get(count, 'E')
+			else:
+				# Fallback: check c50 (Yes/No y1..y5)
+				c50_y5 = str(data.get('c50', {}).get('y5', 'No')).strip()
+				c7_1_3_val = 'B' if c50_y5 == 'Yes' else 'E'
+		scores['7.1.3'] = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}.get(c7_1_3_val, 0)
+		metric_details['7.1.3'] = {'value': c7_1_3_val, 'benchmark': 'A'}
+
+		# Group by Criterion and calculate average GPA
+		criterion_groups = {
+			'Criterion 1': ['1.2.1', '1.2.2', '1.3.2', '1.4.1'],
+			'Criterion 2': ['2.1.1', '2.1.2', '2.2.1', '2.4.1', '2.4.2', '2.6.3'],
+			'Criterion 3': ['3.1.1', '3.2.2', '3.3.1', '3.3.2', '3.4.3', '3.5.1'],
+			'Criterion 4': ['4.1.2', '4.3.2', '4.4.1'],
+			'Criterion 5': ['5.1.1', '5.1.2', '5.1.3', '5.1.4', '5.2.1', '5.2.2', '5.3.1', '5.3.2'],
+			'Criterion 6': ['6.2.2', '6.3.2', '6.3.3', '6.5.2'],
+			'Criterion 7': ['7.1.2', '7.1.3']
+		}
+
+		criterion_scores = {}
+		total_points = 0
+		metric_count = 0
+
+		for crit_name, metrics_list in criterion_groups.items():
+			crit_points = sum(scores.get(m, 0) for m in metrics_list)
+			criterion_scores[crit_name] = round(crit_points / len(metrics_list), 2)
+			total_points += crit_points
+			metric_count += len(metrics_list)
+
+		cgpa = round(total_points / metric_count, 2) if metric_count > 0 else 0.0
+
+		return {
+			'cgpa': cgpa,
+			'criterion_scores': criterion_scores,
+			'metric_scores': scores,
+			'metric_details': metric_details
+		}
+
+	def save(self, *args, **kwargs):
+		if not self.application_id and self.college_user and self.college_user.college:
+			college_code = self.college_user.college.code.upper()
+			year = timezone.now().year
+			# MSC-CODE-ANX2-YEAR-USERID
+			self.application_id = f"MSC-{college_code}-ANX2-{year}-{self.college_user.id:04d}"
+			if 'update_fields' in kwargs:
+				update_fields = set(kwargs['update_fields'])
+				update_fields.add('application_id')
+				kwargs['update_fields'] = list(update_fields)
+		super().save(*args, **kwargs)
 
 # ──────────────────────────────────────────────────────────────────
 # Annual Action Plan (Annexure III) Model

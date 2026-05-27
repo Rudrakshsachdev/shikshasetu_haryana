@@ -598,3 +598,149 @@
   font-weight: 600;
   line-height: 1.4;
 }
+
+/* --- NAAC Self-Assessment Scorecard Overview --- */
+.scorecardOverview {
+  display: flex;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 16px;
+  padding: 24px;
+  gap: 32px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.01);
+  align-items: center;
+  flex-wrap: wrap;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.scoreGaugeContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.radialGauge {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+
+.radialText {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.radialValue {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.radialLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.gpaTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 12px;
+}
+
+.gpaSubtitle {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.criterionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  flex-grow: 1;
+  width: calc(100% - 232px);
+}
+
+@media (max-width: 768px) {
+  .scorecardOverview {
+    flex-direction: column;
+    gap: 24px;
+  }
+  .scoreGaugeContainer {
+    width: 100%;
+  }
+  .criterionGrid {
+    width: 100%;
+  }
+}
+
+.criterionCard {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.criterionCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.015);
+}
+
+.critCardName {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.critCardValueGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.critCardValue {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.critCardMax {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.critProgressBar {
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.critProgressFill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+

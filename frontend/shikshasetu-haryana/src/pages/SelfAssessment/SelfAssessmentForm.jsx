@@ -24,6 +24,8 @@ import CriterionTab5 from "./tabs/CriterionTab5";
 import CriterionTab6 from "./tabs/CriterionTab6";
 import CriterionTab7 from "./tabs/CriterionTab7";
 import SupportingDocumentsTab from "./tabs/SupportingDocumentsTab";
+import { calculateRealtimeScores } from "./utils/scoring";
+
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 import Toast from "../../components/Toast/Toast";
@@ -138,9 +140,20 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
       let hasData = false;
       for (const cNum of tab.criteria) {
         const key = `c${cNum}`;
-        if (criteriaData[key] !== undefined && criteriaData[key] !== "") {
-          hasData = true;
-          break;
+        const val = criteriaData[key];
+        if (val !== undefined && val !== null && val !== "") {
+          if (typeof val === "object") {
+            const hasSubData = Object.values(val).some(
+              (v) => v !== undefined && v !== null && v !== ""
+            );
+            if (hasSubData) {
+              hasData = true;
+              break;
+            }
+          } else {
+            hasData = true;
+            break;
+          }
         }
       }
       if (hasData) {
@@ -265,7 +278,9 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
       data: data.criteria_data || {},
       onChange: handleCriteriaChange,
       readOnly,
+      scores,
     };
+
     switch (activeTab) {
       case 0:
         return <CriterionTab1 {...props} />;
@@ -288,6 +303,7 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
     }
   };
 
+  const scores = calculateRealtimeScores(data.criteria_data || {});
   const completionPercent = Math.round((savedTabs.size / TABS.length) * 100);
   const canSubmit =
     savedTabs.size === TABS.length && activeTab === TABS.length - 1;
@@ -350,7 +366,65 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
           </div>
         </div>
 
+        {/* NAAC Self-Assessment Scorecard Overview */}
+        <div className={styles.scorecardOverview}>
+          <div className={styles.scoreGaugeContainer}>
+            <div className={styles.radialGauge}>
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="60" fill="none" stroke="#f1f5f9" strokeWidth="10" />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="60"
+                  fill="none"
+                  stroke="var(--gov-saffron)"
+                  strokeWidth="10"
+                  strokeDasharray={`${(scores.cgpa / 4.0) * 377} 377`}
+                  strokeLinecap="round"
+                  transform="rotate(-90 70 70)"
+                  style={{ transition: 'stroke-dasharray 0.5s ease' }}
+                />
+              </svg>
+              <div className={styles.radialText}>
+                <span className={styles.radialValue}>{scores.cgpa.toFixed(2)}</span>
+                <span className={styles.radialLabel}>CGPA</span>
+              </div>
+            </div>
+            <span className={styles.gpaTitle}>NAAC Self-Assessment GPA</span>
+            <span className={styles.gpaSubtitle}>Based on {Object.keys(scores.metricScores).length} metrics scored from 0.0 to 4.0</span>
+          </div>
+
+          <div className={styles.criterionGrid}>
+            {Object.entries(scores.criterionScores).map(([critName, critGpa]) => {
+              const fillPct = (critGpa / 4) * 100;
+              const fillColors = {
+                'Criterion 1': '#3b82f6',
+                'Criterion 2': '#10b981',
+                'Criterion 3': '#8b5cf6',
+                'Criterion 4': '#ec4899',
+                'Criterion 5': '#f59e0b',
+                'Criterion 6': '#06b6d4',
+                'Criterion 7': '#14b8a6'
+              };
+              const color = fillColors[critName] || 'var(--gov-saffron)';
+              return (
+                <div key={critName} className={styles.criterionCard}>
+                  <div className={styles.critCardName}>{critName}</div>
+                  <div className={styles.critCardValueGroup}>
+                    <span className={styles.critCardValue}>{critGpa.toFixed(2)}</span>
+                    <span className={styles.critCardMax}>/ 4.00</span>
+                  </div>
+                  <div className={styles.critProgressBar}>
+                    <div className={styles.critProgressFill} style={{ width: `${fillPct}%`, backgroundColor: color }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         <div className={styles.layout}>
+
           <aside className={styles.sidebar}>
             {TABS.map((tab, idx) => {
               const Icon = tab.icon;
@@ -390,8 +464,8 @@ const SelfAssessmentForm = ({ readOnly: defaultReadOnly = false }) => {
                 {activeTab < TABS.length - 1 ? (
                   <button
                     className={styles.nextBtn}
-                    onClick={() => {
-                      handleSave(false);
+                    onClick={async () => {
+                      await handleSave(false);
                       setActiveTab((prev) => prev + 1);
                     }}
                     disabled={isSaving}

@@ -32,6 +32,7 @@ import CriterionTab5 from "../SelfAssessment/tabs/CriterionTab5";
 import CriterionTab6 from "../SelfAssessment/tabs/CriterionTab6";
 import CriterionTab7 from "../SelfAssessment/tabs/CriterionTab7";
 import SupportingDocumentsTab from "../SelfAssessment/tabs/SupportingDocumentsTab";
+import { calculateRealtimeScores } from "../SelfAssessment/utils/scoring";
 
 /* --- Annual Action Plan Sub-Tabs Imports --- */
 import ActionPlanTab1 from "../AnnualActionPlan/tabs/ActionPlanTab1";
@@ -619,106 +620,42 @@ const CollegeFormViewer = ({
     const completed = new Set();
     if (!criteriaData) return completed;
 
-    const isVal = (v) => v !== undefined && v !== null && String(v).trim() !== "";
-    const isObjVal = (obj, keys) => {
-      if (!obj) return false;
-      return keys.every(k => isVal(obj[k]));
-    };
+    ASSESSMENT_TABS.forEach((tab, index) => {
+      // Tab 7 is Supporting Documents
+      if (index === 7) {
+        const requiredTypes = ["ability_enhancement", "nss_list", "ncc_list", "infrastructure_list", "vision_mission"];
+        const hasAllDocs = requiredTypes.every((type) =>
+          docsList.some((doc) => doc.document_type === type && doc.is_active !== false)
+        );
+        if (hasAllDocs) {
+          completed.add(7);
+        }
+        return;
+      }
 
-    // Tab 0: Criterion 1 (c1, c2, c3)
-    const t0_c1 = isVal(criteriaData.c1);
-    const t0_c2 = isObjVal(criteriaData.c2, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t0_c3 = isObjVal(criteriaData.c3, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    if (t0_c1 && t0_c2 && t0_c3) {
-      completed.add(0);
-    }
-
-    // Tab 1: Criterion 2 (c5, c6, c7, c8, c9, c10, c11, c12, c13, c14)
-    const t1_c5 = isObjVal(criteriaData.c5, ['y3', 'y4', 'y5']);
-    const t1_c6 = isObjVal(criteriaData.c6, ['y3', 'y4', 'y5']);
-    const t1_c7 = isObjVal(criteriaData.c7, ['y3', 'y4', 'y5']);
-    const t1_c8 = isObjVal(criteriaData.c8, ['y3', 'y4', 'y5']);
-    const t1_c9 = isObjVal(criteriaData.c9, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t1_c10 = isObjVal(criteriaData.c10, ['y3', 'y4', 'y5']);
-    const t1_c11 = isObjVal(criteriaData.c11, ['y3', 'y4', 'y5']);
-    const t1_c12 = isVal(criteriaData.c12);
-    const t1_c13 = isVal(criteriaData.c13);
-    const t1_c14 = isObjVal(criteriaData.c14, ['y3', 'y4', 'y5']);
-    if (t1_c5 && t1_c6 && t1_c7 && t1_c8 && t1_c9 && t1_c10 && t1_c11 && t1_c12 && t1_c13 && t1_c14) {
-      completed.add(1);
-    }
-
-    // Tab 2: Criterion 3 (c15, c16, c17, c18, c19, c20, c21)
-    const t2_c15 = isObjVal(criteriaData.c15, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t2_c16 = isVal(criteriaData.c16);
-    const t2_c17 = isObjVal(criteriaData.c17, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t2_c18 = isObjVal(criteriaData.c18, ['y3', 'y4', 'y5']);
-    const t2_c19 = isObjVal(criteriaData.c19, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t2_c20 = isObjVal(criteriaData.c20, ['y3', 'y4', 'y5']);
-    const t2_c21 = isObjVal(criteriaData.c21, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    if (t2_c15 && t2_c16 && t2_c17 && t2_c18 && t2_c19 && t2_c20 && t2_c21) {
-      completed.add(2);
-    }
-
-    // Tab 3: Criterion 4 (c23_ncc, c23_nss, c24, c25, c26, c27, c28, c29, c30)
-    const t3_c23_ncc = isObjVal(criteriaData.c23_ncc, ['y3', 'y4', 'y5']);
-    const t3_c23_nss = isObjVal(criteriaData.c23_nss, ['y3', 'y4', 'y5']);
-    const t3_c24 = isObjVal(criteriaData.c24, ['y3', 'y4', 'y5']);
-    const t3_c25 = isObjVal(criteriaData.c25, ['y3', 'y4', 'y5']);
-    const t3_c26 = isObjVal(criteriaData.c26, ['y3', 'y4', 'y5']);
-    const t3_c27 = isObjVal(criteriaData.c27, ['y3', 'y4', 'y5']);
-    const t3_c28 = isObjVal(criteriaData.c28, ['y3', 'y4', 'y5']) && isVal(criteriaData.c28?.note);
-    const t3_c29 = isObjVal(criteriaData.c29, ['y4', 'y5']);
-    const t3_c30 = isObjVal(criteriaData.c30, ['y4', 'y5']);
-    if (t3_c23_ncc && t3_c23_nss && t3_c24 && t3_c25 && t3_c26 && t3_c27 && t3_c28 && t3_c29 && t3_c30) {
-      completed.add(3);
-    }
-
-    // Tab 4: Criterion 5 (c31, c32, c33, c34, c35, c36, c37, c38, c39)
-    const t4_c31 = isObjVal(criteriaData.c31, ['y4', 'y5']);
-    const t4_c32 = isObjVal(criteriaData.c32, ['y4', 'y5']);
-    const t4_c33 = isObjVal(criteriaData.c33, ['y4', 'y5']);
-    const t4_c34 = isObjVal(criteriaData.c34, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t4_c35 = isObjVal(criteriaData.c35, ['y3', 'y4', 'y5']);
-    const t4_c36 = isObjVal(criteriaData.c36, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t4_c37 = isObjVal(criteriaData.c37, ['y3', 'y4', 'y5']) && isVal(criteriaData.c37?.note);
-    const t4_c38 = isObjVal(criteriaData.c38, ['y3', 'y4', 'y5']);
-    const t4_c39 = isObjVal(criteriaData.c39, ['y3', 'y4', 'y5']);
-    if (t4_c31 && t4_c32 && t4_c33 && t4_c34 && t4_c35 && t4_c36 && t4_c37 && t4_c38 && t4_c39) {
-      completed.add(4);
-    }
-
-    // Tab 5: Criterion 6 (c41, c42, c43, c44, c45, c46, c47_sub1, c47_sub2, c47_sub3, c47_sub4)
-    const t5_c41 = isObjVal(criteriaData.c41, ['y3', 'y4', 'y5']);
-    const t5_c42 = isObjVal(criteriaData.c42, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t5_c43 = isObjVal(criteriaData.c43, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t5_c44 = isObjVal(criteriaData.c44, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t5_c45 = isObjVal(criteriaData.c45, ['y3', 'y4', 'y5']);
-    const t5_c46 = isObjVal(criteriaData.c46, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t5_c47_sub1 = isObjVal(criteriaData.c47_sub1, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t5_c47_sub2 = isObjVal(criteriaData.c47_sub2, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t5_c47_sub3 = isObjVal(criteriaData.c47_sub3, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t5_c47_sub4 = isObjVal(criteriaData.c47_sub4, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    if (t5_c41 && t5_c42 && t5_c43 && t5_c44 && t5_c45 && t5_c46 && t5_c47_sub1 && t5_c47_sub2 && t5_c47_sub3 && t5_c47_sub4) {
-      completed.add(5);
-    }
-
-    // Tab 6: Criterion 7 (c48, c49, c50)
-    const t6_c48 = isObjVal(criteriaData.c48, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t6_c49 = isObjVal(criteriaData.c49, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    const t6_c50 = isObjVal(criteriaData.c50, ['y1', 'y2', 'y3', 'y4', 'y5']);
-    if (t6_c48 && t6_c49 && t6_c50) {
-      completed.add(6);
-    }
-
-    // Tab 7: Supporting Documents (five mandatory uploads)
-    const requiredTypes = ["ability_enhancement", "nss_list", "ncc_list", "infrastructure_list", "vision_mission"];
-    const hasAllDocs = requiredTypes.every((type) =>
-      docsList.some((doc) => doc.document_type === type && doc.is_active !== false)
-    );
-    if (hasAllDocs) {
-      completed.add(7);
-    }
+      let hasData = false;
+      for (const cNum of tab.criteria) {
+        const key = `c${cNum}`;
+        const val = criteriaData[key];
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          if (typeof val === "object") {
+            const hasSubData = Object.values(val).some(
+              (v) => v !== undefined && v !== null && String(v).trim() !== ""
+            );
+            if (hasSubData) {
+              hasData = true;
+              break;
+            }
+          } else {
+            hasData = true;
+            break;
+          }
+        }
+      }
+      if (hasData) {
+        completed.add(index);
+      }
+    });
 
     return completed;
   };
@@ -761,6 +698,10 @@ const CollegeFormViewer = ({
       return evaluateCompletedActionPlanTabs(data.criteria_data);
     return evaluateCompletedAssessmentTabs(data.criteria_data, uploadedDocs);
   };
+
+  const scores = !isProfile && !isActionPlan
+    ? calculateRealtimeScores(data.criteria_data || {})
+    : null;
 
   const completedTabs = getCompletedTabs();
   const completionPercent = readOnly
@@ -1049,6 +990,7 @@ const CollegeFormViewer = ({
         data: data.criteria_data || {},
         onChange: handleCriteriaChange,
         readOnly,
+        scores,
       };
 
       switch (activeTab) {
@@ -1195,6 +1137,65 @@ const CollegeFormViewer = ({
             This application form has been finalized and submitted in official
             databases. Editing is locked.
           </span>
+        </div>
+      )}
+
+      {/* NAAC Self-Assessment Scorecard Overview */}
+      {!isProfile && !isActionPlan && scores && (
+        <div className={styles.scorecardOverview}>
+          <div className={styles.scoreGaugeContainer}>
+            <div className={styles.radialGauge}>
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="60" fill="none" stroke="#f1f5f9" strokeWidth="10" />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="60"
+                  fill="none"
+                  stroke="#f97316"
+                  strokeWidth="10"
+                  strokeDasharray={`${(scores.cgpa / 4.0) * 377} 377`}
+                  strokeLinecap="round"
+                  transform="rotate(-90 70 70)"
+                  style={{ transition: 'stroke-dasharray 0.5s ease' }}
+                />
+              </svg>
+              <div className={styles.radialText}>
+                <span className={styles.radialValue}>{scores.cgpa.toFixed(2)}</span>
+                <span className={styles.radialLabel}>CGPA</span>
+              </div>
+            </div>
+            <span className={styles.gpaTitle}>NAAC Self-Assessment GPA</span>
+            <span className={styles.gpaSubtitle}>Based on {Object.keys(scores.metricScores).length} metrics scored from 0.0 to 4.0</span>
+          </div>
+
+          <div className={styles.criterionGrid}>
+            {Object.entries(scores.criterionScores).map(([critName, critGpa]) => {
+              const fillPct = (critGpa / 4) * 100;
+              const fillColors = {
+                'Criterion 1': '#3b82f6',
+                'Criterion 2': '#10b981',
+                'Criterion 3': '#8b5cf6',
+                'Criterion 4': '#ec4899',
+                'Criterion 5': '#f59e0b',
+                'Criterion 6': '#06b6d4',
+                'Criterion 7': '#14b8a6'
+              };
+              const color = fillColors[critName] || '#f97316';
+              return (
+                <div key={critName} className={styles.criterionCard}>
+                  <div className={styles.critCardName}>{critName}</div>
+                  <div className={styles.critCardValueGroup}>
+                    <span className={styles.critCardValue}>{critGpa.toFixed(2)}</span>
+                    <span className={styles.critCardMax}>/ 4.00</span>
+                  </div>
+                  <div className={styles.critProgressBar}>
+                    <div className={styles.critProgressFill} style={{ width: `${fillPct}%`, backgroundColor: color }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

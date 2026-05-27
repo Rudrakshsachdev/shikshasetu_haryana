@@ -400,6 +400,7 @@ class SelfAssessmentSerializer(serializers.ModelSerializer):
 	Serializer for the Self-Assessment sheet (Annexure II).
 	criteria_data is a flat JSONField — the frontend owns the shape.
 	"""
+	scores = serializers.SerializerMethodField()
 
 	class Meta:
 		model = SelfAssessment
@@ -409,11 +410,17 @@ class SelfAssessmentSerializer(serializers.ModelSerializer):
 			'created_at', 'updated_at',
 			'criteria_data',
 			'application_id',
+			'scores',
 		)
 		read_only_fields = (
 			'id', 'college_user', 'status', 'last_saved',
 			'submitted_at', 'created_at', 'updated_at', 'application_id',
+			'scores',
 		)
+
+	def get_scores(self, obj):
+		return obj.calculate_scores()
+
 
 
 # ──────────────────────────────────────────────────────────────────

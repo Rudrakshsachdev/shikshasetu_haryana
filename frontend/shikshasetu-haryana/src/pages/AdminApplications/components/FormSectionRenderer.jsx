@@ -22,6 +22,8 @@ import CriterionTab5 from "../../SelfAssessment/tabs/CriterionTab5";
 import CriterionTab6 from "../../SelfAssessment/tabs/CriterionTab6";
 import CriterionTab7 from "../../SelfAssessment/tabs/CriterionTab7";
 import SupportingDocumentsTab from "../../SelfAssessment/tabs/SupportingDocumentsTab";
+import { calculateRealtimeScores } from "../../SelfAssessment/utils/scoring";
+
 
 /* --- Annual Action Plan Sub-Tabs Imports --- */
 import ActionPlanTab1 from "../../AnnualActionPlan/tabs/ActionPlanTab1";
@@ -150,11 +152,14 @@ const FormSectionRenderer = ({
     }
 
     if (isAssessment) {
+      const scores = calculateRealtimeScores(formData.criteria_data || {});
       const props = {
         data: formData.criteria_data || {},
         onChange: handleOnChange,
         readOnly: true,
+        scores,
       };
+
 
       switch (activeSubTab) {
         case 0: return <CriterionTab1 {...props} />;
