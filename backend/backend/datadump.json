@@ -1,0 +1,3326 @@
+[
+{
+    "model": "core.college",
+    "pk": 1,
+    "fields": {
+        "name": "Aggarwal College",
+        "code": "aggarwal-college-faridabad",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T13:52:44.063Z",
+        "updated_at": "2026-05-22T14:31:07.184Z",
+        "district": "Faridabad",
+        "college_type": "private",
+        "affiliated_university": "MDU Rohtak",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "B++",
+        "courses": [
+            "BCA",
+            "B.Com.",
+            "M.A."
+        ],
+        "infrastructure": {
+            "lab": true,
+            "library": true,
+            "auditorium": true,
+            "smart": false,
+            "incubator": true
+        },
+        "is_model_sanskriti": false,
+        "is_verified": false,
+        "website": "http://aggarwalcollege.org",
+        "established_year": 1971,
+        "description": "A private affiliated college focusing on skill-based education and incubation support."
+    }
+},
+{
+    "model": "core.college",
+    "pk": 2,
+    "fields": {
+        "name": "Government College, Sector 14, Gurugram",
+        "code": "gc-sec14-gurugram",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T13:52:44.075Z",
+        "updated_at": "2026-05-22T13:52:44.075Z",
+        "district": "Gurugram",
+        "college_type": "government",
+        "affiliated_university": "",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "",
+        "courses": [],
+        "infrastructure": {},
+        "is_model_sanskriti": false,
+        "is_verified": false,
+        "website": "",
+        "established_year": null,
+        "description": ""
+    }
+},
+{
+    "model": "core.college",
+    "pk": 3,
+    "fields": {
+        "name": "Nehru Memorial Government College, Hansi",
+        "code": "nmgc-hansi",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T13:52:44.084Z",
+        "updated_at": "2026-05-22T13:52:44.084Z",
+        "district": "Hisar",
+        "college_type": "government",
+        "affiliated_university": "",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "",
+        "courses": [],
+        "infrastructure": {},
+        "is_model_sanskriti": false,
+        "is_verified": false,
+        "website": "",
+        "established_year": null,
+        "description": ""
+    }
+},
+{
+    "model": "core.college",
+    "pk": 4,
+    "fields": {
+        "name": "D.A.V. College, Ambala",
+        "code": "dav-ambala",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T13:52:44.093Z",
+        "updated_at": "2026-05-22T13:52:44.093Z",
+        "district": "Ambala",
+        "college_type": "aided",
+        "affiliated_university": "",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "",
+        "courses": [],
+        "infrastructure": {},
+        "is_model_sanskriti": false,
+        "is_verified": false,
+        "website": "",
+        "established_year": null,
+        "description": ""
+    }
+},
+{
+    "model": "core.college",
+    "pk": 5,
+    "fields": {
+        "name": "Pandit Jawaharlal Nehru Government College",
+        "code": "pjn-gov-college-faridabad",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T13:52:44.102Z",
+        "updated_at": "2026-05-22T14:31:07.141Z",
+        "district": "Faridabad",
+        "college_type": "government",
+        "affiliated_university": "MDU Rohtak",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "A",
+        "courses": [
+            "B.A.",
+            "B.Sc.",
+            "M.Com."
+        ],
+        "infrastructure": {
+            "lab": true,
+            "library": true,
+            "auditorium": true,
+            "smart": true,
+            "incubator": false
+        },
+        "is_model_sanskriti": true,
+        "is_verified": true,
+        "website": "http://pjnfgc.ac.in",
+        "established_year": 1971,
+        "description": "One of the premier government institutions in Faridabad providing quality higher education."
+    }
+},
+{
+    "model": "core.college",
+    "pk": 6,
+    "fields": {
+        "name": "Government College for Women",
+        "code": "gc-women-gurugram",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T14:31:07.154Z",
+        "updated_at": "2026-05-22T14:31:07.154Z",
+        "district": "Gurugram",
+        "college_type": "government",
+        "affiliated_university": "Gurugram University",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "A++",
+        "courses": [
+            "B.Tech",
+            "BBA",
+            "B.Sc."
+        ],
+        "infrastructure": {
+            "lab": true,
+            "library": true,
+            "auditorium": true,
+            "smart": true,
+            "incubator": true
+        },
+        "is_model_sanskriti": true,
+        "is_verified": true,
+        "website": "http://gcwggn.ac.in",
+        "established_year": 1959,
+        "description": "Leading women college in Gurugram offering modern courses in Science, Commerce, and Technology."
+    }
+},
+{
+    "model": "core.college",
+    "pk": 7,
+    "fields": {
+        "name": "Dyal Singh College",
+        "code": "dyal-singh-karnal",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T14:31:07.169Z",
+        "updated_at": "2026-05-22T14:31:07.169Z",
+        "district": "Karnal",
+        "college_type": "aided",
+        "affiliated_university": "Kurukshetra University",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "A+",
+        "courses": [
+            "B.A.",
+            "B.Sc.",
+            "B.Com."
+        ],
+        "infrastructure": {
+            "lab": true,
+            "library": true,
+            "auditorium": false,
+            "smart": true,
+            "incubator": false
+        },
+        "is_model_sanskriti": false,
+        "is_verified": true,
+        "website": "http://dsckarnal.org",
+        "established_year": 1910,
+        "description": "A heritage college in Karnal known for academic rigor and excellent sports infrastructure."
+    }
+},
+{
+    "model": "core.college",
+    "pk": 8,
+    "fields": {
+        "name": "RKSD College",
+        "code": "rksd-college-kaithal",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T14:31:07.196Z",
+        "updated_at": "2026-05-22T14:31:07.196Z",
+        "district": "Kaithal",
+        "college_type": "aided",
+        "affiliated_university": "Kurukshetra University",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "B+",
+        "courses": [
+            "B.A.",
+            "B.Sc.",
+            "M.Sc."
+        ],
+        "infrastructure": {
+            "lab": true,
+            "library": true,
+            "auditorium": true,
+            "smart": true,
+            "incubator": false
+        },
+        "is_model_sanskriti": false,
+        "is_verified": true,
+        "website": "http://rksdcollege.com",
+        "established_year": 1954,
+        "description": "A premier grant-in-aid college catering to rural student populations in Kaithal district."
+    }
+},
+{
+    "model": "core.college",
+    "pk": 9,
+    "fields": {
+        "name": "Government Post Graduate College",
+        "code": "gpg-college-hisar",
+        "is_active": true,
+        "sort_order": 0,
+        "created_at": "2026-05-22T14:31:07.208Z",
+        "updated_at": "2026-05-22T14:31:07.208Z",
+        "district": "Hisar",
+        "college_type": "government",
+        "affiliated_university": "GJU Hisar",
+        "email": "",
+        "address": "",
+        "campus_address": "",
+        "naac_grade": "A",
+        "courses": [
+            "B.A.",
+            "B.Sc.",
+            "M.A."
+        ],
+        "infrastructure": {
+            "lab": true,
+            "library": true,
+            "auditorium": true,
+            "smart": true,
+            "incubator": true
+        },
+        "is_model_sanskriti": true,
+        "is_verified": false,
+        "website": "http://gcwhisar.org",
+        "established_year": 1950,
+        "description": "One of the largest PG colleges in Western Haryana providing vast arts and science courses."
+    }
+},
+{
+    "model": "core.user",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$1200000$cyB4YDShwBFrgMCFutixi6$7udLR24p03G2EUcStMJLHvKPH7O2XYyVcuci9umW6OM=",
+        "last_login": null,
+        "is_superuser": false,
+        "email": "rudrakshsachdeva.dev@gmail.com",
+        "first_name": "Rudraksh",
+        "last_name": "Sachdeva",
+        "college": 1,
+        "phone_number": "",
+        "role": "principal",
+        "is_active": true,
+        "is_staff": false,
+        "date_joined": "2026-05-22T14:32:46.658Z",
+        "updated_at": "2026-05-27T04:10:48.438Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "core.user",
+    "pk": 2,
+    "fields": {
+        "password": "pbkdf2_sha256$1200000$sjowsx3bFyQlpmRB2RmDki$78W5IW+MB1ad2YX5GPud1oCItglD1Fi1PXZSmFt3XAc=",
+        "last_login": null,
+        "is_superuser": false,
+        "email": "rudrakshsachdeva04@gmail.com",
+        "first_name": "Rudraksh",
+        "last_name": "Sachdeva",
+        "college": null,
+        "phone_number": "",
+        "role": "admin",
+        "is_active": true,
+        "is_staff": false,
+        "date_joined": "2026-05-23T06:16:21.321Z",
+        "updated_at": "2026-05-27T04:14:56.629Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "core.user",
+    "pk": 3,
+    "fields": {
+        "password": "pbkdf2_sha256$1200000$hEkDUQXSrVEMZ2aZfmfXWA$IhQWQRAlgeOCXp35THrdX7ZdHVJR/+H+D0LWO7WHiM8=",
+        "last_login": null,
+        "is_superuser": false,
+        "email": "rudrakshsachdeva8@gmail.com",
+        "first_name": "Devansh",
+        "last_name": "Datta",
+        "college": 6,
+        "phone_number": "",
+        "role": "principal",
+        "is_active": true,
+        "is_staff": false,
+        "date_joined": "2026-05-27T04:20:09.308Z",
+        "updated_at": "2026-05-27T04:20:09.308Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "core.user",
+    "pk": 4,
+    "fields": {
+        "password": "pbkdf2_sha256$1200000$5xIMfO32UjNVebJZrIEpQz$f1qKK17GNscJ+7RdCXZiVNvJTCDSmt78uxuXQBep7c4=",
+        "last_login": null,
+        "is_superuser": false,
+        "email": "rudrakshsachdev19@gmail.com",
+        "first_name": "Yug",
+        "last_name": "Prakash",
+        "college": 5,
+        "phone_number": "",
+        "role": "principal",
+        "is_active": true,
+        "is_staff": false,
+        "date_joined": "2026-05-27T04:40:05.988Z",
+        "updated_at": "2026-05-27T04:40:05.988Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "core.collegeprofile",
+    "pk": 1,
+    "fields": {
+        "college_user": 1,
+        "status": "approved",
+        "last_saved": "2026-05-27T05:38:20.539Z",
+        "submitted_at": "2026-05-23T05:29:33.867Z",
+        "application_id": "MSC-AGGARWAL-COLLEGE-FARIDABAD-ANX1-2026-0001",
+        "college_name": "Aggrawal College",
+        "address": "rzh69, block h, old som bazar road near singh bakery, mahavir enclave - 110045",
+        "city": "Delhi",
+        "pin": "110045",
+        "state": "Haryana",
+        "website": "https://iilm.edu.in",
+        "communication": {
+            "principal": {
+                "name": "Rudraksh",
+                "telephone": "9354712773",
+                "mobile": "9555200185",
+                "email": "rudrakshsachdeva.dev@gmail.com"
+            },
+            "vicePrincipal": {
+                "name": "Shivansee",
+                "telephone": "9555200185",
+                "mobile": "9795845689",
+                "email": "rudrakshsachdeva04@gmail.com"
+            }
+        },
+        "established_date": "2026-05-24",
+        "affiliated_university": "Govt university of haryana",
+        "location_type": "Urban",
+        "campus_area": "7.00",
+        "built_up_area": "6.99",
+        "staff_positions": {
+            "sanctioned": {
+                "teaching": {
+                    "professor": {
+                        "male": "3",
+                        "female": "3"
+                    },
+                    "associateProfessor": {
+                        "male": "5",
+                        "female": "6"
+                    },
+                    "assistantProfessor": {
+                        "male": "7",
+                        "female": "8"
+                    }
+                },
+                "nonTeaching": {
+                    "male": "9",
+                    "female": "10"
+                },
+                "technical": {
+                    "male": "11",
+                    "female": "12"
+                }
+            },
+            "recruited": {
+                "teaching": {
+                    "professor": {
+                        "male": "5",
+                        "female": "3"
+                    },
+                    "associateProfessor": {
+                        "male": "5",
+                        "female": "6"
+                    },
+                    "assistantProfessor": {
+                        "male": "7",
+                        "female": "8"
+                    }
+                },
+                "nonTeaching": {
+                    "male": "9",
+                    "female": "10"
+                },
+                "technical": {
+                    "male": "11",
+                    "female": "12"
+                }
+            },
+            "vacant": "50"
+        },
+        "staff_qualifications": {
+            "permanent": {
+                "dsclitt": {
+                    "professor": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "5"
+                    }
+                },
+                "phd": {
+                    "professor": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "5"
+                    }
+                },
+                "mphil": {
+                    "professor": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "5"
+                    }
+                },
+                "pgNet": {
+                    "professor": {
+                        "m": "4",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "55"
+                    }
+                }
+            },
+            "temporary": {
+                "dsclitt": {
+                    "professor": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "55"
+                    }
+                },
+                "phd": {
+                    "professor": {
+                        "m": "4",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "50"
+                    }
+                },
+                "mphil": {
+                    "professor": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "50"
+                    }
+                },
+                "pgNet": {
+                    "professor": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "associate": {
+                        "m": "5",
+                        "f": "5"
+                    },
+                    "assistant": {
+                        "m": "5",
+                        "f": "50"
+                    }
+                }
+            }
+        },
+        "student_enrollment": {
+            "diploma": {
+                "sameState": "40",
+                "otherStates": "40",
+                "nri": "50",
+                "foreign": "51"
+            },
+            "ug": {
+                "sameState": "40",
+                "otherStates": "40",
+                "nri": "40",
+                "foreign": "40"
+            },
+            "pg": {
+                "sameState": "40",
+                "otherStates": "40",
+                "nri": "55",
+                "foreign": "55"
+            },
+            "phd": {
+                "sameState": "55",
+                "otherStates": "55",
+                "nri": "55",
+                "foreign": "55"
+            }
+        },
+        "created_at": "2026-05-23T04:49:56.598Z",
+        "updated_at": "2026-05-27T05:38:20.539Z"
+    }
+},
+{
+    "model": "core.statutoryrecognition",
+    "pk": 28,
+    "fields": {
+        "profile": 1,
+        "sr_no": 1,
+        "authority": "UGC",
+        "recognition_details": "Section",
+        "institution": "BTech",
+        "programme": "Computer Science",
+        "date": "2026-05-25",
+        "validity": "5",
+        "remarks": "5"
+    }
+},
+{
+    "model": "core.programmeoffered",
+    "pk": 29,
+    "fields": {
+        "profile": 1,
+        "sr_no": 1,
+        "programme_level": "UG",
+        "programme_name": "BTech",
+        "duration": "5",
+        "entry_qualification": "Min 12th crossed",
+        "medium_of_instruction": "English",
+        "sanctioned_strength": 56,
+        "students_admitted": 5
+    }
+},
+{
+    "model": "core.programmeoffered",
+    "pk": 30,
+    "fields": {
+        "profile": 1,
+        "sr_no": 2,
+        "programme_level": "",
+        "programme_name": "",
+        "duration": "",
+        "entry_qualification": "",
+        "medium_of_instruction": "",
+        "sanctioned_strength": null,
+        "students_admitted": null
+    }
+},
+{
+    "model": "core.department",
+    "pk": 24,
+    "fields": {
+        "profile": 1,
+        "faculty": "Science",
+        "department_name": "SCSE",
+        "has_ug": true,
+        "has_pg": true,
+        "has_research": false
+    }
+},
+{
+    "model": "core.department",
+    "pk": 25,
+    "fields": {
+        "profile": 1,
+        "faculty": "",
+        "department_name": "",
+        "has_ug": false,
+        "has_pg": false,
+        "has_research": false
+    }
+},
+{
+    "model": "core.studentadmission",
+    "pk": 49,
+    "fields": {
+        "profile": 1,
+        "year": "2026-27",
+        "sc": {
+            "male": "45",
+            "female": "50"
+        },
+        "st": {
+            "male": "55",
+            "female": "54"
+        },
+        "obc": {
+            "male": "65",
+            "female": "75"
+        },
+        "general": {
+            "male": "85",
+            "female": "45"
+        },
+        "others": {
+            "male": "45",
+            "female": "64"
+        }
+    }
+},
+{
+    "model": "core.studentadmission",
+    "pk": 50,
+    "fields": {
+        "profile": 1,
+        "year": "2025-26",
+        "sc": {
+            "male": "54",
+            "female": "54"
+        },
+        "st": {
+            "male": "45",
+            "female": "45"
+        },
+        "obc": {
+            "male": "45",
+            "female": "45"
+        },
+        "general": {
+            "male": "45",
+            "female": "60"
+        },
+        "others": {
+            "male": "65",
+            "female": "65"
+        }
+    }
+},
+{
+    "model": "core.studentadmission",
+    "pk": 51,
+    "fields": {
+        "profile": 1,
+        "year": "2024-25",
+        "sc": {
+            "male": "50",
+            "female": "50"
+        },
+        "st": {
+            "male": "45",
+            "female": "45"
+        },
+        "obc": {
+            "male": "35",
+            "female": "35"
+        },
+        "general": {
+            "male": "65",
+            "female": "65"
+        },
+        "others": {
+            "male": "35",
+            "female": "35"
+        }
+    }
+},
+{
+    "model": "core.selfassessment",
+    "pk": 1,
+    "fields": {
+        "college_user": 1,
+        "status": "submitted",
+        "criteria_data": {
+            "c1": "95",
+            "c2": {
+                "y1": "5",
+                "y2": "5",
+                "y3": "5",
+                "y4": "5",
+                "y5": "4"
+            },
+            "c3": {
+                "y1": "15",
+                "y2": "11",
+                "y3": "11",
+                "y4": "11",
+                "y5": "11"
+            },
+            "c5": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c6": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c7": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c8": {
+                "y3": "20:1",
+                "y4": "20:1",
+                "y5": "20:1"
+            },
+            "c9": {
+                "y1": "5",
+                "y2": "55",
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c10": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c11": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c12": "Yes",
+            "c13": "Yes",
+            "c14": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c15": {
+                "y1": "10",
+                "y2": "10",
+                "y3": "10",
+                "y4": "15",
+                "y5": "10"
+            },
+            "c16": "YES-IPR",
+            "c17": {
+                "y1": "55",
+                "y2": "55",
+                "y3": "55",
+                "y4": "54",
+                "y5": "54"
+            },
+            "c18": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c19": {
+                "y1": "55",
+                "y2": "55",
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c20": {
+                "y3": "55",
+                "y4": "555",
+                "y5": "53"
+            },
+            "c21": {
+                "y1": "55",
+                "y2": "55",
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c23_ncc": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "54"
+            },
+            "c23_nss": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c24": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c25": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c26": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c27": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55"
+            },
+            "c28": {
+                "y3": "55",
+                "y4": "55",
+                "y5": "55",
+                "note": "NID"
+            },
+            "c29": {
+                "y4": "55",
+                "y5": "55"
+            },
+            "c30": {
+                "y4": "55",
+                "y5": "55"
+            },
+            "c31": {
+                "y4": "33",
+                "y5": "33"
+            },
+            "c32": {
+                "y4": "33",
+                "y5": "33"
+            },
+            "c33": {
+                "y4": "33",
+                "y5": "33"
+            },
+            "c34": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c35": {
+                "y3": "33",
+                "y4": "33",
+                "y5": "32"
+            },
+            "c36": {
+                "y1": "33",
+                "y2": "33",
+                "y3": "33",
+                "y4": "33",
+                "y5": "33"
+            },
+            "c37": {
+                "y3": "33",
+                "y4": "33",
+                "y5": "33",
+                "note": "78"
+            },
+            "c38": {
+                "y3": "33",
+                "y4": "33",
+                "y5": "32"
+            },
+            "c39": {
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c41": {
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c42": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c43": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c44": {
+                "y1": "33",
+                "y2": "33",
+                "y3": "33",
+                "y4": "33",
+                "y5": "33"
+            },
+            "c45": {
+                "y3": "33",
+                "y4": "33",
+                "y5": "33"
+            },
+            "c46": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c47_sub1": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c47_sub2": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c47_sub3": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c47_sub4": {
+                "y1": "NAAC",
+                "y2": "NAAC",
+                "y3": "NAAC",
+                "y4": "NAAV",
+                "y5": "NAAC"
+            },
+            "c48": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c49": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "c50": {
+                "y1": "Yes",
+                "y2": "Yes",
+                "y3": "Yes",
+                "y4": "Yes",
+                "y5": "Yes"
+            },
+            "_last_doc_update": 1779516214606
+        },
+        "last_saved": "2026-05-23T06:14:55.518Z",
+        "submitted_at": "2026-05-23T06:14:55.900Z",
+        "application_id": "MSC-AGGARWAL-COLLEGE-FARIDABAD-ANX2-2026-0001",
+        "created_at": "2026-05-23T05:46:33.720Z",
+        "updated_at": "2026-05-23T06:14:55.518Z"
+    }
+},
+{
+    "model": "core.annualactionplan",
+    "pk": 1,
+    "fields": {
+        "college_user": 1,
+        "status": "submitted",
+        "criteria_data": {
+            "c1": {
+                "baseline": "2850",
+                "yr1": "3050",
+                "yr2": "3280",
+                "yr3": "3500"
+            },
+            "c2": {
+                "baseline": "5",
+                "yr1": "6",
+                "yr2": "6",
+                "yr3": "7"
+            },
+            "c6": {
+                "baseline": "78",
+                "yr1": "82",
+                "yr2": "85",
+                "yr3": "88"
+            },
+            "c7": {
+                "baseline": "74",
+                "yr1": "80",
+                "yr2": "84",
+                "yr3": "89"
+            },
+            "c3": {
+                "baseline": "18",
+                "yr1": "26",
+                "yr2": "32",
+                "yr3": "40"
+            },
+            "c4": {
+                "baseline": "42",
+                "yr1": "55",
+                "yr2": "63",
+                "yr3": "72"
+            },
+            "c5": {
+                "baseline": "30",
+                "yr1": "40",
+                "yr2": "48",
+                "yr3": "58"
+            },
+            "c8": {
+                "baseline": "22",
+                "yr1": "20",
+                "yr2": "18",
+                "yr3": "16"
+            },
+            "c9": {
+                "baseline": "68",
+                "yr1": "76",
+                "yr2": "82",
+                "yr3": "88"
+            },
+            "c10": {
+                "baseline": "60",
+                "yr1": "72",
+                "yr2": "80",
+                "yr3": "90"
+            },
+            "c11": {
+                "baseline": "86",
+                "yr1": "90",
+                "yr2": "92",
+                "yr3": "95"
+            },
+            "c12": {
+                "baseline": "10",
+                "yr1": "18",
+                "yr2": "26",
+                "yr3": "35"
+            },
+            "c13": {
+                "baseline": "25",
+                "yr1": "42",
+                "yr2": "50",
+                "yr3": "62"
+            },
+            "c14": {
+                "baseline": "6",
+                "yr1": "10",
+                "yr2": "14",
+                "yr3": "18"
+            },
+            "c15": {
+                "baseline": "5",
+                "yr1": "9",
+                "yr2": "12",
+                "yr3": "16"
+            },
+            "c16": {
+                "baseline": "22",
+                "yr1": "40",
+                "yr2": "48",
+                "yr3": "60"
+            },
+            "c17": {
+                "baseline": "12",
+                "yr1": "22",
+                "yr2": "30",
+                "yr3": "38"
+            },
+            "c18": {
+                "baseline": "7",
+                "yr1": "5",
+                "yr2": "4",
+                "yr3": "3"
+            },
+            "c19": {
+                "baseline": "62",
+                "yr1": "72",
+                "yr2": "80",
+                "yr3": "88"
+            },
+            "c20": {
+                "baseline": "28",
+                "yr1": "45",
+                "yr2": "55",
+                "yr3": "68"
+            },
+            "c21": {
+                "baseline": "52",
+                "yr1": "65",
+                "yr2": "72",
+                "yr3": "80"
+            },
+            "c22": {
+                "baseline": "6",
+                "yr1": "12",
+                "yr2": "16",
+                "yr3": "22"
+            },
+            "c23": {
+                "baseline": "18",
+                "yr1": "32",
+                "yr2": "40",
+                "yr3": "52"
+            },
+            "c24": {
+                "baseline": "20",
+                "yr1": "35",
+                "yr2": "44",
+                "yr3": "58"
+            },
+            "c25": {
+                "baseline": "38",
+                "yr1": "52",
+                "yr2": "64",
+                "yr3": "78"
+            },
+            "c26": {
+                "baseline": "35",
+                "yr1": "55",
+                "yr2": "68",
+                "yr3": "82"
+            }
+        },
+        "last_saved": "2026-05-26T16:25:25.231Z",
+        "submitted_at": "2026-05-26T16:25:25.608Z",
+        "application_id": "MSC-AGGARWAL-COLLEGE-FARIDABAD-ANX3-2026-0001",
+        "created_at": "2026-05-23T07:50:39.609Z",
+        "updated_at": "2026-05-26T16:25:25.231Z"
+    }
+},
+{
+    "model": "core.annualactionplan",
+    "pk": 2,
+    "fields": {
+        "college_user": 3,
+        "status": "submitted",
+        "criteria_data": {
+            "c1": {
+                "baseline": "1800",
+                "yr1": "2050",
+                "yr2": "2250",
+                "yr3": "2480"
+            },
+            "c2": {
+                "baseline": "2",
+                "yr1": "3",
+                "yr2": "4",
+                "yr3": "5"
+            },
+            "c6": {
+                "baseline": "68",
+                "yr1": "74",
+                "yr2": "79",
+                "yr3": "84"
+            },
+            "c7": {
+                "baseline": "60",
+                "yr1": "70",
+                "yr2": "78",
+                "yr3": "83"
+            },
+            "c3": {
+                "baseline": "12",
+                "yr1": "20",
+                "yr2": "28",
+                "yr3": "35"
+            },
+            "c4": {
+                "baseline": "30",
+                "yr1": "42",
+                "yr2": "55",
+                "yr3": "65"
+            },
+            "c5": {
+                "baseline": "24",
+                "yr1": "36",
+                "yr2": "44",
+                "yr3": "52"
+            },
+            "c8": {
+                "baseline": "28",
+                "yr1": "24",
+                "yr2": "20",
+                "yr3": "18"
+            },
+            "c9": {
+                "baseline": "58",
+                "yr1": "68",
+                "yr2": "76",
+                "yr3": "84"
+            },
+            "c10": {
+                "baseline": "48",
+                "yr1": "60",
+                "yr2": "70",
+                "yr3": "82"
+            },
+            "c11": {
+                "baseline": "80",
+                "yr1": "86",
+                "yr2": "90",
+                "yr3": "93"
+            },
+            "c12": {
+                "baseline": "5",
+                "yr1": "10",
+                "yr2": "16",
+                "yr3": "24"
+            },
+            "c13": {
+                "baseline": "15",
+                "yr1": "28",
+                "yr2": "36",
+                "yr3": "48"
+            },
+            "c14": {
+                "baseline": "3",
+                "yr1": "7",
+                "yr2": "10",
+                "yr3": "14"
+            },
+            "c15": {
+                "baseline": "2",
+                "yr1": "5",
+                "yr2": "8",
+                "yr3": "12"
+            },
+            "c16": {
+                "baseline": "14",
+                "yr1": "24",
+                "yr2": "36",
+                "yr3": "46"
+            },
+            "c17": {
+                "baseline": "8",
+                "yr1": "16",
+                "yr2": "22",
+                "yr3": "30"
+            },
+            "c18": {
+                "baseline": "9",
+                "yr1": "7",
+                "yr2": "5",
+                "yr3": "4"
+            },
+            "c19": {
+                "baseline": "52",
+                "yr1": "64",
+                "yr2": "74",
+                "yr3": "82"
+            },
+            "c20": {
+                "baseline": "20",
+                "yr1": "35",
+                "yr2": "46",
+                "yr3": "58"
+            },
+            "c21": {
+                "baseline": "40",
+                "yr1": "52",
+                "yr2": "64",
+                "yr3": "72"
+            },
+            "c22": {
+                "baseline": "4",
+                "yr1": "8",
+                "yr2": "12",
+                "yr3": "18"
+            },
+            "c23": {
+                "baseline": "10",
+                "yr1": "18",
+                "yr2": "28",
+                "yr3": "40"
+            },
+            "c24": {
+                "baseline": "16",
+                "yr1": "24",
+                "yr2": "36",
+                "yr3": "48"
+            },
+            "c25": {
+                "baseline": "25",
+                "yr1": "40",
+                "yr2": "55",
+                "yr3": "68"
+            },
+            "c26": {
+                "baseline": "28",
+                "yr1": "42",
+                "yr2": "58",
+                "yr3": "72"
+            }
+        },
+        "last_saved": "2026-05-27T04:30:56.920Z",
+        "submitted_at": "2026-05-27T04:30:57.304Z",
+        "application_id": "MSC-GC-WOMEN-GURUGRAM-ANX3-2026-0003",
+        "created_at": "2026-05-27T04:20:17.299Z",
+        "updated_at": "2026-05-27T04:30:56.920Z"
+    }
+},
+{
+    "model": "core.annualactionplan",
+    "pk": 3,
+    "fields": {
+        "college_user": 4,
+        "status": "submitted",
+        "criteria_data": {
+            "c1": {
+                "baseline": "3200",
+                "yr1": "3450",
+                "yr2": "3700",
+                "yr3": "4000"
+            },
+            "c2": {
+                "baseline": "5",
+                "yr1": "6",
+                "yr2": "7",
+                "yr3": "8"
+            },
+            "c6": {
+                "baseline": "84",
+                "yr1": "88",
+                "yr2": "91",
+                "yr3": "94"
+            },
+            "c7": {
+                "baseline": "82",
+                "yr1": "86",
+                "yr2": "90",
+                "yr3": "94"
+            },
+            "c3": {
+                "baseline": "30",
+                "yr1": "38",
+                "yr2": "48",
+                "yr3": "60"
+            },
+            "c4": {
+                "baseline": "58",
+                "yr1": "66",
+                "yr2": "74",
+                "yr3": "84"
+            },
+            "c5": {
+                "baseline": "42",
+                "yr1": "52",
+                "yr2": "64",
+                "yr3": "76"
+            },
+            "c8": {
+                "baseline": "18",
+                "yr1": "16",
+                "yr2": "14",
+                "yr3": "12"
+            },
+            "c9": {
+                "baseline": "80",
+                "yr1": "86",
+                "yr2": "92",
+                "yr3": "96"
+            },
+            "c10": {
+                "baseline": "78",
+                "yr1": "84",
+                "yr2": "90",
+                "yr3": "96"
+            },
+            "c11": {
+                "baseline": "92",
+                "yr1": "94",
+                "yr2": "96",
+                "yr3": "98"
+            },
+            "c12": {
+                "baseline": "18",
+                "yr1": "26",
+                "yr2": "38",
+                "yr3": "52"
+            },
+            "c13": {
+                "baseline": "44",
+                "yr1": "56",
+                "yr2": "70",
+                "yr3": "88"
+            },
+            "c14": {
+                "baseline": "12",
+                "yr1": "16",
+                "yr2": "22",
+                "yr3": "28"
+            },
+            "c15": {
+                "baseline": "11",
+                "yr1": "16",
+                "yr2": "22",
+                "yr3": "30"
+            },
+            "c16": {
+                "baseline": "46",
+                "yr1": "58",
+                "yr2": "72",
+                "yr3": "90"
+            },
+            "c17": {
+                "baseline": "24",
+                "yr1": "32",
+                "yr2": "42",
+                "yr3": "56"
+            },
+            "c18": {
+                "baseline": "5",
+                "yr1": "4",
+                "yr2": "3",
+                "yr3": "2"
+            },
+            "c19": {
+                "baseline": "76",
+                "yr1": "82",
+                "yr2": "88",
+                "yr3": "94"
+            },
+            "c20": {
+                "baseline": "48",
+                "yr1": "58",
+                "yr2": "70",
+                "yr3": "82"
+            },
+            "c21": {
+                "baseline": "66",
+                "yr1": "74",
+                "yr2": "84",
+                "yr3": "92"
+            },
+            "c22": {
+                "baseline": "14",
+                "yr1": "20",
+                "yr2": "28",
+                "yr3": "36"
+            },
+            "c23": {
+                "baseline": "36",
+                "yr1": "48",
+                "yr2": "62",
+                "yr3": "80"
+            },
+            "c24": {
+                "baseline": "38",
+                "yr1": "52",
+                "yr2": "68",
+                "yr3": "84"
+            },
+            "c25": {
+                "baseline": "56",
+                "yr1": "68",
+                "yr2": "80",
+                "yr3": "92"
+            },
+            "c26": {
+                "baseline": "58",
+                "yr1": "70",
+                "yr2": "84",
+                "yr3": "96"
+            }
+        },
+        "last_saved": "2026-05-27T04:48:14.179Z",
+        "submitted_at": "2026-05-27T04:48:14.576Z",
+        "application_id": "MSC-PJN-GOV-COLLEGE-FARIDABAD-ANX3-2026-0004",
+        "created_at": "2026-05-27T04:40:24.894Z",
+        "updated_at": "2026-05-27T04:48:14.179Z"
+    }
+},
+{
+    "model": "core.collegedocument",
+    "pk": 1,
+    "fields": {
+        "college_user": 1,
+        "document_type": "affiliation_letter",
+        "original_name": "Assignment_2_VCS.pdf",
+        "cloudinary_url": "https://res.cloudinary.com/dga5pdibb/raw/upload/v1779514159/u28wvr7hpi4tyjzfzzqc.pdf",
+        "cloudinary_public_id": "u28wvr7hpi4tyjzfzzqc.pdf",
+        "file_size": 2959,
+        "file_format": "pdf",
+        "is_active": true,
+        "uploaded_at": "2026-05-23T05:29:21.555Z",
+        "updated_at": "2026-05-23T05:29:21.555Z"
+    }
+},
+{
+    "model": "core.collegedocument",
+    "pk": 2,
+    "fields": {
+        "college_user": 1,
+        "document_type": "naac_certificate",
+        "original_name": "2481187_Shivansee_SE file.docx.pdf",
+        "cloudinary_url": "https://res.cloudinary.com/dga5pdibb/raw/upload/v1779514166/ircfvxettiktyu0ilsjo.pdf",
+        "cloudinary_public_id": "ircfvxettiktyu0ilsjo.pdf",
+        "file_size": 2186648,
+        "file_format": "pdf",
+        "is_active": true,
+        "uploaded_at": "2026-05-23T05:29:28.722Z",
+        "updated_at": "2026-05-23T05:29:28.722Z"
+    }
+},
+{
+    "model": "core.collegedocument",
+    "pk": 3,
+    "fields": {
+        "college_user": 1,
+        "document_type": "ability_enhancement",
+        "original_name": "AND — Software Requirements Specification (SRS).pdf",
+        "cloudinary_url": "https://res.cloudinary.com/dga5pdibb/raw/upload/v1779516158/psegmmmlizbrxieaczjc.pdf",
+        "cloudinary_public_id": "psegmmmlizbrxieaczjc.pdf",
+        "file_size": 415271,
+        "file_format": "pdf",
+        "is_active": true,
+        "uploaded_at": "2026-05-23T06:02:40.387Z",
+        "updated_at": "2026-05-23T06:02:40.387Z"
+    }
+},
+{
+    "model": "core.collegedocument",
+    "pk": 4,
+    "fields": {
+        "college_user": 1,
+        "document_type": "nss_list",
+        "original_name": "2481187_Shivansee_SE file.docx.pdf",
+        "cloudinary_url": "https://res.cloudinary.com/dga5pdibb/raw/upload/v1779516179/lzpj8gmrxigqdbpboz9h.pdf",
+        "cloudinary_public_id": "lzpj8gmrxigqdbpboz9h.pdf",
+        "file_size": 2186648,
+        "file_format": "pdf",
+        "is_active": true,
+        "uploaded_at": "2026-05-23T06:03:01.096Z",
+        "updated_at": "2026-05-23T06:03:01.096Z"
+    }
+},
+{
+    "model": "core.collegedocument",
+    "pk": 5,
+    "fields": {
+        "college_user": 1,
+        "document_type": "ncc_list",
+        "original_name": "AND — Software Requirements Specification (SRS).pdf",
+        "cloudinary_url": "https://res.cloudinary.com/dga5pdibb/raw/upload/v1779516192/gxw46oqr2oea7opaoae7.pdf",
+        "cloudinary_public_id": "gxw46oqr2oea7opaoae7.pdf",
+        "file_size": 415271,
+        "file_format": "pdf",
+        "is_active": true,
+        "uploaded_at": "2026-05-23T06:03:14.307Z",
+        "updated_at": "2026-05-23T06:03:14.307Z"
+    }
+},
+{
+    "model": "core.collegedocument",
+    "pk": 6,
+    "fields": {
+        "college_user": 1,
+        "document_type": "infrastructure_list",
+        "original_name": "AND — Software Requirements Specification (SRS).pdf",
+        "cloudinary_url": "https://res.cloudinary.com/dga5pdibb/raw/upload/v1779516201/odknzyt1ybbtdorcirh6.pdf",
+        "cloudinary_public_id": "odknzyt1ybbtdorcirh6.pdf",
+        "file_size": 415271,
+        "file_format": "pdf",
+        "is_active": true,
+        "uploaded_at": "2026-05-23T06:03:23.418Z",
+        "updated_at": "2026-05-23T06:03:23.418Z"
+    }
+},
+{
+    "model": "core.collegedocument",
+    "pk": 7,
+    "fields": {
+        "college_user": 1,
+        "document_type": "vision_mission",
+        "original_name": "AND — Software Requirements Specification (SRS).pdf",
+        "cloudinary_url": "https://res.cloudinary.com/dga5pdibb/raw/upload/v1779516212/uds92hp6ycalide1pq15.pdf",
+        "cloudinary_public_id": "uds92hp6ycalide1pq15.pdf",
+        "file_size": 415271,
+        "file_format": "pdf",
+        "is_active": true,
+        "uploaded_at": "2026-05-23T06:03:34.589Z",
+        "updated_at": "2026-05-23T06:03:34.589Z"
+    }
+},
+{
+    "model": "core.application",
+    "pk": 1,
+    "fields": {
+        "college_user": 1,
+        "college_name": "Aggarwal College",
+        "principal_name": "Rudraksh Sachdeva",
+        "status": "approved",
+        "status_history": [
+            {
+                "status": "draft",
+                "changed_at": "2026-05-22T14:32:46.959616+00:00",
+                "changed_by": 1,
+                "remarks": "Application created."
+            },
+            {
+                "status": "approved",
+                "changed_at": "2026-05-23T06:42:02.221145+00:00",
+                "changed_by": 2,
+                "remarks": "THIS IS GOOD"
+            },
+            {
+                "status": "approved",
+                "changed_at": "2026-05-23T06:50:00.984542+00:00",
+                "changed_by": 2,
+                "remarks": "this is good"
+            }
+        ],
+        "section_completion": {
+            "basicInfo": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "communication": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "institutionalDetails": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "statutoryRecognitions": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "locationArea": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "programmesOffered": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "departments": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "staffPositions": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "staffQualifications": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "studentAdmissions": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "studentEnrollment": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "selfAssessmentCriterion1": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "selfAssessmentCriterion2": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "selfAssessmentCriterion3": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "selfAssessmentCriterion4": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "selfAssessmentCriterion5": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "selfAssessmentCriterion6": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "selfAssessmentCriterion7": {
+                "isComplete": true,
+                "completionPercent": 100
+            },
+            "documents": {
+                "isComplete": true,
+                "completionPercent": 100,
+                "uploaded": 7,
+                "total": 7
+            }
+        },
+        "overall_completion": 100,
+        "can_submit": true,
+        "submitted_at": null,
+        "last_updated": "2026-05-27T05:38:20.568Z",
+        "review_remarks": "",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "declaration_accepted": false,
+        "declaration_accepted_at": null,
+        "application_id": "MSC-AGGARWAL-COLLEGE-FARIDABAD-APP-2026-0001",
+        "created_at": "2026-05-22T14:32:46.974Z",
+        "updated_at": "2026-05-27T05:38:20.568Z"
+    }
+},
+{
+    "model": "core.application",
+    "pk": 2,
+    "fields": {
+        "college_user": 3,
+        "college_name": "Government College for Women",
+        "principal_name": "Devansh Datta",
+        "status": "draft",
+        "status_history": [
+            {
+                "status": "draft",
+                "changed_at": "2026-05-27T04:20:09.315003+00:00",
+                "changed_by": 3,
+                "remarks": "Application created."
+            }
+        ],
+        "section_completion": {
+            "basicInfo": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "communication": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "institutionalDetails": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "statutoryRecognitions": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "locationArea": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "programmesOffered": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "departments": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "staffPositions": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "staffQualifications": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "studentAdmissions": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "studentEnrollment": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion1": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion2": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion3": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion4": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion5": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion6": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion7": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "documents": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "uploaded": 0,
+                "total": 7
+            }
+        },
+        "overall_completion": 0,
+        "can_submit": false,
+        "submitted_at": null,
+        "last_updated": "2026-05-27T04:30:57.338Z",
+        "review_remarks": "",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "declaration_accepted": false,
+        "declaration_accepted_at": null,
+        "application_id": "MSC-GC-WOMEN-GURUGRAM-APP-2026-0003",
+        "created_at": "2026-05-27T04:20:09.317Z",
+        "updated_at": "2026-05-27T04:30:57.338Z"
+    }
+},
+{
+    "model": "core.application",
+    "pk": 3,
+    "fields": {
+        "college_user": 4,
+        "college_name": "Pandit Jawaharlal Nehru Government College",
+        "principal_name": "Yug Prakash",
+        "status": "draft",
+        "status_history": [
+            {
+                "status": "draft",
+                "changed_at": "2026-05-27T04:40:05.994954+00:00",
+                "changed_by": 4,
+                "remarks": "Application created."
+            }
+        ],
+        "section_completion": {
+            "basicInfo": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "communication": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "institutionalDetails": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "statutoryRecognitions": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "locationArea": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "programmesOffered": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "departments": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "staffPositions": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "staffQualifications": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "studentAdmissions": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "studentEnrollment": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion1": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion2": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion3": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion4": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion5": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion6": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "selfAssessmentCriterion7": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "lastSaved": null,
+                "fields": {
+                    "total": 0,
+                    "filled": 0
+                }
+            },
+            "documents": {
+                "isComplete": false,
+                "completionPercent": 0,
+                "uploaded": 0,
+                "total": 7
+            }
+        },
+        "overall_completion": 0,
+        "can_submit": false,
+        "submitted_at": null,
+        "last_updated": "2026-05-27T04:48:14.611Z",
+        "review_remarks": "",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "declaration_accepted": false,
+        "declaration_accepted_at": null,
+        "application_id": "MSC-PJN-GOV-COLLEGE-FARIDABAD-APP-2026-0004",
+        "created_at": "2026-05-27T04:40:05.997Z",
+        "updated_at": "2026-05-27T04:48:14.611Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 1,
+    "fields": {
+        "criteria_id": 1,
+        "label": "Number of Students Enrolled per Year",
+        "benchmark_value": 3000.0,
+        "benchmark_type": "exact",
+        "benchmark_display": "= 3000",
+        "unit": "count",
+        "helper_text": "Enter total annual student headcount",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.433Z",
+        "updated_at": "2026-05-22T13:50:27.433Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 2,
+    "fields": {
+        "criteria_id": 2,
+        "label": "Programmes/Disciplines Offered per Academic Session",
+        "benchmark_value": 4.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 4",
+        "unit": "count",
+        "helper_text": "Count distinct streams e.g. Arts, Science, Commerce, Engineering",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.447Z",
+        "updated_at": "2026-05-22T13:50:27.447Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 3,
+    "fields": {
+        "criteria_id": 3,
+        "label": "Add-on / Certificate / Value-added / MOOC Programs (5 yrs)",
+        "benchmark_value": 25.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 25",
+        "unit": "count",
+        "helper_text": "Total count of programs offered or facilitated over 5 years",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.449Z",
+        "updated_at": "2026-05-22T13:50:27.449Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 4,
+    "fields": {
+        "criteria_id": 4,
+        "label": "Students Enrolled in Add-on / MOOC Programs (%)",
+        "benchmark_value": 50.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 50%",
+        "unit": "%",
+        "helper_text": "Percentage of total students who completed at least one such program",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.450Z",
+        "updated_at": "2026-05-22T13:50:27.450Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 5,
+    "fields": {
+        "criteria_id": 5,
+        "label": "Students in Internships / Field Work / Projects (%)",
+        "benchmark_value": 35.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 35%",
+        "unit": "%",
+        "helper_text": "Percentage for the latest completed academic year only",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.452Z",
+        "updated_at": "2026-05-22T13:50:27.452Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 6,
+    "fields": {
+        "criteria_id": 6,
+        "label": "Enrolment Percentage",
+        "benchmark_value": 80.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 80%",
+        "unit": "%",
+        "helper_text": "Seats filled divided by total seats available",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.454Z",
+        "updated_at": "2026-05-22T13:50:27.454Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 7,
+    "fields": {
+        "criteria_id": 7,
+        "label": "Reserved Category Seats Filled (%)",
+        "benchmark_value": 80.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 80%",
+        "unit": "%",
+        "helper_text": "SC/ST/OBC reserved seats filled, exclusive of supernumerary seats",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.456Z",
+        "updated_at": "2026-05-22T13:50:27.456Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 8,
+    "fields": {
+        "criteria_id": 8,
+        "label": "Student-Full-Time Teacher Ratio",
+        "benchmark_value": 20.0,
+        "benchmark_type": "lt",
+        "benchmark_display": "< 20:1",
+        "unit": "ratio",
+        "helper_text": "Enter left-side number only e.g. enter 18 for 18:1. Lower is better.",
+        "is_ratio": true,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.458Z",
+        "updated_at": "2026-05-22T13:50:27.458Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 9,
+    "fields": {
+        "criteria_id": 9,
+        "label": "Full-Time Teachers vs Sanctioned Posts (%)",
+        "benchmark_value": 75.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 75%",
+        "unit": "%",
+        "helper_text": "Full-time teachers filled divided by total sanctioned posts",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.459Z",
+        "updated_at": "2026-05-22T13:50:27.459Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 10,
+    "fields": {
+        "criteria_id": 10,
+        "label": "Full-Time Teachers with NET/SET/Ph.D or Higher (%)",
+        "benchmark_value": 75.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 75%",
+        "unit": "%",
+        "helper_text": "Count only highest qualification per teacher",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.461Z",
+        "updated_at": "2026-05-22T13:50:27.461Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 11,
+    "fields": {
+        "criteria_id": 11,
+        "label": "Pass Percentage of Students (5 yrs)",
+        "benchmark_value": 90.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 90%",
+        "unit": "%",
+        "helper_text": "Average pass percentage across last 5 academic years",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.463Z",
+        "updated_at": "2026-05-22T13:50:27.463Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 12,
+    "fields": {
+        "criteria_id": 12,
+        "label": "Research Grants Received in INR Lakhs (5 yrs)",
+        "benchmark_value": 15.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 15",
+        "unit": "lakhs",
+        "helper_text": "Total grants from government and non-government agencies",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.464Z",
+        "updated_at": "2026-05-22T13:50:27.464Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 13,
+    "fields": {
+        "criteria_id": 13,
+        "label": "Workshops / Seminars / Conferences Conducted (5 yrs)",
+        "benchmark_value": 40.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 40",
+        "unit": "count",
+        "helper_text": "Include Research Methodology, IPR, Entrepreneurship events",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.466Z",
+        "updated_at": "2026-05-22T13:50:27.466Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 14,
+    "fields": {
+        "criteria_id": 14,
+        "label": "Research Papers per Teacher UGC CARE List (5 yrs)",
+        "benchmark_value": 10.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 10",
+        "unit": "count",
+        "helper_text": "Total papers divided by number of full-time teachers",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.468Z",
+        "updated_at": "2026-05-22T13:50:27.468Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 15,
+    "fields": {
+        "criteria_id": 15,
+        "label": "Books / Chapters / Conference Papers per Teacher (5 yrs)",
+        "benchmark_value": 10.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 10",
+        "unit": "count",
+        "helper_text": "Total publications divided by number of full-time teachers",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.469Z",
+        "updated_at": "2026-05-22T13:50:27.469Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 16,
+    "fields": {
+        "criteria_id": 16,
+        "label": "Extension and Outreach Programs NSS/NCC etc (5 yrs)",
+        "benchmark_value": 40.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 40",
+        "unit": "count",
+        "helper_text": "Include Swachh Bharat, AIDS awareness, NGO and industry collaborations",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.471Z",
+        "updated_at": "2026-05-22T13:50:27.471Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 17,
+    "fields": {
+        "criteria_id": 17,
+        "label": "MoUs / Collaborations / Linkages (5 yrs)",
+        "benchmark_value": 20.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 20",
+        "unit": "count",
+        "helper_text": "Active MoUs for student/faculty exchange, internships, research",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.472Z",
+        "updated_at": "2026-05-22T13:50:27.472Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 18,
+    "fields": {
+        "criteria_id": 18,
+        "label": "Student-Computer Ratio",
+        "benchmark_value": 5.0,
+        "benchmark_type": "lte",
+        "benchmark_display": "<= 5:1",
+        "unit": "ratio",
+        "helper_text": "Enter left-side number only e.g. enter 4 for 4:1. Lower is better.",
+        "is_ratio": true,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.474Z",
+        "updated_at": "2026-05-22T13:50:27.474Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 19,
+    "fields": {
+        "criteria_id": 19,
+        "label": "Students Benefited by Scholarships / Freeships (%)",
+        "benchmark_value": 70.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 70%",
+        "unit": "%",
+        "helper_text": "From government, NGO, or individual philanthropist sources",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.475Z",
+        "updated_at": "2026-05-22T13:50:27.475Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 20,
+    "fields": {
+        "criteria_id": 20,
+        "label": "Students Benefited by Career Counseling / Exam Guidance (%)",
+        "benchmark_value": 40.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 40%",
+        "unit": "%",
+        "helper_text": "Guidance for competitive exams or career counseling sessions",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.477Z",
+        "updated_at": "2026-05-22T13:50:27.477Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 21,
+    "fields": {
+        "criteria_id": 21,
+        "label": "Placement / Progression to Higher Education (%)",
+        "benchmark_value": 60.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 60%",
+        "unit": "%",
+        "helper_text": "Outgoing students placed in jobs or enrolled in higher education",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.479Z",
+        "updated_at": "2026-05-22T13:50:27.479Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 22,
+    "fields": {
+        "criteria_id": 22,
+        "label": "Students Qualifying State/National/International Exams (%)",
+        "benchmark_value": 10.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 10%",
+        "unit": "%",
+        "helper_text": "JAM, CLAT, GATE, GMAT, CAT, GRE, TOEFL, Civil Services etc.",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.481Z",
+        "updated_at": "2026-05-22T13:50:27.481Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 23,
+    "fields": {
+        "criteria_id": 23,
+        "label": "Awards / Medals in Sports and Cultural Activities (5 yrs)",
+        "benchmark_value": 30.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 30",
+        "unit": "count",
+        "helper_text": "University/state/national/international level. Team event counts as one.",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.483Z",
+        "updated_at": "2026-05-22T13:50:27.483Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 24,
+    "fields": {
+        "criteria_id": 24,
+        "label": "Participation in Sports and Cultural Programs (5 yrs)",
+        "benchmark_value": 30.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 30",
+        "unit": "count",
+        "helper_text": "Average number of events participated in, organized by any institution",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.485Z",
+        "updated_at": "2026-05-22T13:50:27.485Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 25,
+    "fields": {
+        "criteria_id": 25,
+        "label": "Teachers Supported to Attend Conferences (%)",
+        "benchmark_value": 50.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 50%",
+        "unit": "%",
+        "helper_text": "Financial support for conferences, workshops, or professional body membership",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.487Z",
+        "updated_at": "2026-05-22T13:50:27.487Z"
+    }
+},
+{
+    "model": "core.actionplanbenchmark",
+    "pk": 26,
+    "fields": {
+        "criteria_id": 26,
+        "label": "Staff Participating in FDP / Professional Training (%)",
+        "benchmark_value": 50.0,
+        "benchmark_type": "gte",
+        "benchmark_display": ">= 50%",
+        "unit": "%",
+        "helper_text": "Both teaching and non-teaching staff across all training types",
+        "is_ratio": false,
+        "is_active": true,
+        "created_at": "2026-05-22T13:50:27.489Z",
+        "updated_at": "2026-05-22T13:50:27.489Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 1,
+    "fields": {
+        "user": 1,
+        "jti": "42c6886ed0bb41eca6057fde31f18691",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDA2NTE2NiwiaWF0IjoxNzc5NDYwMzY2LCJqdGkiOiI0MmM2ODg2ZWQwYmI0MWVjYTYwNTdmZGUzMWYxODY5MSIsInVzZXJfaWQiOiIxIn0.FVEfGD-Y0G8K6HHMog7MWTP-IwUKUOsohkXWmv8y8sU",
+        "created_at": "2026-05-22T14:32:46.670Z",
+        "expires_at": "2026-05-29T14:32:46Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 2,
+    "fields": {
+        "user": 1,
+        "jti": "72c6565438a8440794c633b87ea24f41",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDExNjUwOSwiaWF0IjoxNzc5NTExNzA5LCJqdGkiOiI3MmM2NTY1NDM4YTg0NDA3OTRjNjMzYjg3ZWEyNGY0MSIsInVzZXJfaWQiOiIxIn0.W8e_bMBwB1bHfOpeUdk6avz_t4L_1Qb-MbpH3RfyXz4",
+        "created_at": "2026-05-23T04:48:29.900Z",
+        "expires_at": "2026-05-30T04:48:29Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 3,
+    "fields": {
+        "user": 1,
+        "jti": "64debb7179df4fc69c30be0038b9eb42",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDExNzUzOCwiaWF0IjoxNzc5NTEyNzM4LCJqdGkiOiI2NGRlYmI3MTc5ZGY0ZmM2OWMzMGJlMDAzOGI5ZWI0MiIsInVzZXJfaWQiOiIxIn0.ay_PxF2W1XE1uAVPTIlTtbr1SZRnznYBGLYfeo85eVE",
+        "created_at": "2026-05-23T05:05:38.052Z",
+        "expires_at": "2026-05-30T05:05:38Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 4,
+    "fields": {
+        "user": 1,
+        "jti": "eb6a8a06f32a4f0b8687a6e776f67a4e",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDExODQ5NSwiaWF0IjoxNzc5NTEzNjk1LCJqdGkiOiJlYjZhOGEwNmYzMmE0ZjBiODY4N2E2ZTc3NmY2N2E0ZSIsInVzZXJfaWQiOiIxIn0.Wt8NQzUiY3NtsouJpywFQM5c2PvIJUIJHkh3SJjTy8E",
+        "created_at": "2026-05-23T05:21:35.180Z",
+        "expires_at": "2026-05-30T05:21:35Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 5,
+    "fields": {
+        "user": 1,
+        "jti": "2238e3e848b7489590a760cfcabd8d14",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDExOTUyMywiaWF0IjoxNzc5NTE0NzIzLCJqdGkiOiIyMjM4ZTNlODQ4Yjc0ODk1OTBhNzYwY2ZjYWJkOGQxNCIsInVzZXJfaWQiOiIxIn0.9XhdLbR3WyJUPGhO78RAobyVV6bkwt_4IuOjzp-RnD4",
+        "created_at": "2026-05-23T05:38:43.978Z",
+        "expires_at": "2026-05-30T05:38:43Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 6,
+    "fields": {
+        "user": 1,
+        "jti": "590dc08347a84600837043de95d62f01",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyMDQ4MSwiaWF0IjoxNzc5NTE1NjgxLCJqdGkiOiI1OTBkYzA4MzQ3YTg0NjAwODM3MDQzZGU5NWQ2MmYwMSIsInVzZXJfaWQiOiIxIn0.xeADLg0ZtoD8SF3On9NS-L8Sj_uNtc60M-rtVhRt1pg",
+        "created_at": "2026-05-23T05:54:41.036Z",
+        "expires_at": "2026-05-30T05:54:41Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 7,
+    "fields": {
+        "user": 1,
+        "jti": "980c9c883b284b548912658c7c1dfb8d",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyMTY4NiwiaWF0IjoxNzc5NTE2ODg2LCJqdGkiOiI5ODBjOWM4ODNiMjg0YjU0ODkxMjY1OGM3YzFkZmI4ZCIsInVzZXJfaWQiOiIxIn0.vvQa92pri9l_4xZuRylssehqGX9JIItfI2Bk2TuhmD8",
+        "created_at": "2026-05-23T06:14:46.363Z",
+        "expires_at": "2026-05-30T06:14:46Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 8,
+    "fields": {
+        "user": 2,
+        "jti": "92094e9d70cd4722919f0c8c1bce327d",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyMTc4MSwiaWF0IjoxNzc5NTE2OTgxLCJqdGkiOiI5MjA5NGU5ZDcwY2Q0NzIyOTE5ZjBjOGMxYmNlMzI3ZCIsInVzZXJfaWQiOiIyIn0.-3KlWSfMCLytyBzrIH-UxRSE8t9EufxV_8evUjjTKTE",
+        "created_at": "2026-05-23T06:16:21.337Z",
+        "expires_at": "2026-05-30T06:16:21Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 9,
+    "fields": {
+        "user": 1,
+        "jti": "f5c788e8acbe46d5a000b5eb8d84ee50",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyMjc0NywiaWF0IjoxNzc5NTE3OTQ3LCJqdGkiOiJmNWM3ODhlOGFjYmU0NmQ1YTAwMGI1ZWI4ZDg0ZWU1MCIsInVzZXJfaWQiOiIxIn0.NCw54cSOsvSy3eAesoGcHvWrl6TSrhpPPmudwELv_cI",
+        "created_at": "2026-05-23T06:32:27.459Z",
+        "expires_at": "2026-05-30T06:32:27Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 10,
+    "fields": {
+        "user": 2,
+        "jti": "8e3b4668e67943eb9472cd9a01b2e7f7",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyMjc5MiwiaWF0IjoxNzc5NTE3OTkyLCJqdGkiOiI4ZTNiNDY2OGU2Nzk0M2ViOTQ3MmNkOWEwMWIyZTdmNyIsInVzZXJfaWQiOiIyIn0.g_qcUL2MpthSGf0aTYAypXnkybVzCwzVqokh0p0CXXw",
+        "created_at": "2026-05-23T06:33:12.960Z",
+        "expires_at": "2026-05-30T06:33:12Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 11,
+    "fields": {
+        "user": 2,
+        "jti": "e1af64d211ea4bcc86023108caab0f8c",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyMzc3NSwiaWF0IjoxNzc5NTE4OTc1LCJqdGkiOiJlMWFmNjRkMjExZWE0YmNjODYwMjMxMDhjYWFiMGY4YyIsInVzZXJfaWQiOiIyIn0.EQXm7qfP3WWUauu9jj060dTbcthDnrSIS-zt2zyR3v0",
+        "created_at": "2026-05-23T06:49:35.905Z",
+        "expires_at": "2026-05-30T06:49:35Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 12,
+    "fields": {
+        "user": 1,
+        "jti": "f5114c47b4e14df1bde25378125b8bcb",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyNjg2OCwiaWF0IjoxNzc5NTIyMDY4LCJqdGkiOiJmNTExNGM0N2I0ZTE0ZGYxYmRlMjUzNzgxMjViOGJjYiIsInVzZXJfaWQiOiIxIn0.3iMdognglksquuYAYUUDMnHbs9OL4g4OnWkXcNlYxsc",
+        "created_at": "2026-05-23T07:41:08.569Z",
+        "expires_at": "2026-05-30T07:41:08Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 13,
+    "fields": {
+        "user": 2,
+        "jti": "672cf710df6a44c39753aeddd3735d3e",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyNzUyNSwiaWF0IjoxNzc5NTIyNzI1LCJqdGkiOiI2NzJjZjcxMGRmNmE0NGMzOTc1M2FlZGRkMzczNWQzZSIsInVzZXJfaWQiOiIyIn0.fzo6vNmRflkIpuVbNxZNLdRI3XmfiYlhGvbDETfYCP8",
+        "created_at": "2026-05-23T07:52:05.830Z",
+        "expires_at": "2026-05-30T07:52:05Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 14,
+    "fields": {
+        "user": 2,
+        "jti": "a98ee9e7fd31405c90932cd3ebd3b178",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEyODc0NywiaWF0IjoxNzc5NTIzOTQ3LCJqdGkiOiJhOThlZTllN2ZkMzE0MDVjOTA5MzJjZDNlYmQzYjE3OCIsInVzZXJfaWQiOiIyIn0.Zdc5Hqa973Pb2tquzXlUPnx3qwHGqMpeJq1exwKmVXM",
+        "created_at": "2026-05-23T08:12:27.649Z",
+        "expires_at": "2026-05-30T08:12:27Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 15,
+    "fields": {
+        "user": 2,
+        "jti": "6d86fdb8a9ed42d9b25c2a41b828531a",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEzMDI1NCwiaWF0IjoxNzc5NTI1NDU0LCJqdGkiOiI2ZDg2ZmRiOGE5ZWQ0MmQ5YjI1YzJhNDFiODI4NTMxYSIsInVzZXJfaWQiOiIyIn0.SVgClNX_BK8-qXkJCmcTKYD2aWZkr3gepxxtzux6Fw4",
+        "created_at": "2026-05-23T08:37:34.913Z",
+        "expires_at": "2026-05-30T08:37:34Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 16,
+    "fields": {
+        "user": 2,
+        "jti": "9262874fcb7c4247bf4b7594549790e0",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEzMDgwOCwiaWF0IjoxNzc5NTI2MDA4LCJqdGkiOiI5MjYyODc0ZmNiN2M0MjQ3YmY0Yjc1OTQ1NDk3OTBlMCIsInVzZXJfaWQiOiIyIn0.Vw4tf34BE5d95SKzNUbuiW9JezyRizBJq8f5JeTRv8M",
+        "created_at": "2026-05-23T08:46:48.554Z",
+        "expires_at": "2026-05-30T08:46:48Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 17,
+    "fields": {
+        "user": 1,
+        "jti": "8ff79ada7bdf4a8f89dd353c679ca099",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEzODc1MSwiaWF0IjoxNzc5NTMzOTUxLCJqdGkiOiI4ZmY3OWFkYTdiZGY0YThmODlkZDM1M2M2NzljYTA5OSIsInVzZXJfaWQiOiIxIn0.Z85aEcVWCB9S19fJSregYeUQtTRR6lJUa5oI2xUGFww",
+        "created_at": "2026-05-23T10:59:11.981Z",
+        "expires_at": "2026-05-30T10:59:11Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 18,
+    "fields": {
+        "user": 2,
+        "jti": "0b812627e95c451096ed07ffee31bbe1",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEzODgxOSwiaWF0IjoxNzc5NTM0MDE5LCJqdGkiOiIwYjgxMjYyN2U5NWM0NTEwOTZlZDA3ZmZlZTMxYmJlMSIsInVzZXJfaWQiOiIyIn0.ZP25julloSSCtpAXQB2obGLwVf9awaXZGNAdUXXrXn8",
+        "created_at": "2026-05-23T11:00:19.145Z",
+        "expires_at": "2026-05-30T11:00:19Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 19,
+    "fields": {
+        "user": 1,
+        "jti": "ea85e16735ce4d5b9ffbad0fa993019a",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDEzOTYwOSwiaWF0IjoxNzc5NTM0ODA5LCJqdGkiOiJlYTg1ZTE2NzM1Y2U0ZDViOWZmYmFkMGZhOTkzMDE5YSIsInVzZXJfaWQiOiIxIn0.wkZ5fVUxZZjGFGB9yH-AYypX2ojybYeHW5OBJ0vg32M",
+        "created_at": "2026-05-23T11:13:29.131Z",
+        "expires_at": "2026-05-30T11:13:29Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 20,
+    "fields": {
+        "user": 1,
+        "jti": "cc9ee0ae661040e0a0b40627de418a31",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDI0Mzg0MCwiaWF0IjoxNzc5NjM5MDQwLCJqdGkiOiJjYzllZTBhZTY2MTA0MGUwYTBiNDA2MjdkZTQxOGEzMSIsInVzZXJfaWQiOiIxIn0.ioO1xirZ_BI2Qzo7qIz3w4GGs9m7JA86EvEiOJSMUI0",
+        "created_at": "2026-05-24T16:10:40.251Z",
+        "expires_at": "2026-05-31T16:10:40Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 21,
+    "fields": {
+        "user": 1,
+        "jti": "fe5bfbdaaada42098e37f8299ea8b3b7",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDI0NDU5NSwiaWF0IjoxNzc5NjM5Nzk1LCJqdGkiOiJmZTViZmJkYWFhZGE0MjA5OGUzN2Y4Mjk5ZWE4YjNiNyIsInVzZXJfaWQiOiIxIn0.tCEvFS7uHxZquM5_TaanxtkaWvPe6OxrLZAPkGOaq58",
+        "created_at": "2026-05-24T16:23:15.797Z",
+        "expires_at": "2026-05-31T16:23:15Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 22,
+    "fields": {
+        "user": 1,
+        "jti": "98ed6e759b23406090bc9aca916f66fa",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQxNjA0OSwiaWF0IjoxNzc5ODExMjQ5LCJqdGkiOiI5OGVkNmU3NTliMjM0MDYwOTBiYzlhY2E5MTZmNjZmYSIsInVzZXJfaWQiOiIxIn0.1xJ1L75j-Abb9Uy1FdmZKc5gr673_ibI9ENdqp-qz9E",
+        "created_at": "2026-05-26T16:00:49.194Z",
+        "expires_at": "2026-06-02T16:00:49Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 23,
+    "fields": {
+        "user": 1,
+        "jti": "0ee4e272f2c143758fe6e74fb7383476",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQxNzQzMCwiaWF0IjoxNzc5ODEyNjMwLCJqdGkiOiIwZWU0ZTI3MmYyYzE0Mzc1OGZlNmU3NGZiNzM4MzQ3NiIsInVzZXJfaWQiOiIxIn0.5RXVLhfWZlZ97yv5m0WZnErjS2bDIX8aQ359K0AY_4Q",
+        "created_at": "2026-05-26T16:23:50.529Z",
+        "expires_at": "2026-06-02T16:23:50Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 24,
+    "fields": {
+        "user": 1,
+        "jti": "9598b7fa41ff42859c6973f0ae485d1f",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQxNzYzMiwiaWF0IjoxNzc5ODEyODMyLCJqdGkiOiI5NTk4YjdmYTQxZmY0Mjg1OWM2OTczZjBhZTQ4NWQxZiIsInVzZXJfaWQiOiIxIn0.Vdpk3pchRiA43dkGlv7PBKJUAdz8R5lOju6JeuTyvws",
+        "created_at": "2026-05-26T16:27:12.880Z",
+        "expires_at": "2026-06-02T16:27:12Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 25,
+    "fields": {
+        "user": 2,
+        "jti": "dfaa415a7ef24ce3b7fe4586b236b621",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQxNzg2MCwiaWF0IjoxNzc5ODEzMDYwLCJqdGkiOiJkZmFhNDE1YTdlZjI0Y2UzYjdmZTQ1ODZiMjM2YjYyMSIsInVzZXJfaWQiOiIyIn0.H6kdBYSnbeNz3hXpfvldPjlwfseRVEetDYqYlU3Ywo4",
+        "created_at": "2026-05-26T16:31:00.073Z",
+        "expires_at": "2026-06-02T16:31:00Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 26,
+    "fields": {
+        "user": 2,
+        "jti": "592dc6e8959e424797588111486b5805",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQxODI1OSwiaWF0IjoxNzc5ODEzNDU5LCJqdGkiOiI1OTJkYzZlODk1OWU0MjQ3OTc1ODgxMTE0ODZiNTgwNSIsInVzZXJfaWQiOiIyIn0.C4-wmFEzu3hnTTLh3aM4Qjs7L_h9a_n8XjHS55HVwtE",
+        "created_at": "2026-05-26T16:37:39.456Z",
+        "expires_at": "2026-06-02T16:37:39Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 27,
+    "fields": {
+        "user": 1,
+        "jti": "589a278604f9400b93412414100e406e",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQyMTAwNywiaWF0IjoxNzc5ODE2MjA3LCJqdGkiOiI1ODlhMjc4NjA0Zjk0MDBiOTM0MTI0MTQxMDBlNDA2ZSIsInVzZXJfaWQiOiIxIn0.ZEGYTwD1wP5XR1zNtsUKMNk6eWQi9MvauGt5SnS8gao",
+        "created_at": "2026-05-26T17:23:27.444Z",
+        "expires_at": "2026-06-02T17:23:27Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 28,
+    "fields": {
+        "user": 1,
+        "jti": "24b2bd6d38a04102aff31a28ca67e022",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ1OTg1MywiaWF0IjoxNzc5ODU1MDUzLCJqdGkiOiIyNGIyYmQ2ZDM4YTA0MTAyYWZmMzFhMjhjYTY3ZTAyMiIsInVzZXJfaWQiOiIxIn0.FXTcFI3hcMCB3HDrnYgfZpGoEPDHg-T9WzmBRacc4OI",
+        "created_at": "2026-05-27T04:10:53.800Z",
+        "expires_at": "2026-06-03T04:10:53Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 29,
+    "fields": {
+        "user": 2,
+        "jti": "4731c4bb203b45f89aa0b03b9ede712a",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2MDEwMSwiaWF0IjoxNzc5ODU1MzAxLCJqdGkiOiI0NzMxYzRiYjIwM2I0NWY4OWFhMGIwM2I5ZWRlNzEyYSIsInVzZXJfaWQiOiIyIn0.tfHm0FACG6ugyFEN2z-rz42R6EcrPvwb7HwN7LZy3NY",
+        "created_at": "2026-05-27T04:15:01.977Z",
+        "expires_at": "2026-06-03T04:15:01Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 30,
+    "fields": {
+        "user": 3,
+        "jti": "c0e72e26ec8a415a8d0256f3a096a247",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2MDQwOSwiaWF0IjoxNzc5ODU1NjA5LCJqdGkiOiJjMGU3MmUyNmVjOGE0MTVhOGQwMjU2ZjNhMDk2YTI0NyIsInVzZXJfaWQiOiIzIn0.PvVy0GmTsPG5UnKjcOmyF3WsAexUGPWV7MzhUSJD_Ns",
+        "created_at": "2026-05-27T04:20:09.332Z",
+        "expires_at": "2026-06-03T04:20:09Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 31,
+    "fields": {
+        "user": 4,
+        "jti": "1a075af5869040039cc3029e655d28db",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2MTYwNiwiaWF0IjoxNzc5ODU2ODA2LCJqdGkiOiIxYTA3NWFmNTg2OTA0MDAzOWNjMzAyOWU2NTVkMjhkYiIsInVzZXJfaWQiOiI0In0.AeBpRGqxg57kqu4Ecrajf8Ljn1_B2nCCcL0Pm-sV3Cs",
+        "created_at": "2026-05-27T04:40:06.008Z",
+        "expires_at": "2026-06-03T04:40:06Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 32,
+    "fields": {
+        "user": 2,
+        "jti": "f52a68397c7e4afe982850630164e62a",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2MjEyNSwiaWF0IjoxNzc5ODU3MzI1LCJqdGkiOiJmNTJhNjgzOTdjN2U0YWZlOTgyODUwNjMwMTY0ZTYyYSIsInVzZXJfaWQiOiIyIn0.StS3cbIYzcS2oicq1oSqaE6E3TzOC6p_lmzFqgZS8KE",
+        "created_at": "2026-05-27T04:48:45.624Z",
+        "expires_at": "2026-06-03T04:48:45Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 33,
+    "fields": {
+        "user": 1,
+        "jti": "6c6c675eec7e48bf83326415207a9189",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2NDk4MSwiaWF0IjoxNzc5ODYwMTgxLCJqdGkiOiI2YzZjNjc1ZWVjN2U0OGJmODMzMjY0MTUyMDdhOTE4OSIsInVzZXJfaWQiOiIxIn0.USKnDrXbvoJ7OgvuZKdHNa7EybfFJCbGUvGoJmShago",
+        "created_at": "2026-05-27T05:36:21.406Z",
+        "expires_at": "2026-06-03T05:36:21Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 34,
+    "fields": {
+        "user": 2,
+        "jti": "e25718445783442c83b36f64b09f2262",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2NTI3MywiaWF0IjoxNzc5ODYwNDczLCJqdGkiOiJlMjU3MTg0NDU3ODM0NDJjODNiMzZmNjRiMDlmMjI2MiIsInVzZXJfaWQiOiIyIn0.281k0d3-kgwSVER4i8899yj-m-mi080LOZmop1uXJWw",
+        "created_at": "2026-05-27T05:41:13.439Z",
+        "expires_at": "2026-06-03T05:41:13Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 35,
+    "fields": {
+        "user": 1,
+        "jti": "6429a0853528495089cf358785657a02",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2NTQ2OSwiaWF0IjoxNzc5ODYwNjY5LCJqdGkiOiI2NDI5YTA4NTM1Mjg0OTUwODljZjM1ODc4NTY1N2EwMiIsInVzZXJfaWQiOiIxIn0.2tGXw88pc04LfJdh2mqsEMrJ022MkFvbI8IhsrVAujA",
+        "created_at": "2026-05-27T05:44:29.462Z",
+        "expires_at": "2026-06-03T05:44:29Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 36,
+    "fields": {
+        "user": 2,
+        "jti": "75c3694525d94c8a94d1a4e434b7c0c9",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ2NTkwNCwiaWF0IjoxNzc5ODYxMTA0LCJqdGkiOiI3NWMzNjk0NTI1ZDk0YzhhOTRkMWE0ZTQzNGI3YzBjOSIsInVzZXJfaWQiOiIyIn0.WSl9Awj-OJdlw43CoE4KJVTgHVDQqWi4rAvD7YE1tNg",
+        "created_at": "2026-05-27T05:51:44.244Z",
+        "expires_at": "2026-06-03T05:51:44Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 37,
+    "fields": {
+        "user": 2,
+        "jti": "c409d7fa14f2465ba60a0cd0bf62ea40",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ4OTg5OCwiaWF0IjoxNzc5ODg1MDk4LCJqdGkiOiJjNDA5ZDdmYTE0ZjI0NjViYTYwYTBjZDBiZjYyZWE0MCIsInVzZXJfaWQiOiIyIn0.__cYIWbucNqdFq6IoFIBFSMJnUeXSK4bItDRJ_qWybo",
+        "created_at": "2026-05-27T12:31:38.961Z",
+        "expires_at": "2026-06-03T12:31:38Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 38,
+    "fields": {
+        "user": 2,
+        "jti": "16e4e1fbc13b403eb61b621e0ebd1ff8",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5MDkyNCwiaWF0IjoxNzc5ODg2MTI0LCJqdGkiOiIxNmU0ZTFmYmMxM2I0MDNlYjYxYjYyMWUwZWJkMWZmOCIsInVzZXJfaWQiOiIyIn0.yMaS1EwKOoCDV_wKxBysxuZtTIzMh6WSEq2iV0IDPW0",
+        "created_at": "2026-05-27T12:48:44.703Z",
+        "expires_at": "2026-06-03T12:48:44Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 39,
+    "fields": {
+        "user": 2,
+        "jti": "bcd9aa64d9064e2b8e74e5c25898a2a2",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5MTg1MywiaWF0IjoxNzc5ODg3MDUzLCJqdGkiOiJiY2Q5YWE2NGQ5MDY0ZTJiOGU3NGU1YzI1ODk4YTJhMiIsInVzZXJfaWQiOiIyIn0.RZXxRo1kHdrS19mcWet2JF46y3GMTc-MRNVUPw56MeA",
+        "created_at": "2026-05-27T13:04:13.776Z",
+        "expires_at": "2026-06-03T13:04:13Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 40,
+    "fields": {
+        "user": 1,
+        "jti": "bc8fc79c2ec54e4a8c9b5a01302342d3",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5NDI0NSwiaWF0IjoxNzc5ODg5NDQ1LCJqdGkiOiJiYzhmYzc5YzJlYzU0ZTRhOGM5YjVhMDEzMDIzNDJkMyIsInVzZXJfaWQiOiIxIn0.1JT_w3at5horjzmoWCmIzSEBxSKPczyqs1uDjQZd4h8",
+        "created_at": "2026-05-27T13:44:05.744Z",
+        "expires_at": "2026-06-03T13:44:05Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 41,
+    "fields": {
+        "user": 2,
+        "jti": "0488e2f6840d4c0785f92e9e50f3f332",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5NDkyOCwiaWF0IjoxNzc5ODkwMTI4LCJqdGkiOiIwNDg4ZTJmNjg0MGQ0YzA3ODVmOTJlOWU1MGYzZjMzMiIsInVzZXJfaWQiOiIyIn0.n3o4suCB-jDMSiHsQyHmT2r0P9UW8L1ov9hcwER9hAY",
+        "created_at": "2026-05-27T13:55:28.577Z",
+        "expires_at": "2026-06-03T13:55:28Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 42,
+    "fields": {
+        "user": 2,
+        "jti": "c918825c95dc4078ac5096af5348470a",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5NzM5MywiaWF0IjoxNzc5ODkyNTkzLCJqdGkiOiJjOTE4ODI1Yzk1ZGM0MDc4YWM1MDk2YWY1MzQ4NDcwYSIsInVzZXJfaWQiOiIyIn0._gywxvpgUwLmidKRcxU0SUFXLj_WpQRT-sZ72F1O7MU",
+        "created_at": "2026-05-27T14:36:33.890Z",
+        "expires_at": "2026-06-03T14:36:33Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 43,
+    "fields": {
+        "user": 1,
+        "jti": "85145430144b44ed8701a88d75e21a73",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5NzUxMiwiaWF0IjoxNzc5ODkyNzEyLCJqdGkiOiI4NTE0NTQzMDE0NGI0NGVkODcwMWE4OGQ3NWUyMWE3MyIsInVzZXJfaWQiOiIxIn0.hRsV6qIQFrcCltvPvIlo2k4ZvSDrczShKY75sN1w-QU",
+        "created_at": "2026-05-27T14:38:32.001Z",
+        "expires_at": "2026-06-03T14:38:32Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 44,
+    "fields": {
+        "user": 2,
+        "jti": "ef5775a60a2b4a2493b18f5b06aa4a93",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5ODU0NiwiaWF0IjoxNzc5ODkzNzQ2LCJqdGkiOiJlZjU3NzVhNjBhMmI0YTI0OTNiMThmNWIwNmFhNGE5MyIsInVzZXJfaWQiOiIyIn0.nI_yoBrjtsr_wfLOAxEL6hnfwbH6EC_R4YTdVZfFk2Q",
+        "created_at": "2026-05-27T14:55:46.033Z",
+        "expires_at": "2026-06-03T14:55:46Z"
+    }
+},
+{
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 45,
+    "fields": {
+        "user": 2,
+        "jti": "d11f426aa028421ea90629e2d085bf8c",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc4MDQ5OTU1MCwiaWF0IjoxNzc5ODk0NzUwLCJqdGkiOiJkMTFmNDI2YWEwMjg0MjFlYTkwNjI5ZTJkMDg1YmY4YyIsInVzZXJfaWQiOiIyIn0.whYqb-5y6a2vuVU_TotN0CNkjWH9Cq-JlXEoUAZre7Y",
+        "created_at": "2026-05-27T15:12:30.282Z",
+        "expires_at": "2026-06-03T15:12:30Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 1,
+    "fields": {
+        "token": 7,
+        "blacklisted_at": "2026-05-23T06:15:52.443Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 2,
+    "fields": {
+        "token": 9,
+        "blacklisted_at": "2026-05-23T06:32:36.509Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 3,
+    "fields": {
+        "token": 12,
+        "blacklisted_at": "2026-05-23T07:50:54.685Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 4,
+    "fields": {
+        "token": 15,
+        "blacklisted_at": "2026-05-23T08:46:21.016Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 5,
+    "fields": {
+        "token": 17,
+        "blacklisted_at": "2026-05-23T10:59:52.417Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 6,
+    "fields": {
+        "token": 18,
+        "blacklisted_at": "2026-05-23T11:13:00.347Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 7,
+    "fields": {
+        "token": 20,
+        "blacklisted_at": "2026-05-24T16:22:34.187Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 8,
+    "fields": {
+        "token": 21,
+        "blacklisted_at": "2026-05-24T16:27:07.030Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 9,
+    "fields": {
+        "token": 23,
+        "blacklisted_at": "2026-05-26T16:26:59.104Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 10,
+    "fields": {
+        "token": 24,
+        "blacklisted_at": "2026-05-26T16:28:48.473Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 11,
+    "fields": {
+        "token": 25,
+        "blacklisted_at": "2026-05-26T16:36:09.059Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 12,
+    "fields": {
+        "token": 26,
+        "blacklisted_at": "2026-05-26T16:45:30.195Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 13,
+    "fields": {
+        "token": 27,
+        "blacklisted_at": "2026-05-26T17:27:53.748Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 14,
+    "fields": {
+        "token": 28,
+        "blacklisted_at": "2026-05-27T04:12:32.337Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 15,
+    "fields": {
+        "token": 29,
+        "blacklisted_at": "2026-05-27T04:17:39.830Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 16,
+    "fields": {
+        "token": 30,
+        "blacklisted_at": "2026-05-27T04:33:08.810Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 17,
+    "fields": {
+        "token": 31,
+        "blacklisted_at": "2026-05-27T04:48:34.530Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 18,
+    "fields": {
+        "token": 32,
+        "blacklisted_at": "2026-05-27T04:50:09.764Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 19,
+    "fields": {
+        "token": 33,
+        "blacklisted_at": "2026-05-27T05:40:59.316Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 20,
+    "fields": {
+        "token": 34,
+        "blacklisted_at": "2026-05-27T05:44:17.202Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 21,
+    "fields": {
+        "token": 35,
+        "blacklisted_at": "2026-05-27T05:51:32.063Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 22,
+    "fields": {
+        "token": 40,
+        "blacklisted_at": "2026-05-27T13:55:20.968Z"
+    }
+},
+{
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 23,
+    "fields": {
+        "token": 42,
+        "blacklisted_at": "2026-05-27T14:38:20.819Z"
+    }
+}
+]
