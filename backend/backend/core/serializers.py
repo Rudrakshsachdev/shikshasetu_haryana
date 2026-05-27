@@ -346,6 +346,14 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 		self._sync_children(profile, Department, DepartmentSerializer, departments)
 		self._sync_children(profile, StudentAdmission, StudentAdmissionSerializer, admissions)
 
+		# Explicitly trigger completion sync after nested child models are populated
+		user = profile.college_user
+		if user:
+			app = Application.objects.filter(college_user=user).first()
+			if app:
+				from .views.permissions import sync_application_completion
+				sync_application_completion(app, user)
+
 		return profile
 
 	# ── Update ──
@@ -371,6 +379,14 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 			self._sync_children(instance, Department, DepartmentSerializer, departments)
 		if admissions is not None:
 			self._sync_children(instance, StudentAdmission, StudentAdmissionSerializer, admissions)
+
+		# Explicitly trigger completion sync after nested child models are updated
+		user = instance.college_user
+		if user:
+			app = Application.objects.filter(college_user=user).first()
+			if app:
+				from .views.permissions import sync_application_completion
+				sync_application_completion(app, user)
 
 		return instance
 
