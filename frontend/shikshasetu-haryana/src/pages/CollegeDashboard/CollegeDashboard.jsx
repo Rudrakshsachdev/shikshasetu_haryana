@@ -23,6 +23,7 @@ import BenchmarkBreakdownChart from "./components/BenchmarkBreakdownChart";
 import CriticalGapAnalysis from "./components/CriticalGapAnalysis";
 import RoadmapMilestones from "./components/RoadmapMilestones";
 import StudentProgressionFunnelChart from "./components/StudentProgressionFunnelChart";
+import GapToBenchmarkChart from "./components/GapToBenchmarkChart";
 import { useAuth } from "../../context/AuthContext";
 import {
   fetchCollegeDashboard,
@@ -651,6 +652,7 @@ const CollegeDashboard = () => {
               {/* Student Progression & Success Funnel Row */}
               <div className={styles.chartsRow} style={{ marginTop: '8px' }}>
                 <StudentProgressionFunnelChart data={studentProgressionFunnelData} />
+                <GapToBenchmarkChart roadmapList={backendData?.roadmap_list || []} />
               </div>
 
               {/* Bottom Section: Gap Analysis & Target Roadmap */}
