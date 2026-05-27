@@ -333,6 +333,11 @@ export async function fetchActionPlanBenchmarks() {
   return json.data;
 }
 
+export async function fetchActionPlanMatrix() {
+  const json = await request('/college/action-plan/matrix/');
+  return json.data;
+}
+
 
 /* ── College Documents API ──────────────────────────────────── */
 

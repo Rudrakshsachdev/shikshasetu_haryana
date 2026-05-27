@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { fetchActionPlanBenchmarks } from '../../../services/api';
 import StatewideInterventionGrid from './StatewideInterventionGrid';
-import ComplianceMatrixTable from './ComplianceMatrixTable';
+import ActionPlanComplianceTable from './ActionPlanComplianceTable';
 import styles from './AnalyticsTab.module.css';
 
 const AnalyticsTab = ({ collegePlans = [], colleges = [] }) => {
@@ -218,7 +218,7 @@ const AnalyticsTab = ({ collegePlans = [], colleges = [] }) => {
       )}
 
       {activeView === 'table' && (
-        <ComplianceMatrixTable
+        <ActionPlanComplianceTable
           collegePlans={collegePlans}
           colleges={colleges}
         />

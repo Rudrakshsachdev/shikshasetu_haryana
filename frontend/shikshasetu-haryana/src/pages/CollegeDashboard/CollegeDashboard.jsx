@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   LogOut,
   FileSpreadsheet,
+  Building2,
 } from "lucide-react";
 import ComplianceProjectionChart from "./components/ComplianceProjectionChart";
 import BenchmarkBreakdownChart from "./components/BenchmarkBreakdownChart";
@@ -31,6 +32,7 @@ import CollegeFormsTab from "./CollegeFormsTab";
 import CollegeFormViewer from "./CollegeFormViewer";
 import MySubmissionsTab from "./components/MySubmissionsTab";
 import InstitutionFooter from "./components/InstitutionFooter";
+import Institutions from "./components/Institutions";
 import styles from "./CollegeDashboard.module.css";
 
 /* ── Static Mock Data Scoped to a Single College (GC Gurugram) ── */
@@ -259,6 +261,7 @@ const CollegeDashboard = () => {
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "forms", label: "Forms", icon: FileSpreadsheet },
     { id: "submissions", label: "My Submissions", icon: FileText },
+    { id: "institutions", label: "Institutions", icon: Building2 },
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
@@ -686,6 +689,11 @@ const CollegeDashboard = () => {
               backendData={backendData}
               triggerToast={triggerToast}
             />
+          )}
+
+          {/* TAB: INSTITUTIONS MATRIX TAB */}
+          {activeNav === "institutions" && (
+            <Institutions />
           )}
 
           {/* TAB 9: SETTINGS TAB */}
