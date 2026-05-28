@@ -7,21 +7,6 @@
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000/api";
 
-function getCookie(name) {
-  // Retained helper, but no longer used for CSRF verification
-  const cookies = document.cookie ? document.cookie.split(";") : [];
-  for (const cookie of cookies) {
-    const [key, ...rest] = cookie.trim().split("=");
-    if (key === name) {
-      return decodeURIComponent(rest.join("="));
-    }
-  }
-  return "";
-}
-
-export async function ensureCsrfCookie() {
-  // CSRF cookies are bypassed for header-based JWT auth
-}
 
 /**
  * Low-level fetch wrapper with JSON handling and error normalization.

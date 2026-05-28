@@ -1,6 +1,4 @@
 from django.conf import settings
-from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -28,7 +26,6 @@ from ..serializers import (
 	ResetPasswordSerializer,
 )
 from ..models import User
-from .permissions import _enforce_csrf
 
 
 class RegisterView(APIView):
@@ -36,6 +33,7 @@ class RegisterView(APIView):
 	This class defines an API view for user registration. It allows any user to access the endpoint without authentication. The view handles the creation of new user accounts, validates the input data using the UserRegistrationSerializer, and returns a success response with the created user's profile and authentication tokens.
 	"""
 	permission_classes = [AllowAny]
+	authentication_classes = []
 	throttle_classes = [ScopedRateThrottle]
 	throttle_scope = 'auth'
 
@@ -60,6 +58,7 @@ class LoginView(APIView):
 	This class defines an API view for user login. It allows any user to access the endpoint without authentication. The view validates the user's credentials using the LoginSerializer, authenticates the user, and returns a success response with the user's profile and authentication tokens if the login is successful. This endpoint is essential for allowing users to access protected resources by providing valid credentials and receiving the necessary tokens for authentication in subsequent requests.
 	"""
 	permission_classes = [AllowAny]
+	authentication_classes = [] 
 	throttle_classes = [ScopedRateThrottle]
 	throttle_scope = 'auth'
 
@@ -78,9 +77,10 @@ class LoginView(APIView):
 		)
 
 
-@method_decorator(ensure_csrf_cookie, name='dispatch')
 class CsrfTokenView(APIView):
+	"""Legacy CSRF cookie endpoint — not needed for pure JWT auth but kept for compatibility."""
 	permission_classes = [AllowAny]
+	authentication_classes = []
 
 	def get(self, request):
 		return success_response('CSRF cookie set successfully.')
@@ -91,6 +91,7 @@ class RefreshTokenAPIView(TokenRefreshView):
 	This class defines an API view for refreshing JWT tokens. It allows any user to access the endpoint without authentication. The view extends the TokenRefreshView from the rest_framework_simplejwt library, which handles the logic for refreshing access tokens using a valid refresh token. The post method is overridden to return a success response with the new tokens when the refresh is successful. This endpoint is crucial for maintaining user sessions without requiring them to log in again, as it allows clients to obtain new access tokens using their refresh tokens.
 	"""
 	permission_classes = [AllowAny]
+	authentication_classes = []
 	throttle_classes = [ScopedRateThrottle]
 	throttle_scope = 'auth'
 
@@ -146,6 +147,7 @@ class ForgotPasswordView(APIView):
 	Always returns a generic success message for security (no email enumeration).
 	"""
 	permission_classes = [AllowAny]
+	authentication_classes = []
 	throttle_classes = [ScopedRateThrottle]
 	throttle_scope = 'auth_forgot'
 
@@ -176,6 +178,7 @@ class ResetPasswordView(APIView):
 	Validates the token, updates the password, invalidates all user tokens, and clears cookies.
 	"""
 	permission_classes = [AllowAny]
+	authentication_classes = []
 	throttle_classes = [ScopedRateThrottle]
 	throttle_scope = 'auth_reset'
 
@@ -210,6 +213,7 @@ class ValidateResetTokenView(APIView):
 	Returns 200 if valid, 400 if invalid/expired.
 	"""
 	permission_classes = [AllowAny]
+	authentication_classes = []
 	throttle_classes = [ScopedRateThrottle]
 	throttle_scope = 'auth'
 
