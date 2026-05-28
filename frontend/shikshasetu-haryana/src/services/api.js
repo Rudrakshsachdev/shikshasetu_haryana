@@ -5,7 +5,7 @@
  * All responses follow the shape: { success, message, data?, errors? }
  */
 
-const API_BASE = "http://localhost:8000/api";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000/api";
 
 function getCookie(name) {
   const cookies = document.cookie ? document.cookie.split(";") : [];
