@@ -19,9 +19,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-dev-only-change-me')
 
 ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
-    if host.strip()
+    "shikshasetu-hshec-gkg2fqggfbc4dwet.westindia-01.azurewebsites.net",
+    "localhost",
+    "127.0.0.1",
 ]
 
 # ── Application definition ──────────────────────────────────────
