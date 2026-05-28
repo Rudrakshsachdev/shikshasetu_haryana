@@ -40,7 +40,6 @@ class RegisterView(APIView):
 	throttle_scope = 'auth'
 
 	def post(self, request):
-		_enforce_csrf(request)
 		serializer = UserRegistrationSerializer(data=request.data, context={'request': request})
 		serializer.is_valid(raise_exception=True)
 		user = serializer.save()
@@ -64,7 +63,6 @@ class LoginView(APIView):
 	throttle_scope = 'auth'
 
 	def post(self, request):
-		_enforce_csrf(request)
 		serializer = LoginSerializer(data=request.data, context={'request': request})
 		serializer.is_valid(raise_exception=True)
 		user = serializer.validated_data['user']
@@ -95,7 +93,6 @@ class RefreshTokenAPIView(TokenRefreshView):
 	throttle_scope = 'auth'
 
 	def post(self, request, *args, **kwargs):
-		_enforce_csrf(request)
 		refresh_value = request.data.get('refresh') or request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
 		if not refresh_value:
 			raise PermissionDenied('Refresh token not provided.')
@@ -149,7 +146,6 @@ class ForgotPasswordView(APIView):
 	throttle_scope = 'auth_forgot'
 
 	def post(self, request):
-		_enforce_csrf(request)
 		serializer = ForgotPasswordSerializer(data=request.data)
 		serializer.is_valid(raise_exception=True)
 
@@ -180,7 +176,6 @@ class ResetPasswordView(APIView):
 	throttle_scope = 'auth_reset'
 
 	def post(self, request):
-		_enforce_csrf(request)
 		serializer = ResetPasswordSerializer(data=request.data)
 		serializer.is_valid(raise_exception=True)
 
