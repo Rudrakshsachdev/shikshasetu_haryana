@@ -3,6 +3,7 @@ Production settings for ShikshaSetu backend.
 PostgreSQL, security hardened, structured logging, WhiteNoise static files.
 """
 
+from django.conf.global_settings import CSRF_TRUSTED_ORIGINS
 import os
 
 from .base import *  # noqa: F401,F403
@@ -42,11 +43,19 @@ else:
     }
 
 
-CORS_ALLOW_CREDENTIALS = False
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         'CORS_ALLOWED_ORIGINS',
+        'http://localhost:3000,http://127.0.0.1:3000',
+    ).split(',')
+    if origin.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS',
         'http://localhost:3000,http://127.0.0.1:3000',
     ).split(',')
     if origin.strip()

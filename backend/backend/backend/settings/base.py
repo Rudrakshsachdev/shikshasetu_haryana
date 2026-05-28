@@ -110,7 +110,6 @@ CORS_ALLOWED_ORIGINS = [
     ).split(',')
     if origin.strip()
 ]
-CORS_ALLOW_CREDENTIALS = False
 
 # ── Django REST Framework ────────────────────────────────────────
 
