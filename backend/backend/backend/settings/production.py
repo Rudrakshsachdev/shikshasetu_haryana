@@ -67,7 +67,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 
 ALLOWED_HOSTS = [
-    "shikshasetu-hshec-gkg2fqggfbc4dwet.westindia-01.azurewebsites.net",
+    "https://shikshasetu-haryana.onrender.com",
     "localhost",
     "127.0.0.1",
 ] + [f"169.254.129.{i}" for i in range(1, 255)]
