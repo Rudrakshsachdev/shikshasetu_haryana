@@ -206,7 +206,7 @@ const ApplicationDetail = () => {
       <MetadataHeader
         collegeName={appStatus?.college_name || formData?.college_name || 'Model Sanskriti College'}
         collegeCode={appStatus?.college_code || formData?.application_id || 'N/A'}
-        district={formData?.city || formData?.communication?.district || 'Not Specified'}
+        district={appStatus?.district || formData?.city || formData?.communication?.district || 'Not Specified'}
         status={formData?.status || appStatus?.status}
         applicationId={appStatus?.application_id}
         submittedAt={appStatus?.submitted_at}

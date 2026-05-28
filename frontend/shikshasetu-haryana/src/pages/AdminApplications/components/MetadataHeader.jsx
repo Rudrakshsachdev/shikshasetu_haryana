@@ -73,16 +73,16 @@ const MetadataHeader = ({
           <div className={styles.titleInfo}>
             <h1 className={styles.collegeTitle}>{collegeName}</h1>
             <div className={styles.metaRow}>
-              <div className={styles.metaItem}>
+              <div className={`${styles.metaItem} ${styles.codePill}`}>
                 <span className={styles.metaLabel}>Code:</span>
                 <span className={styles.metaValue}>{collegeCode || 'N/A'}</span>
               </div>
-              <div className={styles.metaItem}>
-                <MapPin size={14} className={styles.metaIcon} />
+              <div className={`${styles.metaItem} ${styles.locationPill}`}>
+                <MapPin size={13} className={styles.locationPinIcon} />
                 <span className={styles.metaValue}>{district || 'Not Specified'}</span>
               </div>
               {applicationId && (
-                <div className={styles.metaItem}>
+                <div className={`${styles.metaItem} ${styles.appIdPill}`}>
                   <span className={styles.metaLabel}>App ID:</span>
                   <span className={styles.metaValueCode}>{applicationId}</span>
                 </div>
@@ -95,11 +95,12 @@ const MetadataHeader = ({
         <div className={styles.headerRight}>
           <div className={styles.submissionMeta}>
             <div className={styles.submissionDateRow}>
-              <Calendar size={14} className={styles.calendarIcon} />
-              <span>Submitted on: <strong>{formattedDate}</strong></span>
+              <Calendar size={13} className={styles.calendarIcon} />
+              <span>Submitted: <strong className={styles.dateHighlight}>{formattedDate}</strong></span>
             </div>
             <div className={`${styles.statusBadge} ${statusCfg.className}`}>
-              <StatusIcon size={14} className={styles.statusBadgeIcon} />
+              <span className={styles.statusDot} />
+              <StatusIcon size={13} className={styles.statusBadgeIcon} />
               <span>{statusCfg.label}</span>
             </div>
           </div>
@@ -118,9 +119,9 @@ const MetadataHeader = ({
               onClick={() => onTabChange(tab.id)}
               className={`${styles.navTabButton} ${isSelected ? styles.navTabButtonSelected : ''} ${!tab.active ? styles.navTabButtonDisabled : ''}`}
             >
-              <TabIcon size={16} />
+              <TabIcon size={15} className={styles.tabIcon} />
               <span>{tab.label}</span>
-              {!tab.active && <span className={styles.notStartedLabel}>(Not Started)</span>}
+              {!tab.active && <span className={styles.notStartedLabel}>Not Started</span>}
             </button>
           );
         })}

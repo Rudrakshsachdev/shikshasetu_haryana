@@ -509,6 +509,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
 	self_assessment_id = serializers.SerializerMethodField()
 	annual_action_plan_id = serializers.SerializerMethodField()
 	college_code = serializers.SerializerMethodField()
+	submitted_at = serializers.SerializerMethodField()
+	district = serializers.SerializerMethodField()
 
 	class Meta:
 		model = Application
@@ -522,7 +524,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 			'application_id',
 			'created_at', 'updated_at',
 			'college_profile_id', 'self_assessment_id', 'annual_action_plan_id',
-			'college_code',
+			'college_code', 'district',
 		)
 		read_only_fields = (
 			'id', 'college_user', 'application_id',
@@ -530,22 +532,23 @@ class ApplicationSerializer(serializers.ModelSerializer):
 			'status_history', 'submitted_at',
 			'reviewed_by', 'reviewed_at',
 			'created_at', 'updated_at', 'last_updated',
+			'district',
 		)
 
 	def get_college_profile_id(self, obj):
-		profile = getattr(obj.college_user, 'college_profile', None)
+		profile = getattr(obj.college_user, 'college_profile', None) if obj.college_user else None
 		if profile:
 			return profile.display_application_id
 		return None
 
 	def get_self_assessment_id(self, obj):
-		assessment = getattr(obj.college_user, 'self_assessment', None)
+		assessment = getattr(obj.college_user, 'self_assessment', None) if obj.college_user else None
 		if assessment:
 			return assessment.display_application_id
 		return None
 
 	def get_annual_action_plan_id(self, obj):
-		plan = getattr(obj.college_user, 'annual_action_plan', None)
+		plan = getattr(obj.college_user, 'annual_action_plan', None) if obj.college_user else None
 		if plan:
 			return plan.display_application_id
 		return None
@@ -554,6 +557,38 @@ class ApplicationSerializer(serializers.ModelSerializer):
 		if obj.college_user and hasattr(obj.college_user, 'college') and obj.college_user.college:
 			return obj.college_user.college.code
 		return ""
+
+	def get_district(self, obj):
+		if obj.college_user and hasattr(obj.college_user, 'college') and obj.college_user.college:
+			return obj.college_user.college.district or "Not Specified"
+		return "Not Specified"
+
+	def get_submitted_at(self, obj):
+		if obj.submitted_at:
+			return obj.submitted_at.isoformat()
+		
+		# Fallback to profile
+		profile = getattr(obj.college_user, 'college_profile', None) if obj.college_user else None
+		if profile and profile.submitted_at:
+			return profile.submitted_at.isoformat()
+		
+		# Fallback to assessment
+		assessment = getattr(obj.college_user, 'self_assessment', None) if obj.college_user else None
+		if assessment and assessment.submitted_at:
+			return assessment.submitted_at.isoformat()
+
+		# Fallback to annual action plan
+		plan = getattr(obj.college_user, 'annual_action_plan', None) if obj.college_user else None
+		if plan and plan.submitted_at:
+			return plan.submitted_at.isoformat()
+		
+		# Fallback to created/updated if status is not draft/not_started
+		if obj.status not in ['draft', 'not_started']:
+			fallback_date = obj.updated_at or obj.created_at
+			if fallback_date:
+				return fallback_date.isoformat()
+				
+		return None
 
 
 
