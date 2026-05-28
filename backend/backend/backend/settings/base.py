@@ -146,11 +146,6 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-JWT_ACCESS_COOKIE_NAME = os.getenv('JWT_ACCESS_COOKIE_NAME', 'access_token')
-JWT_REFRESH_COOKIE_NAME = os.getenv('JWT_REFRESH_COOKIE_NAME', 'refresh_token')
-JWT_COOKIE_HTTPONLY = True
-JWT_COOKIE_PATH = '/'
-
 # ── Email (defaults — overridden per environment) ────────────────
 
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp-relay.brevo.com')

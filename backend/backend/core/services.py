@@ -33,68 +33,6 @@ def build_token_pair(user):
     }
 
 
-def set_auth_cookies(response, access_token, refresh_token):
-    """
-    This function sets the access and refresh tokens in the response cookies.
-
-    Args:
-        response: The response object.
-        access_token: The access token.
-        refresh_token: The refresh token.
-    
-    Returns:
-        The response object with the cookies set.
-    """
-
-    # Set access token cookie
-    response.set_cookie(
-        key=settings.JWT_ACCESS_COOKIE_NAME,
-        value=access_token,
-        httponly=settings.JWT_COOKIE_HTTPONLY,
-        secure=settings.JWT_COOKIE_SECURE,
-        samesite=settings.JWT_COOKIE_SAMESITE,
-        path=settings.JWT_COOKIE_PATH,
-    )
-
-    # Set refresh token cookie
-    response.set_cookie(
-        key=settings.JWT_REFRESH_COOKIE_NAME,
-        value=refresh_token,
-        httponly=settings.JWT_COOKIE_HTTPONLY,
-        secure=settings.JWT_COOKIE_SECURE,
-        samesite=settings.JWT_COOKIE_SAMESITE,
-        path=settings.JWT_COOKIE_PATH,
-    )
-    return response
-
-
-def clear_auth_cookies(response):
-    """
-    This function clears the access and refresh tokens from the response cookies.
-
-    Args:
-        response: The response object.
-    
-    Returns:
-        The response object with the cookies cleared.
-    """
-
-    # Delete access token cookie
-    response.delete_cookie(
-        key=settings.JWT_ACCESS_COOKIE_NAME,
-        path=settings.JWT_COOKIE_PATH,
-        samesite=settings.JWT_COOKIE_SAMESITE,
-    )
-
-    # Delete refresh token cookie
-    response.delete_cookie(
-        key=settings.JWT_REFRESH_COOKIE_NAME,
-        path=settings.JWT_COOKIE_PATH,
-        samesite=settings.JWT_COOKIE_SAMESITE,
-    )
-    return response
-
-
 def generate_password_reset_token(user):
     """
     Generate a password reset token for a user using Django's built-in PasswordResetTokenGenerator.

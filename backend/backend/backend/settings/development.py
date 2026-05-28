@@ -31,7 +31,3 @@ else:
 
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
 
-# ── JWT Cookies (no HTTPS in dev) ────────────────────────────────
-
-JWT_COOKIE_SECURE = False
-JWT_COOKIE_SAMESITE = 'Lax'

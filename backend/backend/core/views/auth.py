@@ -11,8 +11,6 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from ..responses import success_response, error_response
 from ..services import (
 	build_token_pair,
-	clear_auth_cookies,
-	set_auth_cookies,
 	generate_password_reset_token,
 	validate_password_reset_token,
 	send_password_reset_email,
@@ -96,7 +94,7 @@ class RefreshTokenAPIView(TokenRefreshView):
 	throttle_scope = 'auth'
 
 	def post(self, request, *args, **kwargs):
-		refresh_value = request.data.get('refresh') or request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+		refresh_value = request.data.get('refresh')
 		if not refresh_value:
 			raise PermissionDenied('Refresh token not provided.')
 
@@ -118,7 +116,7 @@ class LogoutView(APIView):
 	permission_classes = [IsAuthenticated]
 
 	def post(self, request):
-		refresh_token = request.data.get('refresh') or request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+		refresh_token = request.data.get('refresh')
 
 		if refresh_token:
 			try:
@@ -202,9 +200,7 @@ class ResetPasswordView(APIView):
 		# Invalidate all refresh tokens for this user
 		invalidate_user_tokens(user)
 
-		# Clear auth cookies
-		response = success_response('Password reset successful. Please log in with your new password.')
-		return clear_auth_cookies(response)
+		return success_response('Password reset successful. Please log in with your new password.')
 
 
 class ValidateResetTokenView(APIView):
