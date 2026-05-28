@@ -41,6 +41,15 @@ else:
         }
     }
 
+
+
+ALLOWED_HOSTS = [
+    "shikshasetu-hshec-gkg2fqggfbc4dwet.westindia-01.azurewebsites.net",
+    "169.254.129.2",
+    "localhost",
+    "127.0.0.1",
+]
+
 # ── Email (SMTP) ─────────────────────────────────────────────────
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
