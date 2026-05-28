@@ -67,10 +67,10 @@ CSRF_TRUSTED_ORIGINS = [
 
 
 ALLOWED_HOSTS = [
-    "https://shikshasetu-haryana.onrender.com",
+    "shikshasetu-haryana.onrender.com",
     "localhost",
     "127.0.0.1",
-] + [f"169.254.129.{i}" for i in range(1, 255)]
+] 
 
 # ── Email (SMTP) ─────────────────────────────────────────────────
 

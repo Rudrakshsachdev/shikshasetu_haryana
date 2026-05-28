@@ -19,7 +19,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-dev-only-change-me')
 
 ALLOWED_HOSTS = [
-    "https://shikshasetu-haryana.onrender.com/"
+    "shikshasetu-haryana.onrender.com"
     "localhost",
     "127.0.0.1",
 ]
