@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   LayoutDashboard, Building2, ListChecks,
-  Settings, Search, Bell, ChevronDown,
+  Search, Bell, ChevronDown,
   ArrowUpRight, TrendingUp,
   Menu, X, CheckCircle2, ShieldAlert, FileText,
   Download, Send, Calendar, Clock, FileSpreadsheet,
@@ -34,7 +34,6 @@ const NAV_ITEMS = [
   { id: 'institutions', label: 'Institutions', icon: Building2 },
   { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
   { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
-  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 /* ── KPI Icon Map ── */
@@ -74,6 +73,7 @@ const CollegeAdminDashboardV2 = () => {
   const tabMapping = {
     'colleges': 'institutions',
     'datasubmission': 'applications',
+    'settings': 'dashboard',
   };
   const activeNav = tabMapping[tab] || tab || 'dashboard';
 
@@ -277,16 +277,7 @@ const CollegeAdminDashboardV2 = () => {
                 <strong>{user?.role === 'admin' ? 'DHE Admin Panel' : 'Admin Panel'}</strong>
                 <span>{userEmail}</span>
               </div>
-              <div className={styles.dropdownDivider} />
-              <div
-                className={styles.dropdownItem}
-                onClick={() => {
-                  navigate('/admin/dashboard/settings');
-                  setShowProfileDropdown(false);
-                }}
-              >
-                <Settings size={14} /> Portal Settings
-              </div>
+
               <div className={styles.dropdownDivider} />
               <div
                 className={`${styles.dropdownItem} ${styles.logout}`}
@@ -350,10 +341,7 @@ const CollegeAdminDashboardV2 = () => {
 
             <span className={styles.ayBadge}>{activeAY}</span>
 
-            <div
-              className={styles.topbarAvatar}
-              onClick={() => navigate('/admin/dashboard/settings')}
-            >
+            <div className={styles.topbarAvatar}>
               {userInitials}
             </div>
           </div>
@@ -640,109 +628,7 @@ const CollegeAdminDashboardV2 = () => {
             />
           )}
 
-          {/* TAB 5: SETTINGS */}
-          {!loading && activeNav === 'settings' && (
-            <div className={styles.tabContentCard}>
-              <div className={styles.statsOverviewHeader}>
-                <div className={styles.filterLeft}>
-                  <h3>Administrative Control Panel</h3>
-                  <p>Central gateway for regulatory cycles, state notification broadcasts, and portal authentication policies.</p>
-                </div>
-              </div>
 
-              <div className={styles.splitGrid}>
-                {/* Configuration Toggles */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>Statutory Academic Configuration</h4>
-                  <div className={styles.settingsForm}>
-                    <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Active Academic Year</label>
-                      <input
-                        type="text"
-                        className={styles.formSelect}
-                        value={activeAY}
-                        disabled
-                        style={{
-                          background: '#f8fafc',
-                          border: '1px solid #e2e8f0',
-                          borderRadius: '8px',
-                          padding: '9px 14px',
-                          fontSize: '13px',
-                          color: '#475569',
-                          width: '100%',
-                          fontFamily: 'inherit',
-                        }}
-                      />
-                      <span style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                        Automatically calculated based on Indian academic cycle (June start)
-                      </span>
-                    </div>
-
-                    <div className={styles.formGroup}>
-                      <div className={styles.toggleRow}>
-                        <div className={styles.toggleLabelGroup}>
-                          <h5>Appraisal Submission Windows</h5>
-                          <p>Toggle statewide institution self-appraisal submissions form upload privileges.</p>
-                        </div>
-                        <button
-                          className={`${styles.toggleSwitch} ${reviewWindowOpen ? styles.toggleOn : ''}`}
-                          onClick={() => {
-                            setReviewWindowOpen(!reviewWindowOpen);
-                            triggerToast(
-                              reviewWindowOpen
-                                ? 'Appraisal submission window LOCKED'
-                                : 'Appraisal submission window UNLOCKED'
-                            );
-                          }}
-                        >
-                          <div className={styles.toggleKnob} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className={styles.formGroup}>
-                      <div className={styles.toggleRow}>
-                        <div className={styles.toggleLabelGroup}>
-                          <h5>Centralized Portal Mode</h5>
-                          <p>Switch dashboard data syncing feed from offline cache to real-time sync.</p>
-                        </div>
-                        <button
-                          className={`${styles.toggleSwitch} ${isLive ? styles.toggleOn : ''}`}
-                          onClick={() => {
-                            setIsLive(!isLive);
-                            triggerToast(
-                              isLive ? 'Dashboard mode: Offline Cache' : 'Dashboard mode: Real-Time Live Sync'
-                            );
-                          }}
-                        >
-                          <div className={styles.toggleKnob} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Statewide Broadcast Bulletin */}
-                <div className={styles.splitCard}>
-                  <h4 className={styles.cardSectionTitle}>Broadcast Statewide Alert Bulletin</h4>
-                  <form className={styles.broadcastForm} onSubmit={handleSendBroadcast}>
-                    <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Alert Text Announcement Bulletin</label>
-                      <textarea
-                        className={styles.formTextarea}
-                        value={broadcastMessage}
-                        onChange={(e) => setBroadcastMessage(e.target.value)}
-                        placeholder="Type alert statement here (e.g. 'All institutions are directed to complete the NAAC Phase-2 Statutory Profile uploads before May 30, 2026.')"
-                      />
-                    </div>
-                    <button type="submit" className={styles.generateBtn} style={{ marginTop: '10px' }}>
-                      <Send size={15} /> Dispatch Broadcast Circular
-                    </button>
-                  </form>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Footer */}
