@@ -350,51 +350,6 @@ const CollegeAdminDashboardV2 = () => {
 
             <span className={styles.ayBadge}>{activeAY}</span>
 
-            <span
-              className={styles.livePill}
-              onClick={() => {
-                setIsLive(!isLive);
-                triggerToast(isLive ? 'Live data sync paused' : 'Live data sync resumed');
-              }}
-            >
-              <span className={`${styles.liveDot} ${isLive ? '' : styles.paused}`} />
-              {isLive ? 'Live' : 'Paused'}
-            </span>
-
-            {/* Notification Bell */}
-            <div className={styles.notificationWrapper}>
-              <button className={styles.bellBtn} onClick={handleBellClick} aria-label="Notifications">
-                <Bell size={19} />
-                {unreadNotifsCount > 0 && <span className={styles.bellDot} />}
-              </button>
-
-              {showNotificationDropdown && (
-                <div className={styles.notificationDropdown}>
-                  <div className={styles.notifHeader}>
-                    <span>Statewide Notifications</span>
-                    <span className={styles.notifCount}>{unreadNotifsCount} New</span>
-                  </div>
-                  <div className={styles.notifList}>
-                    {notifications.length > 0 ? (
-                      notifications.map((n) => (
-                        <div key={n.id} className={`${styles.notifItem} ${n.unread ? styles.unreadItem : ''}`}>
-                          <div className={styles.notifDot} />
-                          <div className={styles.notifTextContainer}>
-                            <p className={styles.notifText}>{n.text}</p>
-                            <span className={styles.notifTime}>{n.time}</span>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
-                        No notifications yet
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
             <div
               className={styles.topbarAvatar}
               onClick={() => navigate('/admin/dashboard/settings')}
@@ -424,15 +379,7 @@ const CollegeAdminDashboardV2 = () => {
                     {applications.length > 0 && ` ${applications.length} application${applications.length !== 1 ? 's' : ''} tracked.`}
                   </p>
                 </div>
-                <button
-                  className={styles.generateBtn}
-                  onClick={() => triggerToast('Compiling statewide compliance report...', 'success')}
-                >
-                  Generate Report
-                  <span className={styles.generateBtnIcon}>
-                    <ArrowUpRight size={16} />
-                  </span>
-                </button>
+
               </section>
 
               {/* KPI Cards representing real-time Action Plan metrics */}
