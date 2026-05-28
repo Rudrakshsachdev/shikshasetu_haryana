@@ -44,14 +44,15 @@ class RegisterView(APIView):
 		serializer.is_valid(raise_exception=True)
 		user = serializer.save()
 		tokens = build_token_pair(user)
-		response = success_response(
+		return success_response(
 			'Account created successfully.',
 			{
 				'user': UserProfileSerializer(user).data,
+				'access': tokens['access'],
+				'refresh': tokens['refresh'],
 			},
 			status_code=status.HTTP_201_CREATED,
 		)
-		return set_auth_cookies(response, tokens['access'], tokens['refresh'])
 
 
 class LoginView(APIView):
@@ -67,13 +68,14 @@ class LoginView(APIView):
 		serializer.is_valid(raise_exception=True)
 		user = serializer.validated_data['user']
 		tokens = build_token_pair(user)
-		response = success_response(
+		return success_response(
 			'Login successful.',
 			{
 				'user': UserProfileSerializer(user).data,
+				'access': tokens['access'],
+				'refresh': tokens['refresh'],
 			},
 		)
-		return set_auth_cookies(response, tokens['access'], tokens['refresh'])
 
 
 @method_decorator(ensure_csrf_cookie, name='dispatch')
@@ -102,17 +104,20 @@ class RefreshTokenAPIView(TokenRefreshView):
 		new_access = serializer.validated_data.get('access')
 		new_refresh = serializer.validated_data.get('refresh', refresh_value)
 
-		wrapped = success_response('Token refreshed successfully.')
-		if new_access and new_refresh:
-			return set_auth_cookies(wrapped, new_access, new_refresh)
-		return wrapped
+		return success_response(
+			'Token refreshed successfully.',
+			{
+				'access': new_access,
+				'refresh': new_refresh,
+			},
+		)
 
 
 class LogoutView(APIView):
 	permission_classes = [IsAuthenticated]
 
 	def post(self, request):
-		refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME) or request.data.get('refresh')
+		refresh_token = request.data.get('refresh') or request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
 
 		if refresh_token:
 			try:
@@ -121,8 +126,7 @@ class LogoutView(APIView):
 			except TokenError:
 				pass
 
-		response = success_response('Logout successful.')
-		return clear_auth_cookies(response)
+		return success_response('Logout successful.')
 
 
 class ProfileView(APIView):

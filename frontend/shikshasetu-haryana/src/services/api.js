@@ -8,6 +8,7 @@
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000/api";
 
 function getCookie(name) {
+  // Retained helper, but no longer used for CSRF verification
   const cookies = document.cookie ? document.cookie.split(";") : [];
   for (const cookie of cookies) {
     const [key, ...rest] = cookie.trim().split("=");
@@ -18,18 +19,8 @@ function getCookie(name) {
   return "";
 }
 
-let csrfInitialized = false;
-
 export async function ensureCsrfCookie() {
-  if (csrfInitialized && getCookie("csrftoken")) {
-    return;
-  }
-
-  await fetch(`${API_BASE}/auth/csrf/`, {
-    method: "GET",
-    credentials: "include",
-  });
-  csrfInitialized = true;
+  // CSRF cookies are bypassed for header-based JWT auth
 }
 
 /**
@@ -37,38 +28,63 @@ export async function ensureCsrfCookie() {
  */
 async function request(endpoint, { method = "GET", body } = {}) {
   const upperMethod = method.toUpperCase();
-  const isUnsafe = !["GET", "HEAD", "OPTIONS", "TRACE"].includes(upperMethod);
-
-  if (isUnsafe) {
-    await ensureCsrfCookie();
-  }
 
   const headers = { "Content-Type": "application/json" };
-
-  if (isUnsafe) {
-    const csrfToken = getCookie("csrftoken");
-    if (csrfToken) {
-      headers["X-CSRFToken"] = csrfToken;
-    }
+  const accessToken = localStorage.getItem("access_token");
+  if (accessToken) {
+    headers["Authorization"] = `Bearer ${accessToken}`;
   }
 
-  const res = await fetch(`${API_BASE}${endpoint}`, {
+  let res = await fetch(`${API_BASE}${endpoint}`, {
     method: upperMethod,
     headers,
-    credentials: "include",
     body: body ? JSON.stringify(body) : undefined,
   });
+
+  // Handle automatic token refresh on 401 Unauthorized
+  if (res.status === 401 && endpoint !== "/auth/login/" && endpoint !== "/auth/token/refresh/") {
+    const refreshVal = localStorage.getItem("refresh_token");
+    if (refreshVal) {
+      try {
+        const refreshRes = await fetch(`${API_BASE}/auth/token/refresh/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh: refreshVal }),
+        });
+
+        if (refreshRes.ok) {
+          const refreshJson = await refreshRes.json();
+          const newAccess = refreshJson.data.access;
+          const newRefresh = refreshJson.data.refresh || refreshVal;
+
+          localStorage.setItem("access_token", newAccess);
+          localStorage.setItem("refresh_token", newRefresh);
+
+          // Retry the request with the new access token
+          headers["Authorization"] = `Bearer ${newAccess}`;
+          res = await fetch(`${API_BASE}${endpoint}`, {
+            method: upperMethod,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+          });
+        }
+      } catch (err) {
+        console.error("Token refresh failed:", err);
+      }
+    }
+  }
 
   const json = await res.json();
 
   if (!res.ok) {
     if (res.status === 401) {
       localStorage.removeItem("user");
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
       if (window.location.pathname !== "/auth/login") {
         window.location.href = "/auth/login";
       }
     }
-    // Backend always returns { success, message, errors }
     const error = new Error(json.message || "Something went wrong");
     error.status = res.status;
     error.errors = json.errors || null;
@@ -131,7 +147,11 @@ export async function refreshToken(refreshToken) {
  * @returns {Promise<void>}
  */
 export async function logoutUser() {
-  await request("/auth/logout/", { method: "POST" });
+  const refresh = localStorage.getItem("refresh_token");
+  await request("/auth/logout/", {
+    method: "POST",
+    body: { refresh },
+  });
 }
 
 /**

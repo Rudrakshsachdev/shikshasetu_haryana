@@ -28,6 +28,10 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     const data = await loginUser(credentials);
+    if (data.access && data.refresh) {
+      localStorage.setItem("access_token", data.access);
+      localStorage.setItem("refresh_token", data.refresh);
+    }
     setUser(data.user);
     localStorage.setItem("user", JSON.stringify(data.user));
     return data.user;
@@ -35,6 +39,10 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData) => {
     const data = await registerUser(userData);
+    if (data.access && data.refresh) {
+      localStorage.setItem("access_token", data.access);
+      localStorage.setItem("refresh_token", data.refresh);
+    }
     setUser(data.user);
     localStorage.setItem("user", JSON.stringify(data.user));
     return data.user;
@@ -46,6 +54,8 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error("Logout failed on server, but clearing local session", error);
     } finally {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
       setUser(null);
       clearSession();
     }
