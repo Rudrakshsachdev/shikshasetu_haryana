@@ -4,7 +4,6 @@ This module contains core services for a Django application, specifically relate
 
 import logging
 import os
-
 from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.mail import send_mail
@@ -188,14 +187,15 @@ def send_password_reset_email(user, reset_link):
         send_mail(
             subject=subject,
             message=plain_message,
-            from_email=settings.DEFAULT_FROM_EMAIL,
+            from_email=settings.DEFAULT_FROM_EMAIL.strip(),
             recipient_list=[user.email],
             html_message=html_message,
             fail_silently=False,
         )
+        logger.info("Successfully sent password reset email to %s via Brevo SMTP relay.", user.email)
         return True
     except Exception:
-        logger.exception('Failed to send password reset email to %s', user.email)
+        logger.exception('Failed to send password reset email to %s via Brevo SMTP relay', user.email)
         return False
 
 

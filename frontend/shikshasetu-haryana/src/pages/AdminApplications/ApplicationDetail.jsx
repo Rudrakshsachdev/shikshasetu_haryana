@@ -6,6 +6,7 @@ import FormSectionRenderer from './components/FormSectionRenderer';
 import DocumentViewer from './components/DocumentViewer';
 import StatusAction from './components/StatusAction';
 import ActivityTimeline from './components/ActivityTimeline';
+import PremiumLoader from '../../components/PremiumLoader/PremiumLoader';
 import {
   getCollegeProfile,
   getSelfAssessment,
@@ -178,13 +179,7 @@ const ApplicationDetail = () => {
 
   // Loader UI
   if (loading) {
-    return (
-      <div className={styles.loadingContainer}>
-        <RefreshCw size={36} className={`${styles.spin} ${styles.loaderIcon}`} style={{ color: '#f47920' }} />
-        <h3 style={{ marginTop: '16px', color: 'var(--gov-navy)' }}>Loading Institutional Submissions...</h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>Compiling active form records, attachments, and tracker audit history.</p>
-      </div>
-    );
+    return <PremiumLoader type="submissions" />;
   }
 
   // Error UI

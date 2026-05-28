@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 # Load .env from the outer backend/ dir (where .env lives)
 _ENV_PATH = Path(__file__).resolve().parent.parent.parent.parent / '.env'
-load_dotenv(_ENV_PATH)
+load_dotenv(_ENV_PATH, override=True)
 
 # BASE_DIR = backend/backend/ (where manage.py lives)
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -161,12 +161,12 @@ JWT_COOKIE_PATH = '/'
 
 # ── Email (defaults — overridden per environment) ────────────────
 
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp-relay.brevo.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@shikshasetu.haryana.gov.in')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'rudrakshsachdeva22@gmail.com')
 
 # ── Frontend URL ─────────────────────────────────────────────────
 

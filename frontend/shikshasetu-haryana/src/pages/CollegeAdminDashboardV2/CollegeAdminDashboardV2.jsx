@@ -24,6 +24,7 @@ import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
 import { fetchAdminDashboard } from '../../services/api';
+import PremiumLoader from '../../components/PremiumLoader/PremiumLoader';
 
 /* ── Sidebar Navigation (only functional tabs) ── */
 const NAV_ITEMS = [
@@ -407,12 +408,7 @@ const CollegeAdminDashboardV2 = () => {
         <div className={styles.contentArea}>
           {/* Loading State */}
           {loading && (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
-              <div style={{ textAlign: 'center', color: '#94a3b8' }}>
-                <div className={styles.loadingSpinner} />
-                <p style={{ marginTop: '16px', fontSize: '14px' }}>Loading dashboard data...</p>
-              </div>
-            </div>
+            <PremiumLoader type="dashboard" />
           )}
 
           {/* TAB 1: DASHBOARD OVERVIEW */}
