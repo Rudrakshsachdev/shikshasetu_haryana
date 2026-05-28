@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import styles from "./ShikshaSetuHero.module.css";
 import officialSeal from "../../assets/hshec_logo.png";
 
@@ -82,20 +83,20 @@ const ShikshaSetuHero = () => {
                   "सा विद्या या विमुक्तये" — That is knowledge which liberates.
                 </p>
                 <div className={styles.actionButtons}>
-                  <a
-                    href="/auth/register"
+                  <Link
+                    to="/auth/register"
                     className={`${styles.btn} ${styles.btnNavy}`}
                     id="btn-register"
                   >
                     Register Institution
-                  </a>
-                  <a
-                    href="/auth/login"
+                  </Link>
+                  <Link
+                    to="/auth/login"
                     className={`${styles.btn} ${styles.btnOrange}`}
                     id="btn-login"
                   >
                     Institution Login
-                  </a>
+                  </Link>
                   <a
                     href="/manual.pdf"
                     target="_blank"
