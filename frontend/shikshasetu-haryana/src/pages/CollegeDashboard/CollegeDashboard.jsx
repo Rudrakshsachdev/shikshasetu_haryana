@@ -18,6 +18,7 @@ import {
   FileSpreadsheet,
   Building2,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import ComplianceProjectionChart from "./components/ComplianceProjectionChart";
 import BenchmarkBreakdownChart from "./components/BenchmarkBreakdownChart";
 import CriticalGapAnalysis from "./components/CriticalGapAnalysis";
@@ -37,6 +38,31 @@ import Institutions from "./components/Institutions";
 import styles from "./CollegeDashboard.module.css";
 
 /* ── Static Mock Data Scoped to a Single College (GC Gurugram) ── */
+
+/* ── Framer Motion Animation Variants for Premiumness ── */
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 15 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 80,
+      damping: 14,
+    },
+  },
+};
 
 /* ── Main Component ── */
 const CollegeDashboard = () => {
@@ -334,9 +360,11 @@ const CollegeDashboard = () => {
               const Icon = item.icon;
               const isActive = activeNav === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   className={`${styles.navItem} ${isActive ? styles.navItemActive : ""}`}
+                  whileHover={{ x: 4, backgroundColor: isActive ? "#fff7ed" : "#f1f5f9" }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => {
                     const base = window.location.pathname.includes(
                       "/institution/",
@@ -359,7 +387,7 @@ const CollegeDashboard = () => {
                   </span>
                   <span className={styles.navItemLabel}>{item.label}</span>
                   {isActive && <span className={styles.activeDot} />}
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -379,53 +407,61 @@ const CollegeDashboard = () => {
           </div>
           <ChevronDown size={14} className={styles.footerChevron} />
 
-          {showProfileDropdown && (
-            <div className={styles.profileDropdown}>
-              <div className={styles.dropdownHeader}>
-                <strong>{principalName}</strong>
-                <span>AISHE Code: {aisheCode}</span>
-              </div>
-              <div className={styles.dropdownDivider} />
-              <div
-                className={styles.dropdownItem}
-                onClick={() => {
-                  const base = window.location.pathname.includes(
-                    "/institution/",
-                  )
-                    ? "institution"
-                    : "institutions";
-                  const code =
-                    institutionCode || user?.college?.code || "C-24018";
-                  navigate(`/${base}/${code}/dashboard/settings`);
-                  setShowProfileDropdown(false);
-                }}
+          <AnimatePresence>
+            {showProfileDropdown && (
+              <motion.div
+                className={styles.profileDropdown}
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
               >
-                <Settings size={14} /> Institution Settings
-              </div>
-              <div
-                className={styles.dropdownItem}
-                onClick={() =>
-                  triggerToast("Viewing credentials details", "success")
-                }
-              >
-                <Award size={14} /> Accreditation details
-              </div>
-              <div className={styles.dropdownDivider} />
-              <div
-                className={`${styles.dropdownItem} ${styles.logout}`}
-                onClick={async () => {
-                  try {
-                    await logout();
-                    triggerToast("Exit session completed", "success");
-                  } catch {
-                    triggerToast("Session closed", "success");
+                <div className={styles.dropdownHeader}>
+                  <strong>{principalName}</strong>
+                  <span>AISHE Code: {aisheCode}</span>
+                </div>
+                <div className={styles.dropdownDivider} />
+                <div
+                  className={styles.dropdownItem}
+                  onClick={() => {
+                    const base = window.location.pathname.includes(
+                      "/institution/",
+                    )
+                      ? "institution"
+                      : "institutions";
+                    const code =
+                      institutionCode || user?.college?.code || "C-24018";
+                    navigate(`/${base}/${code}/dashboard/settings`);
+                    setShowProfileDropdown(false);
+                  }}
+                >
+                  <Settings size={14} /> Institution Settings
+                </div>
+                <div
+                  className={styles.dropdownItem}
+                  onClick={() =>
+                    triggerToast("Viewing credentials details", "success")
                   }
-                }}
-              >
-                <LogOut size={14} /> Exit Session
-              </div>
-            </div>
-          )}
+                >
+                  <Award size={14} /> Accreditation details
+                </div>
+                <div className={styles.dropdownDivider} />
+                <div
+                  className={`${styles.dropdownItem} ${styles.logout}`}
+                  onClick={async () => {
+                    try {
+                      await logout();
+                      triggerToast("Exit session completed", "success");
+                    } catch {
+                      triggerToast("Session closed", "success");
+                    }
+                  }}
+                >
+                  <LogOut size={14} /> Exit Session
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </aside>
 
@@ -459,21 +495,6 @@ const CollegeDashboard = () => {
           <div className={styles.topbarRight}>
             <span className={styles.ayBadge}>{institutionBadgeLabel}</span>
 
-            <span
-              className={styles.livePill}
-              onClick={() => {
-                setIsLive(!isLive);
-                triggerToast(
-                  isLive ? "Realtime sync paused" : "Realtime sync resumed",
-                );
-              }}
-            >
-              <span
-                className={`${styles.liveDot} ${isLive ? "" : styles.paused}`}
-              />
-              {isLive ? "Live" : "Paused"}
-            </span>
-
             <div
               className={styles.topbarAvatar}
               onClick={() => {
@@ -492,40 +513,46 @@ const CollegeDashboard = () => {
 
         {/* Sub-view Content render */}
         <div className={styles.contentArea}>
-          {/* TAB 1: OVERVIEW DASHBOARD */}
-          {activeNav === "dashboard" && (
-            <>
-              {/* Welcome Section */}
-              <section className={styles.greetingSection}>
-                <div>
-                  <div className={styles.greetingKicker}>
-                    Institutional Overview · {activeAY}
-                  </div>
-                  <h2 className={styles.greetingTitle}>
-                    Welcome Back, {principalName} 👋
-                  </h2>
-                  <p className={styles.greetingSub}>
-                    Overall attendance and academic results are currently pacing
-                    3.4% higher than last semester.
-                  </p>
-                </div>
-                <button
-                  className={styles.generateBtn}
-                  onClick={() =>
-                    triggerToast(
-                      "Compiling GC Gurugram Institutional Report...",
-                      "success",
-                    )
-                  }
-                >
-                  Export Report <ArrowUpRight size={16} />
-                </button>
-              </section>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeNav + (formNameSlug || "")}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {/* TAB 1: OVERVIEW DASHBOARD */}
+              {activeNav === "dashboard" && (
+                <>
+                  {/* Welcome Section */}
+                  <section className={styles.greetingSection}>
+                    <div>
+                      <div className={styles.greetingKicker}>
+                        Institutional Overview · {activeAY}
+                      </div>
+                      <h2 className={styles.greetingTitle}>
+                        Welcome Back, {principalName} 👋
+                      </h2>
+                      <p className={styles.greetingSub}>
+                        Overall attendance and academic results are currently pacing
+                        3.4% higher than last semester.
+                      </p>
+                    </div>
+                  </section>
 
               {/* KPI Cards Row (Row of 4) */}
-              <div className={styles.kpiRow}>
+              <motion.div
+                className={styles.kpiRow}
+                variants={containerVariants}
+                initial="hidden"
+                animate="show"
+              >
                 {/* Card 1: Overall Health Score */}
-                <div className={styles.kpiCard}>
+                <motion.div
+                  className={styles.kpiCard}
+                  variants={cardVariants}
+                  whileHover={{ y: -5, boxShadow: "0 12px 24px rgba(0,0,0,0.08)" }}
+                >
                   <div
                     className={styles.kpiCardAccent}
                     style={{ background: "#22c55e" }}
@@ -551,10 +578,14 @@ const CollegeDashboard = () => {
                       {backendData?.action_plan_on_track_count ?? 0}/26 On Track
                     </span>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Card 2: Action Plan Status */}
-                <div className={styles.kpiCard}>
+                <motion.div
+                  className={styles.kpiCard}
+                  variants={cardVariants}
+                  whileHover={{ y: -5, boxShadow: "0 12px 24px rgba(0,0,0,0.08)" }}
+                >
                   <div
                     className={styles.kpiCardAccent}
                     style={{ background: statusColor }}
@@ -579,10 +610,14 @@ const CollegeDashboard = () => {
                       {formatLastSavedDate(backendData?.action_plan_last_saved)}
                     </span>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Card 3: Below Benchmark */}
-                <div className={styles.kpiCard}>
+                <motion.div
+                  className={styles.kpiCard}
+                  variants={cardVariants}
+                  whileHover={{ y: -5, boxShadow: "0 12px 24px rgba(0,0,0,0.08)" }}
+                >
                   <div
                     className={styles.kpiCardAccent}
                     style={{ background: "#ef4444" }}
@@ -607,10 +642,14 @@ const CollegeDashboard = () => {
                     <AlertCircle size={13} className={styles.deltaIcon} />
                     <span>Requires attention</span>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Card 4: Action Plan Progress */}
-                <div className={styles.kpiCard}>
+                <motion.div
+                  className={styles.kpiCard}
+                  variants={cardVariants}
+                  whileHover={{ y: -5, boxShadow: "0 12px 24px rgba(0,0,0,0.08)" }}
+                >
                   <div
                     className={styles.kpiCardAccent}
                     style={{ background: "#8b5cf6" }}
@@ -640,28 +679,44 @@ const CollegeDashboard = () => {
                       Filled
                     </span>
                   </div>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
 
               {/* Charts Row */}
-              <div className={styles.chartsRow}>
+              <motion.div
+                className={styles.chartsRow}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15, duration: 0.45 }}
+              >
                 <ComplianceProjectionChart data={complianceProjectionData} />
                 <BenchmarkBreakdownChart data={benchmarkBreakdownData} />
-              </div>
+              </motion.div>
 
               {/* Student Progression & Success Funnel Row */}
-              <div className={styles.chartsRow} style={{ marginTop: '8px' }}>
+              <motion.div
+                className={styles.chartsRow}
+                style={{ marginTop: '8px' }}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.45 }}
+              >
                 <StudentProgressionFunnelChart data={studentProgressionFunnelData} />
                 <GapToBenchmarkChart roadmapList={backendData?.roadmap_list || []} />
-              </div>
+              </motion.div>
 
               {/* Bottom Section: Gap Analysis & Target Roadmap */}
-              <div className={styles.bottomSectionGrid}>
+              <motion.div
+                className={styles.bottomSectionGrid}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25, duration: 0.45 }}
+              >
                 <CriticalGapAnalysis
                   data={backendData?.below_benchmark_list || []}
                 />
                 <RoadmapMilestones data={backendData?.roadmap_list || []} />
-              </div>
+              </motion.div>
             </>
           )}
 
@@ -840,6 +895,8 @@ const CollegeDashboard = () => {
               </form>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <InstitutionFooter
