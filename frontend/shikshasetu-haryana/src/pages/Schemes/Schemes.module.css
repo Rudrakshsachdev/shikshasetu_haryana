@@ -1,7 +1,7 @@
 .schemesContainer {
   min-height: 100vh;
   background-color: #f8f9fa;
-  font-family: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-family: "Open Sans", "Helvetica Neue", Arial, sans-serif;
   color: #374151;
 }
 
@@ -78,7 +78,9 @@
   border: 1px solid transparent;
   background-color: #ffffff;
   font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .searchInput:focus {
@@ -134,7 +136,7 @@
 }
 
 .sidebarTitle::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -4px;
   left: 0;
@@ -285,13 +287,17 @@
 }
 
 .featuredCard::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -50px;
   right: -50px;
   width: 200px;
   height: 200px;
-  background: radial-gradient(circle, rgba(244, 121, 32, 0.1) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(244, 121, 32, 0.1) 0%,
+    transparent 70%
+  );
   border-radius: 50%;
 }
 
@@ -356,12 +362,16 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.02),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
 }
 
 .schemeCard:hover {
   transform: translateY(-6px);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.08),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
   border-color: transparent;
 }
 
@@ -390,9 +400,15 @@
   color: #ffffff;
 }
 
-.statusActive { background-color: #10b981; }
-.statusClosed { background-color: #ef4444; }
-.statusUpcoming { background-color: #f59e0b; }
+.statusActive {
+  background-color: #10b981;
+}
+.statusClosed {
+  background-color: #ef4444;
+}
+.statusUpcoming {
+  background-color: #f59e0b;
+}
 
 .schemeName {
   font-size: 16px;
@@ -549,7 +565,7 @@
 }
 
 .assistanceStrip::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
@@ -729,7 +745,7 @@
 }
 
 .bulletItem::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 8px;
@@ -765,7 +781,7 @@
 }
 
 .timeline::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 11px;
   top: 0;
@@ -826,39 +842,108 @@
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .heroTitle { font-size: 28px; }
-  .searchContainer { width: 300px; }
-  .contentWrapper { flex-direction: column; }
-  .sidebar { width: 100%; }
-  
+  .heroTitle {
+    font-size: 28px;
+  }
+  .searchContainer {
+    width: 300px;
+  }
+  .contentWrapper {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+
   .filterOptions {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 16px;
   }
-  
+
   .filterGroup {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
-  
-  .detailContainer { flex-direction: column; }
-  .detailContent, .detailSidebar { flex: 0 0 100%; }
-  .stickySidebar { position: static; }
+
+  .detailContainer {
+    flex-direction: column;
+  }
+  .detailContent,
+  .detailSidebar {
+    flex: 0 0 100%;
+  }
+  .stickySidebar {
+    position: static;
+  }
 }
 
 @media (max-width: 768px) {
-  .heroBanner { height: auto; padding: 40px 0; }
-  .heroInner { flex-direction: column; align-items: flex-start; gap: 24px; }
-  .searchContainer { width: 100%; }
-  .schemesGrid { grid-template-columns: 1fr; }
-  .checklist { grid-template-columns: 1fr; }
-  .assistanceButtons { flex-direction: column; }
+  .heroBanner {
+    height: auto;
+    padding: 40px 0;
+  }
+  .heroInner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .searchContainer {
+    width: 100%;
+  }
+  .schemesGrid {
+    grid-template-columns: 1fr;
+  }
+  .checklist {
+    grid-template-columns: 1fr;
+  }
+  .assistanceStrip {
+    padding: 40px 0;
+  }
+  .assistanceInner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .assistanceContent {
+    flex: 1;
+  }
+  .assistanceButtons {
+    flex-direction: column;
+    width: 100%;
+  }
+  .assistancePrimaryBtn,
+  .assistanceSecondaryBtn {
+    width: 100%;
+  }
+  .assistanceTitle {
+    font-size: 20px;
+  }
+  .assistanceText {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .assistanceTitle {
+    font-size: 18px;
+  }
+  .assistanceText {
+    font-size: 13px;
+  }
+  .assistancePrimaryBtn,
+  .assistanceSecondaryBtn {
+    padding: 12px 20px;
+    font-size: 13px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .schemeCard, .searchInput, .applyFiltersBtn, .pageBtn {
+  .schemeCard,
+  .searchInput,
+  .applyFiltersBtn,
+  .pageBtn {
     transition: none;
   }
 }
