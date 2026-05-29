@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowUpRight, Building2, Mail, MapPin, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 import styles from "./InstitutionFooter.module.css";
 
 const InstitutionFooter = ({
@@ -11,13 +12,23 @@ const InstitutionFooter = ({
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className={styles.footer}>
+    <motion.footer 
+      className={styles.footer}
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.2 }}
+    >
       <div className={styles.inner}>
         <div className={styles.leftColumn}>
           <div className={styles.brandRow}>
-            <div className={styles.brandMark}>
+            <motion.div 
+              className={styles.brandMark}
+              whileHover={{ scale: 1.08, rotate: 4 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 15 }}
+            >
               <Building2 size={18} />
-            </div>
+            </motion.div>
             <div>
               <div className={styles.kicker}>Institution Dashboard</div>
               <h3 className={styles.title}>{institutionName || "Institution"}</h3>
@@ -30,8 +41,24 @@ const InstitutionFooter = ({
           </p>
 
           <div className={styles.badgeRow}>
-            {aisheCode && <span className={styles.badge}>AISHE: {aisheCode}</span>}
-            {academicYear && <span className={styles.badgeMuted}>{academicYear}</span>}
+            {aisheCode && (
+              <motion.span 
+                className={styles.badge}
+                whileHover={{ scale: 1.04, backgroundColor: 'rgba(249, 115, 22, 0.2)' }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              >
+                AISHE: {aisheCode}
+              </motion.span>
+            )}
+            {academicYear && (
+              <motion.span 
+                className={styles.badgeMuted}
+                whileHover={{ scale: 1.04, backgroundColor: 'rgba(148, 163, 184, 0.2)' }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              >
+                {academicYear}
+              </motion.span>
+            )}
           </div>
         </div>
 
@@ -55,9 +82,15 @@ const InstitutionFooter = ({
           <div className={styles.metaValue}>{principalName || "Institution Principal"}</div>
 
           <div className={styles.metaLabel}>Ready for export</div>
-          <button className={styles.actionLink} type="button">
+          <motion.button 
+            className={styles.actionLink} 
+            type="button"
+            whileHover={{ x: 4, color: '#fed7aa' }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 350, damping: 15 }}
+          >
             Review dashboard report <ArrowUpRight size={14} />
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -65,7 +98,7 @@ const InstitutionFooter = ({
         <span>© {currentYear} ShikshaSetu Haryana</span>
         <span>{academicYear ? `Active cycle: ${academicYear}` : "Institution records managed securely"}</span>
       </div>
-    </footer>
+    </motion.footer>
   );
 };
 
