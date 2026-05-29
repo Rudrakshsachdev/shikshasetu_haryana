@@ -62,15 +62,12 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
-
-
-
-
+# production deployment
 ALLOWED_HOSTS = [
-    "shikshasetu-haryana.onrender.com",
-    "localhost",
-    "127.0.0.1",
-] 
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS','').split(',')
+    if host.strip()
+]
 
 # ── Email (SMTP) ─────────────────────────────────────────────────
 
