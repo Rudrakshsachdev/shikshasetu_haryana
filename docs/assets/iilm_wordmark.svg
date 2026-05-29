@@ -1,0 +1,6 @@
+<svg width="560" height="160" viewBox="0 0 560 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IILM University">
+  <rect width="560" height="160" rx="16" fill="#FFFFFF"/>
+  <rect x="6" y="6" width="548" height="148" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+  <text x="280" y="78" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" fill="#0F172A">IILM</text>
+  <text x="280" y="118" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="26" letter-spacing="3" fill="#334155">UNIVERSITY</text>
+</svg>
