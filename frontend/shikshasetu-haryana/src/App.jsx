@@ -25,6 +25,8 @@ import SelfAssessmentForm from "./pages/SelfAssessment/SelfAssessmentForm";
 import AnnualActionPlanForm from "./pages/AnnualActionPlan/AnnualActionPlanForm";
 import FormsList from "./pages/FormsList/FormsList";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
+import NotFound from "./pages/NotFound/NotFound";
+import { Analytics } from "@vercel/analytics/react";
 import GlobalLoader from "./components/GlobalLoader/GlobalLoader";
 import CollegeFormViewer from "./pages/CollegeDashboard/CollegeFormViewer";
 import Toast from "./components/Toast/Toast";
@@ -375,9 +377,10 @@ const AppRoutes = () => {
             }
           />
 
-          <Route path="*" element={<Navigate to={rootRedirect} replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <Analytics />
     </div>
   );
 };
