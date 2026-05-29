@@ -80,17 +80,6 @@ const InstitutionFooter = ({
         <div className={styles.rightColumn}>
           <div className={styles.metaLabel}>Principal</div>
           <div className={styles.metaValue}>{principalName || "Institution Principal"}</div>
-
-          <div className={styles.metaLabel}>Ready for export</div>
-          <motion.button 
-            className={styles.actionLink} 
-            type="button"
-            whileHover={{ x: 4, color: '#fed7aa' }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 350, damping: 15 }}
-          >
-            Review dashboard report <ArrowUpRight size={14} />
-          </motion.button>
         </div>
       </div>
 
