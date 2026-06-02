@@ -1,9 +1,55 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import styles from "./ShikshaSetuHero.module.css";
 import officialSeal from "../../assets/hshec_logo.png";
+import { fetchPublicNewsNotices } from "../../services/api";
 
 const ShikshaSetuHero = () => {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadHeroData = async () => {
+      try {
+        const data = await fetchPublicNewsNotices();
+        setItems(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error("Failed to load hero section notices:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadHeroData();
+  }, []);
+
+  const formatDate = (isoStr) => {
+    try {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "Recent";
+      return d.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    } catch {
+      return "Recent";
+    }
+  };
+
+  const getPillClass = (badgeText) => {
+    const txt = (badgeText || "").toLowerCase();
+    if (txt.includes("circular")) return styles.pillTeal;
+    if (txt.includes("update") || txt.includes("scheme")) return styles.pillGreen;
+    return styles.pillBlue; // default notice
+  };
+
+  // Safe fallback arrays if backend is loading or empty
+  const activeItems = items.length > 0 ? items : [
+    { id: 1, title: "Annual data submission cycle open for AY 2025–26.", publish_date: "2026-05-12T00:00:00", badge_text: "NOTICE", category: "notice" },
+    { id: 2, title: "Revised evaluation parameters for Research & Innovation.", publish_date: "2026-05-04T00:00:00", badge_text: "CIRCULAR", category: "notice" },
+    { id: 3, title: "Dashboard v2.1 — improved filtering & analytics.", publish_date: "2026-04-28T00:00:00", badge_text: "UPDATE", category: "notice" },
+  ];
+
   return (
     <section
       className={styles.heroSection}
@@ -18,28 +64,29 @@ const ShikshaSetuHero = () => {
             <div className={styles.tickerTextWrapper}>
               <div className={styles.tickerTrack}>
                 <span className={styles.tickerItem}>
-                  <span className={styles.newsDate}>12 May 2026:</span> Annual
-                  institutional data submission cycle for AY 2025–26 is now
-                  open.
-                  <span className={styles.bulletDot}>•</span>
-                  <span className={styles.newsDate}>04 May 2026:</span> Revised
-                  evaluation parameters for Research & Innovation.
+                  {activeItems.slice(0, 5).map((item, idx) => (
+                    <React.Fragment key={item.id}>
+                      {idx > 0 && <span className={styles.bulletDot}>•</span>}
+                      <span className={styles.newsDate}>{formatDate(item.publish_date)}:</span>{" "}
+                      {item.title}
+                    </React.Fragment>
+                  ))}
                 </span>
                 <span className={styles.tickerItem} aria-hidden="true">
-                  <span className={styles.bulletDot}>•</span>
-                  <span className={styles.newsDate}>12 May 2026:</span> Annual
-                  institutional data submission cycle for AY 2025–26 is now
-                  open.
-                  <span className={styles.bulletDot}>•</span>
-                  <span className={styles.newsDate}>04 May 2026:</span> Revised
-                  evaluation parameters for Research & Innovation.
+                  {activeItems.slice(0, 5).map((item, idx) => (
+                    <React.Fragment key={`dup-${item.id}`}>
+                      <span className={styles.bulletDot}>•</span>
+                      <span className={styles.newsDate}>{formatDate(item.publish_date)}:</span>{" "}
+                      {item.title}
+                    </React.Fragment>
+                  ))}
                 </span>
               </div>
             </div>
           </div>
-          <a href="/notices" className={styles.moreLink}>
+          <Link to="/auth/login" className={styles.moreLink}>
             More →
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -121,104 +168,60 @@ const ShikshaSetuHero = () => {
               <div className={styles.noticeListWrapper}>
                 <div className={styles.noticeListTrack}>
                   <ul className={styles.noticeList}>
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>
-                          NOTICE
-                        </span>
-                        <span className={styles.noticeDate}>12 May 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Annual data submission cycle open for AY 2025–26.
-                      </p>
-                    </li>
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillTeal}`}>
-                          CIRCULAR
-                        </span>
-                        <span className={styles.noticeDate}>04 May 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Revised evaluation parameters for R&I module.
-                      </p>
-                    </li>
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillGreen}`}>
-                          UPDATE
-                        </span>
-                        <span className={styles.noticeDate}>28 Apr 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Dashboard v2.1 — improved filtering & analytics.
-                      </p>
-                    </li>
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>
-                          NOTICE
-                        </span>
-                        <span className={styles.noticeDate}>15 Apr 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Mandatory faculty distribution update required.
-                      </p>
-                    </li>
+                    {activeItems.map((item) => (
+                      <li
+                        className={styles.noticeItem}
+                        key={item.id}
+                        onClick={() => {
+                          if (item.cloudinary_url) {
+                            window.open(item.cloudinary_url, "_blank");
+                          } else if (item.external_link) {
+                            window.open(item.external_link, "_blank");
+                          }
+                        }}
+                        style={{ cursor: (item.cloudinary_url || item.external_link) ? "pointer" : "default" }}
+                      >
+                        <div className={styles.noticeMeta}>
+                          <span className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}>
+                            {item.badge_text || "Notice"}
+                          </span>
+                          <span className={styles.noticeDate}>{formatDate(item.publish_date)}</span>
+                        </div>
+                        <p className={styles.noticeText}>{item.title}</p>
+                      </li>
+                    ))}
                   </ul>
                   {/* Duplicated track for seamless vertical loop */}
                   <ul className={styles.noticeList} aria-hidden="true">
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>
-                          NOTICE
-                        </span>
-                        <span className={styles.noticeDate}>12 May 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Annual data submission cycle open for AY 2025–26.
-                      </p>
-                    </li>
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillTeal}`}>
-                          CIRCULAR
-                        </span>
-                        <span className={styles.noticeDate}>04 May 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Revised evaluation parameters for R&I module.
-                      </p>
-                    </li>
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillGreen}`}>
-                          UPDATE
-                        </span>
-                        <span className={styles.noticeDate}>28 Apr 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Dashboard v2.1 — improved filtering & analytics.
-                      </p>
-                    </li>
-                    <li className={styles.noticeItem}>
-                      <div className={styles.noticeMeta}>
-                        <span className={`${styles.pill} ${styles.pillBlue}`}>
-                          NOTICE
-                        </span>
-                        <span className={styles.noticeDate}>15 Apr 2026</span>
-                      </div>
-                      <p className={styles.noticeText}>
-                        Mandatory faculty distribution update required.
-                      </p>
-                    </li>
+                    {activeItems.map((item) => (
+                      <li
+                        className={styles.noticeItem}
+                        key={`dup-v-${item.id}`}
+                        onClick={() => {
+                          if (item.cloudinary_url) {
+                            window.open(item.cloudinary_url, "_blank");
+                          } else if (item.external_link) {
+                            window.open(item.external_link, "_blank");
+                          }
+                        }}
+                        style={{ cursor: (item.cloudinary_url || item.external_link) ? "pointer" : "default" }}
+                      >
+                        <div className={styles.noticeMeta}>
+                          <span className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}>
+                            {item.badge_text || "Notice"}
+                          </span>
+                          <span className={styles.noticeDate}>{formatDate(item.publish_date)}</span>
+                        </div>
+                        <p className={styles.noticeText}>{item.title}</p>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>
               <div className={styles.archiveLinkWrapper}>
-                <a href="/notices" className={styles.archiveLink}>
+                <Link to="/auth/login" className={styles.archiveLink}>
                   VIEW ARCHIVE →
-                </a>
+                </Link>
               </div>
             </div>
           </aside>
@@ -227,5 +230,4 @@ const ShikshaSetuHero = () => {
     </section>
   );
 };
-
 export default ShikshaSetuHero;
