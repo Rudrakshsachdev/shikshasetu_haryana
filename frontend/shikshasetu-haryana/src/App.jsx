@@ -13,6 +13,7 @@ import Login from "./pages/Login/Login";
 import Signup from "./pages/Signup/Signup";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
+import NewsNotices from "./pages/NewsNotices/NewsNotices";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import CollegeAdminDashboardV2 from "./pages/CollegeAdminDashboardV2/CollegeAdminDashboardV2";
 import CommitteeDashboard from "./pages/CommitteeDashboard/CommitteeDashboard";
@@ -68,33 +69,33 @@ const AdminFormViewerWrapper = ({ formNameSlug: propFormNameSlug }) => {
 
   const sidebarItems = isCommittee
     ? [
-        {
-          id: "dashboard",
-          label: "Dashboard",
-          path: "/committee/dashboard",
-          icon: "LayoutDashboard",
-        },
-        {
-          id: "assigned",
-          label: "My Assignments",
-          path: "/committee/dashboard",
-          icon: "FolderOpen",
-        },
-      ]
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        path: "/committee/dashboard",
+        icon: "LayoutDashboard",
+      },
+      {
+        id: "assigned",
+        label: "My Assignments",
+        path: "/committee/dashboard",
+        icon: "FolderOpen",
+      },
+    ]
     : [
-        {
-          id: "dashboard",
-          label: "Dashboard",
-          path: "/admin/dashboard",
-          icon: "LayoutDashboard",
-        },
-        {
-          id: "applications",
-          label: "Applications",
-          path: "/admin/dashboard/applications",
-          icon: "FileSpreadsheet",
-        },
-      ];
+      {
+        id: "dashboard",
+        label: "Dashboard",
+        path: "/admin/dashboard",
+        icon: "LayoutDashboard",
+      },
+      {
+        id: "applications",
+        label: "Applications",
+        path: "/admin/dashboard/applications",
+        icon: "FileSpreadsheet",
+      },
+    ];
 
   const sidebarTitle = isCommittee ? "Committee Portal" : "Admin Portal";
   const topbarMode = isCommittee ? "committee" : "admin";
@@ -185,6 +186,7 @@ const AppRoutes = () => {
           <Route path="/auth/reset-password" element={<ResetPassword />} />
           <Route path="/schemes" element={<Schemes />} />
           <Route path="/colleges" element={<Colleges />} />
+          <Route path="/news-notices" element={<NewsNotices />} />
           <Route path="/colleges/:id" element={<CollegeProfile />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
