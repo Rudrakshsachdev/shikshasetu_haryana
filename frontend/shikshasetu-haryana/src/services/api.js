@@ -505,3 +505,62 @@ export async function updateApplicationStatus(collegeUserId, status, remarks = "
   return json.data;
 }
 
+/* ── News & Notices API ────────────────────────────────────── */
+
+/**
+ * Fetch published active news and notices for the public home page.
+ * @returns {Promise<Array>}
+ */
+export async function fetchPublicNewsNotices() {
+  const json = await request("/public/news-notices/");
+  return json.data;
+}
+
+/**
+ * Fetch all news and notices for the Admin Dashboard management.
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminNewsNotices() {
+  const json = await request("/admin/news-notices/");
+  return json.data;
+}
+
+/**
+ * Create a new news/notice entry (Admin only).
+ * @param {object} payload
+ * @returns {Promise<object>}
+ */
+export async function createNewsNotice(payload) {
+  const json = await request("/admin/news-notices/", {
+    method: "POST",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Update an existing news/notice entry (Admin only).
+ * @param {number} id
+ * @param {object} payload
+ * @returns {Promise<object>}
+ */
+export async function updateNewsNotice(id, payload) {
+  const json = await request(`/admin/news-notices/${id}/`, {
+    method: "PUT",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Delete a news/notice entry (Admin only).
+ * @param {number} id
+ * @returns {Promise<void>}
+ */
+export async function deleteNewsNotice(id) {
+  await request(`/admin/news-notices/${id}/`, {
+    method: "DELETE",
+  });
+}
+
+

@@ -61,3 +61,9 @@ from .public import (
 	PublicDistrictStatsView,
 	ActionPlanBenchmarkListView,
 )
+from .notices import (
+	NewsNoticePublicListView,
+	NewsNoticeAdminListCreateView,
+	NewsNoticeAdminDetailView,
+)
+

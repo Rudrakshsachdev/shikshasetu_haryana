@@ -19,6 +19,7 @@ from .models import (
 	CollegeDocument,
 	Application,
 	ActionPlanBenchmark,
+	NewsNotice,
 )
 
 
@@ -609,4 +610,33 @@ class ActionPlanBenchmarkSerializer(serializers.ModelSerializer):
 			'helper_text',
 			'is_ratio',
 		]
+
+
+# ──────────────────────────────────────────────────────────────────
+# News & Notices Serializer
+# ──────────────────────────────────────────────────────────────────
+
+class NewsNoticeSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = NewsNotice
+		fields = (
+			'id',
+			'title',
+			'category',
+			'badge_text',
+			'excerpt',
+			'content',
+			'publish_date',
+			'expiry_date',
+			'is_published',
+			'is_pinned',
+			'attachment_name',
+			'cloudinary_url',
+			'cloudinary_public_id',
+			'external_link',
+			'created_at',
+			'updated_at',
+		)
+		read_only_fields = ('id', 'created_at', 'updated_at')
+
 

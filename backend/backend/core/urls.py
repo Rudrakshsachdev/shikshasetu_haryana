@@ -42,6 +42,10 @@ from .views import (
 	PublicDistrictStatsView,
 	# Action Plan Benchmarks
 	ActionPlanBenchmarkListView,
+	# News & Notices
+	NewsNoticePublicListView,
+	NewsNoticeAdminListCreateView,
+	NewsNoticeAdminDetailView,
 )
 
 urlpatterns = [
@@ -87,5 +91,9 @@ urlpatterns = [
 	path('public/districts/', PublicDistrictStatsView.as_view(), name='public-district-stats'),
 	# Action Plan Benchmarks
 	path('action-plan-benchmarks/', ActionPlanBenchmarkListView.as_view(), name='action-plan-benchmarks'),
+	# News & Notices
+	path('public/news-notices/', NewsNoticePublicListView.as_view(), name='public-news-notices'),
+	path('admin/news-notices/', NewsNoticeAdminListCreateView.as_view(), name='admin-news-notices-list-create'),
+	path('admin/news-notices/<int:pk>/', NewsNoticeAdminDetailView.as_view(), name='admin-news-notices-detail'),
 ]
 

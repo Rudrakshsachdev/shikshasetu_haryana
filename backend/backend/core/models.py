@@ -1509,3 +1509,39 @@ class ActionPlanBenchmark(models.Model):
 	def __str__(self):
 		return f"Criteria {self.criteria_id} - {self.label}"
 
+
+# ──────────────────────────────────────────────────────────────────
+# News & Notices Model
+# ──────────────────────────────────────────────────────────────────
+
+class NewsNotice(models.Model):
+	class CategoryType(models.TextChoices):
+		NEWS = 'news', 'News'
+		NOTICE = 'notice', 'Notice'
+
+	title = models.CharField(max_length=255)
+	category = models.CharField(max_length=10, choices=CategoryType.choices, default=CategoryType.NOTICE)
+	badge_text = models.CharField(max_length=50, blank=True, default='', help_text="Custom badge label, e.g. Circular, Scheme Update, Tender")
+	excerpt = models.TextField(blank=True, default='')
+	content = models.TextField(blank=True, default='') # detailed content
+	publish_date = models.DateTimeField(default=timezone.now)
+	expiry_date = models.DateTimeField(null=True, blank=True)
+	is_published = models.BooleanField(default=True)
+	is_pinned = models.BooleanField(default=False)
+
+	# Cloudinary integration fields
+	attachment_name = models.CharField(max_length=255, blank=True, default='')
+	cloudinary_url = models.URLField(max_length=1000, blank=True, default='')
+	cloudinary_public_id = models.CharField(max_length=500, blank=True, default='')
+	external_link = models.URLField(max_length=300, blank=True, default='')
+
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-is_pinned', '-publish_date', '-created_at')
+
+	def __str__(self):
+		return f'[{self.category.upper()}] {self.title}'
+
+

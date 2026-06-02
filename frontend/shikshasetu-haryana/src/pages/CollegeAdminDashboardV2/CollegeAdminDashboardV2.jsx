@@ -11,6 +11,7 @@ import styles from './CollegeAdminDashboardV2.module.css';
 import InstitutionsTab from './components/CollegesTab';
 import ShortlistingTab from './components/ShortlistingTab';
 import ApplicationsTab from './components/ApplicationsTab';
+import NoticesTab from './components/NoticesTab';
 import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
   { id: 'institutions', label: 'Institutions', icon: Building2 },
   { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
   { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
+  { id: 'notices', label: 'News & Notices', icon: Bell },
 ];
 
 /* ── KPI Icon Map ── */
@@ -624,6 +626,13 @@ const CollegeAdminDashboardV2 = () => {
           {!loading && activeNav === 'shortlisting' && (
             <ShortlistingTab 
               institutions={institutions} 
+              triggerToast={triggerToast} 
+            />
+          )}
+
+          {/* TAB 5: NEWS & NOTICES */}
+          {!loading && activeNav === 'notices' && (
+            <NoticesTab 
               triggerToast={triggerToast} 
             />
           )}

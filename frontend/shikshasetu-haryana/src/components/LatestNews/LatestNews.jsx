@@ -1,130 +1,99 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronRight,
   ArrowRight,
   Download,
   ExternalLink,
+  Loader2,
+  AlertCircle,
+  Megaphone,
 } from "lucide-react";
 import styles from "./LatestNews.module.css";
+import { fetchPublicNewsNotices } from "../../services/api";
 
-/* ═══════════════════════════════════════════════
-   DATA — Featured News Cards
-   ═══════════════════════════════════════════════ */
-const FEATURED_NEWS = [
-  {
-    id: 1,
-    category: "Scheme Update",
-    categoryClass: "badgeScheme",
-    timestamp: "24 Apr 2026",
-    headline:
-      "College Data Submission Window Now Open — All Affiliated Institutions Must Submit NEP 2020 Compliance Data by 30th June 2026",
-    excerpt:
-      "The Haryana State Higher Education Council has opened the online submission window on ShikshaSetu for all affiliated colleges to enter their academic, faculty, student, and infrastructure data for the current evaluation cycle.",
-    hasDownload: true,
-    featured: true,
-  },
-  {
-    id: 2,
-    category: "Circular",
-    categoryClass: "badgeCircular",
-    timestamp: "20 Apr 2026",
-    headline:
-      "Guidelines for Faculty Qualification Data Entry Updated — Refer to Revised FR4 Submission Format",
-    excerpt:
-      "The council has released updated guidelines for entering faculty qualification details in the structured data submission forms, effective immediately for the current academic year.",
-    hasDownload: true,
-    featured: false,
-  },
-  {
-    id: 3,
-    category: "Academic Calendar",
-    categoryClass: "badgeCalendar",
-    timestamp: "15 Apr 2026",
-    headline:
-      "NEP 2020 Implementation Review Meeting Scheduled for All Principal Stakeholders — District-Wise Sessions Announced",
-    excerpt:
-      "The Higher Education Council has announced a series of district-level review meetings to assess the progress of NEP 2020 implementation across colleges registered on the ShikshaSetu platform.",
-    hasDownload: false,
-    featured: false,
-  },
+const DEFAULT_TICKER_ITEMS = [
+  "Welcome to ShikshaSetu Portal — State Higher Education Council, Haryana",
+  "Affiliated colleges must submit data sheets on time under NEP 2020 Compliance",
+  "Quality assurance initiatives in higher education: dynamic grading is live",
 ];
 
-/* ═══════════════════════════════════════════════
-   DATA — Notices Panel
-   ═══════════════════════════════════════════════ */
-const NOTICES = [
-  {
-    id: 1,
-    day: "25",
-    month: "Apr",
-    title: "Notification: Annual Performance Report Submission Extended to 15th July",
-    tag: "Circular",
-    isNew: true,
-  },
-  {
-    id: 2,
-    day: "22",
-    month: "Apr",
-    title: "Circular No. 47/2026: Revised Faculty-Student Ratio Calculation Methodology",
-    tag: "Circular",
-    isNew: true,
-  },
-  {
-    id: 3,
-    day: "18",
-    month: "Apr",
-    title: "Tender: Empanelment of Technology Partners for ShikshaSetu Phase 2",
-    tag: "Tender",
-    isNew: false,
-  },
-  {
-    id: 4,
-    day: "15",
-    month: "Apr",
-    title: "Result: Shortlisted Colleges for Excellence in Research Scheme 2026",
-    tag: "Result",
-    isNew: false,
-  },
-  {
-    id: 5,
-    day: "12",
-    month: "Apr",
-    title: "Notice: Mandatory Upload of NAAC Accreditation Certificate by 10th June",
-    tag: "Academic",
-    isNew: false,
-  },
-  {
-    id: 6,
-    day: "08",
-    month: "Apr",
-    title: "Circular: District-wise Data Verification Camp Schedule Released",
-    tag: "Circular",
-    isNew: false,
-  },
-  {
-    id: 7,
-    day: "03",
-    month: "Apr",
-    title: "Academic Calendar: Odd Semester Start Dates for Affiliated Colleges Announced",
-    tag: "Academic",
-    isNew: false,
-  },
-];
-
-/* ═══════════════════════════════════════════════
-   DATA — Urgent Ticker
-   ═══════════════════════════════════════════════ */
-const TICKER_ITEMS = [
-  "Last Date for NEP Compliance Submission: 30th June 2026 — Submit Now on ShikshaSetu",
-  "New Scheme Guidelines Released — Download Circular No. 47/2026 from Notices Section",
-  "District-wise Data Verification Camps Starting 1st May — College Representatives Must Attend",
-];
-
-/* ═══════════════════════════════════════════════
-   COMPONENT
-   ═══════════════════════════════════════════════ */
 const LatestNews = () => {
+  const [newsList, setNewsList] = useState([]);
+  const [noticesList, setNoticesList] = useState([]);
+  const [tickerItems, setTickerItems] = useState(DEFAULT_TICKER_ITEMS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const loadData = async (showSilently = false) => {
+    try {
+      if (!showSilently) setLoading(true);
+      const data = await fetchPublicNewsNotices();
+
+      // Separate into news & notices
+      const news = data.filter((item) => item.category === "news");
+      const notices = data.filter((item) => item.category === "notice");
+
+      setNewsList(news);
+      setNoticesList(notices);
+
+      // Create ticker items from pinned/active items or fallback to defaults
+      const customTicker = data
+        .filter((item) => item.is_pinned || item.is_published)
+        .slice(0, 5)
+        .map((item) => `${item.category.toUpperCase()}: ${item.title}`);
+
+      if (customTicker.length > 0) {
+        setTickerItems(customTicker);
+      } else {
+        setTickerItems(DEFAULT_TICKER_ITEMS);
+      }
+
+      setError(null);
+    } catch (err) {
+      console.error("Failed to load public news and notices:", err);
+      if (!showSilently) {
+        setError("Unable to sync latest circulars. Showing cached system updates.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+
+    // 30 seconds polling for real-time updates without user reload
+    const interval = setInterval(() => {
+      loadData(true);
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const formatDate = (isoString) => {
+    try {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return "Recent";
+      const day = d.getDate().toString().padStart(2, "0");
+      const month = d.toLocaleString("en-US", { month: "short" });
+      const year = d.getFullYear();
+      return { day, month, full: `${day} ${month} ${year}` };
+    } catch {
+      return { day: "--", month: "---", full: "Recent" };
+    }
+  };
+
+  // Helper for badge category coloring
+  const getBadgeClass = (badgeText) => {
+    const txt = (badgeText || "").toLowerCase();
+    if (txt.includes("scheme") || txt.includes("nep")) return "badgeScheme";
+    if (txt.includes("circular") || txt.includes("notice")) return "badgeCircular";
+    if (txt.includes("calendar") || txt.includes("academic")) return "badgeCalendar";
+    if (txt.includes("urgent") || txt.includes("tender")) return "badgeUrgent";
+    return "badgeCircular"; // fallback
+  };
+
   return (
     <section className={styles.section} aria-label="Latest News and Notices">
       <div className={styles.container}>
@@ -139,112 +108,174 @@ const LatestNews = () => {
                 notifications from the Haryana State Higher Education Council.
               </p>
             </div>
-            <Link to="/notices" className={styles.viewAllDesktop}>
-              View All Notices <ChevronRight size={16} />
+            <Link to="/auth/login" className={styles.viewAllDesktop}>
+              Portal Login <ChevronRight size={16} />
             </Link>
           </div>
-          <Link to="/notices" className={styles.viewAllMobile}>
-            View All Notices <ChevronRight size={16} />
-          </Link>
         </div>
 
-        {/* ── Two-Column Layout ── */}
-        <div className={styles.columns}>
-          {/* LEFT: Featured News */}
-          <div className={styles.leftCol}>
-            {FEATURED_NEWS.map((news) => (
-              <article
-                key={news.id}
-                className={`${styles.newsCard} ${
-                  news.featured ? styles.newsCardFeatured : ""
-                }`}
-              >
-                <div className={styles.cardMeta}>
-                  <span
-                    className={`${styles.badge} ${
-                      styles[news.categoryClass]
-                    }`}
-                  >
-                    {news.category}
-                  </span>
-                  <time className={styles.timestamp}>{news.timestamp}</time>
-                </div>
-                <h3 className={styles.newsHeadline}>{news.headline}</h3>
-                <p className={styles.newsExcerpt}>{news.excerpt}</p>
-                <div className={styles.cardDivider} />
-                <div className={styles.cardActions}>
-                  <Link to="/notices" className={styles.readMore}>
-                    Read More <ArrowRight size={14} />
-                  </Link>
-                  {news.hasDownload && (
-                    <button
-                      className={styles.downloadBtn}
-                      aria-label="Download circular PDF"
-                    >
-                      <Download size={14} />
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
+        {/* ── Loading State ── */}
+        {loading && (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "4rem 0", gap: "1rem" }}>
+            <Loader2 size={36} className="animate-spin" style={{ color: "var(--gov-saffron)" }} />
+            <p style={{ color: "#6B7280", fontSize: "0.875rem", fontWeight: 500 }}>
+              Synchronizing with DHE Bulletin Server...
+            </p>
           </div>
+        )}
 
-          {/* RIGHT: Notices Panel */}
-          <div className={styles.rightCol}>
-            <div className={styles.noticesPanel}>
-              <div className={styles.panelHeader}>
-                <span className={styles.panelTitle}>
-                  Notices & Announcements
-                </span>
-                <span className={styles.liveDot} aria-label="Live updates" />
-              </div>
+        {/* ── Error State ── */}
+        {!loading && error && (
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", backgroundColor: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: "8px", padding: "1rem", marginBottom: "2rem" }}>
+            <AlertCircle size={20} style={{ color: "#DC2626" }} />
+            <span style={{ color: "#991B1B", fontSize: "0.875rem", fontWeight: 600 }}>{error}</span>
+          </div>
+        )}
 
-              <div className={styles.noticesList}>
-                {NOTICES.map((notice) => (
-                  <div key={notice.id} className={styles.noticeItem}>
-                    <div className={styles.dateBlock}>
-                      <span className={styles.dateDay}>{notice.day}</span>
-                      <span className={styles.dateMonth}>{notice.month}</span>
-                    </div>
-                    <div className={styles.noticeContent}>
-                      <div className={styles.noticeTitleRow}>
-                        <span className={styles.noticeTitle}>
-                          {notice.title}
+        {/* ── Two-Column Layout ── */}
+        {!loading && (
+          <div className={styles.columns}>
+            {/* LEFT: Featured News */}
+            <div className={styles.leftCol}>
+              {newsList.length > 0 ? (
+                newsList.slice(0, 3).map((news, index) => {
+                  const dateInfo = formatDate(news.publish_date);
+                  return (
+                    <article
+                      key={news.id}
+                      className={`${styles.newsCard} ${
+                        news.is_pinned || index === 0 ? styles.newsCardFeatured : ""
+                      }`}
+                    >
+                      <div className={styles.cardMeta}>
+                        <span
+                          className={`${styles.badge} ${
+                            styles[getBadgeClass(news.badge_text || "news")]
+                          }`}
+                        >
+                          {news.badge_text || "News"}
                         </span>
-                        {notice.isNew && (
-                          <span className={styles.newBadge}>NEW</span>
+                        <time className={styles.timestamp}>{dateInfo.full}</time>
+                      </div>
+                      <h3 className={styles.newsHeadline}>{news.title}</h3>
+                      <p className={styles.newsExcerpt}>{news.excerpt || news.content}</p>
+                      <div className={styles.cardDivider} />
+                      <div className={styles.cardActions}>
+                        {news.external_link ? (
+                          <a
+                            href={news.external_link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.readMore}
+                          >
+                            Read Official Link <ExternalLink size={12} style={{ marginLeft: "4px" }} />
+                          </a>
+                        ) : (
+                          <span className={styles.readMore} style={{ cursor: "default" }}>
+                            Academic Circular
+                          </span>
+                        )}
+                        {news.cloudinary_url && (
+                          <a
+                            href={news.cloudinary_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.downloadBtn}
+                            title={`Download circular: ${news.attachment_name || "Attachment"}`}
+                            aria-label="Download circular PDF"
+                          >
+                            <Download size={14} />
+                          </a>
                         )}
                       </div>
-                      <span className={styles.noticeTag}>{notice.tag}</span>
-                    </div>
-                    <ExternalLink
-                      size={14}
-                      className={styles.noticeLinkIcon}
-                    />
-                  </div>
-                ))}
-              </div>
+                    </article>
+                  );
+                })
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "3rem", backgroundColor: "#FFFFFF", borderRadius: "12px", border: "1px dashed #D1D5DB" }}>
+                  <Megaphone size={32} style={{ color: "#9CA3AF", marginBottom: "1rem" }} />
+                  <p style={{ color: "#6B7280", fontSize: "0.875rem", fontWeight: 500 }}>
+                    No featured news bulletins posted at this time.
+                  </p>
+                </div>
+              )}
+            </div>
 
-              <div className={styles.panelFooter}>
-                <Link to="/notices" className={styles.panelFooterLink}>
-                  View All Notices <ArrowRight size={14} />
-                </Link>
+            {/* RIGHT: Notices Panel */}
+            <div className={styles.rightCol}>
+              <div className={styles.noticesPanel}>
+                <div className={styles.panelHeader}>
+                  <span className={styles.panelTitle}>Notices & Announcements</span>
+                  <span className={styles.liveDot} aria-label="Live updates" />
+                </div>
+
+                <div className={styles.noticesList}>
+                  {noticesList.length > 0 ? (
+                    noticesList.slice(0, 7).map((notice) => {
+                      const dateInfo = formatDate(notice.publish_date);
+                      return (
+                        <div
+                          key={notice.id}
+                          className={styles.noticeItem}
+                          onClick={() => {
+                            if (notice.cloudinary_url) {
+                              window.open(notice.cloudinary_url, "_blank");
+                            } else if (notice.external_link) {
+                              window.open(notice.external_link, "_blank");
+                            }
+                          }}
+                        >
+                          <div className={styles.dateBlock}>
+                            <span className={styles.dateDay}>{dateInfo.day}</span>
+                            <span className={styles.dateMonth}>{dateInfo.month}</span>
+                          </div>
+                          <div className={styles.noticeContent}>
+                            <div className={styles.noticeTitleRow}>
+                              <span className={styles.noticeTitle}>{notice.title}</span>
+                              {notice.is_pinned && (
+                                <span className={styles.newBadge}>PINNED</span>
+                              )}
+                            </div>
+                            <span className={styles.noticeTag}>
+                              {notice.badge_text || "Notice"}
+                            </span>
+                          </div>
+                          {(notice.cloudinary_url || notice.external_link) && (
+                            <ExternalLink size={14} className={styles.noticeLinkIcon} />
+                          )}
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "4rem 1rem", textAlign: "center" }}>
+                      <p style={{ color: "#9CA3AF", fontSize: "0.8125rem", fontWeight: 500 }}>
+                        No academic notices currently published.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className={styles.panelFooter}>
+                  <Link to="/auth/login" className={styles.panelFooterLink}>
+                    DHE Admin Center <ArrowRight size={14} />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* ── Urgent Ticker Strip ── */}
         <div className={styles.tickerStrip} role="marquee" aria-label="Urgent notices">
-          <div className={styles.tickerBadge}>Urgent</div>
+          <div className={styles.tickerBadge}>Bulletin</div>
           <div className={styles.tickerWrapper}>
             <div className={styles.tickerTrack}>
               {/* Render twice for seamless loop */}
-              {[...TICKER_ITEMS, ...TICKER_ITEMS].map((text, idx) => (
+              {[...tickerItems, ...tickerItems].map((text, idx) => (
                 <span
                   key={idx}
                   className={styles.tickerText}
-                  aria-hidden={idx >= TICKER_ITEMS.length ? "true" : undefined}
+                  aria-hidden={idx >= tickerItems.length ? "true" : undefined}
                 >
                   <span className={styles.tickerDot} aria-hidden="true" />
                   {text}
