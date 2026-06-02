@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, ArrowRight } from "lucide-react";
 import styles from "./Footer.module.css";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
+import { fetchPublicNewsNotices } from "../../services/api";
 
 /* ═══════════════════════════════════════════════
    DATA
@@ -32,38 +33,7 @@ const IMPORTANT_LINKS = [
   { label: "India Results Portal", href: "https://indiaresults.com" },
 ];
 
-const RECENT_NOTICES = [
-  {
-    day: "25",
-    month: "Apr",
-    title: "Annual Performance Report Submission Extended to 15th July",
-    isNew: true,
-  },
-  {
-    day: "22",
-    month: "Apr",
-    title: "Circular No. 47/2026: Revised Faculty-Student Ratio Methodology",
-    isNew: true,
-  },
-  {
-    day: "18",
-    month: "Apr",
-    title: "Empanelment of Technology Partners for ShikshaSetu Phase 2",
-    isNew: false,
-  },
-  {
-    day: "15",
-    month: "Apr",
-    title: "Shortlisted Colleges for Excellence in Research Scheme 2026",
-    isNew: false,
-  },
-  {
-    day: "12",
-    month: "Apr",
-    title: "Mandatory Upload of NAAC Accreditation Certificate by 10th June",
-    isNew: false,
-  },
-];
+// We will now load this dynamically from the backend inside the component
 
 const STATS = [
   { number: "900+", label: "Affiliated Colleges" },
@@ -146,6 +116,40 @@ const LinkedinIcon = () => (
    COMPONENT
    ═══════════════════════════════════════════════ */
 const Footer = () => {
+  const [notices, setNotices] = useState([]);
+
+  useEffect(() => {
+    const loadFooterNotices = async () => {
+      try {
+        const data = await fetchPublicNewsNotices();
+        setNotices(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error("Failed to load footer notices:", err);
+      }
+    };
+    loadFooterNotices();
+  }, []);
+
+  const getNoticeDate = (isoStr) => {
+    try {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return { day: "--", month: "---" };
+      const day = d.getDate().toString().padStart(2, "0");
+      const month = d.toLocaleString("en-US", { month: "short" });
+      return { day, month };
+    } catch {
+      return { day: "--", month: "---" };
+    }
+  };
+
+  const activeNotices = notices.length > 0 ? notices.slice(0, 5) : [
+    { id: 1, title: "Annual Performance Report Submission Extended to 15th July", publish_date: "2026-04-25T00:00:00", is_pinned: true },
+    { id: 2, title: "Circular No. 47/2026: Revised Faculty-Student Ratio Methodology", publish_date: "2026-04-22T00:00:00", is_pinned: true },
+    { id: 3, title: "Empanelment of Technology Partners for ShikshaSetu Phase 2", publish_date: "2026-04-18T00:00:00", is_pinned: false },
+    { id: 4, title: "Shortlisted Colleges for Excellence in Research Scheme 2026", publish_date: "2026-04-15T00:00:00", is_pinned: false },
+    { id: 5, title: "Mandatory Upload of NAAC Accreditation Certificate by 10th June", publish_date: "2026-04-12T00:00:00", is_pinned: false },
+  ];
+
   return (
     <footer className={styles.footer}>
       {/* ── TIER 1: Branding Bar ── */}
@@ -258,19 +262,33 @@ const Footer = () => {
           {/* Column 4: Recent Notices */}
           <div>
             <h3 className={styles.colHeading}>Recent Notices</h3>
-            {RECENT_NOTICES.map((notice, idx) => (
-              <div key={idx} className={styles.noticeItem}>
-                <div className={styles.noticeDateBlock}>
-                  <span className={styles.noticeDay}>{notice.day}</span>
-                  <span className={styles.noticeMonth}>{notice.month}</span>
+            {activeNotices.map((notice, idx) => {
+              const dateInfo = getNoticeDate(notice.publish_date);
+              return (
+                <div
+                  key={notice.id || idx}
+                  className={styles.noticeItem}
+                  onClick={() => {
+                    if (notice.cloudinary_url) {
+                      window.open(notice.cloudinary_url, "_blank");
+                    } else if (notice.external_link) {
+                      window.open(notice.external_link, "_blank");
+                    }
+                  }}
+                  style={{ cursor: (notice.cloudinary_url || notice.external_link) ? "pointer" : "default" }}
+                >
+                  <div className={styles.noticeDateBlock}>
+                    <span className={styles.noticeDay}>{dateInfo.day}</span>
+                    <span className={styles.noticeMonth}>{dateInfo.month}</span>
+                  </div>
+                  <span className={styles.noticeTitle}>
+                    {notice.title}
+                    {notice.is_pinned && <span className={styles.newBadge}>PINNED</span>}
+                  </span>
                 </div>
-                <span className={styles.noticeTitle}>
-                  {notice.title}
-                  {notice.isNew && <span className={styles.newBadge}>NEW</span>}
-                </span>
-              </div>
-            ))}
-            <Link to="/notices" className={styles.viewAllLink}>
+              );
+            })}
+            <Link to="/auth/login" className={styles.viewAllLink}>
               View All Notices <ArrowRight size={13} />
             </Link>
           </div>
