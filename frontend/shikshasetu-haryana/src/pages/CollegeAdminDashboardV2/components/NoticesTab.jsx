@@ -470,6 +470,11 @@ const NoticesTab = ({ triggerToast = () => {} }) => {
                               {item.title}
                             </span>
                             <span className={styles.newsExcerpt}>{item.excerpt || item.content}</span>
+                            {item.notice_id && (
+                              <span className={styles.noticeIdBadge} title="Announcement Serial ID">
+                                {item.notice_id}
+                              </span>
+                            )}
                           </div>
                         </td>
                         <td>

@@ -621,6 +621,7 @@ class NewsNoticeSerializer(serializers.ModelSerializer):
 		model = NewsNotice
 		fields = (
 			'id',
+			'notice_id',
 			'title',
 			'category',
 			'badge_text',
@@ -637,6 +638,6 @@ class NewsNoticeSerializer(serializers.ModelSerializer):
 			'created_at',
 			'updated_at',
 		)
-		read_only_fields = ('id', 'created_at', 'updated_at')
+		read_only_fields = ('id', 'notice_id', 'created_at', 'updated_at')
 
 

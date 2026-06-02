@@ -1535,6 +1535,14 @@ class NewsNotice(models.Model):
 	cloudinary_public_id = models.CharField(max_length=500, blank=True, default='')
 	external_link = models.URLField(max_length=300, blank=True, default='')
 
+	notice_id = models.CharField(
+		max_length=50,
+		unique=True,
+		null=True,
+		blank=True,
+		help_text="Unique meaningful ID, e.g. DHE-NTC-2026-X8F2"
+	)
+
 	created_at = models.DateTimeField(auto_now_add=True)
 	updated_at = models.DateTimeField(auto_now=True)
 
@@ -1543,5 +1551,24 @@ class NewsNotice(models.Model):
 
 	def __str__(self):
 		return f'[{self.category.upper()}] {self.title}'
+
+	def save(self, *args, **kwargs):
+		if not self.notice_id:
+			import random
+			import string
+			
+			prefix = "DHE-NEWS" if self.category == 'news' else "DHE-NTC"
+			year = timezone.now().year
+			max_attempts = 10
+			for attempt in range(max_attempts):
+				suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+				candidate_id = f"{prefix}-{year}-{suffix}"
+				if not NewsNotice.objects.filter(notice_id=candidate_id).exists():
+					self.notice_id = candidate_id
+					break
+			if not self.notice_id:
+				self.notice_id = f"{prefix}-{year}-{random.randint(1000, 9999)}"
+
+		super().save(*args, **kwargs)
 
 

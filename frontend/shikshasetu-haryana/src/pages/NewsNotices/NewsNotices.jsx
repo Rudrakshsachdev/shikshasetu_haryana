@@ -131,9 +131,16 @@ const NewsNotices = () => {
               {filteredItems.map((item) => (
                 <article key={item.id} className={styles.noticeCard}>
                   <div className={styles.cardHeader}>
-                    <span className={`${styles.badge} ${item.category === "news" ? styles.badgeNews : styles.badgeNotice}`}>
-                      {item.badge_text || item.category}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      <span className={`${styles.badge} ${item.category === "news" ? styles.badgeNews : styles.badgeNotice}`}>
+                        {item.badge_text || item.category}
+                      </span>
+                      {item.notice_id && (
+                        <span className={styles.cardNoticeId} title="Announcement ID">
+                          {item.notice_id}
+                        </span>
+                      )}
+                    </div>
                     <time className={styles.dateBlock}>
                       <Calendar size={13} /> {formatDate(item.publish_date)}
                     </time>
