@@ -52,7 +52,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  return children;
+  return children; // return children
 };
 
 const AdminFormViewerWrapper = ({ formNameSlug: propFormNameSlug }) => {
