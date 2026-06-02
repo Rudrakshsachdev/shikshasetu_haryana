@@ -46,6 +46,15 @@ from .views import (
 	NewsNoticePublicListView,
 	NewsNoticeAdminListCreateView,
 	NewsNoticeAdminDetailView,
+	# Events & Downloads
+	EventPublicListView,
+	EventPublicDetailView,
+	EventAdminListCreateView,
+	EventAdminDetailView,
+	DownloadPublicListView,
+	DownloadTrackAPIView,
+	DownloadAdminListCreateView,
+	DownloadAdminDetailView,
 )
 
 urlpatterns = [
@@ -95,5 +104,15 @@ urlpatterns = [
 	path('public/news-notices/', NewsNoticePublicListView.as_view(), name='public-news-notices'),
 	path('admin/news-notices/', NewsNoticeAdminListCreateView.as_view(), name='admin-news-notices-list-create'),
 	path('admin/news-notices/<int:pk>/', NewsNoticeAdminDetailView.as_view(), name='admin-news-notices-detail'),
+	# Events
+	path('public/events/', EventPublicListView.as_view(), name='public-events-list'),
+	path('public/events/<int:pk>/', EventPublicDetailView.as_view(), name='public-event-detail'),
+	path('admin/events/', EventAdminListCreateView.as_view(), name='admin-events-list-create'),
+	path('admin/events/<int:pk>/', EventAdminDetailView.as_view(), name='admin-event-detail'),
+	# Downloads
+	path('public/downloads/', DownloadPublicListView.as_view(), name='public-downloads-list'),
+	path('public/downloads/<int:pk>/track/', DownloadTrackAPIView.as_view(), name='public-download-track'),
+	path('admin/downloads/', DownloadAdminListCreateView.as_view(), name='admin-downloads-list-create'),
+	path('admin/downloads/<int:pk>/', DownloadAdminDetailView.as_view(), name='admin-download-detail'),
 ]
 

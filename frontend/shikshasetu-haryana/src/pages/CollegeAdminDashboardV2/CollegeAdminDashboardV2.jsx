@@ -12,6 +12,8 @@ import InstitutionsTab from './components/CollegesTab';
 import ShortlistingTab from './components/ShortlistingTab';
 import ApplicationsTab from './components/ApplicationsTab';
 import NoticesTab from './components/NoticesTab';
+import EventsTab from './components/EventsTab';
+import DownloadsTab from './components/DownloadsTab';
 import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
@@ -36,6 +38,8 @@ const NAV_ITEMS = [
   { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
   { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
   { id: 'notices', label: 'News & Notices', icon: Bell },
+  { id: 'events', label: 'Events Management', icon: Calendar },
+  { id: 'downloads', label: 'Downloads Repository', icon: Download },
 ];
 
 /* ── KPI Icon Map ── */
@@ -633,6 +637,20 @@ const CollegeAdminDashboardV2 = () => {
           {/* TAB 5: NEWS & NOTICES */}
           {!loading && activeNav === 'notices' && (
             <NoticesTab 
+              triggerToast={triggerToast} 
+            />
+          )}
+
+          {/* TAB 6: EVENTS */}
+          {!loading && activeNav === 'events' && (
+            <EventsTab 
+              triggerToast={triggerToast} 
+            />
+          )}
+
+          {/* TAB 7: DOWNLOADS */}
+          {!loading && activeNav === 'downloads' && (
+            <DownloadsTab 
               triggerToast={triggerToast} 
             />
           )}

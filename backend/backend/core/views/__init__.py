@@ -66,4 +66,14 @@ from .notices import (
 	NewsNoticeAdminListCreateView,
 	NewsNoticeAdminDetailView,
 )
+from .events_downloads import (
+	EventPublicListView,
+	EventPublicDetailView,
+	EventAdminListCreateView,
+	EventAdminDetailView,
+	DownloadPublicListView,
+	DownloadTrackAPIView,
+	DownloadAdminListCreateView,
+	DownloadAdminDetailView,
+)
 

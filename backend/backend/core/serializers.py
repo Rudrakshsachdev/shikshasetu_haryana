@@ -20,6 +20,8 @@ from .models import (
 	Application,
 	ActionPlanBenchmark,
 	NewsNotice,
+	Event,
+	Download,
 )
 
 
@@ -639,5 +641,53 @@ class NewsNoticeSerializer(serializers.ModelSerializer):
 			'updated_at',
 		)
 		read_only_fields = ('id', 'notice_id', 'created_at', 'updated_at')
+
+
+class EventSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = Event
+		fields = (
+			'id',
+			'event_id',
+			'title',
+			'description',
+			'start_date',
+			'end_date',
+			'banner_name',
+			'banner_cloudinary_url',
+			'banner_cloudinary_public_id',
+			'location',
+			'organizer',
+			'registration_link',
+			'external_link',
+			'is_published',
+			'is_pinned',
+			'created_at',
+			'updated_at',
+		)
+		read_only_fields = ('id', 'event_id', 'created_at', 'updated_at')
+
+
+class DownloadSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = Download
+		fields = (
+			'id',
+			'download_id',
+			'title',
+			'description',
+			'category',
+			'version',
+			'file_name',
+			'cloudinary_url',
+			'cloudinary_public_id',
+			'external_url',
+			'download_count',
+			'is_published',
+			'is_featured',
+			'created_at',
+			'updated_at',
+		)
+		read_only_fields = ('id', 'download_id', 'download_count', 'created_at', 'updated_at')
 
 

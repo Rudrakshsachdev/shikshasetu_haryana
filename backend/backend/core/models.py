@@ -1572,3 +1572,117 @@ class NewsNotice(models.Model):
 		super().save(*args, **kwargs)
 
 
+class Event(models.Model):
+	title = models.CharField(max_length=255)
+	event_id = models.CharField(
+		max_length=50,
+		unique=True,
+		blank=True,
+		null=True,
+		help_text="Unique serial ID, e.g. DHE-EVT-2026-X8F2"
+	)
+	description = models.TextField()
+	start_date = models.DateTimeField()
+	end_date = models.DateTimeField()
+	
+	banner_name = models.CharField(max_length=255, blank=True, default='')
+	banner_cloudinary_url = models.URLField(max_length=1000, blank=True, default='')
+	banner_cloudinary_public_id = models.CharField(max_length=500, blank=True, default='')
+	
+	location = models.CharField(max_length=255, help_text="Venue or Online platform link")
+	organizer = models.CharField(max_length=255, help_text="e.g. Department of Higher Education, Haryana")
+	
+	registration_link = models.URLField(max_length=500, blank=True, default='')
+	external_link = models.URLField(max_length=500, blank=True, default='')
+	
+	is_published = models.BooleanField(default=True)
+	is_pinned = models.BooleanField(default=False)
+	
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-is_pinned', 'start_date', '-created_at')
+
+	def __str__(self):
+		return f'[EVENT] {self.title}'
+
+	def save(self, *args, **kwargs):
+		if not self.event_id:
+			import random
+			import string
+			
+			prefix = "DHE-EVT"
+			year = timezone.now().year
+			max_attempts = 10
+			for attempt in range(max_attempts):
+				suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+				candidate_id = f"{prefix}-{year}-{suffix}"
+				if not Event.objects.filter(event_id=candidate_id).exists():
+					self.event_id = candidate_id
+					break
+			if not self.event_id:
+				self.event_id = f"{prefix}-{year}-{random.randint(1000, 9999)}"
+
+		super().save(*args, **kwargs)
+
+
+class Download(models.Model):
+	CATEGORY_CHOICES = [
+		('syllabus', 'Syllabus'),
+		('prospectus', 'Prospectus'),
+		('guidelines', 'Guidelines/Acts'),
+		('forms', 'Forms & Formats'),
+		('other', 'Other Documents')
+	]
+
+	title = models.CharField(max_length=255)
+	download_id = models.CharField(
+		max_length=50,
+		unique=True,
+		blank=True,
+		null=True,
+		help_text="Unique document ID, e.g. DHE-DOC-2026-X8F2"
+	)
+	description = models.TextField(blank=True, default='')
+	category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default='other')
+	version = models.CharField(max_length=20, default='1.0.0', blank=True)
+	
+	file_name = models.CharField(max_length=255)
+	cloudinary_url = models.URLField(max_length=1000)
+	cloudinary_public_id = models.CharField(max_length=500)
+	external_url = models.URLField(max_length=500, blank=True, default='')
+	
+	download_count = models.PositiveIntegerField(default=0)
+	is_published = models.BooleanField(default=True)
+	is_featured = models.BooleanField(default=False)
+	
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		ordering = ('-is_featured', '-created_at')
+
+	def __str__(self):
+		return f'[DOWNLOAD] {self.title}'
+
+	def save(self, *args, **kwargs):
+		if not self.download_id:
+			import random
+			import string
+			
+			prefix = "DHE-DOC"
+			year = timezone.now().year
+			max_attempts = 10
+			for attempt in range(max_attempts):
+				suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+				candidate_id = f"{prefix}-{year}-{suffix}"
+				if not Download.objects.filter(download_id=candidate_id).exists():
+					self.download_id = candidate_id
+					break
+			if not self.download_id:
+				self.download_id = f"{prefix}-{year}-{random.randint(1000, 9999)}"
+
+		super().save(*args, **kwargs)
+
+

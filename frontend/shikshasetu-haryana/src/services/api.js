@@ -564,3 +564,154 @@ export async function deleteNewsNotice(id) {
 }
 
 
+/* ── Events API ────────────────────────────────────────────── */
+
+/**
+ * Fetch public events.
+ * @param {object} params - search or upcoming flags
+ * @returns {Promise<Array>}
+ */
+export async function fetchPublicEvents(params = {}) {
+  const query = new URLSearchParams();
+  if (params.search) query.append("search", params.search);
+  if (params.upcoming) query.append("upcoming", params.upcoming);
+  const qStr = query.toString() ? `?${query.toString()}` : "";
+  const json = await request(`/public/events/${qStr}`);
+  return json.data;
+}
+
+/**
+ * Fetch public event detail.
+ * @param {number} id
+ * @returns {Promise<object>}
+ */
+export async function fetchPublicEventDetail(id) {
+  const json = await request(`/public/events/${id}/`);
+  return json.data;
+}
+
+/**
+ * Fetch all events for Admin Dashboard.
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminEvents() {
+  const json = await request("/admin/events/");
+  return json.data;
+}
+
+/**
+ * Create a new event record (Admin only).
+ * @param {object} payload
+ * @returns {Promise<object>}
+ */
+export async function createEvent(payload) {
+  const json = await request("/admin/events/", {
+    method: "POST",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Update an existing event record (Admin only).
+ * @param {number} id
+ * @param {object} payload
+ * @returns {Promise<object>}
+ */
+export async function updateEvent(id, payload) {
+  const json = await request(`/admin/events/${id}/`, {
+    method: "PUT",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Delete an event record (Admin only).
+ * @param {number} id
+ * @returns {Promise<void>}
+ */
+export async function deleteEvent(id) {
+  await request(`/admin/events/${id}/`, {
+    method: "DELETE",
+  });
+}
+
+
+/* ── Downloads API ─────────────────────────────────────────── */
+
+/**
+ * Fetch published downloads list.
+ * @param {object} params - category or search filters
+ * @returns {Promise<Array>}
+ */
+export async function fetchPublicDownloads(params = {}) {
+  const query = new URLSearchParams();
+  if (params.category) query.append("category", params.category);
+  if (params.search) query.append("search", params.search);
+  const qStr = query.toString() ? `?${query.toString()}` : "";
+  const json = await request(`/public/downloads/${qStr}`);
+  return json.data;
+}
+
+/**
+ * Track a document download (increments counter).
+ * @param {number} id
+ * @returns {Promise<object>}
+ */
+export async function trackDownload(id) {
+  const json = await request(`/public/downloads/${id}/track/`, {
+    method: "POST",
+  });
+  return json.data;
+}
+
+/**
+ * Fetch all documents for Admin Dashboard.
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminDownloads() {
+  const json = await request("/admin/downloads/");
+  return json.data;
+}
+
+/**
+ * Register a new document (Admin only).
+ * @param {object} payload
+ * @returns {Promise<object>}
+ */
+export async function createDownload(payload) {
+  const json = await request("/admin/downloads/", {
+    method: "POST",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Update an existing document configuration (Admin only).
+ * @param {number} id
+ * @param {object} payload
+ * @returns {Promise<object>}
+ */
+export async function updateDownload(id, payload) {
+  const json = await request(`/admin/downloads/${id}/`, {
+    method: "PUT",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Delete a document configuration (Admin only).
+ * @param {number} id
+ * @returns {Promise<void>}
+ */
+export async function deleteDownload(id) {
+  await request(`/admin/downloads/${id}/`, {
+    method: "DELETE",
+  });
+}
+
+
+

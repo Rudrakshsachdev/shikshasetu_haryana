@@ -14,6 +14,8 @@ import Signup from "./pages/Signup/Signup";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import NewsNotices from "./pages/NewsNotices/NewsNotices";
+import Events from "./pages/Events/Events";
+import Downloads from "./pages/Downloads/Downloads";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import CollegeAdminDashboardV2 from "./pages/CollegeAdminDashboardV2/CollegeAdminDashboardV2";
 import CommitteeDashboard from "./pages/CommitteeDashboard/CommitteeDashboard";
@@ -187,6 +189,8 @@ const AppRoutes = () => {
           <Route path="/schemes" element={<Schemes />} />
           <Route path="/colleges" element={<Colleges />} />
           <Route path="/news-notices" element={<NewsNotices />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/downloads" element={<Downloads />} />
           <Route path="/colleges/:id" element={<CollegeProfile />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
