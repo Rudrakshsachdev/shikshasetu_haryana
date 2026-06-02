@@ -1,132 +1,199 @@
 /* ═══════════════════════════════════════════════════════
-   HomeEventsDownloads.module.css - Premium Layout
+   Events & Downloads — ShikshaSetu Portal
+   Matches LatestNews section design system
    ═══════════════════════════════════════════════════════ */
 
+/* ── Section Root ── */
 .section {
-  padding: 4rem 0;
-  background-color: #F8FAFC;
-  border-top: 1px solid #E2E8F0;
-  border-bottom: 1px solid #E2E8F0;
+  width: 100%;
+  background-color: #FFFFFF;
+  padding-top: 4.25rem;
+  padding-bottom: 4.25rem;
 }
 
 .container {
-  width: 100%;
   max-width: 1140px;
   margin: 0 auto;
   padding: 0 1.5rem;
-  box-sizing: border-box;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2.5rem;
+/* ═══════════════════════════════════════════════
+   SECTION HEADER
+   ═══════════════════════════════════════════════ */
+.sectionHeader {
+  margin-bottom: 3rem;
 }
 
-.column {
+.headerTop {
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 1.5rem;
 }
 
-.columnHeader {
+.headerLeft {
+  text-align: left;
+}
+
+.sectionAccentBar {
+  width: 50px;
+  height: 3px;
+  background-color: var(--gov-saffron);
+  margin-bottom: 1.25rem;
+}
+
+.sectionTitle {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--gov-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.5rem;
+}
+
+.sectionSubtitle {
+  font-size: 0.875rem;
+  color: #6B7280;
+  font-weight: 400;
+  max-width: 520px;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════
+   TWO-COLUMN GRID
+   ═══════════════════════════════════════════════ */
+.grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.column {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  position: relative;
-  padding-left: 14px;
+}
+
+/* ── Column Header (accent bar + title) ── */
+.columnHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
 .accentBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
   width: 4px;
+  height: 28px;
   border-radius: 2px;
+  flex-shrink: 0;
 }
 
 .columnTitle {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: var(--gov-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
   margin: 0;
-  letter-spacing: -0.01em;
 }
 
+/* ═══════════════════════════════════════════════
+   CARD LIST
+   ═══════════════════════════════════════════════ */
 .list {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
+/* ── Card Base ── */
 .card {
-  background: #ffffff;
-  border: 1px solid #E2E8F0;
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
   border-radius: 12px;
-  padding: 1.25rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 2px 8px rgba(0, 0, 0, 0.04);
+  padding: 1.375rem;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+  cursor: default;
+  position: relative;
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-  border-color: #CBD5E1;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  border-left: 3px solid var(--gov-saffron);
 }
 
+.card:hover .cardTitle {
+  color: var(--gov-saffron);
+}
+
+/* ── Card Header ── */
 .cardHeader {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
 }
 
+/* ── ID Badges (Event / Download) ── */
 .eventIdBadge {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.625rem;
+  font-weight: 800;
   font-family: monospace, monospace;
-  font-size: 10px;
-  background-color: #f3e8ff;
-  color: #6b21a8;
-  border: 1px solid #d8b4fe;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  background-color: var(--gov-navy);
+  border-radius: 0 4px 4px 0;
 }
 
 .downloadIdBadge {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.625rem;
+  font-weight: 800;
   font-family: monospace, monospace;
-  font-size: 10px;
-  background-color: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  background-color: #0D9488;
+  border-radius: 0 4px 4px 0;
 }
 
+/* ── Time / Date Tag ── */
 .timeTag {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 11.5px;
-  color: #64748B;
-  font-weight: 600;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  font-weight: 500;
 }
 
+/* ── Card Content ── */
 .cardTitle {
-  font-size: 1.05rem;
-  font-weight: 750;
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: var(--gov-navy);
-  margin: 0;
   line-height: 1.4;
+  margin: 0 0 0.5rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 250ms ease;
 }
 
 .cardDesc {
-  font-size: 12.5px;
-  color: #475569;
-  line-height: 1.5;
+  font-size: 0.8125rem;
+  color: #6B7280;
+  line-height: 1.65;
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -134,155 +201,259 @@
   overflow: hidden;
 }
 
+/* ── Card Meta Row (Location, Organizer) ── */
 .metaRow {
   display: flex;
-  gap: 16px;
-  font-size: 12px;
-  color: #64748B;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: #6B7280;
   font-weight: 500;
 }
 
 .metaItem {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
 }
 
+/* ── Card Divider ── */
+.cardDivider {
+  width: 100%;
+  height: 1px;
+  background-color: #F3F4F6;
+  margin: 0.875rem 0 0.75rem;
+}
+
+/* ── Card Footer / Actions ── */
 .cardFooter {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid #F3F4F6;
+  padding-top: 0.75rem;
+  margin-top: auto;
 }
 
 .primaryLink {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  color: #ffffff;
-  background-color: var(--gov-saffron);
-  border: none;
-  padding: 5px 10px;
-  border-radius: 4px;
+  color: var(--gov-saffron);
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition: gap 200ms ease;
 }
 
 .primaryLink:hover {
-  background-color: #D86A1A;
+  gap: 0.5rem;
 }
 
 .secondaryLink {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  color: #475569;
+  color: #6B7280;
   text-decoration: none;
+  transition: color 200ms ease;
 }
 
 .secondaryLink:hover {
-  color: #0F172A;
+  color: var(--gov-navy);
 }
 
+/* ── Category / Version Badges (Downloads column) ── */
 .categoryBadge {
-  background-color: #F1F5F9;
-  color: #334155;
-  border: 1px solid #CBD5E1;
-  font-size: 9.5px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.625rem;
+  font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  background-color: var(--gov-navy);
+  border-radius: 0 4px 4px 0;
 }
 
 .versionBadge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 800;
+  color: var(--gov-navy);
   background-color: #EFF6FF;
-  color: #1E4ED8;
   border: 1px solid #BFDBFE;
-  font-size: 9.5px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
 }
 
+/* ── Download Button ── */
 .downloadBtn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  color: #ffffff;
-  background-color: #059669;
+  color: #FFFFFF;
+  background-color: #0D9488;
   border: none;
-  padding: 5px 10px;
+  padding: 0.375rem 0.75rem;
   border-radius: 4px;
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition: background-color 200ms ease;
   cursor: pointer;
 }
 
 .downloadBtn:hover {
-  background-color: #047857;
+  background-color: #0F766E;
 }
 
+/* ── Hits Counter ── */
 .hitsCounter {
-  font-size: 11px;
-  color: #94A3B8;
-  font-weight: 600;
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  font-weight: 500;
   margin-left: auto;
 }
 
+/* ── View All Link ── */
 .viewAllBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 750;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
   text-decoration: none;
-  margin-top: 0.5rem;
-  transition: transform 0.2s ease;
+  margin-top: 1.25rem;
   width: fit-content;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid transparent;
+  transition: border-color 250ms ease, gap 200ms ease;
 }
 
 .viewAllBtn:hover {
-  transform: translateX(4px);
+  border-bottom-color: currentColor;
+  gap: 0.5rem;
 }
 
+/* ── Empty State ── */
 .emptyCard {
-  background: #ffffff;
-  border: 2px dashed #E2E8F0;
+  background-color: #FFFFFF;
+  border: 1px dashed #D1D5DB;
   border-radius: 12px;
-  padding: 2.5rem;
+  padding: 3rem;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #64748B;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 1rem;
 }
 
+.emptyCard p {
+  color: #6B7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ── Error State ── */
 .errorArea {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.75rem;
   background-color: #FEF2F2;
   border: 1px solid #FCA5A5;
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 1rem;
+  margin-bottom: 2rem;
+}
+
+.errorArea span {
   color: #991B1B;
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-@media (max-width: 768px) {
+.errorArea svg {
+  color: #DC2626;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — Tablet
+   ═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
   .grid {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 1.5rem;
+  }
+
+  .card {
+    padding: 1.125rem;
+  }
+
+  .columnTitle {
+    font-size: 1.125rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — Mobile
+   ═══════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  .section {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .sectionHeader {
+    margin-bottom: 2rem;
+  }
+
+  .headerTop {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 0;
+  }
+
+  .headerLeft {
+    text-align: center;
+  }
+
+  .sectionAccentBar {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .grid {
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .column {
+    width: 100%;
+  }
+
+  .columnTitle {
+    font-size: 1.0625rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.375rem;
   }
 }
