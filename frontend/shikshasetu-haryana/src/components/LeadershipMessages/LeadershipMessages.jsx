@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./LeadershipMessages.module.css";
 import governorPortrait from "../../assets/haryana-governor.jpg";
 import cmPortrait from "../../assets/haryana-cm.jpg";
+import haryanaEducationMinister from "../../assets/haryana-education-minister.jpg"
 
 const LEADERS = [
   {
@@ -13,7 +14,7 @@ const LEADERS = [
     portrait: governorPortrait,
     messageHeading: "Message from the Governor",
     message:
-      "Quality higher education is the cornerstone of a progressive and prosperous society. The National Education Policy 2020 envisions a transformative overhaul of our academic institutions — and it is platforms like ShikshaSetu that bring this vision to life. By digitizing institutional compliance and enabling transparent, data-driven evaluation, we are laying the foundation for a higher education ecosystem built on accountability and excellence. I urge every college in Haryana to actively participate in this initiative and contribute to the academic betterment of our students and our state.",
+      "Quality higher education is the cornerstone of a progressive and prosperous society. The National Education Policy 2020 envisions a transformative overhaul of our academic institutions — and it is portals like MSCMEP that bring this vision to life. By digitizing institutional compliance and enabling transparent, data-driven evaluation, we are laying the foundation for a higher education ecosystem built on accountability and excellence. I urge every college in Haryana to actively participate in this initiative and contribute to the academic betterment of our students and our state.",
     closing: "With best wishes,",
   },
   {
@@ -24,8 +25,19 @@ const LEADERS = [
     portrait: cmPortrait,
     messageHeading: "Message from the Hon'ble Chief Minister",
     message:
-      "Our government is firmly committed to modernizing the higher education infrastructure of Haryana through technology and data-driven governance. ShikshaSetu represents a flagship digital initiative under the NEP 2020 implementation framework — empowering institutions with structured submission tools, enabling administrators with real-time evaluation dashboards, and ensuring equitable access to government schemes for colleges across all 22 districts. I personally endorse this platform as a critical step toward building a transparent, efficient, and future-ready academic ecosystem for the youth of Haryana.",
+      "Our government is firmly committed to modernizing the higher education infrastructure of Haryana through technology and data-driven governance. MSCMEP represents a flagship digital initiative under the NEP 2020 implementation framework — empowering institutions with structured submission tools, enabling administrators with real-time evaluation dashboards, and ensuring equitable access to government schemes for colleges across all 22 districts. I personally endorse this platform as a critical step toward building a transparent, efficient, and future-ready academic ecosystem for the youth of Haryana.",
     closing: "Jai Hind, Jai Haryana.",
+  },
+  {
+    id: "minister",
+    name: "Shri Mahipal Dhanda",
+    title: "Hon'ble Education Minister, State of Haryana",
+    designation: "Vice-President, Haryana State Higher Education Council",
+    portrait: haryanaEducationMinister,
+    messageHeading: "Message from the Hon'ble Education Minister",
+    message:
+      "MSCMEP is a monumental leap forward for higher education in Haryana. By integrating academic resources, digital certifications, and modern infrastructure evaluation schemes under a single platform, we are translating the principles of the NEP 2020 into tangible student achievements. My ministry is committed to providing absolute administrative and financial support to ensure our universities and colleges rank among the best in the nation. I encourage all institutions to leverage this portal to elevate their standards of academic performance.",
+    closing: "Best regards,",
   },
 ];
 
