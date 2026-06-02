@@ -15,7 +15,7 @@ import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import NewsNotices from "./pages/NewsNotices/NewsNotices";
 import Events from "./pages/Events/Events";
-import Downloads from "./pages/Downloads/Downloads";
+import Downloads from "./pages/Download/Downloads";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import CollegeAdminDashboardV2 from "./pages/CollegeAdminDashboardV2/CollegeAdminDashboardV2";
 import CommitteeDashboard from "./pages/CommitteeDashboard/CommitteeDashboard";
