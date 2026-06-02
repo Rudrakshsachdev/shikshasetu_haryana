@@ -67,9 +67,9 @@ const ShikshaSetuHero = () => {
                 <span className={styles.councilLabel}>
                   HARYANA STATE HIGHER EDUCATION COUNCIL
                 </span>
-                <h2 className={styles.brandTitle}>ShikshaSetu</h2>
+                <h2 className={styles.brandTitle}>MSCMEP</h2>
                 <p className={styles.subTitle}>
-                  Model Sanskrit Project — Academic Compliance & Evaluation
+                  Model Sanskrit College — Monitoring & Evaluation
                   Platform
                 </p>
                 <p className={styles.description}>

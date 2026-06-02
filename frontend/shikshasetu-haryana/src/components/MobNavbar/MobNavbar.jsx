@@ -83,7 +83,7 @@ const MobNavbar = () => {
             <h3>
               Haryana State
               <br />
-              Higher Education
+              Higher Education Council
             </h3>
           </div>
           <button

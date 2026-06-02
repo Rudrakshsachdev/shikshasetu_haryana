@@ -164,7 +164,7 @@ const Footer = () => {
 
           {/* Center Text */}
           <div className={styles.brandingText}>
-            <p className={styles.brandingName}>ShikshaSetu</p>
+            <p className={styles.brandingName}>MSCMEP</p>
             <p className={styles.brandingCouncil}>
               Haryana State Higher Education Council · Government of Haryana
             </p>
@@ -187,9 +187,9 @@ const Footer = () => {
         <div className={styles.mainGrid}>
           {/* Column 1: About */}
           <div>
-            <h3 className={styles.colHeading}>About ShikshaSetu</h3>
+            <h3 className={styles.colHeading}>About MSCMEP</h3>
             <p className={styles.aboutText}>
-              ShikshaSetu is the official digital platform of the Haryana State
+              MSCMEP is the official digital platform of the Haryana State
               Higher Education Council for academic compliance, institutional
               data submission, and NEP 2020 evaluation — enabling structured
               governance across all affiliated colleges in 22 districts of
@@ -293,7 +293,7 @@ const Footer = () => {
       <div className={styles.copyrightBar}>
         <div className={styles.copyrightInner}>
           <p className={styles.copyrightText}>
-            © <span>2025</span>{" "}
+            © <span>2026</span>{" "}
             <span>Haryana State Higher Education Council</span>, Government of
             Haryana. All rights reserved.
           </p>

@@ -122,7 +122,7 @@ const Navbar = () => {
                   Haryana State Higher Education Council
                 </h1>
                 <span className={styles.tagline}>
-                  Academic Compliance & Evaluation Platform
+                  Model Sanskriti College Monitoring and Evaluation Platform
                 </span>
               </div>
             </Link>
