@@ -10,9 +10,9 @@ import IndianFlagStrip from "../IndianFlagStrip/IndianFlagStrip";
 const NAV_LINKS = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
-  { label: "Features", path: "/schemes" },
-  { label: "Dashboard", path: "/dashboard" },
-  { label: "Contact", path: "/contact" },
+  { label: "Events", path: "/events" },
+  { label: "Downloads", path: "/downloads" },
+  { label: "News & Notices", path: "/news-notices" },
 ];
 
 const Navbar = () => {

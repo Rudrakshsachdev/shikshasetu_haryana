@@ -11,9 +11,9 @@ const NAV_LINKS = [
   { label: "ABOUT", path: "/about" },
   { label: "SCHEMES", path: "/schemes" },
   { label: "COLLEGES", path: "/colleges" },
-  { label: "NOTICES", path: "/notices" },
-  { label: "DASHBOARD", path: "/dashboard" },
-  { label: "CONTACT", path: "/contact" },
+  { label: "NOTICES", path: "/news-notices" },
+  { label: "EVENTS", path: "/events" },
+  { label: "DOWNLOADS", path: "/downloads" },
 ];
 
 const MobNavbar = () => {
