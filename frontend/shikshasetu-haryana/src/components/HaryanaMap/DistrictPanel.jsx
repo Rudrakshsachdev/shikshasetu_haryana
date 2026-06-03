@@ -34,7 +34,19 @@ const DistrictPanel = ({ district, districtStats, statewideStats, loading }) => 
     );
   }
 
-  const hasData = displayedStats && displayedStats.total > 0;
+  const fallbackStats = {
+    id: displayedDistrict,
+    name: displayedDistrict || '',
+    total: 0,
+    govt: 0,
+    private: 0,
+    aided: 0,
+    naac: 0,
+    colleges: []
+  };
+
+  const statsToShow = displayedStats || fallbackStats;
+  const hasData = statsToShow.total > 0;
 
   return (
     <div className={`${styles.rightPanel} ${styles[fadeState]}`}>
@@ -66,25 +78,6 @@ const DistrictPanel = ({ district, districtStats, statewideStats, loading }) => 
             </div>
           </div>
         </div>
-      ) : !hasData ? (
-        // Fallback State when no real data exists for a district
-        <div className={styles.noDataState}>
-          <div className={styles.distHeader}>
-            <FiMapPin className={styles.distPin} />
-            <div>
-              <h2 className={styles.distName}>{displayedDistrict}</h2>
-              <p className={styles.distSub}>0 Colleges Registered</p>
-            </div>
-          </div>
-          <div className={styles.noDataContent}>
-            <FiInfo className={styles.infoIcon} />
-            <h4 className={styles.noDataText}>District-wise statistics are currently unavailable.</h4>
-            <p className={styles.noDataSubtext}>No active institutions in this district are registered on the portal at this moment.</p>
-          </div>
-          <Link to="/colleges" className={styles.exploreBtn} style={{ marginTop: '24px' }}>
-            View Full Directory <FiArrowRight style={{ verticalAlign: 'middle', marginLeft: '4px' }} />
-          </Link>
-        </div>
       ) : (
         // Active District State with actual data
         <div className={styles.activeState}>
@@ -92,74 +85,77 @@ const DistrictPanel = ({ district, districtStats, statewideStats, loading }) => 
           <div className={styles.distHeader}>
             <FiMapPin className={styles.distPin} />
             <div>
-              <h2 className={styles.distName}>{displayedStats.name}</h2>
-              <p className={styles.distSub}>{displayedStats.total} {displayedStats.total === 1 ? 'College' : 'Colleges'}</p>
+              <h2 className={styles.distName}>{statsToShow.name}</h2>
+              <p className={styles.distSub}>{statsToShow.total} {statsToShow.total === 1 ? 'College' : 'Colleges'}</p>
             </div>
           </div>
-
+ 
           {/* 4-Card Grid */}
           <div className={styles.distStatsGrid}>
             <div className={`${styles.dStatCard} ${styles.blue}`}>
-              <div className={styles.dStatVal}>{displayedStats.govt}</div>
+              <div className={styles.dStatVal}>{statsToShow.govt}</div>
               <div className={styles.dStatLbl}>Government</div>
             </div>
             <div className={`${styles.dStatCard} ${styles.orange}`}>
-              <div className={styles.dStatVal}>{displayedStats.private}</div>
+              <div className={styles.dStatVal}>{statsToShow.private}</div>
               <div className={styles.dStatLbl}>Private</div>
             </div>
             <div className={`${styles.dStatCard} ${styles.green}`}>
-              <div className={styles.dStatVal}>{displayedStats.aided}</div>
+              <div className={styles.dStatVal}>{statsToShow.aided}</div>
               <div className={styles.dStatLbl}>Govt-Aided</div>
             </div>
             <div className={`${styles.dStatCard} ${styles.teal}`}>
-              <div className={styles.dStatVal}>{displayedStats.naac}</div>
+              <div className={styles.dStatVal}>{statsToShow.naac}</div>
               <div className={styles.dStatLbl}>NAAC Accr.</div>
             </div>
           </div>
-
-          {/* Bar Chart */}
-          <div className={styles.distBarChart}>
-            <div className={styles.barWrapper}>
-              <div className={`${styles.barSegment} ${styles.barGovt}`} style={{ width: `${(displayedStats.govt / displayedStats.total) * 100}%` }}>
-                {displayedStats.govt > 0 && `${Math.round((displayedStats.govt / displayedStats.total) * 100)}%`}
+ 
+          {/* Bar Chart (Only if colleges exist) */}
+          {statsToShow.total > 0 && (
+            <div className={styles.distBarChart}>
+              <div className={styles.barWrapper}>
+                <div className={`${styles.barSegment} ${styles.barGovt}`} style={{ width: `${(statsToShow.govt / statsToShow.total) * 100}%` }}>
+                  {statsToShow.govt > 0 && `${Math.round((statsToShow.govt / statsToShow.total) * 100)}%`}
+                </div>
+                <div className={`${styles.barSegment} ${styles.barPvt}`} style={{ width: `${(statsToShow.private / statsToShow.total) * 100}%` }}>
+                  {statsToShow.private > 0 && `${Math.round((statsToShow.private / statsToShow.total) * 100)}%`}
+                </div>
+                <div className={`${styles.barSegment} ${styles.barAided}`} style={{ width: `${(statsToShow.aided / statsToShow.total) * 100}%` }}>
+                  {statsToShow.aided > 0 && `${Math.round((statsToShow.aided / statsToShow.total) * 100)}%`}
+                </div>
               </div>
-              <div className={`${styles.barSegment} ${styles.barPvt}`} style={{ width: `${(displayedStats.private / displayedStats.total) * 100}%` }}>
-                {displayedStats.private > 0 && `${Math.round((displayedStats.private / displayedStats.total) * 100)}%`}
-              </div>
-              <div className={`${styles.barSegment} ${styles.barAided}`} style={{ width: `${(displayedStats.aided / displayedStats.total) * 100}%` }}>
-                {displayedStats.aided > 0 && `${Math.round((displayedStats.aided / displayedStats.total) * 100)}%`}
+              <div className={styles.barLegend}>
+                <span><span className={`${styles.legendDot} ${styles.barGovt}`}></span>Govt</span>
+                <span><span className={`${styles.legendDot} ${styles.barPvt}`}></span>Private</span>
+                <span><span className={`${styles.legendDot} ${styles.barAided}`}></span>Aided</span>
               </div>
             </div>
-            <div className={styles.barLegend}>
-              <span><span className={`${styles.legendDot} ${styles.barGovt}`}></span>Govt</span>
-              <span><span className={`${styles.legendDot} ${styles.barPvt}`}></span>Private</span>
-              <span><span className={`${styles.legendDot} ${styles.barAided}`}></span>Aided</span>
-            </div>
-          </div>
-
+          )}
+ 
           {/* Top Colleges List */}
           <div className={styles.topCollegesList}>
             <h4 className={styles.listHeader}>Affiliated Institutions</h4>
-            {displayedStats.colleges.slice(0, 3).map((c, i) => (
-              <Link to="/colleges" key={i} className={styles.collegeItem}>
-                <div className={styles.cAvatar}>{c.name.substring(0, 2).toUpperCase()}</div>
-                <div className={styles.cInfo}>
-                  <div className={styles.cName}>{c.name}</div>
-                  <div className={styles.cType}>{c.college_type.toUpperCase()} COLLEGE</div>
-                </div>
-                {c.naac_grade && (
-                  <div className={styles.cBadge} style={{ backgroundColor: '#0d9488' }}>
-                    {c.naac_grade}
+            {statsToShow.colleges && statsToShow.colleges.length > 0 ? (
+              statsToShow.colleges.slice(0, 3).map((c, i) => (
+                <Link to="/colleges" key={i} className={styles.collegeItem}>
+                  <div className={styles.cAvatar}>{c.name.substring(0, 2).toUpperCase()}</div>
+                  <div className={styles.cInfo}>
+                    <div className={styles.cName}>{c.name}</div>
+                    <div className={styles.cType}>{c.college_type.toUpperCase()} COLLEGE</div>
                   </div>
-                )}
-              </Link>
-            ))}
+                  {c.naac_grade && (
+                    <div className={styles.cBadge} style={{ backgroundColor: '#0d9488' }}>
+                      {c.naac_grade}
+                    </div>
+                  )}
+                </Link>
+              ))
+            ) : (
+              <div style={{ color: '#94a3b8', fontSize: '13px', textAlign: 'center', padding: '24px 0', fontStyle: 'italic' }}>
+                No active institutions registered in this district.
+              </div>
+            )}
           </div>
-
-          {/* Explore CTA */}
-          <Link to="/colleges" className={styles.exploreBtn}>
-            Explore All {displayedStats.name} Colleges <FiArrowRight style={{ verticalAlign: 'middle', marginLeft: '4px' }} />
-          </Link>
         </div>
       )}
     </div>

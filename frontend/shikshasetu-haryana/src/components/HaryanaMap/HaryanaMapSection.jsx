@@ -102,23 +102,20 @@ const HaryanaMapSection = () => {
       {/* Section Header */}
       <div className={styles.sectionHeader}>
         <div className={styles.accentBar}></div>
-        <div className={styles.headerRow}>
-          <div className={styles.headerText}>
+        <div className={styles.headerRow} style={{ justifyContent: 'center', textAlign: 'center' }}>
+          <div className={styles.headerText} style={{ textAlign: 'center' }}>
             <h2 className={styles.sectionTitle}>Haryana Education Map</h2>
-            <p className={styles.sectionSubtitle}>
+            <p className={styles.sectionSubtitle} style={{ margin: '0 auto' }}>
               Explore the geographic distribution of higher education institutions across Haryana — click any district or use the dropdown to view detailed college data.
             </p>
           </div>
-          <Link to="/colleges" className={styles.viewAllBtn}>
-            View Full Directory &rarr;
-          </Link>
         </div>
       </div>
 
       {/* Main Layout */}
       <div className={styles.mainLayout}>
         {/* Left Column: Map */}
-        <div className={styles.leftCol}>
+        <div className={`${styles.leftCol} ${styles.fullWidth}`}>
           <div className={styles.mapContainer}>
             {/* Map Controls */}
             <div className={styles.mapControlStrip}>
@@ -166,16 +163,6 @@ const HaryanaMapSection = () => {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Right Column: Dynamic Data Panel */}
-        <div className={styles.rightCol}>
-          <DistrictPanel 
-            district={selectedDistrict} 
-            districtStats={selectedDistrict ? districtStats[selectedDistrict] : null}
-            statewideStats={statewideStats}
-            loading={loading}
-          />
         </div>
       </div>
     </section>
