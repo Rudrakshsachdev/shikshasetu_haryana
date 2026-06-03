@@ -22,7 +22,7 @@ class College(models.Model):
 	HARYANA_DISTRICTS = [
 		('Ambala', 'Ambala'), ('Bhiwani', 'Bhiwani'), ('Charkhi Dadri', 'Charkhi Dadri'),
 		('Faridabad', 'Faridabad'), ('Fatehabad', 'Fatehabad'), ('Gurugram', 'Gurugram'),
-		('Hisar', 'Hisar'), ('Jhajjar', 'Jhajjar'), ('Jind', 'Jind'),
+		('Hansi', 'Hansi'), ('Hisar', 'Hisar'), ('Jhajjar', 'Jhajjar'), ('Jind', 'Jind'),
 		('Kaithal', 'Kaithal'), ('Karnal', 'Karnal'), ('Kurukshetra', 'Kurukshetra'),
 		('Mahendragarh', 'Mahendragarh'), ('Nuh', 'Nuh'), ('Palwal', 'Palwal'),
 		('Panchkula', 'Panchkula'), ('Panipat', 'Panipat'), ('Rewari', 'Rewari'),

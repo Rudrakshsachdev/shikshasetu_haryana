@@ -714,4 +714,33 @@ export async function deleteDownload(id) {
 }
 
 
+/* ── Public Map and Stats API ───────────────────────────────── */
+
+/**
+ * Fetch public college list with optional filters.
+ * @param {object} params — { district, type, naac, model_sanskriti, search, sort }
+ */
+export async function fetchPublicColleges(params = {}) {
+  const query = new URLSearchParams();
+  if (params.district) query.append("district", params.district);
+  if (params.type) query.append("type", params.type);
+  if (params.naac) query.append("naac", params.naac);
+  if (params.model_sanskriti) query.append("model_sanskriti", params.model_sanskriti);
+  if (params.search) query.append("search", params.search);
+  if (params.sort) query.append("sort", params.sort);
+  const qStr = query.toString() ? `?${query.toString()}` : "";
+  const json = await request(`/public/colleges/${qStr}`);
+  return json.data;
+}
+
+/**
+ * Fetch district college count statistics.
+ */
+export async function fetchPublicDistrictStats() {
+  const json = await request("/public/districts/");
+  return json.data;
+}
+
+
+
 
