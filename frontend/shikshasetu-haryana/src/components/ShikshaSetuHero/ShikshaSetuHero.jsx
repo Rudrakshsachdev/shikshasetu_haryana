@@ -39,16 +39,38 @@ const ShikshaSetuHero = () => {
   const getPillClass = (badgeText) => {
     const txt = (badgeText || "").toLowerCase();
     if (txt.includes("circular")) return styles.pillTeal;
-    if (txt.includes("update") || txt.includes("scheme")) return styles.pillGreen;
+    if (txt.includes("update") || txt.includes("scheme"))
+      return styles.pillGreen;
     return styles.pillBlue; // default notice
   };
 
   // Safe fallback arrays if backend is loading or empty
-  const activeItems = items.length > 0 ? items : [
-    { id: 1, title: "Annual data submission cycle open for AY 2025–26.", publish_date: "2026-05-12T00:00:00", badge_text: "NOTICE", category: "notice" },
-    { id: 2, title: "Revised evaluation parameters for Research & Innovation.", publish_date: "2026-05-04T00:00:00", badge_text: "CIRCULAR", category: "notice" },
-    { id: 3, title: "Dashboard v2.1 — improved filtering & analytics.", publish_date: "2026-04-28T00:00:00", badge_text: "UPDATE", category: "notice" },
-  ];
+  const activeItems =
+    items.length > 0
+      ? items
+      : [
+          {
+            id: 1,
+            title: "Annual data submission cycle open for AY 2025–26.",
+            publish_date: "2026-05-12T00:00:00",
+            badge_text: "NOTICE",
+            category: "notice",
+          },
+          {
+            id: 2,
+            title: "Revised evaluation parameters for Research & Innovation.",
+            publish_date: "2026-05-04T00:00:00",
+            badge_text: "CIRCULAR",
+            category: "notice",
+          },
+          {
+            id: 3,
+            title: "Dashboard v2.1 — improved filtering & analytics.",
+            publish_date: "2026-04-28T00:00:00",
+            badge_text: "UPDATE",
+            category: "notice",
+          },
+        ];
 
   return (
     <section
@@ -67,7 +89,9 @@ const ShikshaSetuHero = () => {
                   {activeItems.slice(0, 5).map((item, idx) => (
                     <React.Fragment key={item.id}>
                       {idx > 0 && <span className={styles.bulletDot}>•</span>}
-                      <span className={styles.newsDate}>{formatDate(item.publish_date)}:</span>{" "}
+                      <span className={styles.newsDate}>
+                        {formatDate(item.publish_date)}:
+                      </span>{" "}
                       {item.title}
                     </React.Fragment>
                   ))}
@@ -76,7 +100,9 @@ const ShikshaSetuHero = () => {
                   {activeItems.slice(0, 5).map((item, idx) => (
                     <React.Fragment key={`dup-${item.id}`}>
                       <span className={styles.bulletDot}>•</span>
-                      <span className={styles.newsDate}>{formatDate(item.publish_date)}:</span>{" "}
+                      <span className={styles.newsDate}>
+                        {formatDate(item.publish_date)}:
+                      </span>{" "}
                       {item.title}
                     </React.Fragment>
                   ))}
@@ -116,8 +142,7 @@ const ShikshaSetuHero = () => {
                 </span>
                 <h2 className={styles.brandTitle}>MSCMEP</h2>
                 <p className={styles.subTitle}>
-                  Model Sanskrit College — Monitoring & Evaluation
-                  Platform
+                  Model Sanskriti's College — Monitoring & Evaluation Portal
                 </p>
                 <p className={styles.description}>
                   An official initiative of the Department of Higher Education,
@@ -179,13 +204,22 @@ const ShikshaSetuHero = () => {
                             window.open(item.external_link, "_blank");
                           }
                         }}
-                        style={{ cursor: (item.cloudinary_url || item.external_link) ? "pointer" : "default" }}
+                        style={{
+                          cursor:
+                            item.cloudinary_url || item.external_link
+                              ? "pointer"
+                              : "default",
+                        }}
                       >
                         <div className={styles.noticeMeta}>
-                          <span className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}>
+                          <span
+                            className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}
+                          >
                             {item.badge_text || "Notice"}
                           </span>
-                          <span className={styles.noticeDate}>{formatDate(item.publish_date)}</span>
+                          <span className={styles.noticeDate}>
+                            {formatDate(item.publish_date)}
+                          </span>
                         </div>
                         <p className={styles.noticeText}>{item.title}</p>
                       </li>
@@ -204,13 +238,22 @@ const ShikshaSetuHero = () => {
                             window.open(item.external_link, "_blank");
                           }
                         }}
-                        style={{ cursor: (item.cloudinary_url || item.external_link) ? "pointer" : "default" }}
+                        style={{
+                          cursor:
+                            item.cloudinary_url || item.external_link
+                              ? "pointer"
+                              : "default",
+                        }}
                       >
                         <div className={styles.noticeMeta}>
-                          <span className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}>
+                          <span
+                            className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}
+                          >
                             {item.badge_text || "Notice"}
                           </span>
-                          <span className={styles.noticeDate}>{formatDate(item.publish_date)}</span>
+                          <span className={styles.noticeDate}>
+                            {formatDate(item.publish_date)}
+                          </span>
                         </div>
                         <p className={styles.noticeText}>{item.title}</p>
                       </li>
