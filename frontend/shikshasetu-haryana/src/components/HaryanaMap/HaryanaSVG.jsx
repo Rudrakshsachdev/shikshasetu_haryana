@@ -15,7 +15,8 @@ const DISTRICT_PATHS = {
   "Jind": "M 400 240 L 460 210 L 480 250 L 490 310 L 410 330 L 360 280 Z",
   "Fatehabad": "M 280 200 L 380 180 L 400 240 L 320 270 L 250 250 Z",
   "Sirsa": "M 120 180 L 280 200 L 250 250 L 150 280 L 100 240 Z",
-  "Hisar": "M 250 250 L 320 270 L 400 240 L 360 280 L 380 340 L 280 330 Z",
+  "Hisar": "M 250 250 L 320 270 L 325 268 L 320 334 L 280 330 Z",
+  "Hansi": "M 325 268 L 400 240 L 360 280 L 380 340 L 320 334 Z",
   "Bhiwani": "M 280 330 L 380 340 L 360 410 L 250 420 L 220 370 Z",
   "Charkhi Dadri": "M 360 410 L 400 380 L 430 430 L 380 460 Z",
   "Rohtak": "M 410 330 L 490 310 L 480 370 L 420 360 L 380 340 Z",
@@ -41,7 +42,8 @@ const DISTRICT_CENTROIDS = {
   "Jind": { x: 440, y: 270 },
   "Fatehabad": { x: 320, y: 230 },
   "Sirsa": { x: 190, y: 230 },
-  "Hisar": { x: 310, y: 290 },
+  "Hisar": { x: 295, y: 290 },
+  "Hansi": { x: 355, y: 292 },
   "Bhiwani": { x: 290, y: 370 },
   "Charkhi Dadri": { x: 390, y: 420 },
   "Rohtak": { x: 440, y: 340 },
@@ -125,8 +127,8 @@ const HaryanaSVG = ({ data, selectedDistrict, onDistrictSelect }) => {
                 >
                   {id}
                 </text>
-                {/* Show count for top districts */}
-                {districtData.total > 50 && (
+                {/* Show count for districts with active colleges */}
+                {districtData.total > 0 && (
                   <text 
                     x={DISTRICT_CENTROIDS[id].x} 
                     y={DISTRICT_CENTROIDS[id].y + 12} 

@@ -178,45 +178,6 @@ const HaryanaMapSection = () => {
           />
         </div>
       </div>
-
-      {/* Insights Strip */}
-      <div className={styles.insightsStrip}>
-        <div className={styles.insightsInner}>
-          <div className={styles.insightCard}>
-            <FiHome className={styles.insightIcon} />
-            <div className={styles.insightLabel}>Model Sanskriti Status</div>
-            <div className={styles.insightSub}>{loading ? '...' : `${statewideStats.modelSanskriti} Institutions`}</div>
-          </div>
-          <div className={styles.insightCard}>
-            <FiAward className={styles.insightIcon} />
-            <div className={styles.insightLabel}>Accredited Colleges</div>
-            <div className={styles.insightSub}>{loading ? '...' : `${statewideStats.naac} NAAC Grade Listed`}</div>
-          </div>
-          <div className={styles.insightCard}>
-            <FiTrendingUp className={styles.insightIcon} />
-            <div className={styles.insightLabel}>Verified Institutions</div>
-            <div className={styles.insightSub}>{loading ? '...' : `${statewideStats.verified} HSHEC Verified`}</div>
-          </div>
-          <div className={styles.insightCard}>
-            <FiBookOpen className={styles.insightIcon} />
-            <div className={styles.insightLabel}>Government Colleges</div>
-            <div className={styles.insightSub}>{loading ? '...' : `${statewideStats.govt} Institutions`}</div>
-          </div>
-          <div className={styles.insightCard}>
-            <FiStar className={styles.insightIcon} />
-            <div className={styles.insightLabel}>Statewide Coverage</div>
-            <div className={styles.insightSub}>{loading ? '...' : `${statewideStats.activeDistricts} Active Districts`}</div>
-          </div>
-        </div>
-      </div>
-
-      {/* CTA Strip */}
-      <div className={styles.ctaStrip}>
-        <div className={styles.ctaInner}>
-          <h3 className={styles.ctaHeading}>Is your college not visible on the map?</h3>
-          <button className={styles.ctaBtn}>Register Your College on ShikshaSetu</button>
-        </div>
-      </div>
     </section>
   );
 };
