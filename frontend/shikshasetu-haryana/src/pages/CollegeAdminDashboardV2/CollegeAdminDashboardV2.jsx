@@ -5,7 +5,7 @@ import {
   ArrowUpRight, TrendingUp,
   Menu, X, CheckCircle2, ShieldAlert, FileText,
   Download, Send, Calendar, Clock, FileSpreadsheet,
-  LogOut, AlertCircle, BarChart3,
+  LogOut, AlertCircle, BarChart3, Award,
 } from 'lucide-react';
 import styles from './CollegeAdminDashboardV2.module.css';
 import InstitutionsTab from './components/CollegesTab';
@@ -23,6 +23,7 @@ import NaacReadinessRadar from './components/NaacReadinessRadar';
 import AnalyticsTab from './components/AnalyticsTab';
 import ActionPlanGradingSplitChart from './components/ActionPlanGradingSplitChart';
 import StatewideBenchmarkTrajectoryChart from './components/StatewideBenchmarkTrajectoryChart';
+import ScoringTab from './components/ScoringTab';
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'analytics', label: 'Analytics', icon: TrendingUp },
   { id: 'performance', label: 'Institutional Performance', icon: BarChart3 },
+  { id: 'scoring', label: 'Action Plan Scoring', icon: Award },
   { id: 'institutions', label: 'Institutions', icon: Building2 },
   { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
   { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
@@ -604,6 +606,13 @@ const CollegeAdminDashboardV2 = () => {
             <ComplianceHeatmap
               collegePlans={backendData?.college_plans || []}
               colleges={backendData?.institutions || []}
+            />
+          )}
+
+          {/* TAB: ACTION PLAN SCORING */}
+          {!loading && activeNav === 'scoring' && (
+            <ScoringTab
+              backendData={backendData}
             />
           )}
 
