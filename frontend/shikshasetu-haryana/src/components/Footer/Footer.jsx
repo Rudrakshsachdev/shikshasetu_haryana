@@ -5,6 +5,7 @@ import styles from "./Footer.module.css";
 import haryanaLogo from "../../assets/haryana-logo.png";
 import hshecLogo from "../../assets/hshec_logo.png";
 import { fetchPublicNewsNotices } from "../../services/api";
+import IndianFlagStrip from "../IndianFlagStrip/IndianFlagStrip";
 
 /* ═══════════════════════════════════════════════
    DATA
@@ -335,6 +336,7 @@ const Footer = () => {
           1024×768 resolution or above.
         </p>
       </div>
+      <IndianFlagStrip />
     </footer>
   );
 };
