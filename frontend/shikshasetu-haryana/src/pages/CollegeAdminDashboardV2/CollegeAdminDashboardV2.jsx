@@ -29,6 +29,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
 import { fetchAdminDashboard } from '../../services/api';
 import PremiumLoader from '../../components/PremiumLoader/PremiumLoader';
+import { motion, AnimatePresence } from 'framer-motion';
+import DashboardSkeleton from '../../components/Skeletons/DashboardSkeleton';
 
 /* ── Sidebar Navigation (only functional tabs) ── */
 const NAV_ITEMS = [
@@ -70,6 +72,49 @@ const STATUS_STYLES = {
   'Not Started': { bg: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', dot: '#94a3b8' },
 };
 
+
+/* ── Framer Motion Variants ── */
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 15 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: 'spring',
+      stiffness: 80,
+      damping: 15,
+    },
+  },
+};
+
+const tabVariants = {
+  hidden: { opacity: 0, y: 12 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.3,
+      ease: 'easeOut',
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -12,
+    transition: {
+      duration: 0.2,
+    },
+  },
+};
 
 /* ── Main Component ── */
 const CollegeAdminDashboardV2 = () => {
@@ -359,312 +404,424 @@ const CollegeAdminDashboardV2 = () => {
         <div className={styles.contentArea}>
           {/* Loading State */}
           {loading && (
-            <PremiumLoader type="dashboard" />
-          )}
-
-          {/* TAB 1: DASHBOARD OVERVIEW */}
-          {!loading && activeNav === 'dashboard' && (
             <>
-              {/* Greeting */}
-              <section className={styles.greetingSection}>
-                <div>
-                  <div className={styles.greetingKicker}>Statewide Overview · {activeAY}</div>
-                  <h2 className={styles.greetingTitle}>Welcome Back, Administrator 👋</h2>
-                  <p className={styles.greetingSub}>
-                    {totalColleges} institution{totalColleges !== 1 ? 's' : ''} registered across Haryana.
-                    {applications.length > 0 && ` ${applications.length} application${applications.length !== 1 ? 's' : ''} tracked.`}
-                  </p>
-                </div>
-
-              </section>
-
-              {/* KPI Cards representing real-time Action Plan metrics */}
-              <div className={styles.kpiRow}>
-                {/* KPI 1: Active Institutions */}
-                <div className={styles.kpiCard}>
-                  <div className={styles.kpiCardAccent} style={{ background: '#22c55e' }} />
-                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e' }}>
-                    <Building2 size={18} />
-                  </div>
-                  <div className={styles.kpiCardLabel}>Active Institutions</div>
-                  <div className={styles.kpiCardValue}>{totalColleges}</div>
-                  <div className={styles.kpiCardDelta}>
-                    <CheckCircle2 size={13} className={styles.deltaIcon} style={{ color: '#22c55e' }} />
-                    <span className={styles.deltaText}>Statewide Registered</span>
-                  </div>
-                </div>
-
-                {/* KPI 2: Action Plans Submitted */}
-                <div className={styles.kpiCard}>
-                  <div className={styles.kpiCardAccent} style={{ background: '#f97316' }} />
-                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(249,115,22,0.12)', color: '#f97316' }}>
-                    <FileText size={18} />
-                  </div>
-                  <div className={styles.kpiCardLabel}>Submitted Plans</div>
-                  <div className={styles.kpiCardValue}>{actionPlanStats.submitted}</div>
-                  <div className={styles.kpiCardDelta}>
-                    <TrendingUp size={13} className={styles.deltaIcon} style={{ color: '#f97316' }} />
-                    <span className={styles.deltaText}>Compliance Cycle</span>
-                  </div>
-                </div>
-
-                {/* KPI 3: Plans in Draft */}
-                <div className={styles.kpiCard}>
-                  <div className={styles.kpiCardAccent} style={{ background: '#3b82f6' }} />
-                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(59,130,246,0.12)', color: '#3b82f6' }}>
-                    <Clock size={18} />
-                  </div>
-                  <div className={styles.kpiCardLabel}>Draft Phase</div>
-                  <div className={styles.kpiCardValue}>{actionPlanStats.draft}</div>
-                  <div className={styles.kpiCardDelta}>
-                    <Clock size={13} className={styles.deltaIcon} style={{ color: '#3b82f6' }} />
-                    <span className={styles.deltaText}>Work In Progress</span>
-                  </div>
-                </div>
-
-                {/* KPI 4: Not Started */}
-                <div className={styles.kpiCard}>
-                  <div className={styles.kpiCardAccent} style={{ background: '#ef4444' }} />
-                  <div className={styles.kpiCardIcon} style={{ background: 'rgba(239,68,68,0.12)', color: '#ef4444' }}>
-                    <AlertCircle size={18} />
-                  </div>
-                  <div className={styles.kpiCardLabel}>Not Started</div>
-                  <div className={styles.kpiCardValue}>{actionPlanStats.not_started}</div>
-                  <div className={styles.kpiCardDelta}>
-                    <AlertCircle size={13} className={styles.deltaIcon} style={{ color: '#ef4444' }} />
-                    <span className={styles.deltaText}>Awaiting Initiation</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Redesigned Charts Section: Highly Visual Grid */}
-              <div className={styles.chartsGridV3}>
-                <div className={styles.chartCol}>
-                  <ActionPlanStatusChart data={actionPlanStats} />
-                </div>
-                <div className={styles.chartCol}>
-                  <ActionPlanGradingSplitChart institutions={institutions} />
-                </div>
-                <div className={styles.chartCol}>
-                  <DistrictComplianceChart data={districtCompliance} />
-                </div>
-              </div>
-
-              {/* Row 2: Statewide criteria projections */}
-              <div className={styles.chartsGridFull}>
-                <RoadmapProjectionsChart
-                  criteriaTrends={backendData?.criteria_trends || []}
-                  collegePlans={backendData?.college_plans || []}
-                  colleges={backendData?.institutions || []}
-                />
-              </div>
-
-              {/* Row 3: Quality Assurance & NAAC Readiness (Radar Chart) */}
-              <div className={styles.chartsGridFull} style={{ marginTop: '24px' }}>
-                <NaacReadinessRadar
-                  collegePlans={backendData?.college_plans || []}
-                  colleges={backendData?.institutions || []}
-                />
-              </div>
-
-              {/* Row 4: Statewide Benchmark Trajectory */}
-              <div className={styles.chartsGridFull} style={{ marginTop: '24px' }}>
-                <StatewideBenchmarkTrajectoryChart
-                  collegePlans={backendData?.college_plans || []}
-                  colleges={backendData?.institutions || []}
-                />
-              </div>
-
-              {/* Recent Activity & Latest Submitted Plans Side-by-Side Widgets */}
-              <div className={styles.splitGrid} style={{ marginTop: '24px' }}>
-                {/* Recent Activity Feed */}
-                <div className={styles.splitCard} style={{ padding: '24px' }}>
-                  <div className={styles.chartCardHeader} style={{ marginBottom: '16px' }}>
-                    <div>
-                      <div className={styles.chartLabel}>COMPLIANCE TIMELINE</div>
-                      <div className={styles.chartTitle}>Recent Activity</div>
-                    </div>
-                  </div>
-                  <div className={styles.activityFeed}>
-                    {recentActivity.length > 0 ? (
-                      recentActivity.map((act, i) => {
-                        const actClass = getActivityClass(act.text);
-                        const icon = getActivityIcon(act.text);
-                        const isLast = i === recentActivity.length - 1;
-
-                        return (
-                          <div key={i} className={styles.activityItem}>
-                            <div className={styles.activityTimelineTrack}>
-                              <div className={`${styles.activityIconWrapper} ${styles[actClass]}`}>
-                                {icon}
-                              </div>
-                              {!isLast && <div className={styles.activityTimelineLine} />}
-                            </div>
-                            <div className={styles.activityContent}>
-                              <p className={styles.activityText}>{act.text}</p>
-                              <span className={styles.activityTime}>
-                                {act.time ? formatRelativeTime(act.time) : 'Recently'}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
-                        No recent activity
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Latest Submitted Applications */}
-                <div className={styles.splitCard} style={{ padding: '24px' }}>
-                  <div className={styles.chartCardHeader} style={{ marginBottom: '16px' }}>
-                    <div>
-                      <div className={styles.chartLabel}>SUBMISSIONS SUMMARY</div>
-                      <div className={styles.chartTitle}>Latest Application Activity</div>
-                    </div>
-                    <button className={styles.viewAllBtn} onClick={() => navigate('/admin/dashboard/applications')}>
-                      View all <ArrowUpRight size={14} />
-                    </button>
-                  </div>
-                  
-                  <div style={{ overflowX: 'auto' }}>
-                    {applications.length > 0 ? (
-                      <table className={styles.leaderboardTable} style={{ margin: 0, boxShadow: 'none', border: 'none' }}>
-                        <thead>
-                          <tr>
-                            <th style={{ paddingLeft: 0 }}>Institution</th>
-                            <th>District</th>
-                            <th style={{ paddingRight: 0, textAlign: 'right' }}>Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {applications.slice(0, 5).map((app, i) => {
-                            const statusStyle = STATUS_STYLES[app.status] || STATUS_STYLES['Not Started'];
-                            return (
-                              <tr key={app.collegeUserId || i} className={styles.tableRowHover}>
-                                <td className={styles.collegeNameCell} style={{ paddingLeft: 0, fontSize: '13.5px', fontWeight: '600', color: '#1e293b' }}>
-                                  {app.collegeName}
-                                </td>
-                                <td style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>{app.district}</td>
-                                <td style={{ paddingRight: 0, textAlign: 'right' }}>
-                                  <span
-                                    style={{
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: '6px',
-                                      padding: '4px 10px',
-                                      borderRadius: '12px',
-                                      fontSize: '10.5px',
-                                      fontWeight: 700,
-                                      background: statusStyle.bg,
-                                      color: statusStyle.color,
-                                      border: statusStyle.border,
-                                      textTransform: 'uppercase',
-                                      letterSpacing: '0.02em',
-                                    }}
-                                  >
-                                    <span
-                                      style={{
-                                        width: '6px',
-                                        height: '6px',
-                                        borderRadius: '50%',
-                                        background: statusStyle.dot,
-                                        display: 'inline-block'
-                                      }}
-                                    />
-                                    {app.status}
-                                  </span>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    ) : (
-                      <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
-                        No applications submitted yet
-                      </div>
-                    )}
-                  </div>
-                </div>
+              <PremiumLoader type="dashboard" />
+              <div style={{ marginTop: '24px' }}>
+                <DashboardSkeleton />
               </div>
             </>
           )}
 
-          {/* TAB: ANALYTICS */}
-          {!loading && activeNav === 'analytics' && (
-            <AnalyticsTab
-              collegePlans={backendData?.college_plans || []}
-              colleges={backendData?.institutions || []}
-            />
-          )}
+          {/* TAB 1: DASHBOARD OVERVIEW */}
+          <AnimatePresence mode="wait">
+            {!loading && activeNav === 'dashboard' && (
+              <motion.div
+                key="dashboard-view"
+                initial="hidden"
+                animate="show"
+                exit="hidden"
+                variants={containerVariants}
+                style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
+              >
+                {/* Greeting */}
+                <motion.section variants={cardVariants} className={styles.greetingSection}>
+                  <div>
+                    <div className={styles.greetingKicker}>Statewide Overview · {activeAY}</div>
+                    <h2 className={styles.greetingTitle}>Welcome Back, Administrator 👋</h2>
+                    <p className={styles.greetingSub}>
+                      {totalColleges} institution{totalColleges !== 1 ? 's' : ''} registered across Haryana.
+                      {applications.length > 0 && ` ${applications.length} application${applications.length !== 1 ? 's' : ''} tracked.`}
+                    </p>
+                  </div>
+                </motion.section>
 
-          {/* TAB: INSTITUTIONAL PERFORMANCE */}
-          {!loading && activeNav === 'performance' && (
-            <ComplianceHeatmap
-              collegePlans={backendData?.college_plans || []}
-              colleges={backendData?.institutions || []}
-            />
-          )}
+                {/* KPI Cards representing real-time Action Plan metrics */}
+                <motion.div variants={containerVariants} className={styles.kpiRow}>
+                  {/* KPI 1: Active Institutions */}
+                  <motion.div
+                    variants={cardVariants}
+                    whileHover={{ y: -4, scale: 1.015, boxShadow: '0 10px 20px rgba(0,0,0,0.06)' }}
+                    transition={{ duration: 0.2 }}
+                    className={styles.kpiCard}
+                  >
+                    <div className={styles.kpiCardAccent} style={{ background: '#22c55e' }} />
+                    <div className={styles.kpiCardIcon} style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e' }}>
+                      <Building2 size={18} />
+                    </div>
+                    <div className={styles.kpiCardLabel}>Active Institutions</div>
+                    <div className={styles.kpiCardValue}>{totalColleges}</div>
+                    <div className={styles.kpiCardDelta}>
+                      <CheckCircle2 size={13} className={styles.deltaIcon} style={{ color: '#22c55e' }} />
+                      <span className={styles.deltaText}>Statewide Registered</span>
+                    </div>
+                  </motion.div>
 
-          {/* TAB: ACTION PLAN SCORING */}
-          {!loading && activeNav === 'scoring' && (
-            <ScoringTab
-              backendData={backendData}
-            />
-          )}
+                  {/* KPI 2: Action Plans Submitted */}
+                  <motion.div
+                    variants={cardVariants}
+                    whileHover={{ y: -4, scale: 1.015, boxShadow: '0 10px 20px rgba(0,0,0,0.06)' }}
+                    transition={{ duration: 0.2 }}
+                    className={styles.kpiCard}
+                  >
+                    <div className={styles.kpiCardAccent} style={{ background: '#f97316' }} />
+                    <div className={styles.kpiCardIcon} style={{ background: 'rgba(249,115,22,0.12)', color: '#f97316' }}>
+                      <FileText size={18} />
+                    </div>
+                    <div className={styles.kpiCardLabel}>Submitted Plans</div>
+                    <div className={styles.kpiCardValue}>{actionPlanStats.submitted}</div>
+                    <div className={styles.kpiCardDelta}>
+                      <TrendingUp size={13} className={styles.deltaIcon} style={{ color: '#f97316' }} />
+                      <span className={styles.deltaText}>Compliance Cycle</span>
+                    </div>
+                  </motion.div>
 
-          {/* TAB 2: INSTITUTIONS */}
-          {!loading && activeNav === 'institutions' && (
-            <InstitutionsTab
-              institutions={institutions}
-              onSelectInstitution={setSelectedInstitution}
-            />
-          )}
+                  {/* KPI 3: Plans in Draft */}
+                  <motion.div
+                    variants={cardVariants}
+                    whileHover={{ y: -4, scale: 1.015, boxShadow: '0 10px 20px rgba(0,0,0,0.06)' }}
+                    transition={{ duration: 0.2 }}
+                    className={styles.kpiCard}
+                  >
+                    <div className={styles.kpiCardAccent} style={{ background: '#3b82f6' }} />
+                    <div className={styles.kpiCardIcon} style={{ background: 'rgba(59,130,246,0.12)', color: '#3b82f6' }}>
+                      <Clock size={18} />
+                    </div>
+                    <div className={styles.kpiCardLabel}>Draft Phase</div>
+                    <div className={styles.kpiCardValue}>{actionPlanStats.draft}</div>
+                    <div className={styles.kpiCardDelta}>
+                      <Clock size={13} className={styles.deltaIcon} style={{ color: '#3b82f6' }} />
+                      <span className={styles.deltaText}>Work In Progress</span>
+                    </div>
+                  </motion.div>
 
-          {/* TAB 3: APPLICATIONS */}
-          {!loading && activeNav === 'applications' && (
-            <ApplicationsTab
-              applications={applications}
-              institutions={institutions}
-              kpiStats={kpiStats}
-              onRefresh={loadBackendData}
-              triggerToast={triggerToast}
-            />
-          )}
+                  {/* KPI 4: Not Started */}
+                  <motion.div
+                    variants={cardVariants}
+                    whileHover={{ y: -4, scale: 1.015, boxShadow: '0 10px 20px rgba(0,0,0,0.06)' }}
+                    transition={{ duration: 0.2 }}
+                    className={styles.kpiCard}
+                  >
+                    <div className={styles.kpiCardAccent} style={{ background: '#ef4444' }} />
+                    <div className={styles.kpiCardIcon} style={{ background: 'rgba(239,68,68,0.12)', color: '#ef4444' }}>
+                      <AlertCircle size={18} />
+                    </div>
+                    <div className={styles.kpiCardLabel}>Not Started</div>
+                    <div className={styles.kpiCardValue}>{actionPlanStats.not_started}</div>
+                    <div className={styles.kpiCardDelta}>
+                      <AlertCircle size={13} className={styles.deltaIcon} style={{ color: '#ef4444' }} />
+                      <span className={styles.deltaText}>Awaiting Initiation</span>
+                    </div>
+                  </motion.div>
+                </motion.div>
 
-          {/* TAB 4: SHORTLISTING */}
-          {!loading && activeNav === 'shortlisting' && (
-            <ShortlistingTab 
-              institutions={institutions} 
-              triggerToast={triggerToast} 
-            />
-          )}
+                {/* Redesigned Charts Section: Highly Visual Grid */}
+                <motion.div variants={cardVariants} className={styles.chartsGridV3}>
+                  <div className={styles.chartCol}>
+                    <ActionPlanStatusChart data={actionPlanStats} />
+                  </div>
+                  <div className={styles.chartCol}>
+                    <ActionPlanGradingSplitChart institutions={institutions} />
+                  </div>
+                  <div className={styles.chartCol}>
+                    <DistrictComplianceChart data={districtCompliance} />
+                  </div>
+                </motion.div>
 
-          {/* TAB 5: NEWS & NOTICES */}
-          {!loading && activeNav === 'notices' && (
-            <NoticesTab 
-              triggerToast={triggerToast} 
-            />
-          )}
+                {/* Row 2: Statewide criteria projections */}
+                <motion.div variants={cardVariants} className={styles.chartsGridFull}>
+                  <RoadmapProjectionsChart
+                    criteriaTrends={backendData?.criteria_trends || []}
+                    collegePlans={backendData?.college_plans || []}
+                    colleges={backendData?.institutions || []}
+                  />
+                </motion.div>
 
-          {/* TAB 6: EVENTS */}
-          {!loading && activeNav === 'events' && (
-            <EventsTab 
-              triggerToast={triggerToast} 
-            />
-          )}
+                {/* Row 3: Quality Assurance & NAAC Readiness (Radar Chart) */}
+                <motion.div variants={cardVariants} className={styles.chartsGridFull} style={{ marginTop: '24px' }}>
+                  <NaacReadinessRadar
+                    collegePlans={backendData?.college_plans || []}
+                    colleges={backendData?.institutions || []}
+                  />
+                </motion.div>
 
-          {/* TAB 7: DOWNLOADS */}
-          {!loading && activeNav === 'downloads' && (
-            <DownloadsTab 
-              triggerToast={triggerToast} 
-            />
-          )}
+                {/* Row 4: Statewide Benchmark Trajectory */}
+                <motion.div variants={cardVariants} className={styles.chartsGridFull} style={{ marginTop: '24px' }}>
+                  <StatewideBenchmarkTrajectoryChart
+                    collegePlans={backendData?.college_plans || []}
+                    colleges={backendData?.institutions || []}
+                  />
+                </motion.div>
 
+                {/* Recent Activity & Latest Submitted Plans Side-by-Side Widgets */}
+                <motion.div variants={cardVariants} className={styles.splitGrid} style={{ marginTop: '24px' }}>
+                  {/* Recent Activity Feed */}
+                  <div className={styles.splitCard} style={{ padding: '24px' }}>
+                    <div className={styles.chartCardHeader} style={{ marginBottom: '16px' }}>
+                      <div>
+                        <div className={styles.chartLabel}>COMPLIANCE TIMELINE</div>
+                        <div className={styles.chartTitle}>Recent Activity</div>
+                      </div>
+                    </div>
+                    <div className={styles.activityFeed}>
+                      {recentActivity.length > 0 ? (
+                        recentActivity.map((act, i) => {
+                          const actClass = getActivityClass(act.text);
+                          const icon = getActivityIcon(act.text);
+                          const isLast = i === recentActivity.length - 1;
 
+                          return (
+                            <div key={i} className={styles.activityItem}>
+                              <div className={styles.activityTimelineTrack}>
+                                <div className={`${styles.activityIconWrapper} ${styles[actClass]}`}>
+                                  {icon}
+                                </div>
+                                {!isLast && <div className={styles.activityTimelineLine} />}
+                              </div>
+                              <div className={styles.activityContent}>
+                                <p className={styles.activityText}>{act.text}</p>
+                                <span className={styles.activityTime}>
+                                  {act.time ? formatRelativeTime(act.time) : 'Recently'}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                          No recent activity
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Latest Submitted Applications */}
+                  <div className={styles.splitCard} style={{ padding: '24px' }}>
+                    <div className={styles.chartCardHeader} style={{ marginBottom: '16px' }}>
+                      <div>
+                        <div className={styles.chartLabel}>SUBMISSIONS SUMMARY</div>
+                        <div className={styles.chartTitle}>Latest Application Activity</div>
+                      </div>
+                      <button className={styles.viewAllBtn} onClick={() => navigate('/admin/dashboard/applications')}>
+                        View all <ArrowUpRight size={14} />
+                      </button>
+                    </div>
+
+                    <div style={{ overflowX: 'auto' }}>
+                      {applications.length > 0 ? (
+                        <table className={styles.leaderboardTable} style={{ margin: 0, boxShadow: 'none', border: 'none' }}>
+                          <thead>
+                            <tr>
+                              <th style={{ paddingLeft: 0 }}>Institution</th>
+                              <th>District</th>
+                              <th style={{ paddingRight: 0, textAlign: 'right' }}>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {applications.slice(0, 5).map((app, i) => {
+                              const statusStyle = STATUS_STYLES[app.status] || STATUS_STYLES['Not Started'];
+                              return (
+                                <tr key={app.collegeUserId || i} className={styles.tableRowHover}>
+                                  <td className={styles.collegeNameCell} style={{ paddingLeft: 0, fontSize: '13.5px', fontWeight: '600', color: '#1e293b' }}>
+                                    {app.collegeName}
+                                  </td>
+                                  <td style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>{app.district}</td>
+                                  <td style={{ paddingRight: 0, textAlign: 'right' }}>
+                                    <span
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        padding: '4px 10px',
+                                        borderRadius: '12px',
+                                        fontSize: '10.5px',
+                                        fontWeight: 700,
+                                        background: statusStyle.bg,
+                                        color: statusStyle.color,
+                                        border: statusStyle.border,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.02em',
+                                      }}
+                                    >
+                                      <span
+                                        style={{
+                                          width: '6px',
+                                          height: '6px',
+                                          borderRadius: '50%',
+                                          background: statusStyle.dot,
+                                          display: 'inline-block'
+                                        }}
+                                      />
+                                      {app.status}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <div style={{ padding: '40px 0', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                          No applications submitted yet
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+
+            {/* TAB: ANALYTICS */}
+            {!loading && activeNav === 'analytics' && (
+              <motion.div
+                key="analytics-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <AnalyticsTab
+                  collegePlans={backendData?.college_plans || []}
+                  colleges={backendData?.institutions || []}
+                />
+              </motion.div>
+            )}
+
+            {/* TAB: INSTITUTIONAL PERFORMANCE */}
+            {!loading && activeNav === 'performance' && (
+              <motion.div
+                key="performance-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <ComplianceHeatmap
+                  collegePlans={backendData?.college_plans || []}
+                  colleges={backendData?.institutions || []}
+                />
+              </motion.div>
+            )}
+
+            {/* TAB: ACTION PLAN SCORING */}
+            {!loading && activeNav === 'scoring' && (
+              <motion.div
+                key="scoring-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <ScoringTab
+                  backendData={backendData}
+                />
+              </motion.div>
+            )}
+
+            {/* TAB 2: INSTITUTIONS */}
+            {!loading && activeNav === 'institutions' && (
+              <motion.div
+                key="institutions-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <InstitutionsTab
+                  institutions={institutions}
+                  onSelectInstitution={setSelectedInstitution}
+                />
+              </motion.div>
+            )}
+
+            {/* TAB 3: APPLICATIONS */}
+            {!loading && activeNav === 'applications' && (
+              <motion.div
+                key="applications-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <ApplicationsTab
+                  applications={applications}
+                  institutions={institutions}
+                  kpiStats={kpiStats}
+                  onRefresh={loadBackendData}
+                  triggerToast={triggerToast}
+                />
+              </motion.div>
+            )}
+
+            {/* TAB 4: SHORTLISTING */}
+            {!loading && activeNav === 'shortlisting' && (
+              <motion.div
+                key="shortlisting-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <ShortlistingTab 
+                  institutions={institutions} 
+                  triggerToast={triggerToast} 
+                />
+              </motion.div>
+            )}
+
+            {/* TAB 5: NEWS & NOTICES */}
+            {!loading && activeNav === 'notices' && (
+              <motion.div
+                key="notices-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <NoticesTab 
+                  triggerToast={triggerToast} 
+                />
+              </motion.div>
+            )}
+
+            {/* TAB 6: EVENTS */}
+            {!loading && activeNav === 'events' && (
+              <motion.div
+                key="events-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <EventsTab 
+                  triggerToast={triggerToast} 
+                />
+              </motion.div>
+            )}
+
+            {/* TAB 7: DOWNLOADS */}
+            {!loading && activeNav === 'downloads' && (
+              <motion.div
+                key="downloads-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <DownloadsTab 
+                  triggerToast={triggerToast} 
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Footer */}
