@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { fetchMentorDashboard, updateApplicationStatus, saveMentorReview, getMentorReview } from "../../../services/api";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
+import { getRoleRoutePrefix } from "../../../utils/auth";
 import styles from "../MentorDashboard.module.css";
 
 const STAT_COLORS = ["#f97316", "#3b82f6", "#22c55e", "#ef4444"];
@@ -375,7 +376,8 @@ const MentorDashboardTab = ({ setActiveNav }) => {
                           alert('This institution has not started their application yet.');
                           return;
                         }
-                        navigate(`/admin/dashboard/applications/college-profile/${navId}/view`);
+                        const prefix = getRoleRoutePrefix(user?.role);
+                        navigate(`${prefix}/college-profile/${navId}/view`);
                       }}
                       title="View Application"
                     >

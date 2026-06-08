@@ -8,6 +8,7 @@ import StatusAction from './components/StatusAction';
 import ActivityTimeline from './components/ActivityTimeline';
 import PremiumLoader from '../../components/PremiumLoader/PremiumLoader';
 import { useAuth } from '../../context/AuthContext';
+import { getRoleRoutePrefix } from '../../utils/auth';
 import {
   getCollegeProfile,
   getSelfAssessment,
@@ -177,7 +178,8 @@ const ApplicationDetail = () => {
         alert('This sub-form has not been initiated by the institution yet.');
         return;
       }
-      navigate(`/admin/dashboard/applications/${tabId}/${targetCode}/view`);
+      const prefix = getRoleRoutePrefix(user?.role);
+      navigate(`${prefix}/${tabId}/${targetCode}/view`);
     } else {
       setVirtualTab(tabId);
     }
