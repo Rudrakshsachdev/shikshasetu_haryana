@@ -7,6 +7,7 @@ import DocumentViewer from './components/DocumentViewer';
 import StatusAction from './components/StatusAction';
 import ActivityTimeline from './components/ActivityTimeline';
 import PremiumLoader from '../../components/PremiumLoader/PremiumLoader';
+import { useAuth } from '../../context/AuthContext';
 import {
   getCollegeProfile,
   getSelfAssessment,
@@ -20,6 +21,11 @@ import styles from './ApplicationDetail.module.css';
 const ApplicationDetail = () => {
   const { formName, formCode } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const isMentor = user?.role === 'mentor';
+  const backPath = isMentor ? '/mentor/dashboard' : '/admin/dashboard/applications';
+  const backText = isMentor ? 'Back to Dashboard' : 'Back to Registry';
 
   // Page States
   const [formData, setFormData] = useState({});
@@ -213,7 +219,8 @@ const ApplicationDetail = () => {
         activeTab={activeHeaderTab}
         onTabChange={handleTabChange}
         tabIds={tabIds}
-        onBack={() => navigate('/admin/dashboard/applications')}
+        onBack={() => navigate(backPath)}
+        backText={backText}
       />
 
       {/* 2. Main Page Grid Section */}

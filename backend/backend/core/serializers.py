@@ -143,6 +143,9 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         if role == User.Role.ADMIN:
             if college is not None:
                 raise serializers.ValidationError({'college': 'Admins cannot select an institution.'})
+        elif role == User.Role.MENTOR:
+            if college is not None:
+                raise serializers.ValidationError({'college': 'Mentors cannot select an institution during registration.'})
         elif role == User.Role.PRINCIPAL:
             if college is None:
                 raise serializers.ValidationError({'college': 'College Principals must select an institution.'})

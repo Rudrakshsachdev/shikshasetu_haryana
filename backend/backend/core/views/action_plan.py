@@ -13,6 +13,7 @@ from .permissions import (
 	_get_object_polymorphic,
 	_same_institution,
 	evaluate_criterion,
+	_is_mentor_for_college,
 )
 
 
@@ -45,8 +46,18 @@ class AnnualActionPlanDetailView(APIView):
 		plan = self.get_object(pk)
 		if not plan:
 			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
-		if request.user.role == User.Role.PRINCIPAL and not _same_institution(plan.college_user, request.user):
-			raise PermissionDenied('You can only view action plans for your own institution.')
+		
+		# Access control checks
+		if request.user.role == User.Role.PRINCIPAL:
+			if not _same_institution(plan.college_user, request.user):
+				raise PermissionDenied('You can only view action plans for your own institution.')
+		elif request.user.role == User.Role.MENTOR:
+			college = getattr(plan.college_user, 'college', None)
+			if not college or not _is_mentor_for_college(request.user, college):
+				raise PermissionDenied('You are not assigned to review this college.')
+		elif request.user.role != User.Role.ADMIN:
+			raise PermissionDenied('Access denied.')
+
 		serializer = AnnualActionPlanSerializer(plan)
 		return success_response('Action plan retrieved successfully.', serializer.data)
 

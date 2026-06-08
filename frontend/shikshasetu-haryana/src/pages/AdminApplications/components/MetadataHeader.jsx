@@ -31,6 +31,7 @@ const MetadataHeader = ({
   onTabChange,
   tabIds = {},
   onBack,
+  backText = 'Applications Registry',
 }) => {
   const statusCfg = STATUS_CONFIG[status] || { label: status || 'Submitted', icon: Clock, className: styles.statusSubmitted };
   const StatusIcon = statusCfg.icon;
@@ -55,12 +56,12 @@ const MetadataHeader = ({
       {/* Breadcrumbs & Back Button */}
       <div className={styles.topBar}>
         <div className={styles.breadcrumbs}>
-          <span className={styles.breadcrumbLink} onClick={onBack}>Applications Registry</span>
+          <span className={styles.breadcrumbLink} onClick={onBack}>{backText === 'Back to Dashboard' ? 'Dashboard' : backText}</span>
           <ChevronRight size={14} className={styles.breadcrumbSeparator} />
           <span className={styles.breadcrumbActive}>{collegeName || 'Detailed View'}</span>
         </div>
         <button className={styles.backButton} onClick={onBack}>
-          &larr; Back to Registry
+          &larr; {backText}
         </button>
       </div>
 

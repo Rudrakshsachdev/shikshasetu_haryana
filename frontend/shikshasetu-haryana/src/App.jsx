@@ -18,11 +18,10 @@ import Events from "./pages/Events/Events";
 import Downloads from "./pages/Download/Downloads";
 import CollegeDashboard from "./pages/CollegeDashboard/CollegeDashboard";
 import CollegeAdminDashboardV2 from "./pages/CollegeAdminDashboardV2/CollegeAdminDashboardV2";
-import CommitteeDashboard from "./pages/CommitteeDashboard/CommitteeDashboard";
+import CollegeProfile from "./pages/Colleges/CollegeProfile";
 import Home from "./pages/Home/Home";
 import Schemes from "./pages/Schemes/Schemes";
 import Colleges from "./pages/Colleges/Colleges";
-import CollegeProfile from "./pages/Colleges/CollegeProfile";
 import About from "./pages/About/About";
 import CollegeProfileForm from "./pages/CollegeProfile/CollegeProfileForm";
 import SelfAssessmentForm from "./pages/SelfAssessment/SelfAssessmentForm";
@@ -37,6 +36,7 @@ import Toast from "./components/Toast/Toast";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { getDefaultDashboardPath } from "./utils/auth";
 import ApplicationDetail from "./pages/AdminApplications/ApplicationDetail";
+import MentorDashboard from "./pages/MentorDashboard/MentorDashboard";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, isAuthenticated } = useAuth();
@@ -65,23 +65,23 @@ const AdminFormViewerWrapper = ({ formNameSlug: propFormNameSlug }) => {
   const resolvedFormId = formId || id;
   const resolvedCollegeCode = institutionCode || collegeId;
 
-  const isCommittee = user?.role === "committee";
-  const backPath = isCommittee
-    ? "/committee/dashboard"
+  const isMentor = user?.role === "mentor";
+  const backPath = isMentor
+    ? "/mentor/dashboard"
     : "/admin/dashboard/applications";
 
-  const sidebarItems = isCommittee
+  const sidebarItems = isMentor
     ? [
       {
         id: "dashboard",
         label: "Dashboard",
-        path: "/committee/dashboard",
+        path: "/mentor/dashboard",
         icon: "LayoutDashboard",
       },
       {
         id: "assigned",
-        label: "My Assignments",
-        path: "/committee/dashboard",
+        label: "My Colleges",
+        path: "/mentor/dashboard",
         icon: "FolderOpen",
       },
     ]
@@ -100,8 +100,8 @@ const AdminFormViewerWrapper = ({ formNameSlug: propFormNameSlug }) => {
       },
     ];
 
-  const sidebarTitle = isCommittee ? "Committee Portal" : "Admin Portal";
-  const topbarMode = isCommittee ? "committee" : "admin";
+  const sidebarTitle = isMentor ? "Mentor Portal" : "Admin Portal";
+  const topbarMode = isMentor ? "mentor" : "admin";
 
   const [toast, setToast] = useState({
     show: false,
@@ -216,7 +216,7 @@ const AppRoutes = () => {
           <Route
             path="/institutions/:institutionCode/dashboard/forms/:formNameSlug/:formId"
             element={
-              <ProtectedRoute allowedRoles={["principal", "admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["principal", "admin", "mentor"]}>
                 <DynamicFormViewer />
               </ProtectedRoute>
             }
@@ -240,7 +240,7 @@ const AppRoutes = () => {
           <Route
             path="/institution/:institutionCode/dashboard/forms/:formNameSlug/:formId"
             element={
-              <ProtectedRoute allowedRoles={["principal", "admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["principal", "admin", "mentor"]}>
                 <DynamicFormViewer />
               </ProtectedRoute>
             }
@@ -303,7 +303,7 @@ const AppRoutes = () => {
           <Route
             path="/admin/college-profile/:id"
             element={
-              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["admin", "mentor"]}>
                 <AdminFormViewerWrapper formNameSlug="college-profile" />
               </ProtectedRoute>
             }
@@ -311,7 +311,7 @@ const AppRoutes = () => {
           <Route
             path="/admin/forms/college-profile/:id/:collegeId"
             element={
-              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["admin", "mentor"]}>
                 <AdminFormViewerWrapper formNameSlug="college-profile" />
               </ProtectedRoute>
             }
@@ -320,7 +320,7 @@ const AppRoutes = () => {
           <Route
             path="/admin/self-assessment/:id"
             element={
-              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["admin", "mentor"]}>
                 <AdminFormViewerWrapper formNameSlug="self-assessment" />
               </ProtectedRoute>
             }
@@ -328,7 +328,7 @@ const AppRoutes = () => {
           <Route
             path="/admin/forms/self-assessment/:id/:collegeId"
             element={
-              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["admin", "mentor"]}>
                 <AdminFormViewerWrapper formNameSlug="self-assessment" />
               </ProtectedRoute>
             }
@@ -337,7 +337,7 @@ const AppRoutes = () => {
           <Route
             path="/admin/action-plan/:id"
             element={
-              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["admin", "mentor"]}>
                 <AdminFormViewerWrapper formNameSlug="action-plan" />
               </ProtectedRoute>
             }
@@ -345,7 +345,7 @@ const AppRoutes = () => {
           <Route
             path="/admin/forms/action-plan/:id/:collegeId"
             element={
-              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["admin", "mentor"]}>
                 <AdminFormViewerWrapper formNameSlug="action-plan" />
               </ProtectedRoute>
             }
@@ -370,19 +370,24 @@ const AppRoutes = () => {
           <Route
             path="/admin/dashboard/applications/:formName/:formCode/view"
             element={
-              <ProtectedRoute allowedRoles={["admin", "committee"]}>
+              <ProtectedRoute allowedRoles={["admin", "mentor"]}>
                 <ApplicationDetail />
               </ProtectedRoute>
             }
           />
 
           <Route
-            path="/committee/dashboard"
+            path="/mentor/dashboard"
             element={
-              <ProtectedRoute allowedRoles={["committee"]}>
-                <CommitteeDashboard />
+              <ProtectedRoute allowedRoles={["mentor"]}>
+                <MentorDashboard />
               </ProtectedRoute>
             }
+          />
+          {/* Backward compatibility redirect */}
+          <Route
+            path="/committee/dashboard"
+            element={<Navigate to="/mentor/dashboard" replace />}
           />
 
           <Route path="*" element={<NotFound />} />

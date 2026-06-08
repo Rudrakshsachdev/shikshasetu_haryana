@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from ..responses import success_response, error_response
 from ..serializers import CollegeDocumentSerializer
 from ..models import User, CollegeDocument
-from .permissions import IsPrincipalRole, _institution_queryset, _same_institution
+from .permissions import IsPrincipalRole, _institution_queryset, _same_institution, _is_mentor_for_college
 
 
 class DocumentListView(APIView):
@@ -21,9 +21,20 @@ class DocumentListView(APIView):
 
 	def get(self, request, college_user_id=None):
 		if college_user_id is not None:
-			# Only admin/committee may view other users' docs
+			# Access control checks
 			if request.user.role == User.Role.PRINCIPAL and college_user_id != request.user.id:
 				raise PermissionDenied('You can only view your own documents.')
+			elif request.user.role == User.Role.MENTOR:
+				try:
+					target_user = User.objects.get(id=college_user_id)
+					college = getattr(target_user, 'college', None)
+					if not college or not _is_mentor_for_college(request.user, college):
+						raise PermissionDenied('You are not assigned to review this college.')
+				except User.DoesNotExist:
+					raise PermissionDenied('Target user not found.')
+			elif request.user.role != User.Role.ADMIN:
+				raise PermissionDenied('Access denied.')
+
 			documents = CollegeDocument.objects.filter(
 				college_user_id=college_user_id,
 				is_active=True,

@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from ..responses import success_response, error_response
 from ..serializers import SelfAssessmentSerializer
 from ..models import User, SelfAssessment
-from .permissions import IsPrincipalRole, _institution_queryset, _get_object_polymorphic, _same_institution
+from .permissions import IsPrincipalRole, _institution_queryset, _get_object_polymorphic, _same_institution, _is_mentor_for_college
 
 
 class SelfAssessmentCreateView(APIView):
@@ -48,8 +48,17 @@ class SelfAssessmentDetailView(APIView):
 		assessment = self.get_object(pk)
 		if not assessment:
 			return error_response('Self-assessment not found.', status_code=status.HTTP_404_NOT_FOUND)
-		if request.user.role == User.Role.PRINCIPAL and not _same_institution(assessment.college_user, request.user):
-			raise PermissionDenied('You can only view self-assessments for your own institution.')
+		
+		# Access control checks
+		if request.user.role == User.Role.PRINCIPAL:
+			if not _same_institution(assessment.college_user, request.user):
+				raise PermissionDenied('You can only view self-assessments for your own institution.')
+		elif request.user.role == User.Role.MENTOR:
+			college = getattr(assessment.college_user, 'college', None)
+			if not college or not _is_mentor_for_college(request.user, college):
+				raise PermissionDenied('You are not assigned to review this college.')
+		elif request.user.role != User.Role.ADMIN:
+			raise PermissionDenied('Access denied.')
 
 		serializer = SelfAssessmentSerializer(assessment)
 		return success_response('Self-assessment retrieved successfully.', serializer.data)
