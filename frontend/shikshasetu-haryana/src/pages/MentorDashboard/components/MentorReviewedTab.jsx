@@ -145,10 +145,9 @@ const MentorReviewedTab = () => {
                   <button 
                     className={styles.reviewBtn}
                     onClick={() => {
-                      const navId = c.college_user_id || c.college_code;
-                      if (!navId) return;
+                      if (!c.college_user_id || !c.collegeId) return;
                       const prefix = getRoleRoutePrefix(user?.role);
-                      navigate(`${prefix}/college-profile/${navId}/view`);
+                      navigate(`${prefix}/${c.collegeId}`);
                     }}
                   >
                     <Eye size={14} /> View Details
