@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CheckSquare, AlertCircle, Save, Info } from 'lucide-react';
 import styles from '../ApplicationDetail.module.css';
 
-const STATUS_OPTIONS = [
+const ADMIN_STATUS_OPTIONS = [
   { value: 'submitted', label: 'Submitted' },
   { value: 'under_review', label: 'Under Review' },
   { value: 'shortlisted', label: 'Shortlisted' },
@@ -10,28 +10,40 @@ const STATUS_OPTIONS = [
   { value: 'rejected', label: 'Rejected' },
 ];
 
+const MENTOR_STATUS_OPTIONS = [
+  { value: 'shortlisted', label: 'Recommend' },
+  { value: 'rejected', label: 'Not Recommend' },
+];
+
 const StatusAction = ({
   currentStatus,
   onUpdateStatus,
   isSubmitting,
+  isMentor = false,
 }) => {
-  const [targetStatus, setTargetStatus] = useState(currentStatus || 'submitted');
+  const statusOptions = isMentor ? MENTOR_STATUS_OPTIONS : ADMIN_STATUS_OPTIONS;
+  const defaultStatus = isMentor ? 'shortlisted' : (currentStatus || 'submitted');
+  const [targetStatus, setTargetStatus] = useState(defaultStatus);
   const [remarks, setRemarks] = useState('');
   const [validationError, setValidationError] = useState('');
 
-  // Sync internal state when currentStatus changes
+  // Sync internal state when currentStatus changes (admin only)
   React.useEffect(() => {
-    if (currentStatus) {
+    if (!isMentor && currentStatus) {
       setTargetStatus(currentStatus);
     }
-  }, [currentStatus]);
+  }, [currentStatus, isMentor]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setValidationError('');
 
     if (!remarks.trim()) {
-      setValidationError('Review remarks/notes are required to update the status.');
+      setValidationError(
+        isMentor
+          ? 'Remarks are mandatory. Please provide your observations before submitting.'
+          : 'Review remarks/notes are required to update the status.'
+      );
       return;
     }
 
@@ -43,34 +55,46 @@ const StatusAction = ({
     <div className={styles.decisionPanelCard}>
       <div className={styles.panelHeader}>
         <CheckSquare size={18} className={styles.panelHeaderIcon} />
-        <h3 className={styles.panelTitle}>Review & Decision Desk</h3>
+        <h3 className={styles.panelTitle}>
+          {isMentor ? 'Mentor Review & Recommendation' : 'Review & Decision Desk'}
+        </h3>
       </div>
       
       <form onSubmit={handleSubmit} className={styles.decisionForm}>
         <div className={styles.formGroup}>
-          <label className={styles.formLabel}>Target Application Status</label>
+          <label className={styles.formLabel}>
+            {isMentor ? 'Your Recommendation' : 'Target Application Status'}
+          </label>
           <select
             className={styles.statusDropdownSelect}
             value={targetStatus}
             onChange={(e) => setTargetStatus(e.target.value)}
             disabled={isSubmitting}
           >
-            {STATUS_OPTIONS.map((opt) => (
+            {statusOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
           </select>
           <span className={styles.inputHelpText}>
-            Select the next step in the compliance verification workflow.
+            {isMentor
+              ? 'Select whether you recommend this application for approval.'
+              : 'Select the next step in the compliance verification workflow.'}
           </span>
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.formLabel}>Review Remarks & Notes</label>
+          <label className={styles.formLabel}>
+            {isMentor ? 'Remarks & Observations *' : 'Review Remarks & Notes'}
+          </label>
           <textarea
             className={styles.remarksTextarea}
-            placeholder="Type comprehensive notes on land safety, AISHE credentials, budget discrepancies, or audit validation..."
+            placeholder={
+              isMentor
+                ? "Provide your observations, rationale for recommendation, and any improvement suggestions..."
+                : "Type comprehensive notes on land safety, AISHE credentials, budget discrepancies, or audit validation..."
+            }
             value={remarks}
             onChange={(e) => {
               setRemarks(e.target.value);
@@ -108,7 +132,7 @@ const StatusAction = ({
           ) : (
             <>
               <Save size={16} />
-              <span>Save & Commit Decision</span>
+              <span>{isMentor ? 'Submit Recommendation' : 'Save & Commit Decision'}</span>
             </>
           )}
         </button>
