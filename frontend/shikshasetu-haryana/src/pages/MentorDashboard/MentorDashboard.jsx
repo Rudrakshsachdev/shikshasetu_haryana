@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   Menu, ChevronDown, UserCircle, Search, LayoutDashboard,
   FolderOpen, FileText, CheckCircle2, ShieldAlert, X
@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import styles from "./MentorDashboard.module.css";
 import hshecLogo from '../../assets/hshec_logo.png';
 import { useAuth } from '../../context/AuthContext';
+import { fetchMentorDashboard } from '../../services/api';
 import MentorDashboardTab from "./components/MentorDashboardTab";
 import MentorCollegesTab from "./components/MentorCollegesTab";
 import MentorReviewedTab from "./components/MentorReviewedTab";
@@ -33,13 +34,26 @@ const MentorDashboard = () => {
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [isLive, setIsLive] = useState(true);
   const [activeNav, setActiveNav] = useState('dashboard');
+  const [activeAY, setActiveAY] = useState('AY 2025–26');
+
+  useEffect(() => {
+    const loadAY = async () => {
+      try {
+        const result = await fetchMentorDashboard();
+        if (result?.academic_year) {
+          setActiveAY(result.academic_year);
+        }
+      } catch (err) {
+        console.warn("Failed to load academic year:", err);
+      }
+    };
+    loadAY();
+  }, []);
 
   const userFullName = user?.email || "mentor@haryana.gov.in";
   const userInitials = (user?.first_name?.[0] || "M").toUpperCase();
   const userRole = "Mentor";
-  const activeAY = 'AY 2025–26';
 
   const triggerToast = (msg, type = 'success') => {
     setToastMessage(msg);
@@ -147,10 +161,6 @@ const MentorDashboard = () => {
           </div>
           <div className={styles.topbarRight}>
             <span className={styles.ayBadge}>{activeAY}</span>
-            <span className={styles.livePill} onClick={() => setIsLive(!isLive)}>
-              <span className={`${styles.liveDot} ${isLive ? '' : styles.paused}`} />
-              {isLive ? 'Live' : 'Paused'}
-            </span>
             <div className={styles.topbarAvatar} onClick={() => setShowProfileDropdown(true)}>{userInitials}</div>
           </div>
         </header>

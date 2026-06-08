@@ -256,6 +256,7 @@ const ApplicationDetail = () => {
               currentStatus={formData?.status || appStatus?.status}
               onUpdateStatus={handleUpdateStatus}
               isSubmitting={isSubmittingStatus}
+              isMentor={isMentor}
             />
             {/* Quick history timeline component shown on form panels */}
             <ActivityTimeline history={appStatus?.status_history?.slice().reverse().slice(0, 3)} />

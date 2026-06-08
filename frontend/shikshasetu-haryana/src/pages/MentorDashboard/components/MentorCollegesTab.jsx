@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { 
-  Eye, CheckCircle, XCircle, Clock, Search, 
-  MessageSquare, X, CheckCircle2, ShieldAlert, AlertCircle
+  Eye, Clock, Search, 
+  MessageSquare, X, CheckCircle2, ShieldAlert, AlertCircle,
+  ThumbsUp, ThumbsDown
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchMentorAssignments, updateApplicationStatus, saveMentorReview, getMentorReview } from "../../../services/api";
@@ -45,16 +46,11 @@ const MentorCollegesTab = ({ triggerToast }) => {
   const [reviewData, setReviewData] = useState({
     overall_observations: '',
     recommendations: '',
-    overall_rating: null,
-    status: 'in_progress',
+    decision: 'shortlisted',
     section_feedback: {},
   });
   const [reviewLoading, setReviewLoading] = useState(false);
-
-  // Decline Modal State
-  const [declineModalOpen, setDeclineModalOpen] = useState(false);
-  const [selectedAppId, setSelectedAppId] = useState(null);
-  const [declineReason, setDeclineReason] = useState("");
+  const [remarksError, setRemarksError] = useState('');
 
   const loadColleges = async () => {
     setLoading(true);
@@ -72,46 +68,12 @@ const MentorCollegesTab = ({ triggerToast }) => {
     loadColleges();
   }, []);
 
-  const handleApprove = async (collegeUserId) => {
-    if (!window.confirm("Are you sure you want to recommend this application?")) return;
-    try {
-      setLoading(true);
-      await updateApplicationStatus(collegeUserId, "shortlisted", "Application recommended by mentor.");
-      triggerToast("Application recommended successfully.");
-      await loadColleges();
-    } catch (err) {
-      alert(err.message || "Failed to recommend application.");
-      setLoading(false);
-    }
-  };
-
-  const handleDeclineClick = (collegeUserId) => {
-    setSelectedAppId(collegeUserId);
-    setDeclineReason("");
-    setDeclineModalOpen(true);
-  };
-
-  const submitDecline = async () => {
-    if (!declineReason.trim()) {
-      alert("Please provide a reason for declining.");
-      return;
-    }
-    try {
-      setDeclineModalOpen(false);
-      setLoading(true);
-      await updateApplicationStatus(selectedAppId, "rejected", declineReason);
-      triggerToast("Application returned/declined.");
-      await loadColleges();
-    } catch (err) {
-      alert(err.message || "Failed to decline application.");
-      setLoading(false);
-    }
-  };
 
   const openReviewModal = async (app) => {
     setSelectedApp(app);
     setReviewLoading(true);
     setReviewModalOpen(true);
+    setRemarksError('');
     
     try {
       const existing = await getMentorReview(app.college_user_id);
@@ -119,16 +81,14 @@ const MentorCollegesTab = ({ triggerToast }) => {
         setReviewData({
           overall_observations: existing.overall_observations || '',
           recommendations: existing.recommendations || '',
-          overall_rating: existing.overall_rating || null,
-          status: existing.status || 'in_progress',
+          decision: 'shortlisted',
           section_feedback: existing.section_feedback || {},
         });
       } else {
         setReviewData({
           overall_observations: '',
           recommendations: '',
-          overall_rating: null,
-          status: 'in_progress',
+          decision: 'shortlisted',
           section_feedback: {},
         });
       }
@@ -136,8 +96,7 @@ const MentorCollegesTab = ({ triggerToast }) => {
       setReviewData({
         overall_observations: '',
         recommendations: '',
-        overall_rating: null,
-        status: 'in_progress',
+        decision: 'shortlisted',
         section_feedback: {},
       });
     } finally {
@@ -147,13 +106,27 @@ const MentorCollegesTab = ({ triggerToast }) => {
 
   const submitReview = async () => {
     if (!reviewData.overall_observations.trim()) {
-      alert("Please add your observations before submitting.");
+      setRemarksError('Remarks are mandatory. Please provide your observations before submitting.');
       return;
     }
+    setRemarksError('');
     try {
       setReviewLoading(true);
-      await saveMentorReview(selectedApp.college_user_id, reviewData);
-      triggerToast("Review saved successfully.");
+      const reviewStatus = reviewData.decision === 'shortlisted' ? 'completed' : 'revision_requested';
+      await saveMentorReview(selectedApp.college_user_id, {
+        ...reviewData,
+        status: reviewStatus,
+      });
+      await updateApplicationStatus(
+        selectedApp.college_user_id,
+        reviewData.decision,
+        reviewData.overall_observations
+      );
+      triggerToast(
+        reviewData.decision === 'shortlisted'
+          ? 'Application recommended successfully.'
+          : 'Application marked as not recommended.'
+      );
       setReviewModalOpen(false);
       await loadColleges();
     } catch (err) {
@@ -327,7 +300,7 @@ const MentorCollegesTab = ({ triggerToast }) => {
                       borderRadius: '12px', color: REVIEW_STATUS_COLORS[c.review_status] || '#94a3b8',
                       background: `${REVIEW_STATUS_COLORS[c.review_status] || '#94a3b8'}15`,
                     }}>
-                      {c.review_status === 'Completed' ? <CheckCircle size={12} /> : <Clock size={12} />}
+                      {c.review_status === 'Completed' ? <CheckCircle2 size={12} /> : <Clock size={12} />}
                       {c.review_status}
                     </span>
                   </td>
@@ -348,31 +321,15 @@ const MentorCollegesTab = ({ triggerToast }) => {
                         <Eye size={14} /> View
                       </button>
                       {c.college_user_id && c.application_status !== 'not_started' && c.application_status !== 'draft' && (
-                        <>
-                          <button
-                            className={styles.reviewBtn}
-                            style={{ background: '#8b5cf6', color: '#fff' }}
-                            onClick={() => openReviewModal(c)}
-                            title="Add Review & Feedback"
-                          >
-                            <MessageSquare size={14} /> Review
-                          </button>
-                          <button 
-                            className={styles.approveBtn}
-                            onClick={() => handleApprove(c.college_user_id)}
-                            title="Recommend"
-                          >
-                            <CheckCircle size={14} /> Recommend
-                          </button>
-                          <button 
-                            className={styles.declineBtn}
-                            onClick={() => handleDeclineClick(c.college_user_id)}
-                            title="Decline"
-                          >
-                            <XCircle size={14} /> Decline
-                          </button>
-                        </>
-                      )}
+                      <button
+                        className={styles.reviewBtn}
+                        style={{ background: '#8b5cf6', color: '#fff' }}
+                        onClick={() => openReviewModal(c)}
+                        title="Submit Review & Recommendation"
+                      >
+                        <MessageSquare size={14} /> Review
+                      </button>
+                    )}
                     </div>
                   </td>
                 </tr>
@@ -388,48 +345,9 @@ const MentorCollegesTab = ({ triggerToast }) => {
         </table>
       </div>
 
-      {/* Decline Reason Modal */}
-      <AnimatePresence>
-        {declineModalOpen && (
-          <motion.div 
-            className={styles.modalOverlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div 
-              className={styles.modalContent}
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ type: "spring", duration: 0.25 }}
-            >
-              <div className={styles.modalHeader}>
-                <h3>Decline Application</h3>
-                <button className={styles.closeBtn} onClick={() => setDeclineModalOpen(false)}>
-                  <X size={20} />
-                </button>
-              </div>
-              <div className={styles.modalBody}>
-                <p>Please provide a reason for declining this application. This will be visible to the college.</p>
-                <textarea
-                  className={styles.reasonTextarea}
-                  placeholder="Enter decline reason here..."
-                  value={declineReason}
-                  onChange={(e) => setDeclineReason(e.target.value)}
-                  rows={5}
-                />
-              </div>
-              <div className={styles.modalFooter}>
-                <button className={styles.cancelBtn} onClick={() => setDeclineModalOpen(false)}>Cancel</button>
-                <button className={styles.submitDeclineBtn} onClick={submitDecline}>Submit Decline</button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* Review & Feedback Modal */}
+
+      {/* Review & Recommendation Modal */}
       <AnimatePresence>
         {reviewModalOpen && (
           <motion.div 
@@ -447,7 +365,7 @@ const MentorCollegesTab = ({ triggerToast }) => {
               transition={{ type: "spring", duration: 0.25 }}
             >
               <div className={styles.modalHeader}>
-                <h3>Review — {selectedApp?.college_name}</h3>
+                <h3>Review & Recommendation — {selectedApp?.college_name}</h3>
                 <button className={styles.closeBtn} onClick={() => setReviewModalOpen(false)}>
                   <X size={20} />
                 </button>
@@ -457,66 +375,68 @@ const MentorCollegesTab = ({ triggerToast }) => {
                   <p style={{ textAlign: 'center', padding: '2rem' }}>Loading review data...</p>
                 ) : (
                   <>
-                    {/* Rating */}
+                    {/* Decision */}
                     <div style={{ marginBottom: '1.25rem' }}>
-                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
-                        Overall Rating
+                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '8px' }}>
+                        Your Decision *
                       </label>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        {[1, 2, 3, 4, 5].map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            onClick={() => setReviewData(prev => ({ ...prev, overall_rating: r }))}
-                            style={{
-                              width: '40px', height: '40px', borderRadius: '8px', border: 'none',
-                              cursor: 'pointer', fontSize: '1rem', fontWeight: 700,
-                              background: reviewData.overall_rating >= r ? '#f97316' : '#f3f4f6',
-                              color: reviewData.overall_rating >= r ? '#fff' : '#6b7280',
-                              transition: 'all 0.2s',
-                            }}
-                          >
-                            {r}
-                          </button>
-                        ))}
+                      <div style={{ display: 'flex', gap: '12px' }}>
+                        <button
+                          type="button"
+                          onClick={() => setReviewData(prev => ({ ...prev, decision: 'shortlisted' }))}
+                          style={{
+                            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                            padding: '12px 16px', borderRadius: '10px', cursor: 'pointer', fontWeight: 600,
+                            fontSize: '0.88rem', transition: 'all 0.2s',
+                            border: reviewData.decision === 'shortlisted' ? '2px solid #22c55e' : '1.5px solid #e5e7eb',
+                            background: reviewData.decision === 'shortlisted' ? '#f0fdf4' : '#fafafa',
+                            color: reviewData.decision === 'shortlisted' ? '#15803d' : '#6b7280',
+                          }}
+                        >
+                          <ThumbsUp size={16} /> Recommend
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReviewData(prev => ({ ...prev, decision: 'rejected' }))}
+                          style={{
+                            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                            padding: '12px 16px', borderRadius: '10px', cursor: 'pointer', fontWeight: 600,
+                            fontSize: '0.88rem', transition: 'all 0.2s',
+                            border: reviewData.decision === 'rejected' ? '2px solid #ef4444' : '1.5px solid #e5e7eb',
+                            background: reviewData.decision === 'rejected' ? '#fef2f2' : '#fafafa',
+                            color: reviewData.decision === 'rejected' ? '#b91c1c' : '#6b7280',
+                          }}
+                        >
+                          <ThumbsDown size={16} /> Not Recommend
+                        </button>
                       </div>
                     </div>
 
-                    {/* Review Status */}
+                    {/* Remarks (mandatory) */}
                     <div style={{ marginBottom: '1.25rem' }}>
                       <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
-                        Review Status
-                      </label>
-                      <select
-                        value={reviewData.status}
-                        onChange={(e) => setReviewData(prev => ({ ...prev, status: e.target.value }))}
-                        style={{
-                          width: '100%', padding: '10px 14px', borderRadius: '8px',
-                          border: '1.5px solid #e5e7eb', fontSize: '0.85rem', color: '#374151',
-                          background: '#fafafa', outline: 'none',
-                        }}
-                      >
-                        <option value="in_progress">In Progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="revision_requested">Revision Requested</option>
-                      </select>
-                    </div>
-
-                    {/* Observations */}
-                    <div style={{ marginBottom: '1.25rem' }}>
-                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
-                        Observations *
+                        Remarks & Observations <span style={{ color: '#ef4444' }}>*</span>
                       </label>
                       <textarea
                         className={styles.reasonTextarea}
-                        placeholder="Enter your observations about this college's application..."
+                        placeholder="Provide your observations, rationale for your decision, and any feedback for the institution..."
                         value={reviewData.overall_observations}
-                        onChange={(e) => setReviewData(prev => ({ ...prev, overall_observations: e.target.value }))}
+                        onChange={(e) => {
+                          setReviewData(prev => ({ ...prev, overall_observations: e.target.value }));
+                          if (e.target.value.trim()) setRemarksError('');
+                        }}
                         rows={4}
+                        style={remarksError ? { borderColor: '#ef4444' } : {}}
                       />
+                      {remarksError && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', color: '#ef4444', fontSize: '0.78rem', fontWeight: 500 }}>
+                          <AlertCircle size={12} />
+                          <span>{remarksError}</span>
+                        </div>
+                      )}
                     </div>
 
-                    {/* Recommendations */}
+                    {/* Recommendations for Improvement */}
                     <div style={{ marginBottom: '1.25rem' }}>
                       <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
                         Recommendations for Improvement
@@ -526,7 +446,7 @@ const MentorCollegesTab = ({ triggerToast }) => {
                         placeholder="Suggest improvements the college should make..."
                         value={reviewData.recommendations}
                         onChange={(e) => setReviewData(prev => ({ ...prev, recommendations: e.target.value }))}
-                        rows={4}
+                        rows={3}
                       />
                     </div>
 
@@ -578,11 +498,11 @@ const MentorCollegesTab = ({ triggerToast }) => {
                 <button className={styles.cancelBtn} onClick={() => setReviewModalOpen(false)}>Cancel</button>
                 <button
                   className={styles.submitDeclineBtn}
-                  style={{ background: '#8b5cf6' }}
+                  style={{ background: reviewData.decision === 'shortlisted' ? '#22c55e' : '#ef4444' }}
                   onClick={submitReview}
                   disabled={reviewLoading}
                 >
-                  {reviewLoading ? 'Saving...' : 'Save Review'}
+                  {reviewLoading ? 'Submitting...' : (reviewData.decision === 'shortlisted' ? 'Submit — Recommend' : 'Submit — Not Recommend')}
                 </button>
               </div>
             </motion.div>
