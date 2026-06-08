@@ -116,20 +116,29 @@ const LinkedinIcon = () => (
 /* ═══════════════════════════════════════════════
    COMPONENT
    ═══════════════════════════════════════════════ */
-const Footer = () => {
+const Footer = ({ newsNotices }) => {
   const [notices, setNotices] = useState([]);
+  const [loading, setLoading] = useState(!newsNotices);
 
   useEffect(() => {
+    if (newsNotices) {
+      setNotices(newsNotices);
+      setLoading(false);
+      return;
+    }
     const loadFooterNotices = async () => {
       try {
+        setLoading(true);
         const data = await fetchPublicNewsNotices();
         setNotices(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Failed to load footer notices:", err);
+      } finally {
+        setLoading(false);
       }
     };
     loadFooterNotices();
-  }, []);
+  }, [newsNotices]);
 
   const getNoticeDate = (isoStr) => {
     try {
@@ -143,13 +152,7 @@ const Footer = () => {
     }
   };
 
-  const activeNotices = notices.length > 0 ? notices.slice(0, 5) : [
-    { id: 1, title: "Annual Performance Report Submission Extended to 15th July", publish_date: "2026-04-25T00:00:00", is_pinned: true },
-    { id: 2, title: "Circular No. 47/2026: Revised Faculty-Student Ratio Methodology", publish_date: "2026-04-22T00:00:00", is_pinned: true },
-    { id: 3, title: "Empanelment of Technology Partners for ShikshaSetu Phase 2", publish_date: "2026-04-18T00:00:00", is_pinned: false },
-    { id: 4, title: "Shortlisted Colleges for Excellence in Research Scheme 2026", publish_date: "2026-04-15T00:00:00", is_pinned: false },
-    { id: 5, title: "Mandatory Upload of NAAC Accreditation Certificate by 10th June", publish_date: "2026-04-12T00:00:00", is_pinned: false },
-  ];
+  const activeNotices = notices.slice(0, 5);
 
   return (
     <footer className={styles.footer}>
@@ -263,32 +266,42 @@ const Footer = () => {
           {/* Column 4: Recent Notices */}
           <div>
             <h3 className={styles.colHeading}>Recent Notices</h3>
-            {activeNotices.map((notice, idx) => {
-              const dateInfo = getNoticeDate(notice.publish_date);
-              return (
-                <div
-                  key={notice.id || idx}
-                  className={styles.noticeItem}
-                  onClick={() => {
-                    if (notice.cloudinary_url) {
-                      window.open(notice.cloudinary_url, "_blank");
-                    } else if (notice.external_link) {
-                      window.open(notice.external_link, "_blank");
-                    }
-                  }}
-                  style={{ cursor: (notice.cloudinary_url || notice.external_link) ? "pointer" : "default" }}
-                >
-                  <div className={styles.noticeDateBlock}>
-                    <span className={styles.noticeDay}>{dateInfo.day}</span>
-                    <span className={styles.noticeMonth}>{dateInfo.month}</span>
+            {loading ? (
+              <p style={{ color: "rgba(255, 255, 255, 0.6)", fontSize: "12px", fontStyle: "italic", margin: "10px 0" }}>
+                Loading notices...
+              </p>
+            ) : activeNotices.length > 0 ? (
+              activeNotices.map((notice, idx) => {
+                const dateInfo = getNoticeDate(notice.publish_date);
+                return (
+                  <div
+                    key={notice.id || idx}
+                    className={styles.noticeItem}
+                    onClick={() => {
+                      if (notice.cloudinary_url) {
+                        window.open(notice.cloudinary_url, "_blank");
+                      } else if (notice.external_link) {
+                        window.open(notice.external_link, "_blank");
+                      }
+                    }}
+                    style={{ cursor: (notice.cloudinary_url || notice.external_link) ? "pointer" : "default" }}
+                  >
+                    <div className={styles.noticeDateBlock}>
+                      <span className={styles.noticeDay}>{dateInfo.day}</span>
+                      <span className={styles.noticeMonth}>{dateInfo.month}</span>
+                    </div>
+                    <span className={styles.noticeTitle}>
+                      {notice.title}
+                      {notice.is_pinned && <span className={styles.newBadge}>PINNED</span>}
+                    </span>
                   </div>
-                  <span className={styles.noticeTitle}>
-                    {notice.title}
-                    {notice.is_pinned && <span className={styles.newBadge}>PINNED</span>}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })
+            ) : (
+              <p style={{ color: "rgba(255, 255, 255, 0.6)", fontSize: "12px", fontStyle: "italic", margin: "10px 0" }}>
+                No notices or circulars available at the moment.
+              </p>
+            )}
             <Link to="/auth/login" className={styles.viewAllLink}>
               View All Notices <ArrowRight size={13} />
             </Link>
