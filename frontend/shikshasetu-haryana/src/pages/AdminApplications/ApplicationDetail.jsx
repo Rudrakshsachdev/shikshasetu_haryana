@@ -20,7 +20,7 @@ import {
 import styles from './ApplicationDetail.module.css';
 
 const ApplicationDetail = () => {
-  const { formName, formCode } = useParams();
+  const { applicationId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -35,20 +35,23 @@ const ApplicationDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Active form tab state
+  const [activeFormTab, setActiveFormTab] = useState('college-profile');
+
   // Virtual active tab state (for local non-form views: 'documents', 'timeline')
   const [virtualTab, setVirtualTab] = useState(null);
 
   // Review Status submission state
   const [isSubmittingStatus, setIsSubmittingStatus] = useState(false);
 
-  const loadData = async () => {
+  const loadData = async (targetTab = activeFormTab) => {
     setLoading(true);
     setError(null);
     try {
-      // 1. Fetch the application tracking state first using the polymorphic formCode!
+      // 1. Fetch the application tracking state first using the overall applicationId!
       let trackerData;
       try {
-        trackerData = await fetchApplicationStatus(formCode);
+        trackerData = await fetchApplicationStatus(applicationId);
       } catch (trackerErr) {
         // If the application tracker itself doesn't exist, this college hasn't started yet
         const msg = trackerErr?.message || '';
@@ -70,7 +73,7 @@ const ApplicationDetail = () => {
 
       // 2. Fetch the active form payload using the resolved sub-form ID from trackerData
       let formPayload = null;
-      const normalizedFormName = formName.toLowerCase();
+      const normalizedFormName = targetTab.toLowerCase();
       
       let activeFormCode = null;
       if (normalizedFormName === 'college-profile') {
@@ -101,7 +104,7 @@ const ApplicationDetail = () => {
       }
 
       if (!formPayload) {
-        throw new Error(`Could not find submissions for ${formName} under ID ${formCode}`);
+        throw new Error(`Could not find submissions for ${targetTab} under ID ${applicationId}`);
       }
 
       setFormData(formPayload);
@@ -124,21 +127,21 @@ const ApplicationDetail = () => {
     }
   };
 
-  // Trigger load when route parameters shift
+  // Trigger load when route parameters or active tab shifts
   useEffect(() => {
-    loadData();
+    loadData(activeFormTab);
     // Clear virtual tab override on route parameter change
     setVirtualTab(null);
-  }, [formName, formCode]);
+  }, [applicationId, activeFormTab]);
 
   // Handle status update submission
   const handleUpdateStatus = async (statusValue, remarksText) => {
     if (!appStatus?.college_user) return;
     setIsSubmittingStatus(true);
     try {
-      const activeFormId = formName === 'college-profile'
+      const activeFormId = activeFormTab === 'college-profile'
         ? tabIds.profileId
-        : formName === 'self-assessment'
+        : activeFormTab === 'self-assessment'
           ? tabIds.selfAssessmentId
           : tabIds.actionPlanId;
 
@@ -149,7 +152,7 @@ const ApplicationDetail = () => {
       );
       setAppStatus(updatedTracker);
       // Refresh local page form details to pick up individual form status changes!
-      loadData();
+      loadData(activeFormTab);
     } catch (err) {
       console.error('Failed to update application status:', err);
       alert(err.message || 'Could not save application review decision.');
@@ -178,8 +181,7 @@ const ApplicationDetail = () => {
         alert('This sub-form has not been initiated by the institution yet.');
         return;
       }
-      const prefix = getRoleRoutePrefix(user?.role);
-      navigate(`${prefix}/${tabId}/${targetCode}/view`);
+      setActiveFormTab(tabId);
     } else {
       setVirtualTab(tabId);
     }
@@ -197,7 +199,7 @@ const ApplicationDetail = () => {
         <AlertTriangle size={48} style={{ color: 'var(--error-color)' }} />
         <h3 className={styles.errorTitle}>Detail Loading Failed</h3>
         <p className={styles.errorMessage}>{error}</p>
-        <button className={styles.retryBtn} onClick={loadData}>
+        <button className={styles.retryBtn} onClick={() => loadData(activeFormTab)}>
           <RefreshCw size={14} />
           <span>Retry Loading</span>
         </button>
@@ -205,7 +207,7 @@ const ApplicationDetail = () => {
     );
   }
 
-  const activeHeaderTab = virtualTab || formName;
+  const activeHeaderTab = virtualTab || activeFormTab;
   const isFormTab = !virtualTab;
 
   return (
@@ -231,7 +233,7 @@ const ApplicationDetail = () => {
         <div className={styles.mainContent}>
           {isFormTab && (
             <FormSectionRenderer
-              formName={formName}
+              formName={activeFormTab}
               formData={formData}
               benchmarks={benchmarks}
               collegeUserId={appStatus?.college_user}

@@ -418,7 +418,7 @@ class AdminDashboardAPIView(APIView):
 			if app:
 				profile = profile_map.get(app.college_user_id)
 				district = profile.city if profile and profile.city else (college.district or "Not Specified")
-				college_id = profile.display_application_id if profile else None
+				college_id = app.display_application_id if app else None
 				college_code = college.code
 				overall_pct = app.overall_completion or 0
 				app_status = app.status
@@ -734,7 +734,7 @@ class MentorDashboardAPIView(APIView):
 			review_status = review.get_status_display() if review else 'Not Started'
 
 			mentor_assignments.append({
-				'collegeId': profile.display_application_id if profile else None,
+				'collegeId': app.display_application_id if app else None,
 				'collegeUserId': app.college_user_id,
 				'collegeCode': college_code,
 				'collegeName': app.college_name,

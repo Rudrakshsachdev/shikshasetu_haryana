@@ -155,10 +155,9 @@ def _get_object_polymorphic(model, pk):
 
 def _get_application_polymorphic(college_id):
 	"""
-	Resolve college_id polymorphically to an Application object:
-	1. Numeric college_user_id
+	Resolve college_id deterministically to an Application object:
+	1. Numeric college_user_id (e.g. 4)
 	2. Alphanumeric application_id (starts with "MSC-")
-	3. Alphanumeric college slug/code (e.g. pjn-gov-college-faridabad)
 	"""
 	if not college_id:
 		return None
@@ -168,44 +167,12 @@ def _get_application_polymorphic(college_id):
 		try:
 			return Application.objects.get(college_user_id=int(college_id))
 		except Application.DoesNotExist:
-			pass
+			return None
 
-	# 2. Alphanumeric application_id (starts with "MSC-")
-	if str(college_id).startswith("MSC-"):
-		# Try looking up direct Application by application_id
-		try:
-			return Application.objects.get(application_id=college_id)
-		except Application.DoesNotExist:
-			pass
-
-		# Try looking up via CollegeProfile
-		try:
-			profile = CollegeProfile.objects.get(application_id=college_id)
-			return Application.objects.get(college_user=profile.college_user)
-		except (CollegeProfile.DoesNotExist, Application.DoesNotExist):
-			pass
-
-		# Try looking up via SelfAssessment
-		try:
-			assessment = SelfAssessment.objects.get(application_id=college_id)
-			return Application.objects.get(college_user=assessment.college_user)
-		except (SelfAssessment.DoesNotExist, Application.DoesNotExist):
-			pass
-
-		# Try looking up via AnnualActionPlan
-		try:
-			plan = AnnualActionPlan.objects.get(application_id=college_id)
-			return Application.objects.get(college_user=plan.college_user)
-		except (AnnualActionPlan.DoesNotExist, Application.DoesNotExist):
-			pass
-
-	# 3. Alphanumeric college slug/code
+	# 2. Alphanumeric application_id (e.g. MSC-KNL-APP-2026-0001)
 	try:
-		college = College.objects.get(code=college_id)
-		principal = User.objects.filter(college=college, role=User.Role.PRINCIPAL).first()
-		if principal:
-			return Application.objects.get(college_user=principal)
-	except (College.DoesNotExist, Application.DoesNotExist):
+		return Application.objects.get(application_id=college_id)
+	except Application.DoesNotExist:
 		pass
 
 	return None

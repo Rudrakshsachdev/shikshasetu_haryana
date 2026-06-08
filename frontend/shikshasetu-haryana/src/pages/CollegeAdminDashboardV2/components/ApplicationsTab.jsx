@@ -414,15 +414,14 @@ const ApplicationsTab = ({
                         <button 
                           className={styles.actionBtn}
                           onClick={() => {
-                            const navId = app.collegeUserId || app.collegeCode;
-                            if (!navId) {
+                            if (!app.collegeUserId || (app.collegeId && app.collegeId.startsWith('NEW-'))) {
                               alert('This institution has not started their application yet.');
                               return;
                             }
-                            navigate(`/admin/dashboard/applications/college-profile/${navId}/view`);
+                            navigate(`/admin/dashboard/applications/${app.collegeId}`);
                           }}
                           title="Open detailed institutional portfolio view"
-                          disabled={!app.collegeUserId && !app.collegeCode}
+                          disabled={!app.collegeUserId || (app.collegeId && app.collegeId.startsWith('NEW-'))}
                         >
                           <Eye size={13} />
                           <span>View Application</span>

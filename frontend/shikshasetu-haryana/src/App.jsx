@@ -368,7 +368,7 @@ const AppRoutes = () => {
             }
           />
           <Route
-            path="/admin/dashboard/applications/:formName/:formCode/view"
+            path="/admin/dashboard/applications/:applicationId"
             element={
               <ProtectedRoute allowedRoles={["admin"]}>
                 <ApplicationDetail />
@@ -376,7 +376,7 @@ const AppRoutes = () => {
             }
           />
           <Route
-            path="/mentor/dashboard/applications/:formName/:formCode/view"
+            path="/mentor/dashboard/applications/:applicationId"
             element={
               <ProtectedRoute allowedRoles={["mentor"]}>
                 <ApplicationDetail />
