@@ -30,3 +30,15 @@ export function getDefaultDashboardPath(role, collegeCode) {
   }
 }
 
+export function getRoleRoutePrefix(role) {
+  switch (role) {
+    case "admin":
+      return "/admin/dashboard/applications";
+    case "mentor":
+      return "/mentor/dashboard/applications";
+    default:
+      return "/admin/dashboard/applications"; // default/fallback
+  }
+}
+
+

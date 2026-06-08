@@ -6,6 +6,8 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchMentorAssignments, updateApplicationStatus, saveMentorReview, getMentorReview } from "../../../services/api";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/AuthContext";
+import { getRoleRoutePrefix } from "../../../utils/auth";
 import styles from "../MentorDashboard.module.css";
 
 const STATUS_STYLES = {
@@ -30,6 +32,7 @@ const REVIEW_STATUS_COLORS = {
 
 const MentorCollegesTab = ({ triggerToast }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [colleges, setColleges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -338,7 +341,8 @@ const MentorCollegesTab = ({ triggerToast }) => {
                             alert('This institution has not started their application yet.');
                             return;
                           }
-                          navigate(`/admin/dashboard/applications/college-profile/${navId}/view`);
+                          const prefix = getRoleRoutePrefix(user?.role);
+                          navigate(`${prefix}/college-profile/${navId}/view`);
                         }}
                         title="View Application Details"
                       >

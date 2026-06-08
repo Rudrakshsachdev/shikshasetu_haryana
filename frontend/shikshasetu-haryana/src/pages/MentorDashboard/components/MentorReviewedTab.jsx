@@ -3,10 +3,13 @@ import { Eye, Search, FileText, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { fetchMentorAssignments } from "../../../services/api";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../context/AuthContext";
+import { getRoleRoutePrefix } from "../../../utils/auth";
 import styles from "../MentorDashboard.module.css";
 
 const MentorReviewedTab = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [colleges, setColleges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -144,7 +147,8 @@ const MentorReviewedTab = () => {
                     onClick={() => {
                       const navId = c.college_user_id || c.college_code;
                       if (!navId) return;
-                      navigate(`/admin/dashboard/applications/college-profile/${navId}/view`);
+                      const prefix = getRoleRoutePrefix(user?.role);
+                      navigate(`${prefix}/college-profile/${navId}/view`);
                     }}
                   >
                     <Eye size={14} /> View Details
