@@ -4,6 +4,7 @@ import {
   MessageSquare, X, CheckCircle2, ShieldAlert, AlertCircle,
   Star, ClipboardList, Send, FileText
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { fetchMentorDashboard, updateApplicationStatus, saveMentorReview, getMentorReview } from "../../../services/api";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
@@ -186,11 +187,48 @@ const MentorDashboardTab = ({ setActiveNav }) => {
   });
 
   if (loading && !data) {
-    return <div style={{ padding: '2rem', color: '#64748b' }}>Loading dashboard data...</div>;
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "24px", width: "100%" }}>
+        {/* Shimmer Greeting */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "140px", height: "14px" }} />
+          <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "320px", height: "32px" }} />
+          <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "480px", height: "16px" }} />
+        </div>
+
+        {/* Shimmer Stats KPI Cards */}
+        <div className={styles.kpiRow}>
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className={`${styles.kpiCard} ${styles.skeleton}`} style={{ height: "110px", background: 'none' }} />
+          ))}
+        </div>
+
+        {/* Shimmer Table */}
+        <div className={styles.leaderboardCard} style={{ padding: "24px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px", alignItems: "center" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "100px", height: "12px" }} />
+              <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "220px", height: "22px" }} />
+            </div>
+            <div className={`${styles.skeleton}`} style={{ width: "240px", height: "38px", borderRadius: "8px" }} />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className={`${styles.skeleton} ${styles.skeletonRow}`} style={{ height: "48px", borderRadius: "8px" }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}>
+    <motion.div 
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}
+    >
       {toastMessage && (
         <div className={`${styles.toastPopup} ${styles[toastType]}`}>
           {toastType === 'success' ? <CheckCircle2 size={18} /> : <ShieldAlert size={18} />}
@@ -220,14 +258,21 @@ const MentorDashboardTab = ({ setActiveNav }) => {
       {/* Stats Row */}
       <div className={styles.kpiRow}>
         {data?.stats?.map((stat, i) => (
-          <div key={stat.title} className={styles.kpiCard}>
+          <motion.div 
+            key={stat.title} 
+            className={styles.kpiCard}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: i * 0.08 }}
+            whileHover={{ y: -4, boxShadow: "0 6px 16px rgba(0, 0, 0, 0.08)" }}
+          >
             <div className={styles.kpiCardAccent} style={{ background: STAT_COLORS[i % STAT_COLORS.length] }} />
             <div className={styles.kpiCardIcon} style={{ background: `${STAT_COLORS[i % STAT_COLORS.length]}1A`, color: STAT_COLORS[i % STAT_COLORS.length] }}>
               <FolderOpen size={18} />
             </div>
             <div className={styles.kpiCardLabel}>{stat.title}</div>
             <div className={styles.kpiCardValue}>{stat.value}</div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -380,180 +425,207 @@ const MentorDashboardTab = ({ setActiveNav }) => {
       </div>
 
       {/* Decline Reason Modal */}
-      {declineModalOpen && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
-            <div className={styles.modalHeader}>
-              <h3>Decline Application</h3>
-              <button className={styles.closeBtn} onClick={() => setDeclineModalOpen(false)}>
-                <X size={20} />
-              </button>
-            </div>
-            <div className={styles.modalBody}>
-              <p>Please provide a reason for declining this application. This will be visible to the college.</p>
-              <textarea
-                className={styles.reasonTextarea}
-                placeholder="Enter decline reason here..."
-                value={declineReason}
-                onChange={(e) => setDeclineReason(e.target.value)}
-                rows={5}
-              />
-            </div>
-            <div className={styles.modalFooter}>
-              <button className={styles.cancelBtn} onClick={() => setDeclineModalOpen(false)}>Cancel</button>
-              <button className={styles.submitDeclineBtn} onClick={submitDecline}>Submit Decline</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {declineModalOpen && (
+          <motion.div 
+            className={styles.modalOverlay}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div 
+              className={styles.modalContent}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ type: "spring", duration: 0.25 }}
+            >
+              <div className={styles.modalHeader}>
+                <h3>Decline Application</h3>
+                <button className={styles.closeBtn} onClick={() => setDeclineModalOpen(false)}>
+                  <X size={20} />
+                </button>
+              </div>
+              <div className={styles.modalBody}>
+                <p>Please provide a reason for declining this application. This will be visible to the college.</p>
+                <textarea
+                  className={styles.reasonTextarea}
+                  placeholder="Enter decline reason here..."
+                  value={declineReason}
+                  onChange={(e) => setDeclineReason(e.target.value)}
+                  rows={5}
+                />
+              </div>
+              <div className={styles.modalFooter}>
+                <button className={styles.cancelBtn} onClick={() => setDeclineModalOpen(false)}>Cancel</button>
+                <button className={styles.submitDeclineBtn} onClick={submitDecline}>Submit Decline</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Review & Feedback Modal */}
-      {reviewModalOpen && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent} style={{ maxWidth: '640px' }}>
-            <div className={styles.modalHeader}>
-              <h3>Review — {selectedApp?.collegeName}</h3>
-              <button className={styles.closeBtn} onClick={() => setReviewModalOpen(false)}>
-                <X size={20} />
-              </button>
-            </div>
-            <div className={styles.modalBody} style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-              {reviewLoading ? (
-                <p style={{ textAlign: 'center', padding: '2rem' }}>Loading review data...</p>
-              ) : (
-                <>
-                  {/* Rating */}
-                  <div style={{ marginBottom: '1.25rem' }}>
-                    <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
-                      Overall Rating
-                    </label>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      {[1, 2, 3, 4, 5].map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          onClick={() => setReviewData(prev => ({ ...prev, overall_rating: r }))}
-                          style={{
-                            width: '40px', height: '40px', borderRadius: '8px', border: 'none',
-                            cursor: 'pointer', fontSize: '1rem', fontWeight: 700,
-                            background: reviewData.overall_rating >= r ? '#f97316' : '#f3f4f6',
-                            color: reviewData.overall_rating >= r ? '#fff' : '#6b7280',
-                            transition: 'all 0.2s',
-                          }}
-                        >
-                          {r}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Review Status */}
-                  <div style={{ marginBottom: '1.25rem' }}>
-                    <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
-                      Review Status
-                    </label>
-                    <select
-                      value={reviewData.status}
-                      onChange={(e) => setReviewData(prev => ({ ...prev, status: e.target.value }))}
-                      style={{
-                        width: '100%', padding: '10px 14px', borderRadius: '8px',
-                        border: '1.5px solid #e5e7eb', fontSize: '0.85rem', color: '#374151',
-                        background: '#fafafa', outline: 'none',
-                      }}
-                    >
-                      <option value="in_progress">In Progress</option>
-                      <option value="completed">Completed</option>
-                      <option value="revision_requested">Revision Requested</option>
-                    </select>
-                  </div>
-
-                  {/* Observations */}
-                  <div style={{ marginBottom: '1.25rem' }}>
-                    <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
-                      Observations *
-                    </label>
-                    <textarea
-                      className={styles.reasonTextarea}
-                      placeholder="Enter your observations about this college's application..."
-                      value={reviewData.overall_observations}
-                      onChange={(e) => setReviewData(prev => ({ ...prev, overall_observations: e.target.value }))}
-                      rows={4}
-                    />
-                  </div>
-
-                  {/* Recommendations */}
-                  <div style={{ marginBottom: '1.25rem' }}>
-                    <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
-                      Recommendations for Improvement
-                    </label>
-                    <textarea
-                      className={styles.reasonTextarea}
-                      placeholder="Suggest improvements the college should make..."
-                      value={reviewData.recommendations}
-                      onChange={(e) => setReviewData(prev => ({ ...prev, recommendations: e.target.value }))}
-                      rows={4}
-                    />
-                  </div>
-
-                  {/* Section Feedback */}
-                  <div style={{ marginBottom: '0.5rem' }}>
-                    <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '8px' }}>
-                      Section-Level Feedback (Optional)
-                    </label>
-                    {['annexure_1', 'annexure_2', 'action_plan', 'documents'].map((section) => {
-                      const labels = {
-                        annexure_1: 'Institutional Profile (Annexure I)',
-                        annexure_2: 'Self-Assessment (Annexure II)',
-                        action_plan: 'Action Plan (Annexure III)',
-                        documents: 'Supporting Documents',
-                      };
-                      return (
-                        <div key={section} style={{ marginBottom: '10px' }}>
-                          <label style={{ fontSize: '0.78rem', color: '#6b7280', display: 'block', marginBottom: '4px' }}>
-                            {labels[section]}
-                          </label>
-                          <input
-                            type="text"
-                            placeholder={`Comments on ${labels[section]}...`}
-                            value={reviewData.section_feedback?.[section]?.comments || ''}
-                            onChange={(e) => setReviewData(prev => ({
-                              ...prev,
-                              section_feedback: {
-                                ...prev.section_feedback,
-                                [section]: {
-                                  ...prev.section_feedback?.[section],
-                                  comments: e.target.value,
-                                },
-                              },
-                            }))}
+      <AnimatePresence>
+        {reviewModalOpen && (
+          <motion.div 
+            className={styles.modalOverlay}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div 
+              className={styles.modalContent} 
+              style={{ maxWidth: '640px' }}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ type: "spring", duration: 0.25 }}
+            >
+              <div className={styles.modalHeader}>
+                <h3>Review — {selectedApp?.collegeName}</h3>
+                <button className={styles.closeBtn} onClick={() => setReviewModalOpen(false)}>
+                  <X size={20} />
+                </button>
+              </div>
+              <div className={styles.modalBody} style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                {reviewLoading ? (
+                  <p style={{ textAlign: 'center', padding: '2rem' }}>Loading review data...</p>
+                ) : (
+                  <>
+                    {/* Rating */}
+                    <div style={{ marginBottom: '1.25rem' }}>
+                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
+                        Overall Rating
+                      </label>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        {[1, 2, 3, 4, 5].map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setReviewData(prev => ({ ...prev, overall_rating: r }))}
                             style={{
-                              width: '100%', padding: '8px 12px', borderRadius: '6px',
-                              border: '1.5px solid #e5e7eb', fontSize: '0.82rem', outline: 'none',
-                              background: '#fafafa',
+                              width: '40px', height: '40px', borderRadius: '8px', border: 'none',
+                              cursor: 'pointer', fontSize: '1rem', fontWeight: 700,
+                              background: reviewData.overall_rating >= r ? '#f97316' : '#f3f4f6',
+                              color: reviewData.overall_rating >= r ? '#fff' : '#6b7280',
+                              transition: 'all 0.2s',
                             }}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-            <div className={styles.modalFooter}>
-              <button className={styles.cancelBtn} onClick={() => setReviewModalOpen(false)}>Cancel</button>
-              <button
-                className={styles.submitDeclineBtn}
-                style={{ background: '#8b5cf6' }}
-                onClick={submitReview}
-                disabled={reviewLoading}
-              >
-                {reviewLoading ? 'Saving...' : 'Save Review'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+                          >
+                            {r}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Review Status */}
+                    <div style={{ marginBottom: '1.25rem' }}>
+                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
+                        Review Status
+                      </label>
+                      <select
+                        value={reviewData.status}
+                        onChange={(e) => setReviewData(prev => ({ ...prev, status: e.target.value }))}
+                        style={{
+                          width: '100%', padding: '10px 14px', borderRadius: '8px',
+                          border: '1.5px solid #e5e7eb', fontSize: '0.85rem', color: '#374151',
+                          background: '#fafafa', outline: 'none',
+                        }}
+                      >
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="revision_requested">Revision Requested</option>
+                      </select>
+                    </div>
+
+                    {/* Observations */}
+                    <div style={{ marginBottom: '1.25rem' }}>
+                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
+                        Observations *
+                      </label>
+                      <textarea
+                        className={styles.reasonTextarea}
+                        placeholder="Enter your observations about this college's application..."
+                        value={reviewData.overall_observations}
+                        onChange={(e) => setReviewData(prev => ({ ...prev, overall_observations: e.target.value }))}
+                        rows={4}
+                      />
+                    </div>
+
+                    {/* Recommendations */}
+                    <div style={{ marginBottom: '1.25rem' }}>
+                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '6px' }}>
+                        Recommendations for Improvement
+                      </label>
+                      <textarea
+                        className={styles.reasonTextarea}
+                        placeholder="Suggest improvements the college should make..."
+                        value={reviewData.recommendations}
+                        onChange={(e) => setReviewData(prev => ({ ...prev, recommendations: e.target.value }))}
+                        rows={4}
+                      />
+                    </div>
+
+                    {/* Section Feedback */}
+                    <div style={{ marginBottom: '0.5rem' }}>
+                      <label style={{ fontWeight: 600, fontSize: '0.85rem', color: '#374151', display: 'block', marginBottom: '8px' }}>
+                        Section-Level Feedback (Optional)
+                      </label>
+                      {['annexure_1', 'annexure_2', 'action_plan', 'documents'].map((section) => {
+                        const labels = {
+                          annexure_1: 'Institutional Profile (Annexure I)',
+                          annexure_2: 'Self-Assessment (Annexure II)',
+                          action_plan: 'Action Plan (Annexure III)',
+                          documents: 'Supporting Documents',
+                        };
+                        return (
+                          <div key={section} style={{ marginBottom: '10px' }}>
+                            <label style={{ fontSize: '0.78rem', color: '#6b7280', display: 'block', marginBottom: '4px' }}>
+                              {labels[section]}
+                            </label>
+                            <input
+                              type="text"
+                              placeholder={`Comments on ${labels[section]}...`}
+                              value={reviewData.section_feedback?.[section]?.comments || ''}
+                              onChange={(e) => setReviewData(prev => ({
+                                ...prev,
+                                section_feedback: {
+                                  ...prev.section_feedback,
+                                  [section]: {
+                                    ...prev.section_feedback?.[section],
+                                    comments: e.target.value,
+                                  },
+                                },
+                              }))}
+                              style={{
+                                width: '100%', padding: '8px 12px', borderRadius: '6px',
+                                border: '1.5px solid #e5e7eb', fontSize: '0.82rem', outline: 'none',
+                                background: '#fafafa',
+                              }}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className={styles.modalFooter}>
+                <button className={styles.cancelBtn} onClick={() => setReviewModalOpen(false)}>Cancel</button>
+                <button
+                  className={styles.submitDeclineBtn}
+                  style={{ background: '#8b5cf6' }}
+                  onClick={submitReview}
+                  disabled={reviewLoading}
+                >
+                  {reviewLoading ? 'Saving...' : 'Save Review'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 };
 

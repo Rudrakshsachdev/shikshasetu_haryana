@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Eye, CheckCircle, Search, FileText, Star, ShieldCheck } from "lucide-react";
+import { Eye, Search, FileText, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 import { fetchMentorAssignments } from "../../../services/api";
 import { useNavigate } from "react-router-dom";
 import styles from "../MentorDashboard.module.css";
@@ -36,11 +37,33 @@ const MentorReviewedTab = () => {
   });
 
   if (loading) {
-    return <div style={{ padding: "2rem", color: "#64748b" }}>Loading reviewed colleges...</div>;
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}>
+        <div className={styles.leaderboardCard} style={{ padding: "24px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px", alignItems: "center" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "120px", height: "12px" }} />
+              <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "220px", height: "22px" }} />
+            </div>
+            <div className={`${styles.skeleton}`} style={{ width: "240px", height: "38px", borderRadius: "8px" }} />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            {[1, 2, 3].map((i) => (
+              <div key={i} className={`${styles.skeleton} ${styles.skeletonRow}`} style={{ height: "48px", borderRadius: "8px" }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}>
+    <motion.div 
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}
+    >
       <div className={styles.leaderboardCard}>
         <div className={styles.leaderboardHeader} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
           <div>
@@ -120,7 +143,7 @@ const MentorReviewedTab = () => {
           </tbody>
         </table>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
