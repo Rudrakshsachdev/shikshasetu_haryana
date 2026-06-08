@@ -10,6 +10,7 @@ from ..models import College, User, CollegeProfile, SelfAssessment, AnnualAction
 from .permissions import (
 	IsAdminRole,
 	IsPrincipalRole,
+	IsMentorRole,
 	_get_institution_college,
 	_institution_queryset,
 	_same_institution,
@@ -665,50 +666,128 @@ class AdminDashboardAPIView(APIView):
 		return success_response('Admin dashboard data retrieved successfully.', data)
 
 
-class CommitteeDashboardAPIView(APIView):
-	permission_classes = [IsAuthenticated] # Committee role check could be added
+class MentorDashboardAPIView(APIView):
+	permission_classes = [IsAuthenticated, IsMentorRole]
 
 	def get(self, request):
-		# Fetch applications that are assigned to the current committee user
-		applications = Application.objects.filter(status__in=['submitted', 'under_review', 'shortlisted'])
-		
-		# Summary Stats
-		assigned_to_me = applications.filter(reviewed_by=request.user).count() if request.user.role == 'committee' else applications.count()
-		reviewed = applications.filter(reviewed_by=request.user, status='shortlisted').count() if request.user.role == 'committee' else applications.filter(status='shortlisted').count()
-		pending_review = applications.filter(status='under_review').count()
+		from ..models import MentorAssignment, MentorReview
 
-		committee_assignments = []
-		for app in applications.order_by('-submitted_at'):
+		# Get colleges assigned to this mentor
+		assigned_college_ids = MentorAssignment.objects.filter(
+			mentor=request.user,
+			is_active=True,
+		).values_list('college_id', flat=True)
+
+		# Get principals for those colleges
+		assigned_principals = User.objects.filter(
+			role=User.Role.PRINCIPAL,
+			college_id__in=assigned_college_ids,
+		)
+
+		# Get applications for assigned colleges
+		applications = Application.objects.filter(
+			college_user__in=assigned_principals,
+		).select_related('college_user__college')
+
+		# Summary Stats
+		total_assigned = assigned_college_ids.count()
+		submitted_apps = applications.exclude(status='draft')
+		reviewed_count = MentorReview.objects.filter(
+			mentor=request.user,
+			status='completed',
+		).count()
+		pending_review = submitted_apps.filter(
+			status__in=['submitted', 'under_review']
+		).count()
+		revision_requested = MentorReview.objects.filter(
+			mentor=request.user,
+			status='revision_requested',
+		).count()
+
+		# Build assignments list with review data
+		mentor_assignments = []
+		reviews_map = {
+			r.application_id: r
+			for r in MentorReview.objects.filter(mentor=request.user)
+		}
+
+		status_label_map = {
+			'draft': 'Draft',
+			'submitted': 'Pending Review',
+			'under_review': 'Under Review',
+			'shortlisted': 'Recommended',
+			'rejected': 'Not Recommended',
+			'approved': 'Approved',
+		}
+
+		for app in applications.order_by('-submitted_at', '-updated_at'):
+			college = app.college_user.college if app.college_user else None
 			profile = CollegeProfile.objects.filter(college_user=app.college_user).first()
-			district = profile.city if profile and profile.city else "Not Specified"
-			
-			status_label_map = {
-				'submitted': 'Pending Review',
-				'under_review': 'Under Review',
-				'shortlisted': 'Recommended',
-				'rejected': 'Not Recommended'
-			}
-			
-			score = '—'
-			college_code = app.college_user.college.code if (app.college_user and hasattr(app.college_user, 'college') and app.college_user.college) else ""
-			
-			committee_assignments.append({
+			assessment = SelfAssessment.objects.filter(college_user=app.college_user).first()
+			action_plan = AnnualActionPlan.objects.filter(college_user=app.college_user).first()
+
+			district = profile.city if profile and profile.city else (college.district if college else 'Not Specified')
+			college_code = college.code if college else ''
+
+			# Determine review status
+			review = reviews_map.get(app.id)
+			review_status = review.get_status_display() if review else 'Not Started'
+
+			mentor_assignments.append({
 				'collegeId': profile.display_application_id if profile else None,
 				'collegeUserId': app.college_user_id,
 				'collegeCode': college_code,
 				'collegeName': app.college_name,
 				'district': district,
-				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else "N/A",
-				'score': score,
-				'status': status_label_map.get(app.status, app.get_status_display())
+				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else 'N/A',
+				'score': '-',
+				'status': status_label_map.get(app.status, app.get_status_display()),
+				'applicationStatus': app.status,
+				'reviewStatus': review_status,
+				'profileStatus': profile.status if profile else 'not_started',
+				'assessmentStatus': assessment.status if assessment else 'not_started',
+				'actionPlanStatus': action_plan.status if action_plan else 'not_started',
+				'hasReview': review is not None,
 			})
+
+		# Also list assigned colleges that don't have applications yet
+		colleges_with_apps = set(
+			app.college_user.college_id
+			for app in applications
+			if app.college_user and app.college_user.college
+		)
+		for college_id in assigned_college_ids:
+			if college_id not in colleges_with_apps:
+				try:
+					college = College.objects.get(id=college_id)
+					mentor_assignments.append({
+						'collegeId': None,
+						'collegeUserId': None,
+						'collegeCode': college.code,
+						'collegeName': college.name,
+						'district': college.district or 'Not Specified',
+						'submittedOn': 'N/A',
+						'score': '-',
+						'status': 'Not Started',
+						'applicationStatus': 'not_started',
+						'reviewStatus': 'Not Started',
+						'profileStatus': 'not_started',
+						'assessmentStatus': 'not_started',
+						'actionPlanStatus': 'not_started',
+						'hasReview': False,
+					})
+				except College.DoesNotExist:
+					pass
 
 		data = {
 			'stats': [
-				{'title': 'Assigned to Me', 'value': str(assigned_to_me), 'icon': 'FolderOpen'},
-				{'title': 'Reviewed', 'value': str(reviewed), 'icon': 'FileText'},
+				{'title': 'Assigned Colleges', 'value': str(total_assigned), 'icon': 'FolderOpen'},
+				{'title': 'Reviews Completed', 'value': str(reviewed_count), 'icon': 'FileText'},
 				{'title': 'Pending Review', 'value': str(pending_review), 'icon': 'FlaskConical'},
+				{'title': 'Revision Requested', 'value': str(revision_requested), 'icon': 'AlertCircle'},
 			],
-			'assignments': committee_assignments
+			'assignments': mentor_assignments,
+			'academic_year': get_current_academic_year(),
 		}
-		return success_response('Committee dashboard data retrieved successfully.', data)
+		return success_response('Mentor dashboard data retrieved successfully.', data)
+

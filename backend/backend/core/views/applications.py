@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from ..responses import success_response, error_response
 from ..serializers import ApplicationSerializer
 from ..models import User, CollegeProfile, SelfAssessment, AnnualActionPlan, Application
-from .permissions import IsPrincipalRole, _institution_queryset, _get_application_polymorphic, sync_application_completion
+from .permissions import IsPrincipalRole, _institution_queryset, _get_application_polymorphic, sync_application_completion, _is_mentor_for_college
 
 
 class MyApplicationView(APIView):
@@ -182,16 +182,30 @@ class ApplicationStatusView(APIView):
 				status_code=status.HTTP_404_NOT_FOUND,
 			)
 
+		# Mentor access control check
+		if request.user.role == User.Role.MENTOR:
+			college = app.college_user.college if app.college_user else None
+			if not college or not _is_mentor_for_college(request.user, college):
+				raise PermissionDenied('You are not assigned to review this college.')
+		elif request.user.role != User.Role.ADMIN:
+			raise PermissionDenied('Access denied.')
+
 		serializer = ApplicationSerializer(app)
 		return success_response('Application status retrieved.', serializer.data)
 
 	def put(self, request, college_id):
-		if request.user.role not in [User.Role.ADMIN, User.Role.COMMITTEE]:
+		if request.user.role not in [User.Role.ADMIN, User.Role.MENTOR]:
 			raise PermissionDenied('Only admin/committee can update application status.')
 
 		app = _get_application_polymorphic(college_id)
 		if not app:
 			return error_response('Application not found.', status_code=status.HTTP_404_NOT_FOUND)
+
+		# Mentor access control check
+		if request.user.role == User.Role.MENTOR:
+			college = app.college_user.college if app.college_user else None
+			if not college or not _is_mentor_for_college(request.user, college):
+				raise PermissionDenied('You are not assigned to review this college.')
 
 		new_status = request.data.get('status')
 		remarks = request.data.get('remarks', '')

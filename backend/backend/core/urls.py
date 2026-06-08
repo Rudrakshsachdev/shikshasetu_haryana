@@ -2,7 +2,7 @@ from django.urls import path
 
 from .views import (
 	AdminDashboardAPIView,
-	CommitteeDashboardAPIView,
+	MentorDashboardAPIView,
 	CsrfTokenView,
 	CollegeDashboardAPIView,
 	CollegeListView,
@@ -55,6 +55,13 @@ from .views import (
 	DownloadTrackAPIView,
 	DownloadAdminListCreateView,
 	DownloadAdminDetailView,
+	# Mentor
+	MentorListView,
+	MentorAssignmentAdminView,
+	MentorAssignmentAdminDetailView,
+	MentorReviewView,
+	MentorReviewHistoryView,
+	MentorAssignedCollegesView,
 )
 
 urlpatterns = [
@@ -70,7 +77,7 @@ urlpatterns = [
 	path('auth/reset-password/validate-token/', ValidateResetTokenView.as_view(), name='validate-reset-token'),
 	path('dashboard/college/', CollegeDashboardAPIView.as_view(), name='college-dashboard'),
 	path('dashboard/admin/', AdminDashboardAPIView.as_view(), name='admin-dashboard'),
-	path('dashboard/committee/', CommitteeDashboardAPIView.as_view(), name='committee-dashboard'),
+	path('dashboard/mentor/', MentorDashboardAPIView.as_view(), name='mentor-dashboard'),
 	# College Profile (Annexure I)
 	path('college/profile/', CollegeProfileCreateView.as_view(), name='college-profile-create'),
 	path('college/profile/<str:pk>/', CollegeProfileDetailView.as_view(), name='college-profile-detail'),
@@ -114,5 +121,13 @@ urlpatterns = [
 	path('public/downloads/<int:pk>/track/', DownloadTrackAPIView.as_view(), name='public-download-track'),
 	path('admin/downloads/', DownloadAdminListCreateView.as_view(), name='admin-downloads-list-create'),
 	path('admin/downloads/<int:pk>/', DownloadAdminDetailView.as_view(), name='admin-download-detail'),
+	# Mentor Assignments (Admin)
+	path('admin/mentors/', MentorListView.as_view(), name='admin-mentors-list'),
+	path('admin/mentor-assignments/', MentorAssignmentAdminView.as_view(), name='admin-mentor-assignments'),
+	path('admin/mentor-assignments/<int:pk>/', MentorAssignmentAdminDetailView.as_view(), name='admin-mentor-assignment-detail'),
+	# Mentor Review
+	path('mentor/assignments/', MentorAssignedCollegesView.as_view(), name='mentor-assignments'),
+	path('mentor/review/<str:college_user_id>/', MentorReviewView.as_view(), name='mentor-review'),
+	path('mentor/review/<str:college_user_id>/history/', MentorReviewHistoryView.as_view(), name='mentor-review-history'),
 ]
 

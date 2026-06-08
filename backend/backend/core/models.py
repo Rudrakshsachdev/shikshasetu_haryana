@@ -186,7 +186,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 	class Role(models.TextChoices):
 		PRINCIPAL = 'principal', 'College Principal'
 		ADMIN = 'admin', 'DHE Admin'
-		COMMITTEE = 'committee', 'Screening Committee'
+		MENTOR = 'mentor', 'Mentor'
 
 	email_validator = RegexValidator(
 		regex=r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
@@ -1684,5 +1684,121 @@ class Download(models.Model):
 				self.download_id = f"{prefix}-{year}-{random.randint(1000, 9999)}"
 
 		super().save(*args, **kwargs)
+
+
+# ──────────────────────────────────────────────────────────────────
+# Mentor Assignment Model
+# ──────────────────────────────────────────────────────────────────
+
+class MentorAssignment(models.Model):
+	"""
+	Links a mentor user to one or more colleges for review.
+	Admins assign colleges to mentors; mentors can only access
+	their assigned colleges' data.
+	"""
+	mentor = models.ForeignKey(
+		User,
+		on_delete=models.CASCADE,
+		related_name='mentor_assignments',
+		limit_choices_to={'role': 'mentor'},
+		help_text='The mentor user assigned to review this college.',
+	)
+	college = models.ForeignKey(
+		College,
+		on_delete=models.CASCADE,
+		related_name='mentor_assignments',
+		help_text='The college assigned to this mentor.',
+	)
+	assigned_by = models.ForeignKey(
+		User,
+		on_delete=models.SET_NULL,
+		null=True,
+		blank=True,
+		related_name='assignments_made',
+		help_text='The admin who made this assignment.',
+	)
+	assigned_at = models.DateTimeField(auto_now_add=True)
+	is_active = models.BooleanField(default=True)
+	notes = models.TextField(blank=True, default='', help_text='Optional notes about this assignment.')
+
+	class Meta:
+		unique_together = ('mentor', 'college')
+		ordering = ('-assigned_at',)
+		verbose_name = 'Mentor Assignment'
+		verbose_name_plural = 'Mentor Assignments'
+
+	def __str__(self):
+		return f'{self.mentor.email} -> {self.college.name}'
+
+
+# ──────────────────────────────────────────────────────────────────
+# Mentor Review Model
+# ──────────────────────────────────────────────────────────────────
+
+class MentorReview(models.Model):
+	"""
+	Structured review and feedback from a mentor for a specific
+	college application. Supports per-section and per-criterion
+	feedback alongside overall observations and recommendations.
+	Visible to the college principal and admin.
+	"""
+
+	class ReviewStatus(models.TextChoices):
+		IN_PROGRESS = 'in_progress', 'In Progress'
+		COMPLETED = 'completed', 'Completed'
+		REVISION_REQUESTED = 'revision_requested', 'Revision Requested'
+
+	mentor = models.ForeignKey(
+		User,
+		on_delete=models.CASCADE,
+		related_name='mentor_reviews',
+		help_text='The mentor who wrote this review.',
+	)
+	application = models.ForeignKey(
+		'Application',
+		on_delete=models.CASCADE,
+		related_name='mentor_reviews',
+		help_text='The application being reviewed.',
+	)
+	status = models.CharField(
+		max_length=20,
+		choices=ReviewStatus.choices,
+		default=ReviewStatus.IN_PROGRESS,
+	)
+	overall_observations = models.TextField(
+		blank=True, default='',
+		help_text='High-level observations about the college application.',
+	)
+	recommendations = models.TextField(
+		blank=True, default='',
+		help_text='Improvement recommendations for the college.',
+	)
+	overall_rating = models.PositiveIntegerField(
+		null=True, blank=True,
+		help_text='Overall rating 1-5.',
+	)
+	section_feedback = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='Per-section feedback JSON object.',
+	)
+	criteria_feedback = models.JSONField(
+		default=dict,
+		blank=True,
+		help_text='Per-criterion feedback for action plan criteria JSON object.',
+	)
+
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		unique_together = ('mentor', 'application')
+		ordering = ('-updated_at',)
+		verbose_name = 'Mentor Review'
+		verbose_name_plural = 'Mentor Reviews'
+
+	def __str__(self):
+		college_name = self.application.college_name if self.application else 'Unknown'
+		return f'Review by {self.mentor.email} - {college_name} - {self.get_status_display()}'
 
 

@@ -5,7 +5,7 @@ import {
   ArrowUpRight, TrendingUp,
   Menu, X, CheckCircle2, ShieldAlert, FileText,
   Download, Send, Calendar, Clock, FileSpreadsheet,
-  LogOut, AlertCircle, BarChart3, Award,
+  LogOut, AlertCircle, BarChart3, Award, Users,
 } from 'lucide-react';
 import styles from './CollegeAdminDashboardV2.module.css';
 import InstitutionsTab from './components/CollegesTab';
@@ -14,6 +14,7 @@ import ApplicationsTab from './components/ApplicationsTab';
 import NoticesTab from './components/NoticesTab';
 import EventsTab from './components/EventsTab';
 import DownloadsTab from './components/DownloadsTab';
+import MentorsTab from './components/MentorsTab';
 import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
@@ -44,6 +45,7 @@ const NAV_ITEMS = [
   { id: 'notices', label: 'News & Notices', icon: Bell },
   { id: 'events', label: 'Events Management', icon: Calendar },
   { id: 'downloads', label: 'Downloads Repository', icon: Download },
+  { id: 'mentors', label: 'Mentor Management', icon: Users },
 ];
 
 /* ── KPI Icon Map ── */
@@ -817,6 +819,22 @@ const CollegeAdminDashboardV2 = () => {
                 style={{ width: '100%' }}
               >
                 <DownloadsTab 
+                  triggerToast={triggerToast} 
+                />
+              </motion.div>
+            )}
+
+            {/* TAB: MENTORS */}
+            {!loading && activeNav === 'mentors' && (
+              <motion.div
+                key="mentors-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <MentorsTab 
                   triggerToast={triggerToast} 
                 />
               </motion.div>

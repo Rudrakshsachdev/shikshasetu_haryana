@@ -183,13 +183,102 @@ export async function fetchAdminDashboard() {
 }
 
 /**
- * Get committee dashboard payload.
- * @param {string} token
+ * Get mentor dashboard payload.
  * @returns {Promise<object>}
  */
-export async function fetchCommitteeDashboard() {
-  const json = await request("/dashboard/committee/");
+export async function fetchMentorDashboard() {
+  const json = await request("/dashboard/mentor/");
   return json.data;
+}
+
+/**
+ * Get mentor's assigned colleges.
+ * @returns {Promise<Array>}
+ */
+export async function fetchMentorAssignments() {
+  const json = await request("/mentor/assignments/");
+  return json.data;
+}
+
+/**
+ * Get mentor review for a specific college application.
+ * @param {number|string} collegeUserId
+ * @returns {Promise<object>}
+ */
+export async function getMentorReview(collegeUserId) {
+  const json = await request(`/mentor/review/${collegeUserId}/`);
+  return json.data;
+}
+
+/**
+ * Create or update a mentor review for a college application.
+ * @param {number|string} collegeUserId
+ * @param {object} data
+ * @returns {Promise<object>}
+ */
+export async function saveMentorReview(collegeUserId, data) {
+  const json = await request(`/mentor/review/${collegeUserId}/`, {
+    method: "PUT",
+    body: data,
+  });
+  return json.data;
+}
+
+/**
+ * Get review history for a college application.
+ * Accessible by mentors, admins, and principals.
+ * @param {number|string} collegeUserId
+ * @returns {Promise<Array>}
+ */
+export async function fetchMentorReviewHistory(collegeUserId) {
+  const json = await request(`/mentor/review/${collegeUserId}/history/`);
+  return json.data;
+}
+
+/* ── Admin Mentor Management API ────────────────────────────── */
+
+/**
+ * Fetch all mentors (Admin only).
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminMentors() {
+  const json = await request("/admin/mentors/");
+  return json.data;
+}
+
+/**
+ * Fetch all mentor assignments (Admin only).
+ * @param {number} [mentorId] - optional filter
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminMentorAssignments(mentorId) {
+  const query = mentorId ? `?mentor_id=${mentorId}` : "";
+  const json = await request(`/admin/mentor-assignments/${query}`);
+  return json.data;
+}
+
+/**
+ * Create a mentor-college assignment (Admin only).
+ * @param {{ mentor_id: number, college_id: number, notes?: string }} payload
+ * @returns {Promise<object>}
+ */
+export async function createMentorAssignment(payload) {
+  const json = await request("/admin/mentor-assignments/", {
+    method: "POST",
+    body: payload,
+  });
+  return json.data;
+}
+
+/**
+ * Delete (deactivate) a mentor assignment (Admin only).
+ * @param {number} assignmentId
+ * @returns {Promise<void>}
+ */
+export async function deleteMentorAssignment(assignmentId) {
+  await request(`/admin/mentor-assignments/${assignmentId}/`, {
+    method: "DELETE",
+  });
 }
 
 /**

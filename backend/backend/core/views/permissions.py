@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 
-from ..models import College, User, CollegeProfile, SelfAssessment, AnnualActionPlan, CollegeDocument, Application, ActionPlanBenchmark
+from ..models import College, User, CollegeProfile, SelfAssessment, AnnualActionPlan, CollegeDocument, Application, ActionPlanBenchmark, MentorAssignment
 
 
 class IsAdminRole(BasePermission):
@@ -30,6 +30,47 @@ class IsPrincipalRole(BasePermission):
 			and request.user.is_authenticated
 			and request.user.role == User.Role.PRINCIPAL
 		)
+
+
+class IsMentorRole(BasePermission):
+	"""Allow access only for users with the Mentor role."""
+	def has_permission(self, request, view):
+		return bool(
+			request.user
+			and request.user.is_authenticated
+			and request.user.role == User.Role.MENTOR
+		)
+
+
+class IsAdminOrMentorRole(BasePermission):
+	"""Allow access for either Admin or Mentor roles."""
+	def has_permission(self, request, view):
+		return bool(
+			request.user
+			and request.user.is_authenticated
+			and request.user.role in [User.Role.ADMIN, User.Role.MENTOR]
+		)
+
+
+def _get_mentor_colleges(user):
+	"""Return the queryset of colleges assigned to a mentor."""
+	if user.role != User.Role.MENTOR:
+		return College.objects.none()
+	return College.objects.filter(
+		mentor_assignments__mentor=user,
+		mentor_assignments__is_active=True,
+	)
+
+
+def _is_mentor_for_college(user, college):
+	"""Check if a mentor is assigned to a specific college."""
+	if user.role != User.Role.MENTOR:
+		return False
+	return MentorAssignment.objects.filter(
+		mentor=user,
+		college=college,
+		is_active=True,
+	).exists()
 
 
 def _enforce_csrf(request):
