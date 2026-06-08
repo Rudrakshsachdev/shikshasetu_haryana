@@ -309,12 +309,11 @@ const MentorCollegesTab = ({ triggerToast }) => {
                       <button 
                         className={styles.reviewBtn}
                         onClick={() => {
-                          if (!c.college_user_id || !c.collegeId) {
+                          if (!c.college_user_id || c.application_status === 'not_started') {
                             alert('This institution has not started their application yet.');
                             return;
                           }
-                          const prefix = getRoleRoutePrefix(user?.role);
-                          navigate(`${prefix}/${c.collegeId}`);
+                          navigate(`/mentor/dashboard/applications/${c.college_user_id}`);
                         }}
                         title="View Application Details"
                       >

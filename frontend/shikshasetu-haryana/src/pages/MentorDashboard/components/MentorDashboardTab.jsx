@@ -345,12 +345,11 @@ const MentorDashboardTab = ({ setActiveNav }) => {
                     <button 
                       className={styles.reviewBtn}
                       onClick={() => {
-                        if (!app.collegeUserId || !app.collegeId) {
+                        if (!app.collegeUserId) {
                           alert('This institution has not started their application yet.');
                           return;
                         }
-                        const prefix = getRoleRoutePrefix(user?.role);
-                        navigate(`${prefix}/${app.collegeId}`);
+                        navigate(`/mentor/dashboard/applications/${app.collegeUserId}`);
                       }}
                       title="View Application"
                     >
