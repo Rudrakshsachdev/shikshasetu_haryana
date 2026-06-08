@@ -14,12 +14,14 @@ djangorestframework==3.17.1
 djangorestframework-stubs==3.14.5
 djangorestframework_simplejwt==5.5.1
 dotenv==0.9.9
+et_xmlfile==2.0.0
 gunicorn==26.0.0
 idna==3.15
 iniconfig==2.3.0
 model-bakery==1.17.0
 mypy==1.9.0
 mypy_extensions==1.1.0
+openpyxl==3.1.5
 packaging==26.2
 pathspec==1.1.1
 platformdirs==4.9.6
