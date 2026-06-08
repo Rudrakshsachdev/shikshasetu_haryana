@@ -464,3 +464,83 @@
     justify-content: center;
   }
 }
+
+/* ════════════ Skeleton Shimmer Loading States ════════════ */
+@keyframes shimmerAnim {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmerDark {
+  background: linear-gradient(90deg, #1f2d4e 25%, #2a3c66 50%, #1f2d4e 75%);
+  background-size: 200% 100%;
+  animation: shimmerAnim 1.5s infinite linear;
+}
+
+.shimmerLight {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: shimmerAnim 1.5s infinite linear;
+}
+
+.skeletonNotice {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #eeeeee;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeletonPill {
+  height: 16px;
+  width: 50px;
+  border-radius: 3px;
+}
+
+.skeletonDate {
+  height: 12px;
+  width: 80px;
+  border-radius: 2px;
+}
+
+.skeletonTitle {
+  height: 14px;
+  width: 90%;
+  border-radius: 3px;
+}
+
+.skeletonTitleShort {
+  height: 14px;
+  width: 60%;
+  border-radius: 3px;
+}
+
+.emptyStateWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 250px;
+  text-align: center;
+  padding: 2rem;
+  color: #777777;
+}
+
+.emptyStateText {
+  font-size: 13.5px;
+  font-style: italic;
+  font-weight: 500;
+  margin: 0;
+}
+
+.emptyStateBar {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-style: italic;
+  padding-left: 0.5rem;
+}
+
