@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { UserCircle, Mail, Phone, Calendar, FolderOpen, FileText, CheckCircle2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { useAuth } from "../../../context/AuthContext";
 import { fetchMentorDashboard } from "../../../services/api";
 import styles from "../MentorDashboard.module.css";
@@ -26,9 +27,41 @@ const MentorProfileTab = () => {
   const mentorName = user ? `${user.first_name || ""} ${user.last_name || ""}`.trim() : "Mentor User";
   const userInitials = (user?.first_name?.[0] || "M").toUpperCase();
 
+  if (loading) {
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: "24px", width: "100%", alignItems: "start" }}>
+        {/* Shimmer Profile Details Card */}
+        <div className={styles.leaderboardCard} style={{ padding: "24px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div className={`${styles.skeleton} ${styles.skeletonCircle}`} style={{ width: "80px", height: "80px", marginBottom: "16px" }} />
+          <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "160px", height: "20px", marginBottom: "10px" }} />
+          <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "120px", height: "14px", marginBottom: "20px" }} />
+          <div style={{ width: "100%", height: "1px", background: "#e2e8f0", margin: "20px 0" }} />
+          <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "12px" }}>
+            <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "100%", height: "16px" }} />
+            <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "80%", height: "16px" }} />
+          </div>
+        </div>
+
+        {/* Shimmer Activity Summary Card */}
+        <div className={styles.leaderboardCard} style={{ padding: "24px" }}>
+          <div className={`${styles.skeleton} ${styles.skeletonText}`} style={{ width: "220px", height: "20px", marginBottom: "24px" }} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className={`${styles.skeleton}`} style={{ height: "70px", borderRadius: "8px" }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: "24px", width: "100%", alignItems: "start" }}>
-      
+    <motion.div 
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: "24px", width: "100%", alignItems: "start" }}
+    >
       {/* Mentor Profile Details Card */}
       <div className={styles.leaderboardCard} style={{ padding: "24px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
         <div style={{
@@ -73,38 +106,38 @@ const MentorProfileTab = () => {
           Allocation & Performance Summary
         </h4>
 
-        {loading ? (
-          <p style={{ color: "#64748b" }}>Loading performance stats...</p>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            {stats?.map((s, idx) => {
-              const icons = {
-                "Assigned Colleges": FolderOpen,
-                "Reviews Completed": CheckCircle2,
-                "Pending Review": FileText,
-                "Revision Requested": FileText,
-              };
-              const Icon = icons[s.title] || FolderOpen;
-              return (
-                <div key={idx} style={{
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+          {stats?.map((s, idx) => {
+            const icons = {
+              "Assigned Colleges": FolderOpen,
+              "Reviews Completed": CheckCircle2,
+              "Pending Review": FileText,
+              "Revision Requested": FileText,
+            };
+            const Icon = icons[s.title] || FolderOpen;
+            return (
+              <motion.div 
+                key={idx} 
+                style={{
                   background: "#f8fafc", padding: "16px", borderRadius: "8px", border: "1px solid #e2e8f0",
                   display: "flex", gap: "12px", alignItems: "center"
+                }}
+                whileHover={{ y: -2, border: "1px solid #cbd5e1" }}
+              >
+                <div style={{
+                  width: "36px", height: "36px", borderRadius: "8px", background: "#f1f5f9",
+                  display: "flex", justifyContent: "center", alignItems: "center", color: "#64748b"
                 }}>
-                  <div style={{
-                    width: "36px", height: "36px", borderRadius: "8px", background: "#f1f5f9",
-                    display: "flex", justifyContent: "center", alignItems: "center", color: "#64748b"
-                  }}>
-                    <Icon size={18} />
-                  </div>
-                  <div>
-                    <span style={{ display: "block", fontSize: "12px", color: "#64748b" }}>{s.title}</span>
-                    <strong style={{ fontSize: "18px", color: "#1e293b" }}>{s.value}</strong>
-                  </div>
+                  <Icon size={18} />
                 </div>
-              );
-            })}
-          </div>
-        )}
+                <div>
+                  <span style={{ display: "block", fontSize: "12px", color: "#64748b" }}>{s.title}</span>
+                  <strong style={{ fontSize: "18px", color: "#1e293b" }}>{s.value}</strong>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
 
         <div style={{
           display: "flex", gap: "8px", background: "#f8fafc", padding: "14px", borderRadius: "8px",
@@ -115,8 +148,7 @@ const MentorProfileTab = () => {
           </p>
         </div>
       </div>
-
-    </div>
+    </motion.div>
   );
 };
 
