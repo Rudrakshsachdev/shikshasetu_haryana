@@ -36,6 +36,7 @@ import Toast from "./components/Toast/Toast";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { getDefaultDashboardPath } from "./utils/auth";
 import ApplicationDetail from "./pages/AdminApplications/ApplicationDetail";
+import MentorApplicationDetail from "./pages/MentorDashboard/components/MentorApplicationDetail";
 import MentorDashboard from "./pages/MentorDashboard/MentorDashboard";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -379,7 +380,7 @@ const AppRoutes = () => {
             path="/mentor/dashboard/applications/:applicationId"
             element={
               <ProtectedRoute allowedRoles={["mentor"]}>
-                <ApplicationDetail />
+                <MentorApplicationDetail />
               </ProtectedRoute>
             }
           />
