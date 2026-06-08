@@ -432,6 +432,21 @@ export async function fetchActionPlanMatrix() {
   return json.data;
 }
 
+export async function downloadActionPlanExcel(colleges, year) {
+  const token = localStorage.getItem("access_token");
+  const response = await fetch(`${API_BASE}/college/action-plan/export/?colleges=${colleges}&year=${year}`, {
+    method: "GET",
+    headers: {
+      "Authorization": token ? `Bearer ${token}` : ""
+    }
+  });
+  if (!response.ok) {
+    throw new Error("Failed to generate and download Excel report");
+  }
+  return await response.blob();
+}
+
+
 
 /* ── College Documents API ──────────────────────────────────── */
 

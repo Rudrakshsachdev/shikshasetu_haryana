@@ -718,6 +718,7 @@ const CollegeAdminDashboardV2 = () => {
               >
                 <ScoringTab
                   backendData={backendData}
+                  triggerToast={triggerToast}
                 />
               </motion.div>
             )}
