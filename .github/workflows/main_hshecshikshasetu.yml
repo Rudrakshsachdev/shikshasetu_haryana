@@ -5,59 +5,56 @@
 name: Build and deploy Python app to Azure Web App - hshecshikshasetu
 
 on:
-push:
-branches:
-- main
-workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-permissions:
-  contents: read
+    permissions:
+      contents: read
 
-steps:
-  - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
-  - name: Set up Python version
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.12'
+      - name: Set up Python version
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-  - name: Upload artifact for deployment jobs
-    uses: actions/upload-artifact@v4
-    with:
-      name: python-app
-      path: .
+      - name: Upload artifact for deployment jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-app
+          path: .
 
-deploy:
-runs-on: ubuntu-latest
-needs: build
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
 
-permissions:
-  id-token: write
-  contents: read
+    permissions:
+      id-token: write
+      contents: read
 
-steps:
-  - name: Download artifact from build job
-    uses: actions/download-artifact@v4
-    with:
-      name: python-app
+    steps:
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: python-app
 
-  - name: Login to Azure
-    uses: azure/login@v2
-    with:
-      client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_EC41B4B137394B8A86103A9D27DFDFAF }}
-      tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_0B92349DD1534794BC20D54DA1B2528B }}
-      subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_0994333F06C6489981AA780DD4DB90F4 }}
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_EC41B4B137394B8A86103A9D27DFDFAF }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_0B92349DD1534794BC20D54DA1B2528B }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_0994333F06C6489981AA780DD4DB90F4 }}
 
-  - name: Deploy to Azure Web App
-    uses: azure/webapps-deploy@v3
-    with:
-      app-name: 'hshecshikshasetu'
-      slot-name: 'Production'
-      package: .
-```
-
-          
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: hshecshikshasetu
+          slot-name: Production
+          package: .
