@@ -1,0 +1,123 @@
+import React, { useState, useEffect } from "react";
+import { UserCircle, Mail, Phone, Calendar, FolderOpen, FileText, CheckCircle2 } from "lucide-react";
+import { useAuth } from "../../../context/AuthContext";
+import { fetchMentorDashboard } from "../../../services/api";
+import styles from "../MentorDashboard.module.css";
+
+const MentorProfileTab = () => {
+  const { user } = useAuth();
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadStats = async () => {
+      try {
+        const data = await fetchMentorDashboard();
+        setStats(data?.stats || []);
+      } catch (err) {
+        console.error("Failed to load mentor stats:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadStats();
+  }, []);
+
+  const mentorName = user ? `${user.first_name || ""} ${user.last_name || ""}`.trim() : "Mentor User";
+  const userInitials = (user?.first_name?.[0] || "M").toUpperCase();
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: "24px", width: "100%", alignItems: "start" }}>
+      
+      {/* Mentor Profile Details Card */}
+      <div className={styles.leaderboardCard} style={{ padding: "24px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+        <div style={{
+          width: "80px", height: "80px", borderRadius: "50%", background: "#f973161a", color: "#f97316",
+          display: "flex", justifyContent: "center", alignItems: "center", fontSize: "2rem", fontWeight: 700,
+          marginBottom: "16px", border: "2px solid #f9731633"
+        }}>
+          {userInitials}
+        </div>
+
+        <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#1e293b" }}>{mentorName}</h3>
+        <span style={{
+          display: "inline-block", fontSize: "11px", fontWeight: 700, color: "#ea580c",
+          background: "#ea580c12", padding: "3px 10px", borderRadius: "12px", marginTop: "6px"
+        }}>
+          Accreditation Mentor
+        </span>
+
+        <div style={{ width: "100%", height: "1px", background: "#cbd5e1", margin: "20px 0" }} />
+
+        <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "12px", textAlign: "left" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", color: "#475569" }}>
+            <Mail size={16} style={{ color: "#94a3b8" }} />
+            <span>{user?.email}</span>
+          </div>
+          {user?.phone_number && (
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", color: "#475569" }}>
+              <Phone size={16} style={{ color: "#94a3b8" }} />
+              <span>{user?.phone_number}</span>
+            </div>
+          )}
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", color: "#475569" }}>
+            <Calendar size={16} style={{ color: "#94a3b8" }} />
+            <span>Mentor Portal Account</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Review Activity Summary Card */}
+      <div className={styles.leaderboardCard} style={{ padding: "24px" }}>
+        <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", fontWeight: 700, color: "#1e293b" }}>
+          Allocation & Performance Summary
+        </h4>
+
+        {loading ? (
+          <p style={{ color: "#64748b" }}>Loading performance stats...</p>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            {stats?.map((s, idx) => {
+              const icons = {
+                "Assigned Colleges": FolderOpen,
+                "Reviews Completed": CheckCircle2,
+                "Pending Review": FileText,
+                "Revision Requested": FileText,
+              };
+              const Icon = icons[s.title] || FolderOpen;
+              return (
+                <div key={idx} style={{
+                  background: "#f8fafc", padding: "16px", borderRadius: "8px", border: "1px solid #e2e8f0",
+                  display: "flex", gap: "12px", alignItems: "center"
+                }}>
+                  <div style={{
+                    width: "36px", height: "36px", borderRadius: "8px", background: "#f1f5f9",
+                    display: "flex", justifyContent: "center", alignItems: "center", color: "#64748b"
+                  }}>
+                    <Icon size={18} />
+                  </div>
+                  <div>
+                    <span style={{ display: "block", fontSize: "12px", color: "#64748b" }}>{s.title}</span>
+                    <strong style={{ fontSize: "18px", color: "#1e293b" }}>{s.value}</strong>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div style={{
+          display: "flex", gap: "8px", background: "#f8fafc", padding: "14px", borderRadius: "8px",
+          borderLeft: "4px solid #ea580c", marginTop: "20px"
+        }}>
+          <p style={{ margin: 0, fontSize: "13px", color: "#475569", lineHeight: "1.4" }}>
+            <strong>Accreditation Mentor Duties:</strong> Mentors are responsible for verifying that all data entries, statutory documents, safety compliance certifications, and Self-Assessment scores are complete and accurate before making final compliance recommendations to the DHE admin panel.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  );
+};
+
+export default MentorProfileTab;
