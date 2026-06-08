@@ -8,15 +8,17 @@ import { fetchMentorAssignments, updateApplicationStatus, saveMentorReview, getM
 import { useNavigate } from "react-router-dom";
 import styles from "../MentorDashboard.module.css";
 
-const STATUS_CLASS = {
-  "Pending Review": "cBadgePending",
-  "Under Review": "cBadgePending",
-  "Draft": "cBadgePending",
-  Reviewed: "cBadgeReviewed",
-  Recommended: "cBadgeRecommended",
-  Approved: "cBadgeRecommended",
-  "Not Recommended": "cBadgeNotRecommended",
-  "Not Started": "cBadgePending",
+const STATUS_STYLES = {
+  'Draft': { bg: '#f8fafc', color: '#475569', border: '1px solid #cbd5e1', dot: '#94a3b8' },
+  'Submitted': { bg: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', dot: '#10b981' },
+  'Pending Review': { bg: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', dot: '#f59e0b' },
+  'Under Review': { bg: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', dot: '#f59e0b' },
+  'Shortlisted': { bg: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', dot: '#f97316' },
+  'Recommended': { bg: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', dot: '#f97316' },
+  'Approved': { bg: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', dot: '#3b82f6' },
+  'Rejected': { bg: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', dot: '#ef4444' },
+  'Not Recommended': { bg: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', dot: '#ef4444' },
+  'Not Started': { bg: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', dot: '#94a3b8' },
 };
 
 const REVIEW_STATUS_COLORS = {
@@ -282,9 +284,38 @@ const MentorCollegesTab = ({ triggerToast }) => {
                   </td>
                   <td>{c.district}</td>
                   <td>
-                    <span className={`${styles.cBadge} ${styles[STATUS_CLASS[displayAppStatus]] || styles.cBadgePending}`}>
-                      {displayAppStatus}
-                    </span>
+                    {(() => {
+                      const statusStyle = STATUS_STYLES[displayAppStatus] || STATUS_STYLES['Not Started'];
+                      return (
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '4px 10px',
+                            borderRadius: '12px',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            background: statusStyle.bg,
+                            color: statusStyle.color,
+                            border: statusStyle.border,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.02em',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: '6px',
+                              height: '6px',
+                              borderRadius: '50%',
+                              background: statusStyle.dot,
+                              display: 'inline-block'
+                            }}
+                          />
+                          {displayAppStatus}
+                        </span>
+                      );
+                    })()}
                   </td>
                   <td>
                     <span style={{

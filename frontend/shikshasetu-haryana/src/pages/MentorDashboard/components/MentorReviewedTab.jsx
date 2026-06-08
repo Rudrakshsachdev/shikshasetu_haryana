@@ -110,12 +110,31 @@ const MentorReviewedTab = () => {
                   </div>
                 </td>
                 <td>
-                  <span style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '4px',
-                    fontSize: '0.75rem', fontWeight: 600, padding: '4px 12px',
-                    borderRadius: '12px', color: '#22c55e', background: '#22c55e15',
-                  }}>
-                    <ShieldCheck size={13} />
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '4px 10px',
+                      borderRadius: '12px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      background: '#ecfdf5',
+                      color: '#047857',
+                      border: '1px solid #a7f3d0',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.02em',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        background: '#10b981',
+                        display: 'inline-block'
+                      }}
+                    />
                     Verified & Completed
                   </span>
                 </td>

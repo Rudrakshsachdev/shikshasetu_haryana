@@ -106,7 +106,7 @@ const MentorProfileTab = () => {
           Allocation & Performance Summary
         </h4>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+        <div className={styles.kpiRow} style={{ gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: 0 }}>
           {stats?.map((s, idx) => {
             const icons = {
               "Assigned Colleges": FolderOpen,
@@ -114,26 +114,22 @@ const MentorProfileTab = () => {
               "Pending Review": FileText,
               "Revision Requested": FileText,
             };
+            const COLORS = ["#f97316", "#22c55e", "#3b82f6", "#ef4444"];
             const Icon = icons[s.title] || FolderOpen;
             return (
               <motion.div 
                 key={idx} 
-                style={{
-                  background: "#f8fafc", padding: "16px", borderRadius: "8px", border: "1px solid #e2e8f0",
-                  display: "flex", gap: "12px", alignItems: "center"
-                }}
-                whileHover={{ y: -2, border: "1px solid #cbd5e1" }}
+                className={styles.kpiCard}
+                whileHover={{ y: -4, scale: 1.015, boxShadow: '0 10px 20px rgba(0,0,0,0.06)' }}
+                transition={{ duration: 0.2 }}
+                style={{ padding: "20px 22px" }}
               >
-                <div style={{
-                  width: "36px", height: "36px", borderRadius: "8px", background: "#f1f5f9",
-                  display: "flex", justifyContent: "center", alignItems: "center", color: "#64748b"
-                }}>
+                <div className={styles.kpiCardAccent} style={{ background: COLORS[idx % COLORS.length] }} />
+                <div className={styles.kpiCardIcon} style={{ background: `${COLORS[idx % COLORS.length]}1A`, color: COLORS[idx % COLORS.length], top: "16px", right: "18px" }}>
                   <Icon size={18} />
                 </div>
-                <div>
-                  <span style={{ display: "block", fontSize: "12px", color: "#64748b" }}>{s.title}</span>
-                  <strong style={{ fontSize: "18px", color: "#1e293b" }}>{s.value}</strong>
-                </div>
+                <div className={styles.kpiCardLabel}>{s.title}</div>
+                <div className={styles.kpiCardValue} style={{ fontSize: "28px" }}>{s.value}</div>
               </motion.div>
             );
           })}
