@@ -49,6 +49,7 @@ export default function ScoringTab({ backendData, triggerToast }) {
 
   // Excel Export States
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportType, setExportType] = useState('single_year'); // 'single_year' or 'all_years'
   const [exportMode, setExportMode] = useState('single');
   const [exportYear, setExportYear] = useState('yr3');
   const [selectedExportColleges, setSelectedExportColleges] = useState([]);
@@ -72,7 +73,6 @@ export default function ScoringTab({ backendData, triggerToast }) {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
 
   // Fetch benchmarks on mount
   useEffect(() => {
@@ -106,6 +106,7 @@ export default function ScoringTab({ backendData, triggerToast }) {
       setSelectedExportColleges([institutions[0].code]);
     }
     setExportMode('single');
+    setExportType('single_year');
     setExportYear(selectedYear);
     setIsExportModalOpen(true);
   };
@@ -130,11 +131,17 @@ export default function ScoringTab({ backendData, triggerToast }) {
         triggerToast('Generating your Excel report, please wait...');
       }
 
-      const blob = await downloadActionPlanExcel(codesStr, exportYear);
+      const targetYear = exportType === 'all_years' ? 'all' : exportYear;
+      const blob = await downloadActionPlanExcel(codesStr, targetYear);
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `Annual_Action_Plan_Audit_Report_${exportYear}.xlsx`);
+      
+      const fileName = exportType === 'all_years'
+        ? 'Annual_Action_Plan_Historical_Report.xlsx'
+        : `Annual_Action_Plan_Audit_Report_${exportYear}.xlsx`;
+      
+      link.setAttribute('download', fileName);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -155,6 +162,7 @@ export default function ScoringTab({ backendData, triggerToast }) {
       setExportLoading(false);
     }
   };
+
 
 
   // Calculate score for a single parameter
@@ -676,22 +684,52 @@ export default function ScoringTab({ backendData, triggerToast }) {
             </div>
 
             <div className={styles.exportModalBody}>
-              {/* Year/Cycle Selection */}
+              {/* Export Type Selection */}
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Target Evaluation Cycle</label>
+                <label className={styles.formLabel}>Export Type</label>
+                <div className={styles.modeOptions}>
+                  <label className={styles.modeLabel}>
+                    <input
+                      type="radio"
+                      name="exportType"
+                      value="single_year"
+                      checked={exportType === 'single_year'}
+                      onChange={() => setExportType('single_year')}
+                    />
+                    <span>Single Year</span>
+                  </label>
+                  <label className={styles.modeLabel}>
+                    <input
+                      type="radio"
+                      name="exportType"
+                      value="all_years"
+                      checked={exportType === 'all_years'}
+                      onChange={() => setExportType('all_years')}
+                    />
+                    <span>All Years</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Year/Cycle Selection */}
+              <div className={styles.formGroup} style={{ opacity: exportType === 'all_years' ? 0.6 : 1 }}>
+                <label className={styles.formLabel}>Target Evaluation Cycle {exportType === 'all_years' && '(Not applicable for All Years)'}</label>
                 <div className={styles.exportYearSelect}>
                   {['baseline', 'yr1', 'yr2', 'yr3'].map((yr) => (
                     <button
                       key={yr}
                       type="button"
-                      className={`${styles.exportYearBtn} ${exportYear === yr ? styles.exportYearBtnActive : ''}`}
+                      className={`${styles.exportYearBtn} ${exportYear === yr && exportType !== 'all_years' ? styles.exportYearBtnActive : ''}`}
                       onClick={() => setExportYear(yr)}
+                      disabled={exportType === 'all_years'}
+                      style={{ cursor: exportType === 'all_years' ? 'not-allowed' : 'pointer' }}
                     >
                       {yr === 'baseline' ? 'Baseline' : `Year ${yr.slice(2)}`}
                     </button>
                   ))}
                 </div>
               </div>
+
 
               {/* Mode Selection */}
               <div className={styles.formGroup}>
