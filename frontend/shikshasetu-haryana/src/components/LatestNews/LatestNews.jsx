@@ -11,22 +11,9 @@ import {
 } from "lucide-react";
 import styles from "./LatestNews.module.css";
 
-const DEFAULT_TICKER_ITEMS = [
-  "Welcome to ShikshaSetu Portal — State Higher Education Council, Haryana",
-  "Affiliated colleges must submit data sheets on time under NEP 2020 Compliance",
-  "Quality assurance initiatives in higher education: dynamic grading is live",
-];
-
 const LatestNews = ({ newsNotices = [], loading = true, error = null }) => {
   const newsList = newsNotices.filter((item) => item.category === "news");
   const noticesList = newsNotices.filter((item) => item.category === "notice");
-
-  const customTicker = newsNotices
-    .filter((item) => item.is_pinned || item.is_published)
-    .slice(0, 5)
-    .map((item) => `${item.category.toUpperCase()}: ${item.title}`);
-
-  const tickerItems = customTicker.length > 0 ? customTicker : DEFAULT_TICKER_ITEMS;
 
   const formatDate = (isoString) => {
     try {
@@ -222,25 +209,6 @@ const LatestNews = ({ newsNotices = [], loading = true, error = null }) => {
           </div>
         )}
 
-        {/* ── Urgent Ticker Strip ── */}
-        <div className={styles.tickerStrip} role="marquee" aria-label="Urgent notices">
-          <div className={styles.tickerBadge}>Bulletin</div>
-          <div className={styles.tickerWrapper}>
-            <div className={styles.tickerTrack}>
-              {/* Render twice for seamless loop */}
-              {[...tickerItems, ...tickerItems].map((text, idx) => (
-                <span
-                  key={idx}
-                  className={styles.tickerText}
-                  aria-hidden={idx >= tickerItems.length ? "true" : undefined}
-                >
-                  <span className={styles.tickerDot} aria-hidden="true" />
-                  {text}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
