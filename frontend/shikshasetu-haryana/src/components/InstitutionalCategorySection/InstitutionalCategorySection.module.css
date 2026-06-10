@@ -1,0 +1,235 @@
+.categorySection {
+  padding: 4rem 2rem;
+  background: #f9fafb;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+
+.titleArea {
+  flex: 1;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: #4b5563;
+  margin: 0;
+}
+
+.infoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: #f3f4f6;
+  color: #374151;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid #e5e7eb;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .contentGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Chart Container styling */
+.chartCol {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.chartContainer {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+
+.centerText {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.centerCount {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1;
+}
+
+.centerLabel {
+  display: block;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+/* Custom Tooltip */
+.customTooltip {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #e5e7eb;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.tooltipName {
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin: 0 0 0.25rem 0;
+}
+
+.tooltipValue {
+  font-size: 0.85rem;
+  color: #374151;
+  margin: 0;
+}
+
+/* Statistics Detail list */
+.statsCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.statsTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+.statsList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.statRow:hover {
+  background-color: #f3f4f6;
+  border-color: #cbd5e1;
+}
+
+.statLabelGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.colorIndicator {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.typeName {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.statValueGroup {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.typeCount {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.typePct {
+  font-size: 0.875rem;
+  color: #6b7280;
+  min-width: 3.5rem;
+  text-align: right;
+  font-weight: 500;
+}
+
+.disclaimer {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  margin-top: 1.5rem;
+}
+
+/* Legend Mobile Considerations */
+.legendWrapper :global(.recharts-legend-item) {
+  margin-bottom: 0.5rem !important;
+}
+
+@media (max-width: 640px) {
+  .categorySection {
+    padding: 2.5rem 1rem;
+  }
+
+  .card {
+    padding: 1.5rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .contentGrid {
+    gap: 2rem;
+  }
+}
