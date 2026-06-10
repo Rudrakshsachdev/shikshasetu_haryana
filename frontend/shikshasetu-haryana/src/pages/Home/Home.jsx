@@ -3,11 +3,12 @@ import Navbar from "../../components/Navbar/Navbar";
 import ShikshaSetuHero from "../../components/ShikshaSetuHero/ShikshaSetuHero";
 import LeadershipMessages from "../../components/LeadershipMessages/LeadershipMessages";
 import LatestNews from "../../components/LatestNews/LatestNews";
-import HomeEventsDownloads from "../../components/HomeEventsDownloads/HomeEventsDownloads";
+import PublicAnalyticsSection from "../../components/PublicAnalyticsSection/PublicAnalyticsSection";
+// import HomeEventsDownloads from "../../components/HomeEventsDownloads/HomeEventsDownloads";
 import Footer from "../../components/Footer/Footer";
 import styles from "./Home.module.css";
-import Schemes from "../Schemes/Schemes";
-import HaryanaMapSection from "../../components/HaryanaMap/HaryanaMapSection";
+// import Schemes from "../Schemes/Schemes";
+// import HaryanaMapSection from "../../components/HaryanaMap/HaryanaMapSection";
 import { fetchPublicNewsNotices } from "../../services/api";
 
 const Home = () => {
@@ -39,9 +40,10 @@ const Home = () => {
         <ShikshaSetuHero newsNotices={newsNotices} loading={loading} />
         <LeadershipMessages />
         <LatestNews newsNotices={newsNotices} loading={loading} error={error} />
-        <HomeEventsDownloads />
-        <Schemes isPage={false} />
-        <HaryanaMapSection />
+        <PublicAnalyticsSection />
+        {/* <HomeEventsDownloads /> */}
+        {/* <Schemes isPage={false} /> */}
+        {/* <HaryanaMapSection /> */}
       </main>
       <Footer newsNotices={newsNotices} />
     </div>
@@ -49,3 +51,4 @@ const Home = () => {
 };
 
 export default Home;
+
