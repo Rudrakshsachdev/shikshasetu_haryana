@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 from ..responses import success_response, error_response
 from ..serializers import CollegeProfileSerializer
 from ..models import User, CollegeProfile
-from .permissions import IsPrincipalRole, _institution_queryset, _get_object_polymorphic, _same_institution
+from .permissions import IsPrincipalRole, _institution_queryset, _get_object_polymorphic, _same_institution, _is_mentor_for_college
 
 logger = logging.getLogger(__name__)
 
@@ -52,8 +52,17 @@ class CollegeProfileDetailView(APIView):
 		profile = self.get_object(pk)
 		if not profile:
 			return error_response('Profile not found.', status_code=status.HTTP_404_NOT_FOUND)
-		if request.user.role == User.Role.PRINCIPAL and not _same_institution(profile.college_user, request.user):
-			raise PermissionDenied('You can only view profiles for your own institution.')
+		
+		# Access control checks
+		if request.user.role == User.Role.PRINCIPAL:
+			if not _same_institution(profile.college_user, request.user):
+				raise PermissionDenied('You can only view profiles for your own institution.')
+		elif request.user.role == User.Role.MENTOR:
+			college = getattr(profile.college_user, 'college', None)
+			if not college or not _is_mentor_for_college(request.user, college):
+				raise PermissionDenied('You are not assigned to review this college.')
+		elif request.user.role != User.Role.ADMIN:
+			raise PermissionDenied('Access denied.')
 
 		serializer = CollegeProfileSerializer(profile)
 		return success_response('Profile retrieved successfully.', serializer.data)

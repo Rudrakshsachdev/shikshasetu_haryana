@@ -268,11 +268,11 @@ const FormSectionRenderer = ({
 
   return (
     <div className={styles.formSectionWrapper}>
-      {/* Read-Only Admin Banner */}
+      {/* Read-Only Review Banner */}
       <div className={styles.adminReadOnlyBanner}>
         <AlertCircle size={16} />
         <span>
-          <strong>Admin Review Mode</strong> — You are viewing this form in read-only mode. All data shown reflects the institution's submitted responses.
+          <strong>Review Mode</strong> — You are viewing this form in read-only mode. All data shown reflects the institution's submitted responses.
         </span>
       </div>
 

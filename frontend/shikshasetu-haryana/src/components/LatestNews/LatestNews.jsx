@@ -10,7 +10,6 @@ import {
   Megaphone,
 } from "lucide-react";
 import styles from "./LatestNews.module.css";
-import { fetchPublicNewsNotices } from "../../services/api";
 
 const DEFAULT_TICKER_ITEMS = [
   "Welcome to ShikshaSetu Portal — State Higher Education Council, Haryana",
@@ -18,58 +17,16 @@ const DEFAULT_TICKER_ITEMS = [
   "Quality assurance initiatives in higher education: dynamic grading is live",
 ];
 
-const LatestNews = () => {
-  const [newsList, setNewsList] = useState([]);
-  const [noticesList, setNoticesList] = useState([]);
-  const [tickerItems, setTickerItems] = useState(DEFAULT_TICKER_ITEMS);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const LatestNews = ({ newsNotices = [], loading = true, error = null }) => {
+  const newsList = newsNotices.filter((item) => item.category === "news");
+  const noticesList = newsNotices.filter((item) => item.category === "notice");
 
-  const loadData = async (showSilently = false) => {
-    try {
-      if (!showSilently) setLoading(true);
-      const data = await fetchPublicNewsNotices();
+  const customTicker = newsNotices
+    .filter((item) => item.is_pinned || item.is_published)
+    .slice(0, 5)
+    .map((item) => `${item.category.toUpperCase()}: ${item.title}`);
 
-      // Separate into news & notices
-      const news = data.filter((item) => item.category === "news");
-      const notices = data.filter((item) => item.category === "notice");
-
-      setNewsList(news);
-      setNoticesList(notices);
-
-      // Create ticker items from pinned/active items or fallback to defaults
-      const customTicker = data
-        .filter((item) => item.is_pinned || item.is_published)
-        .slice(0, 5)
-        .map((item) => `${item.category.toUpperCase()}: ${item.title}`);
-
-      if (customTicker.length > 0) {
-        setTickerItems(customTicker);
-      } else {
-        setTickerItems(DEFAULT_TICKER_ITEMS);
-      }
-
-      setError(null);
-    } catch (err) {
-      console.error("Failed to load public news and notices:", err);
-      if (!showSilently) {
-        setError("Unable to sync latest circulars. Showing cached system updates.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-
-    // 30 seconds polling for real-time updates without user reload
-    const interval = setInterval(() => {
-      loadData(true);
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
+  const tickerItems = customTicker.length > 0 ? customTicker : DEFAULT_TICKER_ITEMS;
 
   const formatDate = (isoString) => {
     try {
@@ -195,7 +152,7 @@ const LatestNews = () => {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "3rem", backgroundColor: "#FFFFFF", borderRadius: "12px", border: "1px dashed #D1D5DB" }}>
                   <Megaphone size={32} style={{ color: "#9CA3AF", marginBottom: "1rem" }} />
                   <p style={{ color: "#6B7280", fontSize: "0.875rem", fontWeight: 500 }}>
-                    No featured news bulletins posted at this time.
+                    No news available at the moment.
                   </p>
                 </div>
               )}
@@ -249,7 +206,7 @@ const LatestNews = () => {
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "4rem 1rem", textAlign: "center" }}>
                       <p style={{ color: "#9CA3AF", fontSize: "0.8125rem", fontWeight: 500 }}>
-                        No academic notices currently published.
+                        No notices or circulars available at the moment.
                       </p>
                     </div>
                   )}

@@ -22,61 +22,62 @@
   top: 0;
   left: 0;
   bottom: 0;
-  background: #0f1a2e;
-  color: white;
+  background: #ffffff;
+  color: #1e293b;
   display: flex;
   flex-direction: column;
   z-index: 100;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid #e2e8f0;
 }
 
 .sidebarHeader {
-  padding: 20px 20px 16px;
+  padding: 24px 16px 20px;
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid #f1f5f9;
+  text-align: center;
 }
 
 .brandIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: white;
+  width: 72px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  padding: 2px;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
 }
 
 .brandLogoImg {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 50%;
 }
-
 
 .brandText {
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
 .brandName {
-  font-weight: 700;
-  font-size: 16px;
-  color: white;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-size: 19px;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+  margin: 0;
 }
 
 .brandSub {
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.4);
+  font-size: 10.5px;
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  margin-top: 3px;
+  font-weight: 500;
 }
 
 .sidebarNav {
@@ -94,7 +95,7 @@
 }
 
 .sidebarNav::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.08);
   border-radius: 2px;
 }
 
@@ -106,7 +107,7 @@
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.35);
+  color: #94a3b8;
   padding: 0 8px;
   margin-bottom: 8px;
   font-weight: 600;
@@ -118,7 +119,7 @@
   gap: 10px;
   padding: 9px 12px;
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.6);
+  color: #475569;
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
@@ -131,18 +132,18 @@
 }
 
 .navItem:hover {
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.04);
+  color: #0f172a;
+  background: #f1f5f9;
 }
 
 .navItemActive {
-  background: rgba(249, 115, 22, 0.12);
-  color: #f97316;
+  background: #fff7ed;
+  color: #ea580c;
   font-weight: 600;
 }
 
 .navItemActive .navItemIcon {
-  color: #f97316;
+  color: #ea580c;
 }
 
 .navItemIcon {
@@ -161,14 +162,14 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #f97316;
+  background: #ea580c;
   margin-left: auto;
 }
 
 /* ── 3. Sidebar Profile Footer & Dropdown ── */
 .sidebarFooter {
   padding: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid #f1f5f9;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -178,7 +179,7 @@
 }
 
 .sidebarFooter:hover {
-  background: rgba(255, 255, 255, 0.02);
+  background: #f8fafc;
 }
 
 .footerAvatar {
@@ -203,7 +204,7 @@
 .footerName {
   font-size: 13px;
   font-weight: 600;
-  color: white;
+  color: #1e293b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -211,14 +212,14 @@
 
 .footerRole {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  color: #64748b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .footerChevron {
-  color: rgba(255, 255, 255, 0.3);
+  color: #94a3b8;
 }
 
 .profileDropdown {
@@ -226,10 +227,10 @@
   bottom: 60px;
   left: 12px;
   right: 12px;
-  background: #111e35;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
   padding: 8px 0;
   z-index: 150;
   animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -248,17 +249,17 @@
 
 .dropdownHeader strong {
   font-size: 12.5px;
-  color: white;
+  color: #1e293b;
 }
 
 .dropdownHeader span {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  color: #64748b;
 }
 
 .dropdownDivider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.06);
+  background: #f1f5f9;
   margin: 6px 0;
 }
 
@@ -267,23 +268,23 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #475569;
   font-size: 12.5px;
   transition: all 0.15s ease;
 }
 
 .dropdownItem:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: white;
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 .dropdownItem.logout {
-  color: #f87171;
+  color: #ef4444;
 }
 
 .dropdownItem.logout:hover {
-  background: rgba(239, 68, 68, 0.08);
-  color: #f87171;
+  background: #fef2f2;
+  color: #ef4444;
 }
 
 /* ── 4. Main Panel & Sticky Topbar ── */
@@ -382,7 +383,7 @@
 
 .ayBadge {
   background: #eef2ff;
-  color: #3b5998;
+  color: #3b82f6;
   font-size: 12px;
   font-weight: 600;
   padding: 5px 12px;
@@ -467,7 +468,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
 }
 
 /* ── 5. Alert Notifications Bulletins ── */
@@ -888,6 +888,14 @@
 
 .viewAllBtn:hover {
   color: #ea580c;
+}
+
+.viewAllBtn svg {
+  transition: transform 0.2s ease;
+}
+
+.viewAllBtn:hover svg {
+  transform: translate(2px, -2px);
 }
 
 .leaderboardTable {
@@ -3374,156 +3382,549 @@
   }
 }
 
+/* ── NEW: Loading Spinner ── */
+.loadingSpinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #f97316;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 
+/* ── NEW: Activity Feed ── */
+.activityFeed {
+  display: flex;
+  flex-direction: column;
+  padding-top: 6px;
+}
 
+.activityItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 20px;
+}
 
-/* ══════════════════════════════════════════════════════════════
-   COMMITTEE-SPECIFIC STYLES
-   ══════════════════════════════════════════════════════════════ */
+.activityItem:last-child {
+  padding-bottom: 0;
+}
 
-/* ── Action Buttons Group (table row actions) ── */
-.actionGroup {
+/* Timeline Track */
+.activityTimelineTrack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.activityTimelineLine {
+  position: absolute;
+  top: 28px;
+  bottom: -20px;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.activityIconWrapper {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-
-.reviewBtn,
-.approveBtn,
-.declineBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 14px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
+  justify-content: center;
+  z-index: 2;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 2px solid #ffffff;
   transition: all 0.2s ease;
-  border: 1.5px solid transparent;
-  font-family: inherit;
-  white-space: nowrap;
 }
 
-.reviewBtn {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
-  border-color: rgba(59, 130, 246, 0.2);
+.activityItem:hover .activityIconWrapper {
+  transform: scale(1.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
 
-.reviewBtn:hover {
-  background: #3b82f6;
-  color: white;
-  border-color: #3b82f6;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-  transform: translateY(-1px);
+/* Status colors for icon wrappers */
+.activityApproved {
+  background-color: #dcfce7;
+  color: #15803d;
 }
 
-.approveBtn {
-  background: rgba(34, 197, 94, 0.08);
-  color: #16a34a;
-  border-color: rgba(34, 197, 94, 0.2);
+.activityRejected {
+  background-color: #fee2e2;
+  color: #b91c1c;
 }
 
-.approveBtn:hover {
-  background: #16a34a;
-  color: white;
-  border-color: #16a34a;
-  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
-  transform: translateY(-1px);
+.activitySubmitted {
+  background-color: #fff7ed;
+  color: #c2410c;
 }
 
-.declineBtn {
-  background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.2);
+.activityDraft {
+  background-color: #f1f5f9;
+  color: #475569;
 }
 
-.declineBtn:hover {
-  background: #ef4444;
-  color: white;
-  border-color: #ef4444;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-  transform: translateY(-1px);
+.activityReview {
+  background-color: #eff6ff;
+  color: #1d4ed8;
 }
 
-/* ── Status Badges ── */
-.cBadge {
+.activityDefault {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+}
+
+.activityContent {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.activityText {
+  font-size: 13.5px;
+  color: #1e293b;
+  line-height: 1.45;
+  margin: 0 0 4px;
+  font-weight: 500;
+}
+
+.activityTime {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* ── NEW: Status Breakdown Chart (Dashboard) ── */
+.statusBreakdownList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.statusBreakdownItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.statusBreakdownLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.statusBreakdownDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.statusBreakdownBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusBreakdownBarBg {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.statusBreakdownBarFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+.statusBreakdownValue {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+  min-width: 28px;
+  text-align: right;
+}
+
+/* ── NEW: Verified/Pending Badges (Institutions Tab) ── */
+.verifiedBadge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
-  border-radius: 20px;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-.cBadgePending {
-  background: #fff7ed;
-  color: #ea580c;
-  border: 1px solid #fed7aa;
-}
-
-.cBadgeReviewed {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-.cBadgeRecommended {
   background: #f0fdf4;
   color: #16a34a;
   border: 1px solid #bbf7d0;
 }
 
-.cBadgeNotRecommended {
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
-}
-
-/* ── Score Label ── */
-.scoreLabel {
+.pendingBadge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
-  color: #475569;
-  font-weight: 700;
-  font-size: 13px;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fef3c7;
+  color: #d97706;
+  border: 1px solid #fde68a;
 }
 
-/* ── Card Section Title ── */
-.cardSectionTitle {
-  font-size: 15px;
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0 0 16px;
-  display: flex;
-  align-items: center;
-  letter-spacing: -0.01em;
-}
-
-/* ── Quick Actions ── */
-.qaList {
+/* ── NEW: Tab Content Container ── */
+.tabContentContainer {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
+}
+
+/* ── NEW: Section Header Elements ── */
+.sectionKicker {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #f97316;
+  font-weight: 600;
+  margin-bottom: 2px;
+  display: block;
+}
+
+.sectionMainTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 2px 0;
+  letter-spacing: -0.02em;
+}
+
+.sectionSubtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* ── NEW: Search/Filter Card ── */
+.searchFilterCard {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.filterTabs {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.filterTab {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.filterTab:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.filterTabActive {
+  background: #f97316;
+  color: white;
+  border-color: #f97316;
+}
+
+.filterTabActive:hover {
+  background: #ea580c;
+  color: white;
+}
+
+/* ── NEW: Directory Table Card ── */
+.directoryTableCard {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.directoryTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.directoryTable thead th {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  font-weight: 600;
+  padding: 14px 20px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fafbfc;
+}
+
+.directoryTable tbody td {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.directoryTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.directoryRow {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.directoryRow:hover {
+  background: #fafbfd;
+}
+
+.collegeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.collegeNameText {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.collegeCodeText {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.districtText {
+  font-weight: 500;
+  color: #475569;
+}
+
+.gradeBadgeText {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff7ed;
+  color: #f97316;
+  border: 1px solid #fed7aa;
+}
+
+.typePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.typeGovernment {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.typePrivate {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.typeAided {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.typeAutonomous {
+  background: #faf5ff;
+  color: #7c3aed;
+}
+
+/* ── NEW: Action Button Icon ── */
+.actionBtnIcon {
+  background: none;
+  border: 1px solid #e2e8f0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: all 0.15s ease;
+}
+
+.actionBtnIcon:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+@media (max-width: 1200px) {
+  .searchFilterCard {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .searchFilterCard .searchBox {
+    margin-right: 0 !important;
+  }
+
+  .filterTabs {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── NEW: Redesigned Charts Layout Classes ── */
+.chartsGridV2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.chartColLeft,
+.chartColRight {
+  min-width: 0;
+}
+
+.chartsGridV3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.chartCol {
+  min-width: 0;
+}
+
+.chartsGridFull {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1200px) {
+  .chartsGridV3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .chartsGridV2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ── 9. Action Buttons & Groups ── */
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reviewBtn, .approveBtn, .declineBtn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  outline: none;
+}
+
+.reviewBtn {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #e2e8f0;
+}
+
+.reviewBtn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.approveBtn {
+  background: #22c55e;
+  color: white;
+  box-shadow: 0 2px 6px rgba(34, 197, 148, 0.2);
+}
+
+.approveBtn:hover {
+  background: #16a34a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(34, 197, 148, 0.3);
+}
+
+.declineBtn {
+  background: #fef2f2;
+  color: #ef4444;
+  border-color: #fee2e2;
+}
+
+.declineBtn:hover {
+  background: #fecaca;
+  color: #dc2626;
+  transform: translateY(-1px);
+}
+
+/* ── 10. Quick Actions ── */
+.qaList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  width: 100%;
 }
 
 .qaBtn {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
   padding: 14px 18px;
-  border: 1.5px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
   background: #f8fafc;
   color: #334155;
@@ -3539,7 +3940,7 @@
   background: white;
   border-color: #f97316;
   color: #f97316;
-  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.12);
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.08);
   transform: translateY(-2px);
 }
 
@@ -3553,7 +3954,7 @@
   color: #f97316;
 }
 
-/* ── KPI / Evaluation Criteria List ── */
+/* ── 11. KPI / Evaluation Criteria List ── */
 .kpiSubtitle {
   font-size: 13.5px;
   color: #64748b;
@@ -3568,7 +3969,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  counter-reset: none;
 }
 
 .kpiItem {
@@ -3605,7 +4005,7 @@
   flex-shrink: 0;
 }
 
-/* ── Modal Body & Footer ── */
+/* ── 12. Modal Body & Footer ── */
 .modalBody {
   padding: 24px;
 }
@@ -3626,7 +4026,6 @@
   background: #f8fafc;
 }
 
-/* ── Committee Modal Inputs ── */
 .reasonTextarea {
   width: 100%;
   padding: 14px;
@@ -3686,4 +4085,50 @@
   background: linear-gradient(135deg, #dc2626, #b91c1c);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}
+
+/* ── Skeleton Loading Shimmer Effects ── */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s infinite linear;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.skeletonText {
+  height: 16px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.skeletonTextShort {
+  height: 16px;
+  width: 60%;
+  margin-bottom: 8px;
+}
+
+.skeletonCard {
+  height: 120px;
+  width: 100%;
+  border-radius: 12px;
+}
+
+.skeletonCircle {
+  border-radius: 50%;
+}
+
+.skeletonRow {
+  height: 48px;
+  width: 100%;
+  margin-bottom: 8px;
 }

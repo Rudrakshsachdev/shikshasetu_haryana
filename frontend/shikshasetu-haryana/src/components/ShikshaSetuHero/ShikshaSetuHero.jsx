@@ -4,24 +4,7 @@ import styles from "./ShikshaSetuHero.module.css";
 import officialSeal from "../../assets/hshec_logo.png";
 import { fetchPublicNewsNotices } from "../../services/api";
 
-const ShikshaSetuHero = () => {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadHeroData = async () => {
-      try {
-        const data = await fetchPublicNewsNotices();
-        setItems(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error("Failed to load hero section notices:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadHeroData();
-  }, []);
-
+const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
   const formatDate = (isoStr) => {
     try {
       const d = new Date(isoStr);
@@ -44,33 +27,9 @@ const ShikshaSetuHero = () => {
     return styles.pillBlue; // default notice
   };
 
-  // Safe fallback arrays if backend is loading or empty
-  const activeItems =
-    items.length > 0
-      ? items
-      : [
-          {
-            id: 1,
-            title: "Annual data submission cycle open for AY 2025–26.",
-            publish_date: "2026-05-12T00:00:00",
-            badge_text: "NOTICE",
-            category: "notice",
-          },
-          {
-            id: 2,
-            title: "Revised evaluation parameters for Research & Innovation.",
-            publish_date: "2026-05-04T00:00:00",
-            badge_text: "CIRCULAR",
-            category: "notice",
-          },
-          {
-            id: 3,
-            title: "Dashboard v2.1 — improved filtering & analytics.",
-            publish_date: "2026-04-28T00:00:00",
-            badge_text: "UPDATE",
-            category: "notice",
-          },
-        ];
+  // We split newsNotices into notices and announcements/bulletins if category distinguishes them
+  // Or display notices in the right panel and all published/pinned news/notices in the What's New ticker
+  const activeItems = newsNotices;
 
   return (
     <section
@@ -84,30 +43,39 @@ const ShikshaSetuHero = () => {
           <div className={styles.announcementLeft}>
             <span className={styles.whatsNewBadge}>WHAT'S NEW</span>
             <div className={styles.tickerTextWrapper}>
-              <div className={styles.tickerTrack}>
-                <span className={styles.tickerItem}>
-                  {activeItems.slice(0, 5).map((item, idx) => (
-                    <React.Fragment key={item.id}>
-                      {idx > 0 && <span className={styles.bulletDot}>•</span>}
-                      <span className={styles.newsDate}>
-                        {formatDate(item.publish_date)}:
-                      </span>{" "}
-                      {item.title}
-                    </React.Fragment>
-                  ))}
-                </span>
-                <span className={styles.tickerItem} aria-hidden="true">
-                  {activeItems.slice(0, 5).map((item, idx) => (
-                    <React.Fragment key={`dup-${item.id}`}>
-                      <span className={styles.bulletDot}>•</span>
-                      <span className={styles.newsDate}>
-                        {formatDate(item.publish_date)}:
-                      </span>{" "}
-                      {item.title}
-                    </React.Fragment>
-                  ))}
-                </span>
-              </div>
+              {loading ? (
+                <div 
+                  className={`${styles.shimmerDark}`} 
+                  style={{ height: "14px", width: "300px", borderRadius: "3px" }}
+                />
+              ) : activeItems.length > 0 ? (
+                <div className={styles.tickerTrack}>
+                  <span className={styles.tickerItem}>
+                    {activeItems.slice(0, 5).map((item, idx) => (
+                      <React.Fragment key={item.id}>
+                        {idx > 0 && <span className={styles.bulletDot}>•</span>}
+                        <span className={styles.newsDate}>
+                          {formatDate(item.publish_date)}:
+                        </span>{" "}
+                        {item.title}
+                      </React.Fragment>
+                    ))}
+                  </span>
+                  <span className={styles.tickerItem} aria-hidden="true">
+                    {activeItems.slice(0, 5).map((item, idx) => (
+                      <React.Fragment key={`dup-${item.id}`}>
+                        <span className={styles.bulletDot}>•</span>
+                        <span className={styles.newsDate}>
+                          {formatDate(item.publish_date)}:
+                        </span>{" "}
+                        {item.title}
+                      </React.Fragment>
+                    ))}
+                  </span>
+                </div>
+              ) : (
+                <span className={styles.emptyStateBar}>No news available at the moment.</span>
+              )}
             </div>
           </div>
           <Link to="/auth/login" className={styles.moreLink}>
@@ -191,75 +159,96 @@ const ShikshaSetuHero = () => {
             </div>
             <div className={styles.panelBody}>
               <div className={styles.noticeListWrapper}>
-                <div className={styles.noticeListTrack}>
-                  <ul className={styles.noticeList}>
-                    {activeItems.map((item) => (
-                      <li
-                        className={styles.noticeItem}
-                        key={item.id}
-                        onClick={() => {
-                          if (item.cloudinary_url) {
-                            window.open(item.cloudinary_url, "_blank");
-                          } else if (item.external_link) {
-                            window.open(item.external_link, "_blank");
-                          }
-                        }}
-                        style={{
-                          cursor:
-                            item.cloudinary_url || item.external_link
-                              ? "pointer"
-                              : "default",
-                        }}
-                      >
+                {loading ? (
+                  <div className={styles.noticeList}>
+                    {[1, 2, 3].map((idx) => (
+                      <div key={idx} className={styles.skeletonNotice}>
                         <div className={styles.noticeMeta}>
-                          <span
-                            className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}
-                          >
-                            {item.badge_text || "Notice"}
-                          </span>
-                          <span className={styles.noticeDate}>
-                            {formatDate(item.publish_date)}
-                          </span>
+                          <span className={`${styles.skeletonPill} ${styles.shimmerLight}`} />
+                          <span className={`${styles.skeletonDate} ${styles.shimmerLight}`} />
                         </div>
-                        <p className={styles.noticeText}>{item.title}</p>
-                      </li>
+                        <div className={`${styles.skeletonTitle} ${styles.shimmerLight}`} style={{ marginBottom: "6px" }} />
+                        <div className={`${styles.skeletonTitleShort} ${styles.shimmerLight}`} />
+                      </div>
                     ))}
-                  </ul>
-                  {/* Duplicated track for seamless vertical loop */}
-                  <ul className={styles.noticeList} aria-hidden="true">
-                    {activeItems.map((item) => (
-                      <li
-                        className={styles.noticeItem}
-                        key={`dup-v-${item.id}`}
-                        onClick={() => {
-                          if (item.cloudinary_url) {
-                            window.open(item.cloudinary_url, "_blank");
-                          } else if (item.external_link) {
-                            window.open(item.external_link, "_blank");
-                          }
-                        }}
-                        style={{
-                          cursor:
-                            item.cloudinary_url || item.external_link
-                              ? "pointer"
-                              : "default",
-                        }}
-                      >
-                        <div className={styles.noticeMeta}>
-                          <span
-                            className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}
-                          >
-                            {item.badge_text || "Notice"}
-                          </span>
-                          <span className={styles.noticeDate}>
-                            {formatDate(item.publish_date)}
-                          </span>
-                        </div>
-                        <p className={styles.noticeText}>{item.title}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  </div>
+                ) : activeItems.length > 0 ? (
+                  <div className={styles.noticeListTrack}>
+                    <ul className={styles.noticeList}>
+                      {activeItems.map((item) => (
+                        <li
+                          className={styles.noticeItem}
+                          key={item.id}
+                          onClick={() => {
+                            if (item.cloudinary_url) {
+                              window.open(item.cloudinary_url, "_blank");
+                            } else if (item.external_link) {
+                              window.open(item.external_link, "_blank");
+                            }
+                          }}
+                          style={{
+                            cursor:
+                              item.cloudinary_url || item.external_link
+                                ? "pointer"
+                                : "default",
+                          }}
+                        >
+                          <div className={styles.noticeMeta}>
+                            <span
+                              className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}
+                            >
+                              {item.badge_text || "Notice"}
+                            </span>
+                            <span className={styles.noticeDate}>
+                              {formatDate(item.publish_date)}
+                            </span>
+                          </div>
+                          <p className={styles.noticeText}>{item.title}</p>
+                        </li>
+                      ))}
+                    </ul>
+                    {/* Duplicated track for seamless vertical loop */}
+                    <ul className={styles.noticeList} aria-hidden="true">
+                      {activeItems.map((item) => (
+                        <li
+                          className={styles.noticeItem}
+                          key={`dup-v-${item.id}`}
+                          onClick={() => {
+                            if (item.cloudinary_url) {
+                              window.open(item.cloudinary_url, "_blank");
+                            } else if (item.external_link) {
+                              window.open(item.external_link, "_blank");
+                            }
+                          }}
+                          style={{
+                            cursor:
+                              item.cloudinary_url || item.external_link
+                                ? "pointer"
+                                : "default",
+                          }}
+                        >
+                          <div className={styles.noticeMeta}>
+                            <span
+                              className={`${styles.pill} ${getPillClass(item.badge_text || "notice")}`}
+                            >
+                              {item.badge_text || "Notice"}
+                            </span>
+                            <span className={styles.noticeDate}>
+                              {formatDate(item.publish_date)}
+                            </span>
+                          </div>
+                          <p className={styles.noticeText}>{item.title}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <div className={styles.emptyStateWrapper}>
+                    <p className={styles.emptyStateText}>
+                      No notices or circulars available at the moment.
+                    </p>
+                  </div>
+                )}
               </div>
               <div className={styles.archiveLinkWrapper}>
                 <Link to="/auth/login" className={styles.archiveLink}>

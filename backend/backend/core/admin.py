@@ -6,7 +6,7 @@ from .models import (
 	College, User, CollegeProfile, StatutoryRecognition,
 	ProgrammeOffered, Department, StudentAdmission,
 	SelfAssessment, CollegeDocument, Application,
-	ActionPlanBenchmark,
+	ActionPlanBenchmark, MentorAssignment, MentorReview,
 )
 
 
@@ -108,4 +108,23 @@ class ApplicationAdmin(admin.ModelAdmin):
 class ActionPlanBenchmarkAdmin(admin.ModelAdmin):
 	list_display = ['criteria_id', 'label', 'benchmark_display', 'benchmark_type', 'benchmark_value', 'is_active']
 	ordering = ['criteria_id']
+
+
+@admin.register(MentorAssignment)
+class MentorAssignmentAdmin(admin.ModelAdmin):
+	list_display = ('mentor', 'college', 'assigned_by', 'assigned_at', 'is_active')
+	list_filter = ('is_active',)
+	search_fields = ('mentor__email', 'college__name')
+	raw_id_fields = ('mentor', 'college', 'assigned_by')
+	list_per_page = 50
+
+
+@admin.register(MentorReview)
+class MentorReviewAdmin(admin.ModelAdmin):
+	list_display = ('mentor', 'application', 'status', 'overall_rating', 'created_at', 'updated_at')
+	list_filter = ('status',)
+	search_fields = ('mentor__email', 'application__college_name')
+	raw_id_fields = ('mentor', 'application')
+	readonly_fields = ('created_at', 'updated_at')
+	list_per_page = 50
 

@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
+import { fetchMentorReviewHistory } from "../../../services/api";
 import {
   CheckCircle2,
   Clock,
@@ -19,6 +20,23 @@ import {
 import styles from "./MySubmissionsTab.module.css";
 
 const MySubmissionsTab = ({ backendData, triggerToast }) => {
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadReviews = async () => {
+      if (!backendData?.college_user) return;
+      try {
+        const data = await fetchMentorReviewHistory(backendData.college_user);
+        setReviews(data || []);
+      } catch (err) {
+        console.error("Failed to fetch mentor reviews:", err);
+      } finally {
+        setReviewsLoading(false);
+      }
+    };
+    loadReviews();
+  }, [backendData?.college_user]);
   // Calculate average completion percentages identical to CollegeFormsTab
   const profilePct = useMemo(() => {
     const status = backendData?.profile_status;
@@ -374,6 +392,105 @@ const MySubmissionsTab = ({ backendData, triggerToast }) => {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* ── Mentor Reviews & Observations ── */}
+      <section className={styles.timelineSection} style={{ marginTop: "24px" }}>
+        <h3 className={styles.timelineTitle}>Mentor Evaluation & Remarks</h3>
+        <p className={styles.timelineDesc}>
+          Detailed feedback, observations, recommendations, and ratings provided by your assigned mentor.
+        </p>
+
+        {reviewsLoading ? (
+          <div style={{ padding: "20px", textAlign: "center", color: "#64748b" }}>Loading mentor feedback...</div>
+        ) : reviews.length === 0 ? (
+          <div
+            style={{
+              textAlign: "center",
+              padding: "40px 20px",
+              color: "#94a3b8",
+              background: "#f8fafc",
+              borderRadius: "8px",
+              border: "1px dashed #cbd5e1",
+            }}
+          >
+            <p style={{ margin: 0, fontSize: "14px", fontWeight: 500 }}>
+              No mentor evaluations submitted yet.
+            </p>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            {reviews.map((rev) => (
+              <div key={rev.id} style={{
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "12px",
+                padding: "20px",
+                boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)"
+              }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                  <div>
+                    <h4 style={{ margin: 0, fontSize: "15px", fontWeight: 600, color: "#1e293b" }}>
+                      Feedback from {rev.mentor_name}
+                    </h4>
+                    <span style={{ fontSize: "12px", color: "#64748b" }}>{rev.mentor_email}</span>
+                  </div>
+                  {rev.overall_rating && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "4px", background: "#fff7ed", padding: "4px 10px", borderRadius: "20px", border: "1px solid #ffedd5" }}>
+                      <span style={{ fontSize: "13px", fontWeight: 700, color: "#ea580c" }}>{rev.overall_rating} / 5</span>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ marginBottom: "12px" }}>
+                  <span style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                    Overall Observations
+                  </span>
+                  <p style={{ margin: 0, fontSize: "14px", color: "#334155", lineHeight: "1.5" }}>
+                    {rev.overall_observations || "No observations written."}
+                  </p>
+                </div>
+
+                {rev.recommendations && (
+                  <div style={{ marginBottom: "12px", padding: "12px", background: "#f8fafc", borderRadius: "8px", borderLeft: "4px solid #3b82f6" }}>
+                    <span style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                      Recommendations for Improvement
+                    </span>
+                    <p style={{ margin: 0, fontSize: "13px", color: "#334155", lineHeight: "1.5" }}>
+                      {rev.recommendations}
+                    </p>
+                  </div>
+                )}
+
+                {rev.section_feedback && Object.keys(rev.section_feedback).length > 0 && (
+                  <div>
+                    <span style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "6px" }}>
+                      Section-Level Feedback
+                    </span>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "10px" }}>
+                      {Object.entries(rev.section_feedback).map(([section, feed]) => {
+                        const labels = {
+                          annexure_1: "Institutional Profile (Annexure I)",
+                          annexure_2: "Self-Assessment (Annexure II)",
+                          action_plan: "Action Plan (Annexure III)",
+                          documents: "Supporting Documents",
+                        };
+                        return feed?.comments ? (
+                          <div key={section} style={{ background: "#f8fafc", padding: "8px 12px", borderRadius: "6px", border: "1px solid #e2e8f0" }}>
+                            <span style={{ display: "block", fontSize: "11px", fontWeight: 600, color: "#64748b" }}>
+                              {labels[section] || section}
+                            </span>
+                            <span style={{ fontSize: "13px", color: "#334155" }}>{feed.comments}</span>
+                          </div>
+                        ) : null;
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ── Auditing Decision Log Timeline ── */}

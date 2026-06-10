@@ -23,10 +23,22 @@ export function getDefaultDashboardPath(role, collegeCode) {
       return "/admin/dashboard";
     case "principal":
       return collegeCode ? `/institutions/${collegeCode}/dashboard` : "/college/dashboard";
-    case "committee":
-      return "/committee/dashboard";
+    case "mentor":
+      return "/mentor/dashboard";
     default:
       return "/dashboard";
   }
 }
+
+export function getRoleRoutePrefix(role) {
+  switch (role) {
+    case "admin":
+      return "/admin/dashboard/applications";
+    case "mentor":
+      return "/mentor/dashboard/applications";
+    default:
+      return "/admin/dashboard/applications"; // default/fallback
+  }
+}
+
 

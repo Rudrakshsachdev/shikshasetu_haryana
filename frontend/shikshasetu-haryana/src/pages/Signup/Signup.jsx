@@ -55,7 +55,7 @@ const Signup = () => {
         ...prev,
         [name]: type === "checkbox" ? checked : value,
       };
-      if (name === "role" && value === "admin") {
+      if (name === "role" && (value === "admin" || value === "mentor")) {
         updated.collegeName = "";
       }
       return updated;
@@ -65,7 +65,7 @@ const Signup = () => {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
-    if (name === "role" && value === "admin") {
+    if (name === "role" && (value === "admin" || value === "mentor")) {
       setErrors((prev) => ({ ...prev, collegeName: "" }));
     }
   };
@@ -243,6 +243,7 @@ const Signup = () => {
                 Select Role
               </option>
               <option value="principal">College Principal</option>
+              <option value="mentor">Mentor</option>
               <option value="admin">DHE Admin</option>
             </InputField>
           </div>

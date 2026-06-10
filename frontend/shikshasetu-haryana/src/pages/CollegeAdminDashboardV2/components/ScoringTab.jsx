@@ -7,7 +7,10 @@ import {
   TrendingUp,
   MapPin,
   Building2,
-  BookOpen
+  BookOpen,
+  Download,
+  X,
+  Loader2
 } from 'lucide-react';
 import {
   RadarChart,
@@ -23,7 +26,7 @@ import {
   CartesianGrid,
   Tooltip
 } from 'recharts';
-import { fetchActionPlanBenchmarks } from '../../../services/api';
+import { fetchActionPlanBenchmarks, downloadActionPlanExcel } from '../../../services/api';
 import styles from './ScoringTab.module.css';
 
 // Helpers to clean values to floats
@@ -35,7 +38,7 @@ function cleanValue(val) {
   return isNaN(parsed) ? null : parsed;
 }
 
-export default function ScoringTab({ backendData }) {
+export default function ScoringTab({ backendData, triggerToast }) {
   const [selectedCollegeCode, setSelectedCollegeCode] = useState('');
   const [selectedYear, setSelectedYear] = useState('yr3');
   const [rosterSearch, setRosterSearch] = useState('');
@@ -44,13 +47,27 @@ export default function ScoringTab({ backendData }) {
   const [benchmarks, setBenchmarks] = useState([]);
   const [loadingBenchmarks, setLoadingBenchmarks] = useState(true);
 
-  const dropdownRef = useRef(null);
+  // Excel Export States
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportType, setExportType] = useState('single_year'); // 'single_year' or 'all_years'
+  const [exportMode, setExportMode] = useState('single');
+  const [exportYear, setExportYear] = useState('yr3');
+  const [selectedExportColleges, setSelectedExportColleges] = useState([]);
+  const [isExportDropdownOpen, setIsExportDropdownOpen] = useState(false);
+  const [exportSearch, setExportSearch] = useState('');
+  const [exportLoading, setExportLoading] = useState(false);
 
-  // Close dropdown on click outside
+  const dropdownRef = useRef(null);
+  const exportDropdownRef = useRef(null);
+
+  // Close dropdowns on click outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsDropdownOpen(false);
+      }
+      if (exportDropdownRef.current && !exportDropdownRef.current.contains(event.target)) {
+        setIsExportDropdownOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -81,6 +98,72 @@ export default function ScoringTab({ backendData }) {
       setSelectedCollegeCode(institutions[0].code);
     }
   }, [institutions, selectedCollegeCode]);
+
+  const handleOpenExport = () => {
+    if (selectedCollegeCode) {
+      setSelectedExportColleges([selectedCollegeCode]);
+    } else if (institutions.length > 0) {
+      setSelectedExportColleges([institutions[0].code]);
+    }
+    setExportMode('single');
+    setExportType('single_year');
+    setExportYear(selectedYear);
+    setIsExportModalOpen(true);
+  };
+
+  const handleDownloadExcel = async () => {
+    setExportLoading(true);
+    try {
+      let codesStr = 'all';
+      if (exportMode === 'single') {
+        if (selectedExportColleges.length === 0) {
+          throw new Error('Please select an institution');
+        }
+        codesStr = selectedExportColleges[0];
+      } else if (exportMode === 'multi') {
+        if (selectedExportColleges.length === 0) {
+          throw new Error('Please select at least one institution');
+        }
+        codesStr = selectedExportColleges.join(',');
+      }
+
+      if (triggerToast) {
+        triggerToast('Generating your Excel report, please wait...');
+      }
+
+      const targetYear = exportType === 'all_years' ? 'all' : exportYear;
+      const blob = await downloadActionPlanExcel(codesStr, targetYear);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      
+      const fileName = exportType === 'all_years'
+        ? 'Annual_Action_Plan_Historical_Report.xlsx'
+        : `Annual_Action_Plan_Audit_Report_${exportYear}.xlsx`;
+      
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+      setIsExportModalOpen(false);
+      if (triggerToast) {
+        triggerToast('Excel report downloaded successfully!', 'success');
+      }
+    } catch (err) {
+      console.error(err);
+      if (triggerToast) {
+        triggerToast(err.message || 'Failed to download Excel report', 'error');
+      } else {
+        alert(err.message || 'Failed to download Excel report');
+      }
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+
 
   // Calculate score for a single parameter
   const calculateParameterScore = (value, benchmark) => {
@@ -427,8 +510,20 @@ export default function ScoringTab({ backendData }) {
                     </div>
                   )}
                 </div>
+
+                {/* Export Button */}
+                <button
+                  type="button"
+                  className={styles.exportBtn}
+                  onClick={handleOpenExport}
+                >
+                  <Download size={14} />
+                  <span>Export to Excel</span>
+                </button>
               </div>
             </div>
+
+
 
             {/* Selected College KPI Cards */}
             {selectedCollegeObj && (
@@ -576,6 +671,231 @@ export default function ScoringTab({ backendData }) {
           )}
         </section>
       </div>
+
+      {/* ── EXPORT MODAL ── */}
+      {isExportModalOpen && (
+        <div className={styles.exportModalOverlay}>
+          <div className={styles.exportModalContent}>
+            <div className={styles.exportModalHeader}>
+              <h3>Export Action Plan Report</h3>
+              <button className={styles.exportCloseBtn} onClick={() => setIsExportModalOpen(false)}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className={styles.exportModalBody}>
+              {/* Export Type Selection */}
+              <div className={styles.formGroup}>
+                <label className={styles.formLabel}>Export Type</label>
+                <div className={styles.modeOptions}>
+                  <label className={styles.modeLabel}>
+                    <input
+                      type="radio"
+                      name="exportType"
+                      value="single_year"
+                      checked={exportType === 'single_year'}
+                      onChange={() => setExportType('single_year')}
+                    />
+                    <span>Single Year</span>
+                  </label>
+                  <label className={styles.modeLabel}>
+                    <input
+                      type="radio"
+                      name="exportType"
+                      value="all_years"
+                      checked={exportType === 'all_years'}
+                      onChange={() => setExportType('all_years')}
+                    />
+                    <span>All Years</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Year/Cycle Selection */}
+              <div className={styles.formGroup} style={{ opacity: exportType === 'all_years' ? 0.6 : 1 }}>
+                <label className={styles.formLabel}>Target Evaluation Cycle {exportType === 'all_years' && '(Not applicable for All Years)'}</label>
+                <div className={styles.exportYearSelect}>
+                  {['baseline', 'yr1', 'yr2', 'yr3'].map((yr) => (
+                    <button
+                      key={yr}
+                      type="button"
+                      className={`${styles.exportYearBtn} ${exportYear === yr && exportType !== 'all_years' ? styles.exportYearBtnActive : ''}`}
+                      onClick={() => setExportYear(yr)}
+                      disabled={exportType === 'all_years'}
+                      style={{ cursor: exportType === 'all_years' ? 'not-allowed' : 'pointer' }}
+                    >
+                      {yr === 'baseline' ? 'Baseline' : `Year ${yr.slice(2)}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+
+              {/* Mode Selection */}
+              <div className={styles.formGroup}>
+                <label className={styles.formLabel}>Export Range Mode</label>
+                <div className={styles.modeOptions}>
+                  <label className={styles.modeLabel}>
+                    <input
+                      type="radio"
+                      name="exportMode"
+                      value="single"
+                      checked={exportMode === 'single'}
+                      onChange={() => {
+                        setExportMode('single');
+                        if (selectedCollegeCode) {
+                          setSelectedExportColleges([selectedCollegeCode]);
+                        } else if (institutions.length > 0) {
+                          setSelectedExportColleges([institutions[0].code]);
+                        }
+                      }}
+                    />
+                    <span>Single</span>
+                  </label>
+                  <label className={styles.modeLabel}>
+                    <input
+                      type="radio"
+                      name="exportMode"
+                      value="multi"
+                      checked={exportMode === 'multi'}
+                      onChange={() => {
+                        setExportMode('multi');
+                        setSelectedExportColleges([]);
+                      }}
+                    />
+                    <span>Multiple</span>
+                  </label>
+                  <label className={styles.modeLabel}>
+                    <input
+                      type="radio"
+                      name="exportMode"
+                      value="all"
+                      checked={exportMode === 'all'}
+                      onChange={() => {
+                        setExportMode('all');
+                        setSelectedExportColleges([]);
+                      }}
+                    />
+                    <span>All</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Conditional Selection UI */}
+              {exportMode === 'single' && (
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Selected Institution</label>
+                  <select
+                    className={styles.exportSelect}
+                    value={selectedExportColleges[0] || ''}
+                    onChange={(e) => setSelectedExportColleges([e.target.value])}
+                  >
+                    {calculatedColleges.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name} ({c.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {exportMode === 'multi' && (
+                <div className={styles.formGroup} style={{ position: 'relative' }}>
+                  <label className={styles.formLabel}>Select Institutions ({selectedExportColleges.length} selected)</label>
+                  <div className={styles.multiSelectContainer} ref={exportDropdownRef}>
+                    <button
+                      type="button"
+                      className={styles.multiSelectTrigger}
+                      onClick={() => setIsExportDropdownOpen(!isExportDropdownOpen)}
+                    >
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '350px' }}>
+                        {selectedExportColleges.length === 0
+                          ? 'Select colleges...'
+                          : `${selectedExportColleges.length} colleges selected`}
+                      </span>
+                      <ChevronDown size={16} />
+                    </button>
+
+                    {isExportDropdownOpen && (
+                      <div className={styles.multiSelectDropdown}>
+                        <div className={styles.dropdownSearchWrapper}>
+                          <div style={{ position: 'relative' }}>
+                            <Search size={14} style={{ position: 'absolute', left: '10px', top: '9px', color: '#94a3b8' }} />
+                            <input
+                              type="text"
+                              placeholder="Search colleges..."
+                              className={styles.dropdownSearchInput}
+                              value={exportSearch}
+                              onChange={(e) => setExportSearch(e.target.value)}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          </div>
+                        </div>
+                        <div className={styles.multiSelectOptions}>
+                          {calculatedColleges
+                            .filter((c) => {
+                              const q = exportSearch.toLowerCase();
+                              return c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q);
+                            })
+                            .map((c) => {
+                              const isChecked = selectedExportColleges.includes(c.code);
+                              return (
+                                <label key={c.code} className={styles.multiSelectOption}>
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => {
+                                      if (isChecked) {
+                                        setSelectedExportColleges(selectedExportColleges.filter(code => code !== c.code));
+                                      } else {
+                                        setSelectedExportColleges([...selectedExportColleges, c.code]);
+                                      }
+                                    }}
+                                  />
+                                  <span className={styles.optionText}>{c.name} ({c.code})</span>
+                                </label>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.exportModalFooter}>
+              <button
+                type="button"
+                className={styles.cancelBtn}
+                onClick={() => setIsExportModalOpen(false)}
+                disabled={exportLoading}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={styles.downloadBtn}
+                onClick={handleDownloadExcel}
+                disabled={exportLoading || (exportMode === 'multi' && selectedExportColleges.length === 0)}
+              >
+                {exportLoading ? (
+                  <>
+                    <Loader2 size={16} className={styles.spinner} />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Download size={16} />
+                    Download Report
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+

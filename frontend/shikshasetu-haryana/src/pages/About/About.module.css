@@ -1,0 +1,458 @@
+.aboutPage {
+  width: 100%;
+  background-color: #f5f0e8; /* Consistent light cream background */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #333333;
+}
+
+/* ════════════ Hero Section ════════════ */
+.heroSection {
+  background: linear-gradient(135deg, #1a2744 0%, #0d172e 100%);
+  color: #ffffff;
+  padding: 4.5rem 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 4px solid #e8630a;
+}
+
+.heroInner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  z-index: 2;
+}
+
+.logoImg {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  border: 3px solid #e8630a;
+  border-radius: 50%;
+  padding: 4px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  animation: fadeInDown 0.8s ease-out;
+}
+
+.heroTitle {
+  font-size: 38px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.heroSubtitle {
+  font-size: 17px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+  max-width: 700px;
+  line-height: 1.5;
+}
+
+/* ════════════ Layout & Spacing ════════════ */
+.contentContainer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+}
+
+/* ════════════ Section Headers ════════════ */
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2.25rem;
+  position: relative;
+}
+
+.accentBar {
+  width: 50px;
+  height: 4px;
+  background-color: #e8630a;
+  border-radius: 2px;
+}
+
+.sectionTitle {
+  font-size: 28px;
+  font-weight: 800;
+  color: #1a2744;
+  margin: 0;
+}
+
+.sectionSubtitle {
+  font-size: 15px;
+  color: #666666;
+  margin: 0;
+}
+
+/* ════════════ About HSHEC Layout ════════════ */
+.hshecGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.textBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.leadParagraph {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #333333;
+  font-weight: 500;
+}
+
+.bodyParagraph {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #555555;
+  margin: 0;
+}
+
+.highlightCard {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.highlightTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a2744;
+  margin: 0 0 0.75rem 0;
+}
+
+.highlightList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.highlightItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 14px;
+  color: #555555;
+}
+
+.iconWrapper {
+  color: #e8630a;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* ════════════ About Platform Layout ════════════ */
+.platformCard {
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.cardTopBar {
+  background-color: #1a2744;
+  padding: 0.75rem 1.5rem;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid #e8630a;
+}
+
+.cardBody {
+  padding: 3rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+}
+
+/* ════════════ KPI / Statistics Section ════════════ */
+.statsSection {
+  background-color: #1a2744;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 3.5rem 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.statsSection::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background-color: #e8630a;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2rem;
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  transition: transform 0.3s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-5px);
+}
+
+.statIcon {
+  color: #e8630a;
+  background-color: rgba(232, 99, 10, 0.1);
+  padding: 0.75rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statValue {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.statLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.4;
+}
+
+/* ════════════ Key Features Section ════════════ */
+.featuresGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.featureCard {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: all 0.25s ease;
+}
+
+.featureCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+  border-color: rgba(26, 39, 104, 0.2);
+}
+
+.featureIcon {
+  color: #1a2744;
+  background-color: rgba(26, 39, 68, 0.06);
+  padding: 0.5rem;
+  border-radius: 6px;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.featureTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a2744;
+  margin: 0;
+}
+
+.featureDesc {
+  font-size: 13px;
+  color: #666666;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ════════════ Vision & Mission Section ════════════ */
+.visionMissionGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.vmCard {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+}
+
+.vmCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 4px;
+  background-color: #1a2744;
+}
+
+.vmCardOrange::before {
+  background-color: #e8630a;
+}
+
+.vmHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.vmIcon {
+  color: #1a2744;
+}
+
+.vmCardOrange .vmIcon {
+  color: #e8630a;
+}
+
+.vmTitle {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1a2744;
+  margin: 0;
+}
+
+.vmText {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #555555;
+  margin: 0;
+}
+
+/* ════════════ Footer CTA Section ════════════ */
+.ctaSection {
+  background: linear-gradient(135deg, #1a2744 0%, #0d172e 100%);
+  color: #ffffff;
+  text-align: center;
+  padding: 4.5rem 1.5rem;
+  border-top: 4px solid #e8630a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.ctaText {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  max-width: 700px;
+  margin: 0;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.ctaBadge {
+  background-color: #e8630a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0.35rem 0.85rem;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Animations */
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ════════════ Responsiveness ════════════ */
+@media (max-width: 1024px) {
+  .hshecGrid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .cardBody {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 2rem;
+  }
+  .statsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .featuresGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .heroTitle {
+    font-size: 30px;
+  }
+  .heroSubtitle {
+    font-size: 15px;
+  }
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .visionMissionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+  .featuresGrid {
+    grid-template-columns: 1fr;
+  }
+  .heroTitle {
+    font-size: 26px;
+  }
+}

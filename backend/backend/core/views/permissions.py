@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 
-from ..models import College, User, CollegeProfile, SelfAssessment, AnnualActionPlan, CollegeDocument, Application, ActionPlanBenchmark
+from ..models import College, User, CollegeProfile, SelfAssessment, AnnualActionPlan, CollegeDocument, Application, ActionPlanBenchmark, MentorAssignment
 
 
 class IsAdminRole(BasePermission):
@@ -30,6 +30,47 @@ class IsPrincipalRole(BasePermission):
 			and request.user.is_authenticated
 			and request.user.role == User.Role.PRINCIPAL
 		)
+
+
+class IsMentorRole(BasePermission):
+	"""Allow access only for users with the Mentor role."""
+	def has_permission(self, request, view):
+		return bool(
+			request.user
+			and request.user.is_authenticated
+			and request.user.role == User.Role.MENTOR
+		)
+
+
+class IsAdminOrMentorRole(BasePermission):
+	"""Allow access for either Admin or Mentor roles."""
+	def has_permission(self, request, view):
+		return bool(
+			request.user
+			and request.user.is_authenticated
+			and request.user.role in [User.Role.ADMIN, User.Role.MENTOR]
+		)
+
+
+def _get_mentor_colleges(user):
+	"""Return the queryset of colleges assigned to a mentor."""
+	if user.role != User.Role.MENTOR:
+		return College.objects.none()
+	return College.objects.filter(
+		mentor_assignments__mentor=user,
+		mentor_assignments__is_active=True,
+	)
+
+
+def _is_mentor_for_college(user, college):
+	"""Check if a mentor is assigned to a specific college."""
+	if user.role != User.Role.MENTOR:
+		return False
+	return MentorAssignment.objects.filter(
+		mentor=user,
+		college=college,
+		is_active=True,
+	).exists()
 
 
 def _enforce_csrf(request):
@@ -114,10 +155,9 @@ def _get_object_polymorphic(model, pk):
 
 def _get_application_polymorphic(college_id):
 	"""
-	Resolve college_id polymorphically to an Application object:
-	1. Numeric college_user_id
+	Resolve college_id deterministically to an Application object:
+	1. Numeric college_user_id (e.g. 4)
 	2. Alphanumeric application_id (starts with "MSC-")
-	3. Alphanumeric college slug/code (e.g. pjn-gov-college-faridabad)
 	"""
 	if not college_id:
 		return None
@@ -127,44 +167,12 @@ def _get_application_polymorphic(college_id):
 		try:
 			return Application.objects.get(college_user_id=int(college_id))
 		except Application.DoesNotExist:
-			pass
+			return None
 
-	# 2. Alphanumeric application_id (starts with "MSC-")
-	if str(college_id).startswith("MSC-"):
-		# Try looking up direct Application by application_id
-		try:
-			return Application.objects.get(application_id=college_id)
-		except Application.DoesNotExist:
-			pass
-
-		# Try looking up via CollegeProfile
-		try:
-			profile = CollegeProfile.objects.get(application_id=college_id)
-			return Application.objects.get(college_user=profile.college_user)
-		except (CollegeProfile.DoesNotExist, Application.DoesNotExist):
-			pass
-
-		# Try looking up via SelfAssessment
-		try:
-			assessment = SelfAssessment.objects.get(application_id=college_id)
-			return Application.objects.get(college_user=assessment.college_user)
-		except (SelfAssessment.DoesNotExist, Application.DoesNotExist):
-			pass
-
-		# Try looking up via AnnualActionPlan
-		try:
-			plan = AnnualActionPlan.objects.get(application_id=college_id)
-			return Application.objects.get(college_user=plan.college_user)
-		except (AnnualActionPlan.DoesNotExist, Application.DoesNotExist):
-			pass
-
-	# 3. Alphanumeric college slug/code
+	# 2. Alphanumeric application_id (e.g. MSC-KNL-APP-2026-0001)
 	try:
-		college = College.objects.get(code=college_id)
-		principal = User.objects.filter(college=college, role=User.Role.PRINCIPAL).first()
-		if principal:
-			return Application.objects.get(college_user=principal)
-	except (College.DoesNotExist, Application.DoesNotExist):
+		return Application.objects.get(application_id=college_id)
+	except Application.DoesNotExist:
 		pass
 
 	return None
