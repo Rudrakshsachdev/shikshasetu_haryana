@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import ShikshaSetuHero from "../../components/ShikshaSetuHero/ShikshaSetuHero";
 import LeadershipMessages from "../../components/LeadershipMessages/LeadershipMessages";
+import InstitutionalCategorySection from "../../components/InstitutionalCategorySection/InstitutionalCategorySection";
 import LatestNews from "../../components/LatestNews/LatestNews";
 import PublicAnalyticsSection from "../../components/PublicAnalyticsSection/PublicAnalyticsSection";
 // import HomeEventsDownloads from "../../components/HomeEventsDownloads/HomeEventsDownloads";
@@ -39,6 +40,7 @@ const Home = () => {
       <main className={styles.mainContent}>
         <ShikshaSetuHero newsNotices={newsNotices} loading={loading} />
         <LeadershipMessages />
+        <InstitutionalCategorySection />
         <LatestNews newsNotices={newsNotices} loading={loading} error={error} />
         <PublicAnalyticsSection />
         {/* <HomeEventsDownloads /> */}
