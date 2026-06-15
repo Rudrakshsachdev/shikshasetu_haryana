@@ -69,11 +69,15 @@ const StatewideBenchmarkTrajectoryChart = ({ collegePlans = [], colleges = [] })
     return [...colleges].sort((a, b) => a.name.localeCompare(b.name));
   }, [colleges]);
 
+  const hasRealData = useMemo(() => {
+    return collegePlans.some(p => p.criteria_data && Object.keys(p.criteria_data).length > 0);
+  }, [collegePlans]);
+
   const hasNoPlan = useMemo(() => {
-    if (selectedCollege === 'all') return false;
+    if (selectedCollege === 'all') return !hasRealData;
     const plan = collegePlans.find(p => String(p.college_code) === String(selectedCollege));
     return !plan || !plan.criteria_data;
-  }, [collegePlans, selectedCollege]);
+  }, [collegePlans, selectedCollege, hasRealData]);
 
   const chartData = useMemo(() => {
     const cycles = ['baseline', 'yr1', 'yr2', 'yr3'];
@@ -107,7 +111,7 @@ const StatewideBenchmarkTrajectoryChart = ({ collegePlans = [], colleges = [] })
               const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
               dataObj[m.key] = Math.round(avg * 10) / 10;
             } else {
-              dataObj[m.key] = m.defaultVal[idx];
+              dataObj[m.key] = 0;
             }
           } else {
             // Compliance %
@@ -118,13 +122,7 @@ const StatewideBenchmarkTrajectoryChart = ({ collegePlans = [], colleges = [] })
               }).length;
               dataObj[m.key] = Math.round((compliantCount / collegePlans.length) * 100);
             } else {
-              const mockCompliance = {
-                c6: [40, 55, 75, 92],
-                c10: [25, 42, 68, 88],
-                c21: [30, 48, 70, 90],
-                c18: [20, 45, 72, 95]
-              };
-              dataObj[m.key] = mockCompliance[m.key][idx];
+              dataObj[m.key] = 0;
             }
           }
         }
@@ -132,7 +130,7 @@ const StatewideBenchmarkTrajectoryChart = ({ collegePlans = [], colleges = [] })
 
       return dataObj;
     });
-  }, [collegePlans, benchmarks, viewMode, selectedCollege, benchmarkMap]);
+  }, [collegePlans, benchmarks, viewMode, selectedCollege, benchmarkMap, hasRealData]);
 
   // Generate current summary statistics for the summary table
   const summaryStats = useMemo(() => {
@@ -232,8 +230,12 @@ const StatewideBenchmarkTrajectoryChart = ({ collegePlans = [], colleges = [] })
       ) : hasNoPlan ? (
         <div className={styles.emptyStateContainer}>
           <HelpCircle size={40} className={styles.emptyIcon} />
-          <h5>No Action Plan Submitted</h5>
-          <p>This institution has not uploaded an appraisal plan for the current compliance cycle.</p>
+          <h5>{selectedCollege === 'all' ? 'No data available' : 'No Action Plan Submitted'}</h5>
+          <p>
+            {selectedCollege === 'all'
+              ? 'No records found for the selected period.'
+              : 'This institution has not uploaded an appraisal plan for the current compliance cycle.'}
+          </p>
         </div>
       ) : (
         <div className={styles.contentGrid}>

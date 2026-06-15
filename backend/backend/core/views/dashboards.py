@@ -604,18 +604,7 @@ class AdminDashboardAPIView(APIView):
 			avg_yr2 = round(sum(yr2s) / len(yr2s), 1) if yr2s else 0.0
 			avg_yr3 = round(sum(yr3s) / len(yr3s), 1) if yr3s else 0.0
 			
-			# Fallback if no database data exists yet
-			if not baselines and not yr1s and not yr2s and not yr3s:
-				if c_id == 1:
-					avg_baseline, avg_yr1, avg_yr2, avg_yr3 = 2450.0, 2600.0, 2850.0, 3100.0
-				elif c_id == 6:
-					avg_baseline, avg_yr1, avg_yr2, avg_yr3 = 72.5, 78.0, 84.0, 89.0
-				elif c_id == 8:
-					avg_baseline, avg_yr1, avg_yr2, avg_yr3 = 24.2, 22.0, 19.5, 18.0
-				elif c_id == 18:
-					avg_baseline, avg_yr1, avg_yr2, avg_yr3 = 8.5, 6.8, 5.2, 4.5
-				elif c_id == 21:
-					avg_baseline, avg_yr1, avg_yr2, avg_yr3 = 45.0, 52.0, 60.0, 68.0
+			has_real_data = bool(baselines or yr1s or yr2s or yr3s)
 					
 			criteria_trends.append({
 				"criteria_id": c_id,
@@ -624,7 +613,8 @@ class AdminDashboardAPIView(APIView):
 				"baseline": avg_baseline,
 				"yr1": avg_yr1,
 				"yr2": avg_yr2,
-				"yr3": avg_yr3
+				"yr3": avg_yr3,
+				"has_real_data": has_real_data
 			})
 
 		# Calculate individual college action plan data for the admin chart filtering

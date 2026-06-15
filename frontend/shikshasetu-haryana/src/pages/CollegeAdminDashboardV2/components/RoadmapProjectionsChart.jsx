@@ -96,6 +96,17 @@ const RoadmapProjectionsChart = ({ criteriaTrends = [], collegePlans = [], colle
     if (selectedCollege === 'all') {
       // Find statewide trend
       const trend = criteriaTrends.find(t => t.criteria_id === activeParam.id);
+      const hasRealData = trend ? !!trend.has_real_data : false;
+
+      if (!hasRealData) {
+        return {
+          chartData: [],
+          stats: null,
+          planStatus: 'Statewide Average',
+          hasNoPlan: true,
+          unit: activeParam.unit
+        };
+      }
       
       const baseline = trend ? parseFloat(trend.baseline) : 0;
       const yr1 = trend ? parseFloat(trend.yr1) : 0;
@@ -451,31 +462,35 @@ const RoadmapProjectionsChart = ({ criteriaTrends = [], collegePlans = [], colle
         }}>
           <AlertCircle size={36} style={{ color: '#f97316', marginBottom: '14px' }} />
           <h4 style={{ fontSize: '15px', fontWeight: '700', color: '#334155', margin: '0 0 6px' }}>
-            No Annual Action Plan Submitted
+            {selectedCollege === 'all' ? 'No data available' : 'No Annual Action Plan Submitted'}
           </h4>
           <p style={{ fontSize: '13px', color: '#64748b', maxWidth: '380px', margin: '0 0 16px', lineHeight: '1.5' }}>
-            {selectedCollegeObj ? selectedCollegeObj.name : 'This institution'} has not submitted an Annual Action Plan for this academic year yet, or has left this metric blank.
+            {selectedCollege === 'all'
+              ? 'No records found for the selected period.'
+              : `${selectedCollegeObj ? selectedCollegeObj.name : 'This institution'} has not submitted an Annual Action Plan for this academic year yet, or has left this metric blank.`}
           </p>
-          <button
-            onClick={() => { setSelectedCollege('all'); setSearchQuery(''); }}
-            style={{
-              padding: '8px 16px',
-              background: '#ea580c',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              boxShadow: '0 2px 4px rgba(234, 88, 12, 0.2)',
-              transition: 'background 0.2s',
-              outline: 'none'
-            }}
-            onMouseOver={(e) => e.target.style.background = '#d97706'}
-            onMouseOut={(e) => e.target.style.background = '#ea580c'}
-          >
-            Reset to Statewide Averages
-          </button>
+          {selectedCollege !== 'all' && (
+            <button
+              onClick={() => { setSelectedCollege('all'); setSearchQuery(''); }}
+              style={{
+                padding: '8px 16px',
+                background: '#ea580c',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '8px',
+                fontSize: '12px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                boxShadow: '0 2px 4px rgba(234, 88, 12, 0.2)',
+                transition: 'background 0.2s',
+                outline: 'none'
+              }}
+              onMouseOver={(e) => e.target.style.background = '#d97706'}
+              onMouseOut={(e) => e.target.style.background = '#ea580c'}
+            >
+              Reset to Statewide Averages
+            </button>
+          )}
         </div>
       ) : (
         <>
