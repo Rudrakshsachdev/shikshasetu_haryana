@@ -200,7 +200,7 @@ const Footer = ({ newsNotices }) => {
               MSCMEP is the official digital platform of the Haryana State
               Higher Education Council for academic compliance, institutional
               data submission, and NEP 2020 evaluation — enabling structured
-              governance across all affiliated colleges in 22 districts of
+              governance across all affiliated colleges in 23 districts of
               Haryana.
             </p>
 

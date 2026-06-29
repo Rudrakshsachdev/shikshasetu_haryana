@@ -138,7 +138,7 @@ const About = () => {
           <div className={styles.statsGrid}>
             <div className={styles.statCard}>
               <div className={styles.statIcon}><Building2 size={28} /></div>
-              <span className={styles.statValue}>23</span>
+              <span className={styles.statValue}>22</span>
               <span className={styles.statLabel}>Model Sanskriti Colleges</span>
             </div>
             <div className={styles.statCard}>
