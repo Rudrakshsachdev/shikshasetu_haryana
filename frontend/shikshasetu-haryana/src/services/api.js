@@ -90,6 +90,7 @@ export async function fetchColleges() {
   return json.data;
 }
 
+
 /**
  * Register a new institutional user.
  * @param {{ email: string, password: string, confirm_password: string, phone_number: string, college: number }} payload

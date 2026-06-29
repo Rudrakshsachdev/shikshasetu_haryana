@@ -27,6 +27,8 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
     return styles.pillBlue; // default notice
   };
 
+  const [selectedNotice, setSelectedNotice] = useState(null);
+
   // We split newsNotices into notices and announcements/bulletins if category distinguishes them
   // Or display notices in the right panel and all published/pinned news/notices in the What's New ticker
   const activeItems = newsNotices;
@@ -57,7 +59,9 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                         <span className={styles.newsDate}>
                           {formatDate(item.publish_date)}:
                         </span>{" "}
-                        {item.title}
+                        <span style={{ cursor: "pointer" }} onClick={() => setSelectedNotice(item)}>
+                          {item.title}
+                        </span>
                       </React.Fragment>
                     ))}
                   </span>
@@ -68,7 +72,9 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                         <span className={styles.newsDate}>
                           {formatDate(item.publish_date)}:
                         </span>{" "}
-                        {item.title}
+                        <span style={{ cursor: "pointer" }} onClick={() => setSelectedNotice(item)}>
+                          {item.title}
+                        </span>
                       </React.Fragment>
                     ))}
                   </span>
@@ -118,7 +124,7 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                   institutional data through structured online forms — replacing
                   document-heavy processes with a transparent, automated and
                   verifiable workflow.
-                </p>
+                  </p>
                 <p className={styles.sanskritQuote}>
                   "सा विद्या या विमुक्तये" — That is knowledge which liberates.
                 </p>
@@ -179,19 +185,8 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                         <li
                           className={styles.noticeItem}
                           key={item.id}
-                          onClick={() => {
-                            if (item.cloudinary_url) {
-                              window.open(item.cloudinary_url, "_blank");
-                            } else if (item.external_link) {
-                              window.open(item.external_link, "_blank");
-                            }
-                          }}
-                          style={{
-                            cursor:
-                              item.cloudinary_url || item.external_link
-                                ? "pointer"
-                                : "default",
-                          }}
+                          onClick={() => setSelectedNotice(item)}
+                          style={{ cursor: "pointer" }}
                         >
                           <div className={styles.noticeMeta}>
                             <span
@@ -213,19 +208,8 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                         <li
                           className={styles.noticeItem}
                           key={`dup-v-${item.id}`}
-                          onClick={() => {
-                            if (item.cloudinary_url) {
-                              window.open(item.cloudinary_url, "_blank");
-                            } else if (item.external_link) {
-                              window.open(item.external_link, "_blank");
-                            }
-                          }}
-                          style={{
-                            cursor:
-                              item.cloudinary_url || item.external_link
-                                ? "pointer"
-                                : "default",
-                          }}
+                          onClick={() => setSelectedNotice(item)}
+                          style={{ cursor: "pointer" }}
                         >
                           <div className={styles.noticeMeta}>
                             <span
@@ -259,7 +243,79 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
           </aside>
         </div>
       </div>
+
+      {/* ════════════ Detailed Notice Modal ════════════ */}
+      {selectedNotice && (
+        <div className={styles.modalOverlay} onClick={() => setSelectedNotice(null)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalHeaderTitle}>{selectedNotice.title}</h3>
+              <button className={styles.modalCloseBtn} onClick={() => setSelectedNotice(null)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+            <div className={styles.modalBody}>
+              <div className={styles.modalMetaRow}>
+                <div className={styles.modalMetaLeft}>
+                  <span className={`${styles.pill} ${getPillClass(selectedNotice.badge_text || "notice")}`}>
+                    {selectedNotice.badge_text || "Notice"}
+                  </span>
+                  {selectedNotice.notice_id && (
+                    <span className={styles.modalRefId}>{selectedNotice.notice_id}</span>
+                  )}
+                </div>
+                <span className={styles.modalMetaDate}>
+                  Published: {formatDate(selectedNotice.publish_date)}
+                </span>
+              </div>
+              <div className={styles.modalMainContent}>
+                {selectedNotice.content || selectedNotice.excerpt || "No further details available for this circular."}
+              </div>
+              {(selectedNotice.cloudinary_url || selectedNotice.external_link) && (
+                <div className={styles.modalAttachmentSection}>
+                  <div className={styles.attachmentInfo}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#1a2744" }}>
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                      <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <div>
+                      <p className={styles.attachmentTitle}>
+                        {selectedNotice.attachment_name || "Attachment Document"}
+                      </p>
+                      <p className={styles.attachmentMeta}>Official attachment file</p>
+                    </div>
+                  </div>
+                  <a
+                    href={selectedNotice.cloudinary_url || selectedNotice.external_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.downloadBtn}
+                  >
+                    View Document
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="7" y1="17" x2="17" y2="7"></line>
+                      <polyline points="7 7 17 7 17 17"></polyline>
+                    </svg>
+                  </a>
+                </div>
+              )}
+            </div>
+            <div className={styles.modalFooter}>
+              <button className={styles.closeBtnSecondary} onClick={() => setSelectedNotice(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
+
 export default ShikshaSetuHero;

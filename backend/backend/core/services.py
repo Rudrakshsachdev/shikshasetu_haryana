@@ -114,11 +114,11 @@ def send_password_reset_email(user, reset_link):
         f"This link is valid for 30 minutes.\n\n"
         f"If you did not request this reset, please ignore this email — "
         f"your account remains secure.\n\n"
-        f"For assistance, contact our helpdesk at support@shikshasetu.haryana.gov.in "
-        f"or call 0172-2560888.\n\n"
+        f"For assistance, contact our helpdesk at modelsanskriticollege@gmail.com "
+        f"or call 0172-2570743.\n\n"
         f"Regards,\n"
         f"ShikshaSetu Portal Administration Team\n"
-        f"Haryana State Higher Education Council, Government of Haryana"
+        f"Haryana State Higher Education Council, Takniki Shiksha Sadan, Sector-04, Panchkula"
     )
 
     try:

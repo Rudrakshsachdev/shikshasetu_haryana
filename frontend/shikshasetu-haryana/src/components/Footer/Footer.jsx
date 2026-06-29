@@ -206,15 +206,15 @@ const Footer = ({ newsNotices }) => {
 
             <div className={styles.contactRow}>
               <Phone size={13} className={styles.contactIcon} />
-              <span>0172-2560888</span>
+              <span>0172-2570743</span>
             </div>
             <div className={styles.contactRow}>
               <Mail size={13} className={styles.contactIcon} />
-              <a href="mailto:info@hshec.gov.in">info@hshec.gov.in</a>
+              <a href="mailto:modelsanskriticollege@gmail.com">modelsanskriticollege@gmail.com</a>
             </div>
             <div className={styles.contactRow}>
               <MapPin size={13} className={styles.contactIcon} />
-              <span>HSHEC, Sector 17, Chandigarh, Haryana 160017</span>
+              <span>Haryana State Higher Education Council, Takniki Shiksha Sadan, Sector-04, Panchkula</span>
             </div>
 
             <div className={styles.socialRow}>
@@ -309,17 +309,6 @@ const Footer = ({ newsNotices }) => {
         </div>
       </div>
 
-      {/* ── TIER 3: Statistics Strip ── */}
-      <div className={styles.statsStrip}>
-        <div className={styles.statsGrid}>
-          {STATS.map((stat, idx) => (
-            <div key={idx} className={styles.statItem}>
-              <div className={styles.statNumber}>{stat.number}</div>
-              <div className={styles.statLabel}>{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* ── TIER 4: Copyright Bar (Navy) ── */}
       <div className={styles.copyrightBar}>

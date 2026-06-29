@@ -42,7 +42,7 @@ const Home = () => {
         <LeadershipMessages />
         <InstitutionalCategorySection />
         <LatestNews newsNotices={newsNotices} loading={loading} error={error} />
-        <PublicAnalyticsSection />
+        {/* <PublicAnalyticsSection /> */}
         {/* <HomeEventsDownloads /> */}
         {/* <Schemes isPage={false} /> */}
         {/* <HaryanaMapSection /> */}
