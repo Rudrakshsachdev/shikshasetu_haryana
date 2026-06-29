@@ -35,67 +35,7 @@ const POLICY_LINKS = [
   { label: "Disclaimer", to: "/disclaimer" },
 ];
 
-/* Social SVG Icons */
-const TwitterIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
-    <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
-  </svg>
-);
-const FacebookIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-  </svg>
-);
-const YoutubeIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-    <path d="m10 15 5-3-5-3z" />
-  </svg>
-);
-const LinkedinIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect width="4" height="12" x="2" y="9" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-);
+
 
 /* ═══════════════════════════════════════════════
    COMPONENT
@@ -201,20 +141,7 @@ const Footer = ({ newsNotices }) => {
               <span>Haryana State Higher Education Council, Takniki Shiksha Sadan, Sector-04, Panchkula</span>
             </div>
 
-            <div className={styles.socialRow}>
-              <a href="#" className={styles.socialBtn} aria-label="Twitter">
-                <TwitterIcon />
-              </a>
-              <a href="#" className={styles.socialBtn} aria-label="Facebook">
-                <FacebookIcon />
-              </a>
-              <a href="#" className={styles.socialBtn} aria-label="YouTube">
-                <YoutubeIcon />
-              </a>
-              <a href="#" className={styles.socialBtn} aria-label="LinkedIn">
-                <LinkedinIcon />
-              </a>
-            </div>
+
           </div>
 
 
