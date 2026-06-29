@@ -14,7 +14,7 @@ const LEADERS = [
     portrait: governorPortrait,
     messageHeading: "Message from the Governor",
     message:
-      "Quality higher education is the cornerstone of a progressive and prosperous society. The National Education Policy 2020 envisions a transformative overhaul of our academic institutions — and it is portals like MSCMEP that bring this vision to life. By digitizing institutional compliance and enabling transparent, data-driven evaluation, we are laying the foundation for a higher education ecosystem built on accountability and excellence. I urge every college in Haryana to actively participate in this initiative and contribute to the academic betterment of our students and our state.",
+      "Haryana has the potential to emerge as a premier knowledge and innovation hub. “Samarth Haryana” is not merely a slogan, but a guiding philosophy aimed at transforming aspiration into achievement through innovation, collaboration and knowledge-driven governance. It is through integrated efforts across policy, technology, education and industry that we shall build a truly Samarth Haryana.",
     closing: "With best wishes,",
   },
   {
@@ -25,7 +25,7 @@ const LEADERS = [
     portrait: cmPortrait,
     messageHeading: "Message from the Hon'ble Chief Minister",
     message:
-      "Our government is firmly committed to modernizing the higher education infrastructure of Haryana through technology and data-driven governance. MSCMEP represents a flagship digital initiative under the NEP 2020 implementation framework — empowering institutions with structured submission tools, enabling administrators with real-time evaluation dashboards, and ensuring equitable access to government schemes for colleges across all 22 districts. I personally endorse this platform as a critical step toward building a transparent, efficient, and future-ready academic ecosystem for the youth of Haryana.",
+      "Our vision is to establish Haryana as a global destination for higher education. In pursuit of this objective, in first phase one government college in each district will be developed as a Model Sanskriti College, on the lines of the Government Model Sanskriti Schools. These Model Sanskriti Colleges will serve as institutions of academic excellence, with high educational standards, dedicated teaching facilities, modern infrastructure and a strong focus on student welfare.",
     closing: "Jai Hind, Jai Haryana.",
   },
   {
@@ -36,7 +36,7 @@ const LEADERS = [
     portrait: haryanaEducationMinister,
     messageHeading: "Message from the Hon'ble Education Minister",
     message:
-      "MSCMEP is a monumental leap forward for higher education in Haryana. By integrating academic resources, digital certifications, and modern infrastructure evaluation schemes under a single platform, we are translating the principles of the NEP 2020 into tangible student achievements. My ministry is committed to providing absolute administrative and financial support to ensure our universities and colleges rank among the best in the nation. I encourage all institutions to leverage this portal to elevate their standards of academic performance.",
+      "The Government is committed to developing Model Sanskriti Colleges as centres of excellence in higher education. In the first phase, 22 colleges across the State will be strengthened with improved infrastructure, academic facilities and student support systems, with a long-term vision to upgrade eligible institutions into universities. This dedicated portal will regularly track the progress of these colleges on key parameters such as enrolment, infrastructure, faculty, academic performance and institutional development, ensuring timely review and effective implementation.",
     closing: "Best regards,",
   },
 ];
