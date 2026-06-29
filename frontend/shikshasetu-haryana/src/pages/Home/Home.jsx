@@ -41,7 +41,7 @@ const Home = () => {
         <ShikshaSetuHero newsNotices={newsNotices} loading={loading} />
         <LeadershipMessages />
         <InstitutionalCategorySection />
-        <LatestNews newsNotices={newsNotices} loading={loading} error={error} />
+        {/* <LatestNews newsNotices={newsNotices} loading={loading} error={error} /> */}
         {/* <PublicAnalyticsSection /> */}
         {/* <HomeEventsDownloads /> */}
         {/* <Schemes isPage={false} /> */}

@@ -10,7 +10,7 @@ const LEADERS = [
     id: "governor",
     name: "Prof. Ashim Kumar Ghosh",
     title: "Governor, State of Haryana",
-    designation: "Patron, Haryana State Higher Education Council",
+    //designation: "Patron, Haryana State Higher Education Council",
     portrait: governorPortrait,
     messageHeading: "Message from the Governor",
     message:
@@ -21,7 +21,7 @@ const LEADERS = [
     id: "cm",
     name: "Shri Nayab Singh Saini",
     title: "Chief Minister, Government of Haryana",
-    designation: "Chairman, NEP 2020 Implementation Cell",
+    //designation: "Chairman, NEP 2020 Implementation Cell",
     portrait: cmPortrait,
     messageHeading: "Message from the Hon'ble Chief Minister",
     message:
@@ -32,7 +32,7 @@ const LEADERS = [
     id: "minister",
     name: "Shri Mahipal Dhanda",
     title: "Hon'ble Education Minister, State of Haryana",
-    designation: "Vice-President, Haryana State Higher Education Council",
+    //designation: "Vice-President, Haryana State Higher Education Council",
     portrait: haryanaEducationMinister,
     messageHeading: "Message from the Hon'ble Education Minister",
     message:
