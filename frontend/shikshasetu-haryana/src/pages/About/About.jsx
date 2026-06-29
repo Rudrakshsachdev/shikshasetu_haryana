@@ -32,7 +32,7 @@ const About = () => {
           />
           <h1 className={styles.heroTitle}>About HSHEC & the Monitoring Platform</h1>
           <p className={styles.heroSubtitle}>
-            A centralized digital gateway for quality assurance, compliance auditing, 
+            A centralized digital gateway for quality assurance, compliance auditing,
             and data-driven development across Model Sanskriti Colleges of Haryana.
           </p>
         </div>
@@ -52,14 +52,14 @@ const About = () => {
           <div className={styles.hshecGrid}>
             <div className={styles.textBlock}>
               <p className={styles.leadParagraph}>
-                The Haryana State Higher Education Council (HSHEC) plays a pivotal role in formulating policy 
-                frameworks, coordinating academic institutions, and steering continuous quality enhancement 
+                The Haryana State Higher Education Council (HSHEC) plays a pivotal role in formulating policy
+                frameworks, coordinating academic institutions, and steering continuous quality enhancement
                 strategies for universities and colleges across the state.
               </p>
               <p className={styles.bodyParagraph}>
-                Established under the State Legislature act, the Council coordinates statewide academic planning, 
-                promotes institutional research culture, and validates regulatory compliances. HSHEC is committed to 
-                driving academic equity, enhancing college infrastructures, and ensuring all students receive 
+                Established under the State Legislature act, the Council coordinates statewide academic planning,
+                promotes institutional research culture, and validates regulatory compliances. HSHEC is committed to
+                driving academic equity, enhancing college infrastructures, and ensuring all students receive
                 industry-aligned, high-value higher education under the mandates of the National Education Policy (NEP 2020).
               </p>
             </div>
@@ -106,13 +106,13 @@ const About = () => {
             <div className={styles.cardBody}>
               <div className={styles.textBlock}>
                 <p className={styles.leadParagraph}>
-                  MSCMEP is a specialized administrative evaluation portal designed by HSHEC to monitor, benchmark, 
+                  MSCMEP is a specialized administrative evaluation portal designed by HSHEC to monitor, benchmark,
                   and enhance the development of Model Sanskriti Colleges in Haryana.
                 </p>
                 <p className={styles.bodyParagraph}>
-                  Rather than dealing with physical files and disjointed reports, the platform lets colleges 
-                  digitally register profiles, perform self-assessments against 50 distinct NAAC grading criteria, 
-                  and submit three-year progress roadmaps. Centralized dashboards automatically aggregate these metrics, 
+                  Rather than dealing with physical files and disjointed reports, the platform lets colleges
+                  digitally register profiles, perform self-assessments against 50 distinct NAAC grading criteria,
+                  and submit three-year progress roadmaps. Centralized dashboards automatically aggregate these metrics,
                   allowing screening committees and administrators to make swift, data-driven decisions.
                 </p>
               </div>
@@ -120,12 +120,12 @@ const About = () => {
               <div className={styles.textBlock}>
                 <h3 className={styles.highlightTitle}>Driving Accountability</h3>
                 <p className={styles.bodyParagraph} style={{ marginBottom: "1rem" }}>
-                  The portal establishes a continuous evaluation cycle. By mapping baseline metrics directly against 
-                  statewide benchmarks, the platform alerts principals to target performance gaps, ensures transparent 
+                  The portal establishes a continuous evaluation cycle. By mapping baseline metrics directly against
+                  statewide benchmarks, the platform alerts principals to target performance gaps, ensures transparent
                   utilization of development grants, and maintains a clean audit trail for academic reviews.
                 </p>
                 <p className={styles.bodyParagraph}>
-                  With automated scoring, digital document uploads, and integrated feedback systems, MSCMEP stands 
+                  With automated scoring, digital document uploads, and integrated feedback systems, MSCMEP stands
                   as Haryana's definitive solution for institutional scaling and academic excellence.
                 </p>
               </div>
@@ -138,7 +138,7 @@ const About = () => {
           <div className={styles.statsGrid}>
             <div className={styles.statCard}>
               <div className={styles.statIcon}><Building2 size={28} /></div>
-              <span className={styles.statValue}>22</span>
+              <span className={styles.statValue}>23</span>
               <span className={styles.statLabel}>Model Sanskriti Colleges</span>
             </div>
             <div className={styles.statCard}>
@@ -248,8 +248,8 @@ const About = () => {
                 <h3 className={styles.vmTitle}>Our Vision</h3>
               </div>
               <p className={styles.vmText}>
-                To establish Model Sanskriti Colleges as benchmarks of academic excellence, research validation, 
-                and infrastructure adequacy, creating a standard of higher education in Haryana that competes on 
+                To establish Model Sanskriti Colleges as benchmarks of academic excellence, research validation,
+                and infrastructure adequacy, creating a standard of higher education in Haryana that competes on
                 a national level.
               </p>
             </div>
@@ -260,8 +260,8 @@ const About = () => {
                 <h3 className={styles.vmTitle}>Our Mission</h3>
               </div>
               <p className={styles.vmText}>
-                To foster a robust, digital monitoring and evaluation ecosystem that promotes transparency, 
-                drives data-backed administrative planning, and guides continuous self-correction and quality 
+                To foster a robust, digital monitoring and evaluation ecosystem that promotes transparency,
+                drives data-backed administrative planning, and guides continuous self-correction and quality
                 enhancement across all participating institutions.
               </p>
             </div>
