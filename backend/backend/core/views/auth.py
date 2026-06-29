@@ -25,6 +25,18 @@ from ..serializers import (
 )
 from ..models import User
 
+ALLOWED_EMAILS = {
+	"gcambalacantt@rediffmail.com", "gckaithal@gmail.com", "gckarnal@gmail.com",
+	"gcgkurukshetra@gmail.com", "gc1_panchkula@yahoo.in", "gcpanipat18@gmail.com",
+	"gcchhachhrauliinformation@gmail.com", "gcfaridabadinformation@gmail.com",
+	"gcjhajjar.he-hry@gov.in", "principalj902@gmail.com", "gcpalwal@yahoo.com",
+	"palwalgc@gmail.com", "nrsrohtak@gmail.com", "gcbhiwani@gmail.com",
+	"gcwbadhra@gmail.com", "govt.gcwbhoriakalan@gmail.com", "gncsrs@yahoo.com",
+	"gc_jind@yahoo.co.in", "dgcgurgaon@gmail.com", "gcnagina@gmail.com",
+	"govt.gchisar@gmail.com", "gchisar1950@gmail.com", "principal.gcnnl@gmail.com",
+	"gcwrewari@gmail.com", "gcwgohana81@gmail.com", "gcgohanaprincipal@yahoo.com"
+}
+
 
 class RegisterView(APIView):
 	"""
@@ -36,6 +48,10 @@ class RegisterView(APIView):
 	throttle_scope = 'auth'
 
 	def post(self, request):
+		email = request.data.get('email', '').strip().lower()
+		if email not in ALLOWED_EMAILS:
+			return error_response('You are not authorized to use this portal.', status_code=status.HTTP_403_FORBIDDEN)
+
 		serializer = UserRegistrationSerializer(data=request.data, context={'request': request})
 		serializer.is_valid(raise_exception=True)
 		user = serializer.save()
@@ -61,6 +77,15 @@ class LoginView(APIView):
 	throttle_scope = 'auth'
 
 	def post(self, request):
+		email = request.data.get('email', '').strip().lower()
+		
+		# Resolve the user to check if they are admin/superuser
+		user = User.objects.filter(email__iexact=email).first()
+		is_admin = user and (user.is_superuser or user.role == 'admin')
+		
+		if not is_admin and email not in ALLOWED_EMAILS:
+			return error_response('You are not authorized to use this portal.', status_code=status.HTTP_403_FORBIDDEN)
+
 		serializer = LoginSerializer(data=request.data, context={'request': request})
 		serializer.is_valid(raise_exception=True)
 		user = serializer.validated_data['user']
@@ -73,6 +98,7 @@ class LoginView(APIView):
 				'refresh': tokens['refresh'],
 			},
 		)
+
 
 
 class CsrfTokenView(APIView):
@@ -152,21 +178,26 @@ class ForgotPasswordView(APIView):
 	def post(self, request):
 		serializer = ForgotPasswordSerializer(data=request.data)
 		serializer.is_valid(raise_exception=True)
+		email = serializer.validated_data['email'].strip().lower()
 
-		email = serializer.validated_data['email']
+		# Check authorization (admins/superusers bypass)
+		user_obj = User.objects.filter(email__iexact=email).first()
+		is_admin = user_obj and (user_obj.is_superuser or user_obj.role == 'admin')
 
-		# Always return success for security, but only send email if user exists
+		if not is_admin and email not in ALLOWED_EMAILS:
+			return error_response('You are not authorized to use this portal.', status_code=status.HTTP_403_FORBIDDEN)
+
+		# Verify user exists in database
 		try:
 			user = User.objects.get(email__iexact=email)
 			uid, token = generate_password_reset_token(user)
 			reset_url = f"{settings.FRONTEND_RESET_PASSWORD_URL}?uid={uid}&token={token}"
 			send_password_reset_email(user, reset_url)
 		except User.DoesNotExist:
-			# Silently ignore - don't reveal if email exists
-			pass
+			return error_response('No account found with this email address.', status_code=status.HTTP_400_BAD_REQUEST)
 
 		return success_response(
-			'If an account exists with this email, you will receive a password reset link shortly.',
+			'A password reset link has been sent to your email address.',
 		)
 
 
