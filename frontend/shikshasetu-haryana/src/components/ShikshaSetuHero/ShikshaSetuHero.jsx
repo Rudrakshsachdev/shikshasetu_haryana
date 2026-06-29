@@ -143,15 +143,13 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                   >
                     Institution Login
                   </Link>
-                  <a
-                    href="/manual.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    to="/user-manual"
                     className={`${styles.btn} ${styles.btnOutline}`}
                     id="btn-manual"
                   >
-                    User Manual (PDF)
-                  </a>
+                    User Manual
+                  </Link>
                 </div>
               </div>
             </div>

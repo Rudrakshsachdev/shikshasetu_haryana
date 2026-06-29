@@ -23,6 +23,7 @@ import Home from "./pages/Home/Home";
 import Schemes from "./pages/Schemes/Schemes";
 import Colleges from "./pages/Colleges/Colleges";
 import About from "./pages/About/About";
+import UserManual from "./pages/UserManual/UserManual";
 import CollegeProfileForm from "./pages/CollegeProfile/CollegeProfileForm";
 import SelfAssessmentForm from "./pages/SelfAssessment/SelfAssessmentForm";
 import AnnualActionPlanForm from "./pages/AnnualActionPlan/AnnualActionPlanForm";
@@ -191,6 +192,7 @@ const AppRoutes = () => {
           <Route path="/schemes" element={<Schemes />} />
           <Route path="/colleges" element={<Colleges />} />
           <Route path="/about" element={<About />} />
+          <Route path="/user-manual" element={<UserManual />} />
           <Route path="/news-notices" element={<NewsNotices />} />
           <Route path="/events" element={<Events />} />
           <Route path="/downloads" element={<Downloads />} />
