@@ -10,28 +10,12 @@ import IndianFlagStrip from "../IndianFlagStrip/IndianFlagStrip";
 /* ═══════════════════════════════════════════════
    DATA
    ═══════════════════════════════════════════════ */
-const QUICK_LINKS = [
-  { label: "Home", to: "/" },
-  { label: "About HSHEC", to: "/about" },
-  { label: "Schemes & Programs", to: "/schemes" },
-  { label: "College Directory", to: "/colleges" },
-  { label: "Notices & Circulars", to: "/notices" },
-  { label: "Dashboard", to: "/dashboard" },
-  { label: "NEP 2020 Resources", to: "/nep-2020" },
-  { label: "Research & Innovation", to: "/research" },
-  { label: "Contact Us", to: "/contact" },
-  { label: "Administrator Login", to: "/auth/login" },
-];
+
 
 const IMPORTANT_LINKS = [
-  { label: "Ministry of Education", href: "https://www.education.gov.in" },
-  { label: "UGC Official Portal", href: "https://www.ugc.gov.in" },
-  { label: "NAAC Accreditation Portal", href: "https://www.naac.gov.in" },
-  { label: "AICTE Portal", href: "https://www.aicte-india.org" },
-  { label: "Haryana Govt. Website", href: "https://haryana.gov.in" },
-  { label: "National Scholarship Portal", href: "https://scholarships.gov.in" },
-  { label: "DigiLocker", href: "https://digilocker.gov.in" },
-  { label: "India Results Portal", href: "https://indiaresults.com" },
+  { label: "Department of Higher Education (DHE)", href: "http://www.highereduhry.ac.in" },
+  { label: "Department of Technical Education (DTE)", href: "https://techeduhry.gov.in" },
+  { label: "Haryana State Higher Education Council (HSHEC)", href: "http://hshec.org" },
 ];
 
 // We will now load this dynamically from the backend inside the component
@@ -233,20 +217,7 @@ const Footer = ({ newsNotices }) => {
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
-          <div>
-            <h3 className={styles.colHeading}>Quick Links</h3>
-            <ul className={styles.linkList}>
-              {QUICK_LINKS.map((link) => (
-                <li key={link.label}>
-                  <Link to={link.to}>
-                    <span className={styles.bulletDot} aria-hidden="true" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+
 
           {/* Column 3: Important Links */}
           <div>

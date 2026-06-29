@@ -139,7 +139,7 @@
   max-width: 1140px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.1fr;
+  grid-template-columns: 2fr 1.1fr 1.2fr;
   gap: 2.5rem;
 }
 
