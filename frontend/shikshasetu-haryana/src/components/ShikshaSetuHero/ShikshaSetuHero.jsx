@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import styles from "./ShikshaSetuHero.module.css";
 import officialSeal from "../../assets/hshec_logo.png";
-import { fetchPublicNewsNotices } from "../../services/api";
+import { fetchPublicNewsNotices, fetchHeroConfig } from "../../services/api";
 
 const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
   const formatDate = (isoStr) => {
@@ -28,9 +28,28 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
   };
 
   const [selectedNotice, setSelectedNotice] = useState(null);
+  const [heroConfig, setHeroConfig] = useState({
+    heading: "MSCMEP",
+    subheading: "Model Sanskriti's College — Monitoring & Evaluation Portal",
+    description: "An official initiative of the Department of Higher Education, Government of Haryana to enable affiliated colleges to submit institutional data through structured online forms — replacing document-heavy processes with a transparent, automated and verifiable workflow.",
+    brand_seal_cloudinary_url: "",
+    cta_register_text: "Register Institution",
+    cta_login_text: "Institution Login",
+    cta_manual_text: "User Manual"
+  });
 
-  // We split newsNotices into notices and announcements/bulletins if category distinguishes them
-  // Or display notices in the right panel and all published/pinned news/notices in the What's New ticker
+  useEffect(() => {
+    fetchHeroConfig()
+      .then(res => {
+        if (res && res.success && res.data) {
+          setHeroConfig(res.data);
+        }
+      })
+      .catch(err => {
+        console.error("Failed to fetch hero configuration:", err);
+      });
+  }, []);
+
   const activeItems = newsNotices;
 
   return (
@@ -103,7 +122,7 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
               <div className={styles.sealColumn}>
                 <div className={styles.sealWrapper}>
                   <img
-                    src={officialSeal}
+                    src={heroConfig.brand_seal_cloudinary_url || officialSeal}
                     alt="HSHEC Official Seal"
                     className={styles.officialSealImage}
                   />
@@ -114,17 +133,13 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                 <span className={styles.councilLabel}>
                   HARYANA STATE HIGHER EDUCATION COUNCIL
                 </span>
-                <h2 className={styles.brandTitle}>MSCMEP</h2>
+                <h2 className={styles.brandTitle}>{heroConfig.heading}</h2>
                 <p className={styles.subTitle}>
-                  Model Sanskriti's College — Monitoring & Evaluation Portal
+                  {heroConfig.subheading}
                 </p>
                 <p className={styles.description}>
-                  An official initiative of the Department of Higher Education,
-                  Government of Haryana to enable affiliated colleges to submit
-                  institutional data through structured online forms — replacing
-                  document-heavy processes with a transparent, automated and
-                  verifiable workflow.
-                  </p>
+                  {heroConfig.description}
+                </p>
                 <p className={styles.sanskritQuote}>
                   "सा विद्या या विमुक्तये" — That is knowledge which liberates.
                 </p>
@@ -134,21 +149,21 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
                     className={`${styles.btn} ${styles.btnNavy}`}
                     id="btn-register"
                   >
-                    Register Institution
+                    {heroConfig.cta_register_text}
                   </Link>
                   <Link
                     to="/auth/login"
                     className={`${styles.btn} ${styles.btnOrange}`}
                     id="btn-login"
                   >
-                    Institution Login
+                    {heroConfig.cta_login_text}
                   </Link>
                   <Link
                     to="/user-manual"
                     className={`${styles.btn} ${styles.btnOutline}`}
                     id="btn-manual"
                   >
-                    User Manual
+                    {heroConfig.cta_manual_text}
                   </Link>
                 </div>
               </div>

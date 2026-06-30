@@ -847,5 +847,26 @@ export async function fetchPublicDistrictStats() {
 }
 
 
+/* ── Hero Section Configuration API ────────────────────────── */
+
+/**
+ * Fetch the active Hero Section configuration.
+ */
+export async function fetchHeroConfig() {
+  return await request("/hero-config/");
+}
+
+/**
+ * Update the Hero Section configuration (Admin only).
+ */
+export async function updateHeroConfig(payload) {
+  return await request("/hero-config/", {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+
+
 
 

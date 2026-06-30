@@ -89,4 +89,7 @@ from .events_downloads import (
 	DownloadAdminListCreateView,
 	DownloadAdminDetailView,
 )
+from .hero import (
+	HeroSectionConfigView,
+)
 

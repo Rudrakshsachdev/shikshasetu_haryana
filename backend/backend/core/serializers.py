@@ -22,6 +22,7 @@ from .models import (
 	NewsNotice,
 	Event,
 	Download,
+	HeroSectionConfig,
 )
 
 
@@ -692,5 +693,25 @@ class DownloadSerializer(serializers.ModelSerializer):
 			'updated_at',
 		)
 		read_only_fields = ('id', 'download_id', 'download_count', 'created_at', 'updated_at')
+
+
+class HeroSectionConfigSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = HeroSectionConfig
+		fields = (
+			'id',
+			'heading',
+			'subheading',
+			'description',
+			'brand_seal_cloudinary_url',
+			'brand_seal_cloudinary_public_id',
+			'cta_register_text',
+			'cta_login_text',
+			'cta_manual_text',
+			'created_at',
+			'updated_at',
+		)
+		read_only_fields = ('id', 'created_at', 'updated_at')
+
 
 

@@ -7,6 +7,7 @@ from .models import (
 	ProgrammeOffered, Department, StudentAdmission,
 	SelfAssessment, CollegeDocument, Application,
 	ActionPlanBenchmark, MentorAssignment, MentorReview,
+	HeroSectionConfig,
 )
 
 
@@ -127,4 +128,11 @@ class MentorReviewAdmin(admin.ModelAdmin):
 	raw_id_fields = ('mentor', 'application')
 	readonly_fields = ('created_at', 'updated_at')
 	list_per_page = 50
+
+
+@admin.register(HeroSectionConfig)
+class HeroSectionConfigAdmin(admin.ModelAdmin):
+	list_display = ('heading', 'subheading', 'updated_at')
+	readonly_fields = ('created_at', 'updated_at')
+
 

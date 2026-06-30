@@ -5,7 +5,7 @@ import {
   ArrowUpRight, TrendingUp,
   Menu, X, CheckCircle2, ShieldAlert, FileText,
   Download, Send, Calendar, Clock, FileSpreadsheet,
-  LogOut, AlertCircle, BarChart3, Award, Users,
+  LogOut, AlertCircle, BarChart3, Award, Users, Settings,
 } from 'lucide-react';
 import styles from './CollegeAdminDashboardV2.module.css';
 import InstitutionsTab from './components/CollegesTab';
@@ -15,6 +15,7 @@ import NoticesTab from './components/NoticesTab';
 import EventsTab from './components/EventsTab';
 import DownloadsTab from './components/DownloadsTab';
 import MentorsTab from './components/MentorsTab';
+import HeroConfigTab from './components/HeroConfigTab';
 import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
@@ -46,6 +47,7 @@ const NAV_ITEMS = [
   { id: 'events', label: 'Events Management', icon: Calendar },
   { id: 'downloads', label: 'Downloads Repository', icon: Download },
   { id: 'mentors', label: 'Mentor Management', icon: Users },
+  { id: 'hero-config', label: 'Hero Configuration', icon: Settings },
 ];
 
 /* ── KPI Icon Map ── */
@@ -836,6 +838,22 @@ const CollegeAdminDashboardV2 = () => {
                 style={{ width: '100%' }}
               >
                 <MentorsTab 
+                  triggerToast={triggerToast} 
+                />
+              </motion.div>
+            )}
+
+            {/* TAB: HERO CONFIG */}
+            {!loading && activeNav === 'hero-config' && (
+              <motion.div
+                key="hero-config-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <HeroConfigTab 
                   triggerToast={triggerToast} 
                 />
               </motion.div>

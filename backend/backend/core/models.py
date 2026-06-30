@@ -1802,3 +1802,24 @@ class MentorReview(models.Model):
 		return f'Review by {self.mentor.email} - {college_name} - {self.get_status_display()}'
 
 
+class HeroSectionConfig(models.Model):
+	heading = models.CharField(max_length=255, default="MSCMEP")
+	subheading = models.CharField(max_length=255, default="Model Sanskriti's College — Monitoring & Evaluation Portal")
+	description = models.TextField(default="An official initiative of the Department of Higher Education, Government of Haryana to enable affiliated colleges to submit institutional data through structured online forms — replacing document-heavy processes with a transparent, automated and verifiable workflow.")
+	brand_seal_cloudinary_url = models.URLField(max_length=1000, blank=True, default='')
+	brand_seal_cloudinary_public_id = models.CharField(max_length=500, blank=True, default='')
+	cta_register_text = models.CharField(max_length=100, default="Register Institution")
+	cta_login_text = models.CharField(max_length=100, default="Institution Login")
+	cta_manual_text = models.CharField(max_length=100, default="User Manual")
+	created_at = models.DateTimeField(auto_now_add=True)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		verbose_name = 'Hero Section Configuration'
+		verbose_name_plural = 'Hero Section Configurations'
+
+	def __str__(self):
+		return f"Hero Config updated at {self.updated_at}"
+
+
+
