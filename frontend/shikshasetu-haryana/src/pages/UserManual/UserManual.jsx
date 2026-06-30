@@ -247,7 +247,7 @@ const UserManual = () => {
           </aside>
 
           {/* Right Content */}
-          <article className={styles.contentArea}>
+          <article className={styles.contentArea} key={activeTab}>
             {sections.find((sec) => sec.id === activeTab)?.content}
           </article>
         </div>
