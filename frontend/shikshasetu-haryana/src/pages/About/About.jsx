@@ -30,11 +30,7 @@ const About = () => {
             alt="Haryana State Higher Education Council Logo"
             className={styles.logoImg}
           />
-          <h1 className={styles.heroTitle}>About HSHEC & the Monitoring Platform</h1>
-          <p className={styles.heroSubtitle}>
-            A centralized digital gateway for quality assurance, compliance auditing,
-            and data-driven development across Model Sanskriti Colleges of Haryana.
-          </p>
+          <h1 className={styles.heroTitle}>MSCMEP</h1>
         </div>
       </section>
 
@@ -44,46 +40,68 @@ const About = () => {
           <div className={styles.sectionHeader}>
             <div className={styles.accentBar} />
             <h2 id="hshec-title" className={styles.sectionTitle}>
-              Haryana State Higher Education Council
+              Directorate of Higher Education
             </h2>
-            <p className={styles.sectionSubtitle}>Strengthening the landscape of higher education</p>
+
           </div>
 
-          <div className={styles.hshecGrid}>
-            <div className={styles.textBlock}>
-              <p className={styles.leadParagraph}>
-                The Haryana State Higher Education Council (HSHEC) plays a pivotal role in formulating policy
-                frameworks, coordinating academic institutions, and steering continuous quality enhancement
-                strategies for universities and colleges across the state.
-              </p>
-              <p className={styles.bodyParagraph}>
-                Established under the State Legislature act, the Council coordinates statewide academic planning,
-                promotes institutional research culture, and validates regulatory compliances. HSHEC is committed to
-                driving academic equity, enhancing college infrastructures, and ensuring all students receive
-                industry-aligned, high-value higher education under the mandates of the National Education Policy (NEP 2020).
-              </p>
-            </div>
+          <div className={styles.textBlock}>
+            <p className={styles.bodyParagraph}>
+              Haryana State was carved out of erstwhile Punjab State in 1966. An incomparable heritage of antiquity, mysticism, spirituality, ancient kingdoms and a history of epic battles, multiple conquests, foreign settlers and invaders have cohered here to create a resilient, proud and robust state which has made Haryana a synonym of progress and development with the second highest per capita income in India.
+            </p>
+            <p className={styles.bodyParagraph}>
+              Access, quality, equity, sustainability and future readiness in higher education are the guiding principles on which the vision of the State Government is based. There is strong evidence of linking education to higher growth and productivity.
+            </p>
+            <p className={styles.bodyParagraph}>
+              In 1966, there was only Kurukshetra University, Kurukshetra and 02 government colleges. Presently the department has 38 Universities which include 01 Central University, 10 State Universities, 24 Private Universities, 3 Deemed Universities and 1 Institute of Eminence. The Governor of Haryana is the Chancellor of State Universities and the Visitor of Private Universities. Our universities are multidisciplinary with all major faculties and courses.
+            </p>
+            <p className={styles.bodyParagraph}>
+              There are 180 Government Colleges, 02 Government Education Colleges, 97 Government Aided Colleges and 94 Self-financing colleges.
+            </p>
+            <p className={styles.bodyParagraph}>
+              The State Government has a proactive policy of opening government colleges within a radius of 20 kms to give access to all students especially girls.
+            </p>
+          </div>
 
-            <div className={styles.highlightCard}>
-              <h3 className={styles.highlightTitle}>Our Key Mandates</h3>
-              <ul className={styles.highlightList}>
-                <li className={styles.highlightItem}>
-                  <span className={styles.iconWrapper}><Award size={18} /></span>
-                  <span>Promoting colleges towards NAAC grades A, A+ and A++</span>
-                </li>
-                <li className={styles.highlightItem}>
-                  <span className={styles.iconWrapper}><GraduationCap size={18} /></span>
-                  <span>Curricular reforms aligned with NEP 2020 frameworks</span>
-                </li>
-                <li className={styles.highlightItem}>
-                  <span className={styles.iconWrapper}><TrendingUp size={18} /></span>
-                  <span>Enforcing uniform infrastructure, research, and lab benchmarks</span>
-                </li>
-                <li className={styles.highlightItem}>
-                  <span className={styles.iconWrapper}><CheckCircle2 size={18} /></span>
-                  <span>Centralized evaluation of institutional action plans</span>
-                </li>
-              </ul>
+          <div className={styles.visionCardFull}>
+            <h3 className={styles.highlightTitle}>Our Vision</h3>
+            <div className={styles.visionGrid}>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To make Haryana a knowledge-based community in accordance with the principles and mandate of National Education Policy, 2020.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To provide greater opportunities of access to higher education and ensure inclusion of vulnerable groups like the poor, females and minorities.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To establish educational institutions focused on academics, research, vocational training and encourage institutions to engage in stretching the frontiers of knowledge.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To improve the quality of the educational institutions by investing in infrastructure, and faculty, academic reforms, improving governance and institutional strengthening.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To provide institutional autonomy and academic freedom to educational institutions.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To bridge the gap between educational output and industry demand through collaboration with industry.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To employ Information, Communication and Technology to share educational resources and improve the governance structure.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To create a culture of integrity, quality and excellence at an individual and institutional level.</span>
+              </div>
+              <div className={styles.visionItemCard}>
+                <div className={styles.iconWrapper}><Target size={18} /></div>
+                <span>To encourage international cooperation in the field of higher education to enhance the educational opportunities in the state.</span>
+              </div>
             </div>
           </div>
         </section>
