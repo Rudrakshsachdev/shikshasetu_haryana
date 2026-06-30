@@ -1,5 +1,4 @@
-import React from "react";
-import { Building2, Mail, MapPin, ShieldCheck, Lock, FileDown } from "lucide-react";
+import { Building2, Mail, MapPin, ShieldCheck, Lock, FileDown, Phone } from "lucide-react";
 import styles from "./AdminFooter.module.css";
 
 const AdminFooter = ({
@@ -44,13 +43,22 @@ const AdminFooter = ({
         <div className={styles.middleColumn}>
           <h4 className={styles.sectionHeading}>System Channels</h4>
           <div className={styles.linkList}>
-            <a href="mailto:support@shikshasetu.hry.gov.in" className={styles.infoRow}>
+            <a href="tel:01722570743" className={styles.infoRow}>
+              <div className={styles.iconWrapper}>
+                <Phone size={15} />
+              </div>
+              <div className={styles.infoContent}>
+                <span className={styles.infoLabel}>Contact Number</span>
+                <span className={styles.infoValue}>0172-2570743</span>
+              </div>
+            </a>
+            <a href="mailto:modelsanskriticollege@gmail.com" className={styles.infoRow}>
               <div className={styles.iconWrapper}>
                 <Mail size={15} />
               </div>
               <div className={styles.infoContent}>
                 <span className={styles.infoLabel}>Technical Support</span>
-                <span className={styles.infoValue}>support@shikshasetu.hry.gov.in</span>
+                <span className={styles.infoValue}>modelsanskriticollege@gmail.com</span>
               </div>
             </a>
             <div className={styles.infoRow}>
@@ -59,7 +67,7 @@ const AdminFooter = ({
               </div>
               <div className={styles.infoContent}>
                 <span className={styles.infoLabel}>Department HQ</span>
-                <span className={styles.infoValue}>Panchkula, Haryana</span>
+                <span className={styles.infoValue}>Takniki Shiksha Sadan, Sector-04, Panchkula</span>
               </div>
             </div>
           </div>

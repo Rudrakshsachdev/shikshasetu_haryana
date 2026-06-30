@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Building2, Mail, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Building2, Mail, MapPin, ShieldCheck, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import styles from "./InstitutionFooter.module.css";
 
@@ -68,12 +68,16 @@ const InstitutionFooter = ({
             <span>Designed for principal-level access and institutional updates.</span>
           </div>
           <div className={styles.infoRow}>
+            <Phone size={16} />
+            <span>0172-2570743</span>
+          </div>
+          <div className={styles.infoRow}>
             <Mail size={16} />
-            <span>support@shikshasetu.hry.gov.in</span>
+            <span>modelsanskriticollege@gmail.com</span>
           </div>
           <div className={styles.infoRow}>
             <MapPin size={16} />
-            <span>Government of Haryana • Higher Education Portal</span>
+            <span>Takniki Shiksha Sadan, Sector-04, Panchkula</span>
           </div>
         </div>
 
