@@ -31,6 +31,7 @@ const About = () => {
             className={styles.logoImg}
           />
           <h1 className={styles.heroTitle}>MSCMEP</h1>
+          <p className={styles.heroSubtitle}>Model Sanskriti Colleges — Monitoring & Evaluation Portal</p>
         </div>
       </section>
 
