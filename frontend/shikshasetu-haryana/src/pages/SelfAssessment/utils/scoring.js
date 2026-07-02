@@ -124,7 +124,7 @@ export const calculateRealtimeScores = (criteriaData = {}) => {
   details["2.1.2"] = { value: c7Avg, display: `${c7Avg.toFixed(1)}%` };
 
   const c8Val = getNum("c8", "y5") || getNum("c8", "y4") || getNum("c8", "y3");
-  scores["2.2.1"] = scoreRange(c8Val, METRIC_BENCHMARKS["2.2.1"].ranges);
+  scores["2.2.1"] = c8Val > 0 ? scoreRange(c8Val, METRIC_BENCHMARKS["2.2.1"].ranges) : 0;
   details["2.2.1"] = { value: c8Val, display: c8Val ? `${c8Val}:1` : "N/A" };
 
   const c10Avg = avgYears("c10", ["y3", "y4", "y5"]);
@@ -170,7 +170,7 @@ export const calculateRealtimeScores = (criteriaData = {}) => {
   details["4.1.2"] = { value: c26Avg, display: `${c26Avg.toFixed(1)}%` };
 
   const c29Val = getNum("c29", "y5") || getNum("c29", "y4");
-  scores["4.3.2"] = scoreRange(c29Val, METRIC_BENCHMARKS["4.3.2"].ranges);
+  scores["4.3.2"] = c29Val > 0 ? scoreRange(c29Val, METRIC_BENCHMARKS["4.3.2"].ranges) : 0;
   details["4.3.2"] = { value: c29Val, display: c29Val ? `${c29Val}:1` : "N/A" };
 
   const c30Avg = avgYears("c30", ["y4", "y5"]);
