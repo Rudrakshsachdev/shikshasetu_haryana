@@ -79,11 +79,11 @@ class LoginView(APIView):
 	def post(self, request):
 		email = request.data.get('email', '').strip().lower()
 		
-		# Resolve the user to check if they are admin/superuser
+		# Resolve the user to check if they are admin/superuser or mentor
 		user = User.objects.filter(email__iexact=email).first()
-		is_admin = user and (user.is_superuser or user.role == 'admin')
+		is_privileged = user and (user.is_superuser or user.role in ['admin', 'mentor'])
 		
-		if not is_admin and email not in ALLOWED_EMAILS:
+		if not is_privileged and email not in ALLOWED_EMAILS:
 			return error_response('You are not authorized to use this portal.', status_code=status.HTTP_403_FORBIDDEN)
 
 		serializer = LoginSerializer(data=request.data, context={'request': request})
@@ -180,11 +180,11 @@ class ForgotPasswordView(APIView):
 		serializer.is_valid(raise_exception=True)
 		email = serializer.validated_data['email'].strip().lower()
 
-		# Check authorization (admins/superusers bypass)
+		# Check authorization (admins/superusers/mentors bypass)
 		user_obj = User.objects.filter(email__iexact=email).first()
-		is_admin = user_obj and (user_obj.is_superuser or user_obj.role == 'admin')
+		is_privileged = user_obj and (user_obj.is_superuser or user_obj.role in ['admin', 'mentor'])
 
-		if not is_admin and email not in ALLOWED_EMAILS:
+		if not is_privileged and email not in ALLOWED_EMAILS:
 			return error_response('You are not authorized to use this portal.', status_code=status.HTTP_403_FORBIDDEN)
 
 		# Verify user exists in database
