@@ -223,10 +223,24 @@ def sync_application_completion(app, user):
 	assessment = _institution_queryset(SelfAssessment, user).first()
 	if assessment:
 		is_submitted = assessment.status == 'submitted' or app.status == 'submitted'
+		criteria_mapping = {
+			1: range(1, 5),    # c1..c4
+			2: range(5, 15),   # c5..c14
+			3: range(15, 23),  # c15..c22
+			4: range(23, 31),  # c23..c30
+			5: range(31, 40),  # c31..c39
+			6: range(40, 48),  # c40..c47
+			7: range(48, 51),  # c48..c50
+		}
 		for i in range(1, 8):
 			key = f'selfAssessmentCriterion{i}'
-			c_data = assessment.criteria_data.get(f'criteria_{i}') if (assessment.criteria_data and isinstance(assessment.criteria_data, dict)) else None
-			is_comp = is_submitted or bool(c_data)
+			is_comp = is_submitted
+			if not is_comp and assessment.criteria_data and isinstance(assessment.criteria_data, dict):
+				for c_num in criteria_mapping[i]:
+					c_val = assessment.criteria_data.get(f'c{c_num}')
+					if c_val is not None and c_val != "" and c_val != {} and c_val != []:
+						is_comp = True
+						break
 			sections[key] = {'isComplete': is_comp, 'completionPercent': 100 if is_comp else 0}
 	
 	# 3. Check Documents

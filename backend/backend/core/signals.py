@@ -50,10 +50,14 @@ def trigger_application_sync(sender, instance, **kwargs):
 	"""
 	user = instance.college_user
 	if user:
-		app = Application.objects.filter(college_user=user).first()
-		if app:
+		college = getattr(user, 'college', None)
+		if college:
+			apps = Application.objects.filter(college_user__college=college)
+		else:
+			apps = Application.objects.filter(college_user=user)
+		for app in apps:
 			from .views.permissions import sync_application_completion
-			sync_application_completion(app, user)
+			sync_application_completion(app, app.college_user)
 
 
 @receiver(post_save, sender=College)

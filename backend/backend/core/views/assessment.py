@@ -21,6 +21,11 @@ class SelfAssessmentCreateView(APIView):
 	def post(self, request):
 		existing = _institution_queryset(SelfAssessment, request.user).first()
 		if existing:
+			if request.data and any(k for k in request.data if k not in ['college_user', 'status']):
+				serializer = SelfAssessmentSerializer(existing, data=request.data, partial=True)
+				serializer.is_valid(raise_exception=True)
+				serializer.save()
+				return success_response('Self-assessment saved successfully.', serializer.data)
 			serializer = SelfAssessmentSerializer(existing)
 			return success_response('Self-assessment already exists.', serializer.data)
 

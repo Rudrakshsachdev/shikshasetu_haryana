@@ -25,6 +25,12 @@ class CollegeProfileCreateView(APIView):
 		# Idempotent: return existing if already created
 		existing = _institution_queryset(CollegeProfile, request.user).first()
 		if existing:
+			if request.data and any(k for k in request.data if k not in ['college_user', 'status']):
+				serializer = CollegeProfileSerializer(existing, data=request.data, partial=True)
+				if not serializer.is_valid():
+					return error_response('Validation failed', status_code=status.HTTP_400_BAD_REQUEST, errors=serializer.errors)
+				serializer.save()
+				return success_response('Profile saved successfully.', serializer.data)
 			serializer = CollegeProfileSerializer(existing)
 			return success_response('Profile already exists.', serializer.data)
 

@@ -356,10 +356,14 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 		# Explicitly trigger completion sync after nested child models are populated
 		user = profile.college_user
 		if user:
-			app = Application.objects.filter(college_user=user).first()
-			if app:
+			college = getattr(user, 'college', None)
+			if college:
+				apps = Application.objects.filter(college_user__college=college)
+			else:
+				apps = Application.objects.filter(college_user=user)
+			for app in apps:
 				from .views.permissions import sync_application_completion
-				sync_application_completion(app, user)
+				sync_application_completion(app, app.college_user)
 
 		return profile
 
@@ -390,10 +394,14 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 		# Explicitly trigger completion sync after nested child models are updated
 		user = instance.college_user
 		if user:
-			app = Application.objects.filter(college_user=user).first()
-			if app:
+			college = getattr(user, 'college', None)
+			if college:
+				apps = Application.objects.filter(college_user__college=college)
+			else:
+				apps = Application.objects.filter(college_user=user)
+			for app in apps:
 				from .views.permissions import sync_application_completion
-				sync_application_completion(app, user)
+				sync_application_completion(app, app.college_user)
 
 		return instance
 
@@ -543,18 +551,30 @@ class ApplicationSerializer(serializers.ModelSerializer):
 		)
 
 	def get_college_profile_id(self, obj):
+		if obj.college_user and obj.college_user.college:
+			profile = CollegeProfile.objects.filter(college_user__college=obj.college_user.college).first()
+			if profile:
+				return profile.display_application_id
 		profile = getattr(obj.college_user, 'college_profile', None) if obj.college_user else None
 		if profile:
 			return profile.display_application_id
 		return None
 
 	def get_self_assessment_id(self, obj):
+		if obj.college_user and obj.college_user.college:
+			assessment = SelfAssessment.objects.filter(college_user__college=obj.college_user.college).first()
+			if assessment:
+				return assessment.display_application_id
 		assessment = getattr(obj.college_user, 'self_assessment', None) if obj.college_user else None
 		if assessment:
 			return assessment.display_application_id
 		return None
 
 	def get_annual_action_plan_id(self, obj):
+		if obj.college_user and obj.college_user.college:
+			plan = AnnualActionPlan.objects.filter(college_user__college=obj.college_user.college).first()
+			if plan:
+				return plan.display_application_id
 		plan = getattr(obj.college_user, 'annual_action_plan', None) if obj.college_user else None
 		if plan:
 			return plan.display_application_id

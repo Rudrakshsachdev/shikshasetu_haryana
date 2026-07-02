@@ -23,6 +23,11 @@ class AnnualActionPlanCreateView(APIView):
 	def post(self, request):
 		existing = _institution_queryset(AnnualActionPlan, request.user).first()
 		if existing:
+			if request.data and any(k for k in request.data if k not in ['college_user', 'status']):
+				serializer = AnnualActionPlanSerializer(existing, data=request.data, partial=True)
+				serializer.is_valid(raise_exception=True)
+				serializer.save()
+				return success_response('Action plan saved successfully.', serializer.data)
 			serializer = AnnualActionPlanSerializer(existing)
 			return success_response('Action plan already exists.', serializer.data)
 
