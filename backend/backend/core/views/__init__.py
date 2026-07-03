@@ -59,6 +59,9 @@ from .action_plan import (
 from .pdf_export import (
 	AnnualActionPlanPDFExportView,
 )
+from .performance_export import (
+	InstitutionalPerformanceExportView,
+)
 from .documents import (
 	DocumentListView,
 	DocumentSaveView,

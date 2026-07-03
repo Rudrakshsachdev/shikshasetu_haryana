@@ -18,6 +18,11 @@ def custom_exception_handler(exc, context):
     returns:
         A Response object containing a structured error message, a success flag set to False, and any relevant error details, along with the appropriate HTTP status code.
     """
+    import traceback
+    print("=== EXCEPTION DEBUG ===")
+    traceback.print_exception(type(exc), exc, exc.__traceback__)
+    print("=======================")
+
     response = drf_exception_handler(exc, context)
     if response is None:
         return None

@@ -433,32 +433,100 @@ export async function fetchActionPlanMatrix() {
   return json.data;
 }
 
-export async function downloadActionPlanExcel(colleges, year) {
-  const token = localStorage.getItem("access_token");
-  const response = await fetch(`${API_BASE}/college/action-plan/export/?colleges=${colleges}&year=${year}`, {
+async function downloadFileRequest(url) {
+  let token = localStorage.getItem("access_token");
+  let response = await fetch(url, {
     method: "GET",
     headers: {
       "Authorization": token ? `Bearer ${token}` : ""
     }
   });
-  if (!response.ok) {
-    throw new Error("Failed to generate and download Excel report");
+
+  // Handle automatic token refresh on 401 Unauthorized
+  if (response.status === 401) {
+    const refreshVal = localStorage.getItem("refresh_token");
+    if (refreshVal) {
+      try {
+        const refreshRes = await fetch(`${API_BASE}/auth/token/refresh/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh: refreshVal }),
+        });
+
+        if (refreshRes.ok) {
+          const refreshJson = await refreshRes.json();
+          const newAccess = refreshJson.data.access;
+          const newRefresh = refreshJson.data.refresh || refreshVal;
+
+          localStorage.setItem("access_token", newAccess);
+          localStorage.setItem("refresh_token", newRefresh);
+
+          // Retry the request with the new access token
+          response = await fetch(url, {
+            method: "GET",
+            headers: {
+              "Authorization": `Bearer ${newAccess}`
+            }
+          });
+        }
+      } catch (err) {
+        console.error("Token refresh failed:", err);
+      }
+    }
   }
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem("user");
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      if (window.location.pathname !== "/auth/login") {
+        window.location.href = "/auth/login";
+      }
+      throw new Error("Session expired. Please log in again.");
+    }
+
+    // Try parsing backend error messages
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.includes("application/json")) {
+      try {
+        const json = await response.json();
+        throw new Error(json.message || json.detail || "Server error occurred during report generation");
+      } catch (e) {
+        throw new Error("Failed to parse error message from server");
+      }
+    } else {
+      try {
+        const text = await response.text();
+        throw new Error(text || "Server error occurred during report generation");
+      } catch (e) {
+        throw new Error("Failed to read server error response");
+      }
+    }
+  }
+
   return await response.blob();
 }
 
+export async function downloadActionPlanExcel(colleges, year) {
+  return await downloadFileRequest(`${API_BASE}/college/action-plan/export/?colleges=${colleges}&year=${year}`);
+}
+
 export async function downloadActionPlanPDF(colleges, year) {
-  const token = localStorage.getItem("access_token");
-  const response = await fetch(`${API_BASE}/college/action-plan/export-pdf/?colleges=${colleges}&year=${year}`, {
-    method: "GET",
-    headers: {
-      "Authorization": token ? `Bearer ${token}` : ""
-    }
-  });
-  if (!response.ok) {
-    throw new Error("Failed to generate and download PDF report");
-  }
-  return await response.blob();
+  return await downloadFileRequest(`${API_BASE}/college/action-plan/export-pdf/?colleges=${colleges}&year=${year}`);
+}
+
+export async function downloadPerformanceReport({ colleges, year, format, district, type, search }) {
+  const query = new URLSearchParams();
+  if (colleges) query.append("colleges", colleges);
+  if (year) query.append("year", year);
+  if (format) query.append("export_format", format);
+  if (district) query.append("district", district);
+  if (type) query.append("type", type);
+  if (search) query.append("search", search);
+
+  const qStr = query.toString() ? `?${query.toString()}` : "";
+  return await downloadFileRequest(`${API_BASE}/college/action-plan/export-performance/${qStr}`);
 }
 
 
