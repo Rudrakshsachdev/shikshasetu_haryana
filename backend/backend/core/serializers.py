@@ -316,8 +316,11 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 				
 		if 'statutory_recognitions' in mutable_data and isinstance(mutable_data['statutory_recognitions'], list):
 			for item in mutable_data['statutory_recognitions']:
-				if isinstance(item, dict) and item.get('date') == "":
-					item['date'] = None
+				if isinstance(item, dict):
+					if item.get('date') == "":
+						item['date'] = None
+					if item.get('sr_no') == "" or item.get('sr_no') is None:
+						item['sr_no'] = 1
 					
 		if 'programmes_offered' in mutable_data and isinstance(mutable_data['programmes_offered'], list):
 			for item in mutable_data['programmes_offered']:
@@ -326,6 +329,33 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 						item['sanctioned_strength'] = None
 					if item.get('students_admitted') == "":
 						item['students_admitted'] = None
+					if item.get('sr_no') == "" or item.get('sr_no') is None:
+						item['sr_no'] = 1
+						
+		if 'departments' in mutable_data and isinstance(mutable_data['departments'], list):
+			for item in mutable_data['departments']:
+				if isinstance(item, dict):
+					for field in ['has_ug', 'has_pg', 'has_research']:
+						val = item.get(field)
+						if val == "" or val is None:
+							item[field] = False
+						elif isinstance(val, str):
+							item[field] = val.lower() == 'true'
+
+		if 'student_admissions' in mutable_data and isinstance(mutable_data['student_admissions'], list):
+			for item in mutable_data['student_admissions']:
+				if isinstance(item, dict):
+					for field in ['sc', 'st', 'obc', 'general', 'others']:
+						val = item.get(field)
+						if not isinstance(val, dict):
+							item[field] = {}
+
+		# Sanitize main level JSONFields
+		for field in ['communication', 'staff_positions', 'staff_qualifications', 'student_enrollment']:
+			if field in mutable_data:
+				val = mutable_data[field]
+				if val == "" or val is None or not isinstance(val, dict):
+					mutable_data[field] = {}
 						
 		return super().to_internal_value(mutable_data)
 
@@ -444,6 +474,14 @@ class SelfAssessmentSerializer(serializers.ModelSerializer):
 	def get_scores(self, obj):
 		return obj.calculate_scores()
 
+	def to_internal_value(self, data):
+		mutable_data = data.copy() if hasattr(data, 'copy') else dict(data)
+		if 'criteria_data' in mutable_data:
+			val = mutable_data['criteria_data']
+			if val == "" or val is None or not isinstance(val, dict):
+				mutable_data['criteria_data'] = {}
+		return super().to_internal_value(mutable_data)
+
 
 
 # ──────────────────────────────────────────────────────────────────
@@ -469,6 +507,14 @@ class AnnualActionPlanSerializer(serializers.ModelSerializer):
 			'id', 'college_user', 'status', 'last_saved',
 			'submitted_at', 'created_at', 'updated_at', 'application_id',
 		)
+
+	def to_internal_value(self, data):
+		mutable_data = data.copy() if hasattr(data, 'copy') else dict(data)
+		if 'criteria_data' in mutable_data:
+			val = mutable_data['criteria_data']
+			if val == "" or val is None or not isinstance(val, dict):
+				mutable_data['criteria_data'] = {}
+		return super().to_internal_value(mutable_data)
 
 
 # ──────────────────────────────────────────────────────────────────

@@ -867,7 +867,23 @@ const CollegeFormViewer = ({
       return currentId;
     } catch (err) {
       if (!isAutoSave) {
-        triggerToast(err.message || "Failed to save draft", "error");
+        let msg = err.message || "Failed to save draft";
+        if (err.errors && typeof err.errors === "object") {
+          const details = [];
+          for (const [key, value] of Object.entries(err.errors)) {
+            if (Array.isArray(value)) {
+              details.push(`${key}: ${value.join(", ")}`);
+            } else if (typeof value === "object" && value !== null) {
+              details.push(`${key}: ${JSON.stringify(value)}`);
+            } else {
+              details.push(`${key}: ${value}`);
+            }
+          }
+          if (details.length > 0) {
+            msg = `${err.message || "Validation error"}: ${details.join(" | ")}`;
+          }
+        }
+        triggerToast(msg, "error");
       }
       return null;
     } finally {
