@@ -60,6 +60,21 @@ const CRITERIA_CATEGORY_MAP = {
   22: 'placements'
 };
 
+const getFormattedTargetValue = (b) => {
+  if (!b || b.benchmark_value === undefined || b.benchmark_value === null) return "";
+  const val = parseFloat(b.benchmark_value);
+  if (isNaN(val)) return "";
+  const valStr = val % 1 === 0 ? val.toFixed(0) : val.toString();
+  if (b.unit === '%') {
+    return `${valStr}%`;
+  } else if (b.unit === 'ratio') {
+    return `${valStr}:1`;
+  } else if (b.unit === 'lakhs') {
+    return `${valStr}L`;
+  }
+  return valStr;
+};
+
 const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
   // Filter States
   const [selectedDistrict, setSelectedDistrict] = useState('all');
@@ -528,12 +543,16 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
               <thead>
                 <tr>
                   <th className={styles.stickyCol}>Model Sanskriti Colleges</th>
-                  {filteredBenchmarks.map(b => (
-                    <th key={b.criteria_id} className={styles.paramHeader} title={b.label}>
-                      <span className={styles.paramHeaderId}>c{b.criteria_id}</span>
-                      <span className={styles.paramHeaderLabel}>{SHORT_NAMES[b.criteria_id] || b.label}</span>
-                    </th>
-                  ))}
+                  {filteredBenchmarks.map(b => {
+                    const formattedTarget = getFormattedTargetValue(b);
+                    const displayCode = formattedTarget ? `C${b.criteria_id} (${formattedTarget})` : `C${b.criteria_id}`;
+                    return (
+                      <th key={b.criteria_id} className={styles.paramHeader} title={b.label}>
+                        <span className={styles.paramHeaderId}>{displayCode}</span>
+                        <span className={styles.paramHeaderLabel}>{SHORT_NAMES[b.criteria_id] || b.label}</span>
+                      </th>
+                    );
+                  })}
                   <th className={styles.stickyScoreCol}>Overall Compliance</th>
                 </tr>
               </thead>
