@@ -305,6 +305,14 @@ class CollegeProfileSerializer(serializers.ModelSerializer):
 		for field in ['established_date', 'campus_area', 'built_up_area']:
 			if field in mutable_data and mutable_data[field] == "":
 				mutable_data[field] = None
+
+		for field in ['campus_area', 'built_up_area']:
+			if field in mutable_data and mutable_data[field] is not None and mutable_data[field] != "":
+				try:
+					rounded_val = round(float(mutable_data[field]), 2)
+					mutable_data[field] = str(rounded_val)
+				except (ValueError, TypeError):
+					pass
 				
 		if 'statutory_recognitions' in mutable_data and isinstance(mutable_data['statutory_recognitions'], list):
 			for item in mutable_data['statutory_recognitions']:
