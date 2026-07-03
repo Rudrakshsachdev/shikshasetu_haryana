@@ -66,7 +66,7 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
   const [selectedType, setSelectedType] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedYear, setSelectedYear] = useState('yr3');
-  const [modelSanskritiOnly, setModelSanskritiOnly] = useState(true);
+  const [modelSanskritiOnly, setModelSanskritiOnly] = useState(false);
   const [selectedCollegeCode, setSelectedCollegeCode] = useState('all');
 
   // Benchmarks State
@@ -484,19 +484,7 @@ const ComplianceHeatmap = ({ collegePlans = [], colleges = [] }) => {
           </div>
         </div>
 
-        {/* Model Sanskriti Toggle */}
-        <label className={styles.checkboxContainer}>
-          <input 
-            type="checkbox" 
-            className={styles.checkboxInput}
-            checked={modelSanskritiOnly}
-            onChange={(e) => {
-              setModelSanskritiOnly(e.target.checked);
-              setSelectedCollegeCode('all');
-            }}
-          />
-          Show Model Sanskriti Colleges Only
-        </label>
+
       </div>
 
       {/* ── Heatmap Grid Card ── */}

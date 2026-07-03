@@ -382,21 +382,7 @@ const StatewideInterventionGrid = ({ collegePlans = [], colleges = [] }) => {
             </select>
           </div>
 
-          {/* Model Sanskriti Toggle */}
-          <div className={styles.controlGroupCheckbox}>
-            <label className={styles.checkboxLabel}>
-              <input
-                type="checkbox"
-                checked={modelSanskritiOnly}
-                onChange={(e) => {
-                  setModelSanskritiOnly(e.target.checked);
-                  setSelectedCollegeCode('all');
-                }}
-                className={styles.checkboxInput}
-              />
-              Show Model Sanskriti Colleges Only
-            </label>
-          </div>
+
         </div>
       </div>
 
