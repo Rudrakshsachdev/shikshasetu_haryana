@@ -26,7 +26,7 @@ import {
   CartesianGrid,
   Tooltip
 } from 'recharts';
-import { fetchActionPlanBenchmarks, downloadActionPlanExcel } from '../../../services/api';
+import { fetchActionPlanBenchmarks, downloadActionPlanExcel, downloadActionPlanPDF } from '../../../services/api';
 import styles from './ScoringTab.module.css';
 
 // Helpers to clean values to floats
@@ -47,8 +47,9 @@ export default function ScoringTab({ backendData, triggerToast }) {
   const [benchmarks, setBenchmarks] = useState([]);
   const [loadingBenchmarks, setLoadingBenchmarks] = useState(true);
 
-  // Excel Export States
+  // Excel/PDF Export States
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportFormat, setExportFormat] = useState('excel'); // 'excel' or 'pdf'
   const [exportType, setExportType] = useState('single_year'); // 'single_year' or 'all_years'
   const [exportMode, setExportMode] = useState('single');
   const [exportYear, setExportYear] = useState('yr3');
@@ -99,7 +100,8 @@ export default function ScoringTab({ backendData, triggerToast }) {
     }
   }, [institutions, selectedCollegeCode]);
 
-  const handleOpenExport = () => {
+  const handleOpenExport = (format = 'excel') => {
+    setExportFormat(format);
     if (selectedCollegeCode) {
       setSelectedExportColleges([selectedCollegeCode]);
     } else if (institutions.length > 0) {
@@ -111,7 +113,7 @@ export default function ScoringTab({ backendData, triggerToast }) {
     setIsExportModalOpen(true);
   };
 
-  const handleDownloadExcel = async () => {
+  const handleDownloadReport = async () => {
     setExportLoading(true);
     try {
       let codesStr = 'all';
@@ -128,18 +130,26 @@ export default function ScoringTab({ backendData, triggerToast }) {
       }
 
       if (triggerToast) {
-        triggerToast('Generating your Excel report, please wait...');
+        triggerToast(`Generating your ${exportFormat === 'pdf' ? 'PDF' : 'Excel'} report, please wait...`);
       }
 
       const targetYear = exportType === 'all_years' ? 'all' : exportYear;
-      const blob = await downloadActionPlanExcel(codesStr, targetYear);
+      
+      let blob;
+      if (exportFormat === 'pdf') {
+        blob = await downloadActionPlanPDF(codesStr, targetYear);
+      } else {
+        blob = await downloadActionPlanExcel(codesStr, targetYear);
+      }
+
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       
+      const fileExt = exportFormat === 'pdf' ? 'pdf' : 'xlsx';
       const fileName = exportType === 'all_years'
-        ? 'Annual_Action_Plan_Historical_Report.xlsx'
-        : `Annual_Action_Plan_Audit_Report_${exportYear}.xlsx`;
+        ? `Annual_Action_Plan_Historical_Report.${fileExt}`
+        : `Annual_Action_Plan_Audit_Report_${exportYear}.${fileExt}`;
       
       link.setAttribute('download', fileName);
       document.body.appendChild(link);
@@ -149,14 +159,14 @@ export default function ScoringTab({ backendData, triggerToast }) {
       
       setIsExportModalOpen(false);
       if (triggerToast) {
-        triggerToast('Excel report downloaded successfully!', 'success');
+        triggerToast(`${exportFormat === 'pdf' ? 'PDF' : 'Excel'} report downloaded successfully!`, 'success');
       }
     } catch (err) {
       console.error(err);
       if (triggerToast) {
-        triggerToast(err.message || 'Failed to download Excel report', 'error');
+        triggerToast(err.message || `Failed to download ${exportFormat === 'pdf' ? 'PDF' : 'Excel'} report`, 'error');
       } else {
-        alert(err.message || 'Failed to download Excel report');
+        alert(err.message || `Failed to download ${exportFormat === 'pdf' ? 'PDF' : 'Excel'} report`);
       }
     } finally {
       setExportLoading(false);
@@ -511,15 +521,25 @@ export default function ScoringTab({ backendData, triggerToast }) {
                   )}
                 </div>
 
-                {/* Export Button */}
-                <button
-                  type="button"
-                  className={styles.exportBtn}
-                  onClick={handleOpenExport}
-                >
-                  <Download size={14} />
-                  <span>Export to Excel</span>
-                </button>
+                {/* Export Buttons */}
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className={styles.exportBtn}
+                    onClick={() => handleOpenExport('excel')}
+                  >
+                    <Download size={14} />
+                    <span>Export to Excel</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.exportBtn}
+                    onClick={() => handleOpenExport('pdf')}
+                  >
+                    <Download size={14} />
+                    <span>Export as PDF</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -677,7 +697,7 @@ export default function ScoringTab({ backendData, triggerToast }) {
         <div className={styles.exportModalOverlay}>
           <div className={styles.exportModalContent}>
             <div className={styles.exportModalHeader}>
-              <h3>Export Action Plan Report</h3>
+              <h3>Export Action Plan Report ({exportFormat === 'pdf' ? 'PDF' : 'Excel'})</h3>
               <button className={styles.exportCloseBtn} onClick={() => setIsExportModalOpen(false)}>
                 <X size={20} />
               </button>
@@ -876,7 +896,7 @@ export default function ScoringTab({ backendData, triggerToast }) {
               <button
                 type="button"
                 className={styles.downloadBtn}
-                onClick={handleDownloadExcel}
+                onClick={handleDownloadReport}
                 disabled={exportLoading || (exportMode === 'multi' && selectedExportColleges.length === 0)}
               >
                 {exportLoading ? (

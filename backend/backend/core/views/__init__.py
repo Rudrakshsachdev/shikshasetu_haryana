@@ -56,6 +56,9 @@ from .action_plan import (
 	AnnualActionPlanMatrixAPIView,
 	AnnualActionPlanExportView,
 )
+from .pdf_export import (
+	AnnualActionPlanPDFExportView,
+)
 from .documents import (
 	DocumentListView,
 	DocumentSaveView,
