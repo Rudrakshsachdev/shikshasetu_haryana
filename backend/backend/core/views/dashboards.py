@@ -546,11 +546,52 @@ class AdminDashboardAPIView(APIView):
 				'hasActionPlan': has_action_plan,
 			})
 
-		# Calculate Annual Action Plan compliance stats in real-time
-		total_action_plans = AnnualActionPlan.objects.count()
-		submitted_plans = AnnualActionPlan.objects.filter(status='submitted').count()
-		draft_plans = AnnualActionPlan.objects.filter(status='draft').count()
-		not_started = max(0, total_colleges - submitted_plans - draft_plans)
+		# Redesigned Consolidated Submission Compliance Stats using memory status mapping
+		app_status_map = {app.college_user_id: app.status for app in Application.objects.all()}
+
+		# Helper to count states for a model queryset
+		def get_compliance_counts(model_class):
+			submitted = 0
+			resubmitted = 0
+			approved = 0
+			rejected = 0
+			draft = 0
+			for obj in model_class.objects.only('college_user_id', 'status').all():
+				user_id = obj.college_user_id
+				status_val = obj.status
+				
+				# Check if overall application has a finalizing state
+				app_status = app_status_map.get(user_id)
+				if app_status in ['rejected', 'approved', 'shortlisted']:
+					status_val = app_status
+				
+				if status_val == 'submitted':
+					submitted += 1
+				elif status_val == 'resubmitted':
+					resubmitted += 1
+				elif status_val in ['approved', 'shortlisted']:
+					approved += 1
+				elif status_val == 'rejected':
+					rejected += 1
+				elif status_val == 'draft':
+					draft += 1
+					
+			not_started = max(0, total_colleges - submitted - resubmitted - approved - rejected - draft)
+			return {
+				'submitted': submitted,
+				'resubmitted': resubmitted,
+				'approved': approved,
+				'rejected': rejected,
+				'draft': draft,
+				'not_started': not_started,
+				'total': total_colleges
+			}
+
+		submission_compliance_stats = {
+			'profile': get_compliance_counts(CollegeProfile),
+			'assessment': get_compliance_counts(SelfAssessment),
+			'action_plan': get_compliance_counts(AnnualActionPlan),
+		}
 		
 		# Group colleges by district and count submissions
 		districts_data = {}
@@ -658,12 +699,7 @@ class AdminDashboardAPIView(APIView):
 			'applications': district_applications,
 			'recentActivity': formatted_activity,
 			'institutions': institutions_list,
-			'action_plan_stats': {
-				'submitted': submitted_plans,
-				'draft': draft_plans,
-				'not_started': not_started,
-				'total': total_colleges
-			},
+			'submission_compliance_stats': submission_compliance_stats,
 			'district_compliance': district_compliance,
 			'criteria_trends': criteria_trends,
 			'college_plans': college_plans,

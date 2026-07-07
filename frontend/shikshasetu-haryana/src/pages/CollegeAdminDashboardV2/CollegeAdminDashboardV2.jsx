@@ -18,7 +18,7 @@ import MentorsTab from './components/MentorsTab';
 import HeroConfigTab from './components/HeroConfigTab';
 import FormConfigsTab from './components/FormConfigsTab';
 import AdminFooter from './components/AdminFooter';
-import ActionPlanStatusChart from './components/ActionPlanStatusChart';
+import SubmissionComplianceChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
 import RoadmapProjectionsChart from './components/RoadmapProjectionsChart';
 import ComplianceHeatmap from './components/ComplianceHeatmap';
@@ -244,7 +244,9 @@ const CollegeAdminDashboardV2 = () => {
   const institutions = backendData?.institutions || [];
   const totalColleges = backendData?.total_colleges ?? institutions.length;
   const recentActivity = backendData?.recentActivity || [];
-  const actionPlanStats = backendData?.action_plan_stats || { submitted: 0, draft: 0, not_started: 0, total: 0 };
+  const submissionComplianceStats = backendData?.submission_compliance_stats || {};
+  const actionPlanStats = submissionComplianceStats.action_plan || { submitted: 0, draft: 0, not_started: 0, resubmitted: 0, approved: 0 };
+  const actionPlanSubmittedTotal = (actionPlanStats.submitted || 0) + (actionPlanStats.resubmitted || 0) + (actionPlanStats.approved || 0);
   const districtCompliance = backendData?.district_compliance || [];
   const criteriaTrends = backendData?.criteria_trends || [];
 
@@ -476,7 +478,7 @@ const CollegeAdminDashboardV2 = () => {
                       <FileText size={18} />
                     </div>
                     <div className={styles.kpiCardLabel}>Submitted Plans</div>
-                    <div className={styles.kpiCardValue}>{actionPlanStats.submitted}</div>
+                    <div className={styles.kpiCardValue}>{actionPlanSubmittedTotal}</div>
                     <div className={styles.kpiCardDelta}>
                       <TrendingUp size={13} className={styles.deltaIcon} style={{ color: '#f97316' }} />
                       <span className={styles.deltaText}>Compliance Cycle</span>
@@ -525,7 +527,7 @@ const CollegeAdminDashboardV2 = () => {
                 {/* Redesigned Charts Section: Highly Visual Grid */}
                 <motion.div variants={cardVariants} className={styles.chartsGridV3}>
                   <div className={styles.chartCol}>
-                    <ActionPlanStatusChart data={actionPlanStats} />
+                    <SubmissionComplianceChart data={submissionComplianceStats} />
                   </div>
                   <div className={styles.chartCol}>
                     <ActionPlanGradingSplitChart institutions={institutions} />
