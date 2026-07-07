@@ -5,6 +5,8 @@ import {
   Award,
   Settings,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ArrowUpRight,
   TrendingUp,
   Menu,
@@ -76,6 +78,7 @@ const CollegeDashboard = () => {
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState("success");
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const [isLive, setIsLive] = useState(true);
   const [livePulse, setLivePulse] = useState(0);
 
@@ -337,7 +340,7 @@ const CollegeDashboard = () => {
 
       {/* ── SIDEBAR (Dark Navy & Orange Accent) ── */}
       <aside
-        className={`${styles.sidebar} ${mobileMenuOpen ? styles.sidebarOpen : ""}`}
+        className={`${styles.sidebar} ${mobileMenuOpen ? styles.sidebarOpen : ""} ${isCollapsed ? styles.sidebarCollapsed : ""}`}
       >
         <div className={styles.sidebarHeader}>
           <div className={styles.brandIcon}>
@@ -347,10 +350,20 @@ const CollegeDashboard = () => {
               className={styles.brandLogoImg}
             />
           </div>
-          <div className={styles.brandText}>
-            <span className={styles.brandName}>ShikshaSetu</span>
-            <span className={styles.brandSub}>Haryana Govt.</span>
-          </div>
+          {!isCollapsed && (
+            <div className={styles.brandText}>
+              <span className={styles.brandName}>MSCMEP</span>
+              <span className={styles.brandSub}>HSHEC</span>
+            </div>
+          )}
+          <button
+            type="button"
+            className={styles.collapseToggleInline}
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label="Toggle sidebar collapse"
+          >
+            {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+          </button>
         </div>
 
         <nav className={styles.sidebarNav}>
@@ -473,7 +486,7 @@ const CollegeDashboard = () => {
       )}
 
       {/* ── MAIN CONTENT AREA ── */}
-      <div className={styles.mainPanel}>
+      <div className={`${styles.mainPanel} ${isCollapsed ? styles.mainPanelCollapsed : ""}`}>
         {/* Sticky Topbar */}
         <header className={styles.topbar}>
           <div className={styles.topbarLeft}>

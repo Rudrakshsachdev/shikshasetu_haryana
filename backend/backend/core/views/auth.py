@@ -34,7 +34,7 @@ ALLOWED_EMAILS = {
 	"gcwbadhra@gmail.com", "govt.gcwbhoriakalan@gmail.com", "gncsrs@yahoo.com",
 	"gc_jind@yahoo.co.in", "dgcgurgaon@gmail.com", "gcnagina@gmail.com",
 	"govt.gchisar@gmail.com", "gchisar1950@gmail.com", "principal.gcnnl@gmail.com",
-	"gcwrewari@gmail.com", "gcwgohana81@gmail.com", "gcgohanaprincipal@yahoo.com", "principal@example.com"
+	"gcwrewari@gmail.com", "gcwgohana81@gmail.com", "gcgohanaprincipal@yahoo.com"
 }
 
 

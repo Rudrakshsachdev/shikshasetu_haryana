@@ -280,8 +280,8 @@ const CollegeAdminDashboardV2 = () => {
             <img src={hshecLogo} alt="HSHEC Logo" className={styles.brandLogoImg} />
           </div>
           <div className={styles.brandText}>
-            <span className={styles.brandName}>ShikshaSetu</span>
-            <span className={styles.brandSub}>Haryana Govt.</span>
+            <span className={styles.brandName}>MSCMEP</span>
+            <span className={styles.brandSub}>HSHEC</span>
           </div>
         </div>
 

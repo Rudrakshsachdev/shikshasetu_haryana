@@ -19,6 +19,8 @@
   padding: 24px 24px 16px 24px; 
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .brandContainer {
@@ -280,4 +282,52 @@
   .navItem.active {
     box-shadow: inset 4px 0 0 var(--gov-saffron, #f97316);
   }
+}
+
+/* --- Collapse Feature Support --- */
+.collapseToggleInline {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.collapseToggleInline:hover {
+  background: #f1f5f9;
+  color: var(--gov-saffron, #f97316);
+}
+
+.sidebar.collapsed {
+  width: 80px;
+}
+
+.sidebar.collapsed .brandTitle,
+.sidebar.collapsed .actionRow,
+.sidebar.collapsed .navLabel {
+  display: none;
+}
+
+.sidebar.collapsed .brandContainer {
+  justify-content: center;
+}
+
+.sidebar.collapsed .sidebarHeader {
+  padding: 16px;
+}
+
+.sidebar.collapsed .navItem {
+  padding: 16px 0;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.sidebar.collapsed .navItem.active {
+  box-shadow: inset 0 0 0 1px var(--gov-saffron, #f97316);
 }

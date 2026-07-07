@@ -33,12 +33,11 @@
 .sidebarHeader {
   padding: 24px 16px 20px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 12px;
   border-bottom: 1px solid #f1f5f9;
-  text-align: center;
 }
 
 .brandIcon {
@@ -1787,5 +1786,64 @@
     gap: 20px;
     padding: 24px;
   }
+}
+
+/* --- Sidebar Collapse Feature --- */
+.collapseToggleInline {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.collapseToggleInline:hover {
+  background: #f1f5f9;
+  color: #ea580c;
+}
+
+.sidebarCollapsed {
+  width: 80px !important;
+}
+
+.sidebarCollapsed .brandText,
+.sidebarCollapsed .navItemLabel,
+.sidebarCollapsed .footerInfo,
+.sidebarCollapsed .footerChevron,
+.sidebarCollapsed .navGroupLabel {
+  display: none !important;
+}
+
+.sidebarCollapsed .brandIcon {
+  margin: 0 auto;
+}
+
+.sidebarCollapsed .sidebarHeader {
+  padding: 16px 8px;
+}
+
+.sidebarCollapsed .navItem {
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.sidebarCollapsed .footerAvatar {
+  margin: 0 auto;
+}
+
+.sidebarCollapsed .sidebarFooter {
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.mainPanelCollapsed {
+  margin-left: 80px !important;
+  width: calc(100% - 80px) !important;
 }
 

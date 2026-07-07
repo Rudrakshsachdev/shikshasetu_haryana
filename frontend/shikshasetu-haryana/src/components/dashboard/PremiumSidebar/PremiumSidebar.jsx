@@ -93,10 +93,22 @@ const PremiumSidebar = ({
         <div className={styles.sidebarHeader}>
           <div className={styles.brandContainer}>
             <img src={haryanaLogo} alt="Logo" className={styles.brandLogo} />
-            <span className={styles.brandTitle}>
-              {title || "Institution Portal"}
-            </span>
+            {!isCollapsed && (
+              <span className={styles.brandTitle}>
+                {title || "Institution Portal"}
+              </span>
+            )}
           </div>
+          {!isMobile && (
+            <button
+              type="button"
+              className={styles.collapseToggleInline}
+              onClick={toggleCollapse}
+              aria-label="Toggle sidebar collapse"
+            >
+              {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            </button>
+          )}
         </div>
 
         {/* Action Buttons Row */}
