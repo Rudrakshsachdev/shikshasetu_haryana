@@ -22,6 +22,8 @@ const STATUS_STYLES = {
   'Rejected': { bg: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', dot: '#ef4444' },
   'Not Recommended': { bg: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', dot: '#ef4444' },
   'Not Started': { bg: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', dot: '#94a3b8' },
+  'Resubmitted': { bg: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd', dot: '#0ea5e9' },
+  'resubmitted': { bg: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd', dot: '#0ea5e9' },
 };
 
 const REVIEW_STATUS_COLORS = {

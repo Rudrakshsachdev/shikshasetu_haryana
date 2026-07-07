@@ -28,10 +28,10 @@ const StudentEnrollmentTab = ({ data, onChange, readOnly }) => {
   const renderRow = (origin, label) => (
     <tr>
       <td className={styles.tdLabel}>{label}</td>
-      <td><input type="number" value={getValue('diploma', origin)} onChange={(e) => handleChange('diploma', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" /></td>
-      <td><input type="number" value={getValue('ug', origin)} onChange={(e) => handleChange('ug', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" /></td>
-      <td><input type="number" value={getValue('pg', origin)} onChange={(e) => handleChange('pg', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" /></td>
-      <td><input type="number" value={getValue('phd', origin)} onChange={(e) => handleChange('phd', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" /></td>
+      <td><input type="number" value={getValue('diploma', origin)} onChange={(e) => handleChange('diploma', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={`student_enrollment.diploma.${origin}`} /></td>
+      <td><input type="number" value={getValue('ug', origin)} onChange={(e) => handleChange('ug', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={`student_enrollment.ug.${origin}`} /></td>
+      <td><input type="number" value={getValue('pg', origin)} onChange={(e) => handleChange('pg', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={`student_enrollment.pg.${origin}`} /></td>
+      <td><input type="number" value={getValue('phd', origin)} onChange={(e) => handleChange('phd', origin, e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={`student_enrollment.phd.${origin}`} /></td>
       <td className={styles.textCenter} style={{ background: '#f8fafc', fontWeight: 'bold' }}>
         {calculateRowTotal(origin)}
       </td>

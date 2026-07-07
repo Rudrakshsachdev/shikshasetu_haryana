@@ -135,6 +135,13 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
             Approved
           </span>
         );
+      case 'resubmitted':
+        return (
+          <span className={`${styles.statusBadge}`} style={{ backgroundColor: '#f0f9ff', color: '#0284c7', border: '1px solid rgba(14, 165, 233, 0.3)' }}>
+            <CheckCircle2 size={12} />
+            Resubmitted
+          </span>
+        );
       case 'submitted':
         return (
           <span className={`${styles.statusBadge} ${styles.statusSubmitted}`}>
@@ -253,7 +260,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
                 navigate(`/${base}/${collegeCode}/dashboard/forms/college-profile/${backendData?.college_profile_id || 'new'}`);
               }}
             >
-              <span>{profileStatus === 'submitted' ? 'View Profile' : profileStatus === 'draft' ? 'Continue Form' : 'Start Filling'}</span>
+              <span>{backendData?.can_edit_profile ? 'Edit Profile (Override Active)' : (profileStatus === 'submitted' || profileStatus === 'resubmitted') ? 'View Profile' : profileStatus === 'draft' ? 'Continue Form' : 'Start Filling'}</span>
               <ArrowRight size={15} className={styles.arrowIcon} />
             </button>
           </div>
@@ -317,7 +324,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
                 navigate(`/${base}/${collegeCode}/dashboard/forms/self-assessment/${backendData?.self_assessment_id || 'new'}`);
               }}
             >
-              <span>{assessmentStatus === 'submitted' ? 'View Assessment' : assessmentStatus === 'draft' ? 'Continue Form' : 'Start Assessment'}</span>
+              <span>{backendData?.can_edit_assessment ? 'Edit Assessment (Override Active)' : (assessmentStatus === 'submitted' || assessmentStatus === 'resubmitted') ? 'View Assessment' : assessmentStatus === 'draft' ? 'Continue Form' : 'Start Assessment'}</span>
               <ArrowRight size={15} className={styles.arrowIcon} />
             </button>
           </div>
@@ -381,7 +388,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
                 navigate(`/${base}/${collegeCode}/dashboard/forms/action-plan/${backendData?.annual_action_plan_id || 'new'}`);
               }}
             >
-              <span>{actionPlanStatus === 'submitted' ? 'View Action Plan' : actionPlanStatus === 'draft' ? 'Continue Form' : 'Start Form'}</span>
+              <span>{backendData?.can_edit_action_plan ? 'Edit Action Plan (Override Active)' : (actionPlanStatus === 'submitted' || actionPlanStatus === 'resubmitted') ? 'View Action Plan' : actionPlanStatus === 'draft' ? 'Continue Form' : 'Start Form'}</span>
               <ArrowRight size={15} className={styles.arrowIcon} />
             </button>
           </div>
@@ -396,7 +403,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
           <h4 className={styles.bannerTitle}>
             {backendData?.status === 'approved' 
               ? 'Application Approved & Verified'
-              : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted'
+              : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted' || backendData?.status === 'resubmitted'
               ? 'Application Under State Review'
               : backendData?.status === 'rejected'
               ? 'Application Returned for Revision'
@@ -405,7 +412,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
           <p className={styles.bannerDesc}>
             {backendData?.status === 'approved'
               ? 'Your institution has successfully completed all quality benchmarks and has been officially approved under the Model Sanskriti Scheme.'
-              : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted'
+              : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted' || backendData?.status === 'resubmitted'
               ? 'Your completed profile, self-assessment, and annual action plan have been secured and are locked in read-only mode during the review cycle.'
               : backendData?.status === 'rejected'
               ? 'The committee has returned your application with notes. Please update the flagged parameters and resubmit your forms.'
@@ -423,7 +430,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
                 width: `${backendData?.overall_completion || 0}%`,
                 background: backendData?.status === 'approved' 
                   ? 'linear-gradient(90deg, #10b981, #34d399)' 
-                  : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted'
+                  : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted' || backendData?.status === 'resubmitted'
                   ? 'linear-gradient(90deg, #3b82f6, #60a5fa)'
                   : backendData?.status === 'rejected'
                   ? 'linear-gradient(90deg, #ef4444, #f87171)'
@@ -436,7 +443,7 @@ const CollegeFormsTab = ({ backendData, collegeCode, navigate, triggerToast }) =
               <CheckCircle2 size={16} />
               <span>Application approved! All criteria have been successfully verified by HSHEC.</span>
             </div>
-          ) : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted' ? (
+          ) : backendData?.status === 'submitted' || backendData?.status === 'under_review' || backendData?.status === 'shortlisted' || backendData?.status === 'resubmitted' ? (
             <div className={styles.bannerAlertSuccess} style={{ backgroundColor: 'rgba(59, 130, 246, 0.12)', borderColor: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa' }}>
               <Clock size={16} />
               <span>Application submitted! Currently under active HSHEC administrative review.</span>

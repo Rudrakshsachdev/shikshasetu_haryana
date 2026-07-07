@@ -52,6 +52,21 @@ class CollegeDashboardAPIView(APIView):
 		app_data['action_plan_id'] = action_plan.id if action_plan else None
 		app_data['action_plan_status'] = action_plan.status if action_plan else None
 		
+		# Inject edit permission flags
+		from ..models import FormConfiguration
+		can_edit_profile = False
+		can_edit_assessment = False
+		can_edit_action_plan = False
+		if institution_college:
+			config, _ = FormConfiguration.objects.get_or_create(college=institution_college)
+			can_edit_profile = config.can_edit_profile
+			can_edit_assessment = config.can_edit_assessment
+			can_edit_action_plan = config.can_edit_action_plan
+		
+		app_data['can_edit_profile'] = can_edit_profile
+		app_data['can_edit_assessment'] = can_edit_assessment
+		app_data['can_edit_action_plan'] = can_edit_action_plan
+		
 		# Dynamic Action Plan completion & evaluation calculations
 		filled_criteria_count = 0
 		on_track_count = 0

@@ -23,6 +23,8 @@ from .models import (
 	Event,
 	Download,
 	HeroSectionConfig,
+	FormConfiguration,
+	SubmissionHistory,
 )
 
 
@@ -786,6 +788,13 @@ class HeroSectionConfigSerializer(serializers.ModelSerializer):
 			'updated_at',
 		)
 		read_only_fields = ('id', 'created_at', 'updated_at')
+
+
+class FormConfigurationSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = FormConfiguration
+		fields = ('id', 'college', 'can_edit_profile', 'can_edit_assessment', 'can_edit_action_plan', 'updated_at')
+		read_only_fields = ('id', 'college', 'updated_at')
 
 
 

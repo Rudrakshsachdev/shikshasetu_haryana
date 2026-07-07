@@ -66,6 +66,7 @@ from .views import (
 	MentorReviewHistoryView,
 	MentorAssignedCollegesView,
 	HeroSectionConfigView,
+	AdminFormConfigurationsView,
 )
 
 urlpatterns = [
@@ -138,5 +139,8 @@ urlpatterns = [
 	path('mentor/review/<str:college_user_id>/history/', MentorReviewHistoryView.as_view(), name='mentor-review-history'),
 	# Hero Configuration
 	path('hero-config/', HeroSectionConfigView.as_view(), name='hero-config'),
+	# Form Configurations (Admin)
+	path('admin/form-configurations/', AdminFormConfigurationsView.as_view(), name='admin-form-configurations-list'),
+	path('admin/form-configurations/<int:college_id>/', AdminFormConfigurationsView.as_view(), name='admin-form-configurations-update'),
 ]
 

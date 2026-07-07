@@ -244,6 +244,7 @@ class CollegeProfile(models.Model):
 		UNDER_REVIEW = 'under_review', 'Under Review'
 		APPROVED = 'approved', 'Approved'
 		REJECTED = 'rejected', 'Rejected'
+		RESUBMITTED = 'resubmitted', 'Resubmitted'
 
 	class LocationType(models.TextChoices):
 		URBAN = 'Urban', 'Urban'
@@ -514,6 +515,7 @@ class SelfAssessment(models.Model):
 		UNDER_REVIEW = 'under_review', 'Under Review'
 		APPROVED = 'approved', 'Approved'
 		REJECTED = 'rejected', 'Rejected'
+		RESUBMITTED = 'resubmitted', 'Resubmitted'
 
 	college_user = models.OneToOneField(
 		User,
@@ -1173,6 +1175,7 @@ class AnnualActionPlan(models.Model):
 		UNDER_REVIEW = 'under_review', 'Under Review'
 		APPROVED = 'approved', 'Approved'
 		REJECTED = 'rejected', 'Rejected'
+		RESUBMITTED = 'resubmitted', 'Resubmitted'
 
 	college_user = models.OneToOneField(
 		User,
@@ -1377,6 +1380,7 @@ class Application(models.Model):
 		SHORTLISTED = 'shortlisted', 'Shortlisted'
 		APPROVED = 'approved', 'Approved'
 		REJECTED = 'rejected', 'Rejected'
+		RESUBMITTED = 'resubmitted', 'Resubmitted'
 
 	college_user = models.OneToOneField(
 		User,
@@ -1820,6 +1824,41 @@ class HeroSectionConfig(models.Model):
 
 	def __str__(self):
 		return f"Hero Config updated at {self.updated_at}"
+
+
+class FormConfiguration(models.Model):
+	college = models.OneToOneField(
+		College,
+		on_delete=models.CASCADE,
+		related_name='form_configuration'
+	)
+	can_edit_profile = models.BooleanField(default=False)
+	can_edit_assessment = models.BooleanField(default=False)
+	can_edit_action_plan = models.BooleanField(default=False)
+	updated_at = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		verbose_name = 'Form Configuration'
+		verbose_name_plural = 'Form Configurations'
+
+	def __str__(self):
+		return f"{self.college.name} - Profile: {self.can_edit_profile}, Assessment: {self.can_edit_assessment}, ActionPlan: {self.can_edit_action_plan}"
+
+
+class SubmissionHistory(models.Model):
+	college = models.ForeignKey(College, on_delete=models.CASCADE, related_name='submission_histories')
+	form_type = models.CharField(max_length=50)  # 'profile', 'assessment', 'action_plan'
+	submitted_at = models.DateTimeField(auto_now_add=True)
+	submitted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+	data = models.JSONField(help_text="Snapshot of the submitted form data")
+
+	class Meta:
+		ordering = ('-submitted_at',)
+		verbose_name = 'Submission History'
+		verbose_name_plural = 'Submission Histories'
+
+	def __str__(self):
+		return f"{self.college.name} - {self.form_type} resubmitted at {self.submitted_at}"
 
 
 

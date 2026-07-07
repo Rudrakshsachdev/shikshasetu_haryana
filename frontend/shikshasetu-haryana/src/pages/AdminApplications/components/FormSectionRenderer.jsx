@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { CheckCircle2, AlertCircle, BarChart3, FileText } from 'lucide-react';
 
 /* --- College Profile Sub-Tabs Imports --- */
@@ -102,11 +102,194 @@ const FormSectionRenderer = ({
   collegeUserId,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState(0);
+  const containerRef = useRef(null);
 
   // Reset active sub tab index when formName changes
   useEffect(() => {
     setActiveSubTab(0);
   }, [formName]);
+
+  // DOM-based change highlighting
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    // Helper to dynamically assign names to self assessment fields sequentially
+    const assignNamesToAssessmentTab = (inputs, subTab) => {
+      if (subTab === 0) {
+        let idx = 0;
+        if (inputs[idx]) inputs[idx++].setAttribute('name', 'criteria_data.c1');
+        for (let y = 1; y <= 5; y++) {
+          if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c2.y${y}`);
+        }
+        for (let y = 1; y <= 5; y++) {
+          if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c3.y${y}`);
+        }
+        if (inputs[idx]) inputs[idx++].setAttribute('name', 'criteria_data.c1_4_1');
+      } else if (subTab === 1) {
+        let idx = 0;
+        for (let c = 5; c <= 14; c++) {
+          for (let y = 3; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+      } else if (subTab === 2) {
+        let idx = 0;
+        for (let y = 1; y <= 5; y++) {
+          if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c15.y${y}`);
+        }
+        for (let c = 16; c <= 22; c++) {
+          for (let y = 3; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+      } else if (subTab === 3) {
+        let idx = 0;
+        for (let c = 23; c <= 25; c++) {
+          for (let y = 3; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+        for (let c = 26; c <= 28; c++) {
+          for (let y = 4; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+        for (let c = 29; c <= 30; c++) {
+          for (let y = 3; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+      } else if (subTab === 4) {
+        let idx = 0;
+        for (let y = 1; y <= 5; y++) {
+          if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c31.y${y}`);
+        }
+        for (let c = 32; c <= 34; c++) {
+          for (let y = 3; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+        for (let c = 35; c <= 37; c++) {
+          for (let y = 4; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+        for (let c = 38; c <= 39; c++) {
+          for (let y = 3; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+      } else if (subTab === 5) {
+        let idx = 0;
+        for (let y = 1; y <= 5; y++) {
+          if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c40.y${y}`);
+        }
+        for (let c = 41; c <= 47; c++) {
+          for (let y = 3; y <= 5; y++) {
+            if (inputs[idx]) inputs[idx++].setAttribute('name', `criteria_data.c${c}.y${y}`);
+          }
+        }
+      } else if (subTab === 6) {
+        let idx = 0;
+        if (inputs[idx]) inputs[idx++].setAttribute('name', 'criteria_data.c48');
+        if (inputs[idx]) inputs[idx++].setAttribute('name', 'criteria_data.c49');
+        if (inputs[idx]) inputs[idx++].setAttribute('name', 'criteria_data.c50');
+      }
+    };
+
+    // 1. Clear old badges and styles
+    const oldBadges = containerRef.current.querySelectorAll('.change-tracker-badge');
+    oldBadges.forEach(b => b.remove());
+
+    const allInputs = containerRef.current.querySelectorAll('input, select, textarea');
+    allInputs.forEach(el => {
+      el.style.border = '';
+      el.style.backgroundColor = '';
+      el.style.boxShadow = '';
+    });
+
+    const changes = formData?.changes;
+    if (!changes || Object.keys(changes).length === 0) return;
+
+    // Wait a tiny bit for tabs to fully render/mount
+    const timer = setTimeout(() => {
+      const inputs = containerRef.current.querySelectorAll('input, select, textarea');
+      
+      // Dynamic name assignment for self-assessment criteria
+      if (formName === 'self-assessment') {
+        assignNamesToAssessmentTab(inputs, activeSubTab);
+      }
+
+      // Dynamic name assignment for college profile tables
+      if (formName === 'college-profile') {
+        if (activeSubTab === 4) { // Programmes Offered
+          const rows = containerRef.current.querySelectorAll('tbody tr');
+          rows.forEach((row, idx) => {
+            const fields = ['programme_level', 'programme_name', 'duration', 'entry_qualification', 'medium_of_instruction', 'sanctioned_strength', 'students_admitted'];
+            const rowInputs = row.querySelectorAll('input, select, textarea');
+            rowInputs.forEach((input, fIdx) => {
+              if (fields[fIdx]) {
+                input.setAttribute('name', `programmes_offered[${idx}].${fields[fIdx]}`);
+              }
+            });
+          });
+        } else if (activeSubTab === 5) { // Departments
+          const rows = containerRef.current.querySelectorAll('tbody tr');
+          rows.forEach((row, idx) => {
+            const fields = ['faculty', 'department_name', 'has_ug', 'has_pg', 'has_research'];
+            const rowInputs = row.querySelectorAll('input, select, textarea');
+            rowInputs.forEach((input, fIdx) => {
+              if (fields[fIdx]) {
+                input.setAttribute('name', `departments[${idx}].${fields[fIdx]}`);
+              }
+            });
+          });
+        }
+      }
+
+      Object.entries(changes).forEach(([key, change]) => {
+        // Find element by name, with fallback queries
+        const nameQueries = [
+          `[name="${key}"]`,
+          `[name="criteria_data.${key}"]`,
+          `[name="${key.replace('criteria_data.', '')}"]`
+        ];
+        let element = null;
+        for (const q of nameQueries) {
+          element = containerRef.current.querySelector(q);
+          if (element) break;
+        }
+
+        if (element) {
+          // Apply beautiful highlight style
+          element.style.border = '2px solid #0284c7';
+          element.style.backgroundColor = '#f0f9ff';
+          element.style.transition = 'all 0.3s ease';
+
+          // Add tooltip / info badge
+          const parent = element.parentElement;
+          if (parent) {
+            const badge = document.createElement('div');
+            badge.className = 'change-tracker-badge';
+            badge.style.fontSize = '11px';
+            badge.style.color = '#0284c7';
+            badge.style.fontWeight = '600';
+            badge.style.marginTop = '4px';
+            badge.style.display = 'inline-flex';
+            badge.style.alignItems = 'center';
+            badge.style.gap = '4px';
+
+            const oldVal = change.old !== undefined && change.old !== null && change.old !== '' ? change.old : '—';
+            badge.innerHTML = `<span style="background-color: #e0f2fe; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd;">Prev: ${oldVal}</span>`;
+
+            parent.appendChild(badge);
+          }
+        }
+      });
+    }, 150);
+
+    return () => clearTimeout(timer);
+  }, [activeSubTab, formName, formData]);
 
   const isProfile = formName === 'college-profile';
   const isActionPlan = formName === 'annual-action-plan' || formName === 'action-plan';
@@ -267,7 +450,7 @@ const FormSectionRenderer = ({
   };
 
   return (
-    <div className={styles.formSectionWrapper}>
+    <div className={styles.formSectionWrapper} ref={containerRef}>
       {/* Read-Only Review Banner */}
       <div className={styles.adminReadOnlyBanner}>
         <AlertCircle size={16} />

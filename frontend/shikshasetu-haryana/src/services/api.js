@@ -337,7 +337,7 @@ export async function getCollegeProfile(id = null) {
     });
   }
   
-  return await request(`/college/profile/${id}/`, {
+  return await request(`/college/profile/${id}/?compare=true`, {
     method: "GET"
   });
 }
@@ -371,7 +371,7 @@ export async function getSelfAssessment(id = null) {
       body: {}
     });
   }
-  return await request(`/college/self-assessment/${id}/`, {
+  return await request(`/college/self-assessment/${id}/?compare=true`, {
     method: "GET"
   });
 }
@@ -405,7 +405,7 @@ export async function getActionPlan(id = null) {
       body: {},
     });
   }
-  return await request(`/college/action-plan/${id}/`, {
+  return await request(`/college/action-plan/${id}/?compare=true`, {
     method: 'GET',
   });
 }
@@ -946,6 +946,28 @@ export async function updateHeroConfig(payload) {
     method: "PUT",
     body: payload,
   });
+}
+
+
+/* ── Form Configurations API (Admin only) ────────────────────── */
+
+/**
+ * Fetch all college form permission configurations.
+ */
+export async function fetchFormConfigurations() {
+  const json = await request("/admin/form-configurations/");
+  return json.data;
+}
+
+/**
+ * Update form permission configuration for a college.
+ */
+export async function updateFormConfiguration(collegeId, payload) {
+  const json = await request(`/admin/form-configurations/${collegeId}/`, {
+    method: "POST",
+    body: payload,
+  });
+  return json.data;
 }
 
 

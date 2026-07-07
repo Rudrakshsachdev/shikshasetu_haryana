@@ -16,6 +16,7 @@ import EventsTab from './components/EventsTab';
 import DownloadsTab from './components/DownloadsTab';
 import MentorsTab from './components/MentorsTab';
 import HeroConfigTab from './components/HeroConfigTab';
+import FormConfigsTab from './components/FormConfigsTab';
 import AdminFooter from './components/AdminFooter';
 import ActionPlanStatusChart from './components/ActionPlanStatusChart';
 import DistrictComplianceChart from './components/DistrictComplianceChart';
@@ -41,6 +42,7 @@ const NAV_ITEMS = [
   { id: 'performance', label: 'Institutional Performance', icon: BarChart3 },
   { id: 'scoring', label: 'Action Plan Scoring', icon: Award },
   { id: 'institutions', label: 'Institutions', icon: Building2 },
+  { id: 'form-configs', label: 'Form Configurations', icon: Settings },
   { id: 'applications', label: 'Applications', icon: FileSpreadsheet },
   { id: 'shortlisting', label: 'Shortlisting', icon: ListChecks },
   { id: 'notices', label: 'News & Notices', icon: Bell },
@@ -74,6 +76,8 @@ const STATUS_STYLES = {
   'Approved': { bg: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', dot: '#3b82f6' },
   'Rejected': { bg: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', dot: '#ef4444' },
   'Not Started': { bg: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', dot: '#94a3b8' },
+  'Resubmitted': { bg: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd', dot: '#0ea5e9' },
+  'resubmitted': { bg: '#f0f9ff', color: '#0284c7', border: '1px solid #bae6fd', dot: '#0ea5e9' },
 };
 
 
@@ -854,6 +858,22 @@ const CollegeAdminDashboardV2 = () => {
                 style={{ width: '100%' }}
               >
                 <HeroConfigTab 
+                  triggerToast={triggerToast} 
+                />
+              </motion.div>
+            )}
+
+            {/* TAB: FORM CONFIGURATIONS */}
+            {!loading && activeNav === 'form-configs' && (
+              <motion.div
+                key="form-configs-view"
+                initial="hidden"
+                animate="show"
+                exit="exit"
+                variants={tabVariants}
+                style={{ width: '100%' }}
+              >
+                <FormConfigsTab 
                   triggerToast={triggerToast} 
                 />
               </motion.div>

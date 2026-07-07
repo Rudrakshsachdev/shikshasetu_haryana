@@ -41,41 +41,51 @@ const StaffPositionsTab = ({ data, onChange, readOnly }) => {
     return pos[category]?.[type]?.[gender] || "";
   };
 
-  const renderRow = (title, category) => (
-    <tr>
-      <td className={styles.tdLabel}>{title}</td>
-      <td>
-        <input type="number" value={getValue(category, 'professor', 'male')} onChange={(e) => handleChange(category, 'professor', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'professor', 'female')} onChange={(e) => handleChange(category, 'professor', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'associateProfessor', 'male')} onChange={(e) => handleChange(category, 'associateProfessor', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'associateProfessor', 'female')} onChange={(e) => handleChange(category, 'associateProfessor', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'assistantProfessor', 'male')} onChange={(e) => handleChange(category, 'assistantProfessor', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'assistantProfessor', 'female')} onChange={(e) => handleChange(category, 'assistantProfessor', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'nonTeaching', 'male')} onChange={(e) => handleChange(category, 'nonTeaching', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'nonTeaching', 'female')} onChange={(e) => handleChange(category, 'nonTeaching', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'technical', 'male')} onChange={(e) => handleChange(category, 'technical', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-      <td>
-        <input type="number" value={getValue(category, 'technical', 'female')} onChange={(e) => handleChange(category, 'technical', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" />
-      </td>
-    </tr>
-  );
+  const renderRow = (title, category) => {
+    const isTeaching = (type) => ['professor', 'associateProfessor', 'assistantProfessor'].includes(type);
+    const getName = (type, gender) => {
+      if (isTeaching(type)) {
+        return `staff_positions.${category}.teaching.${type}.${gender}`;
+      }
+      return `staff_positions.${category}.${type}.${gender}`;
+    };
+
+    return (
+      <tr>
+        <td className={styles.tdLabel}>{title}</td>
+        <td>
+          <input type="number" value={getValue(category, 'professor', 'male')} onChange={(e) => handleChange(category, 'professor', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('professor', 'male')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'professor', 'female')} onChange={(e) => handleChange(category, 'professor', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('professor', 'female')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'associateProfessor', 'male')} onChange={(e) => handleChange(category, 'associateProfessor', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('associateProfessor', 'male')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'associateProfessor', 'female')} onChange={(e) => handleChange(category, 'associateProfessor', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('associateProfessor', 'female')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'assistantProfessor', 'male')} onChange={(e) => handleChange(category, 'assistantProfessor', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('assistantProfessor', 'male')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'assistantProfessor', 'female')} onChange={(e) => handleChange(category, 'assistantProfessor', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('assistantProfessor', 'female')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'nonTeaching', 'male')} onChange={(e) => handleChange(category, 'nonTeaching', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('nonTeaching', 'male')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'nonTeaching', 'female')} onChange={(e) => handleChange(category, 'nonTeaching', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('nonTeaching', 'female')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'technical', 'male')} onChange={(e) => handleChange(category, 'technical', 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('technical', 'male')} />
+        </td>
+        <td>
+          <input type="number" value={getValue(category, 'technical', 'female')} onChange={(e) => handleChange(category, 'technical', 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={getName('technical', 'female')} />
+        </td>
+      </tr>
+    );
+  };
 
   return (
     <div className={styles.tabContent}>
@@ -123,6 +133,7 @@ const StaffPositionsTab = ({ data, onChange, readOnly }) => {
                   className={styles.tableInput} 
                   min="0" 
                   placeholder="Total Vacant Positions"
+                  name="staff_positions.vacant"
                 />
               </td>
             </tr>

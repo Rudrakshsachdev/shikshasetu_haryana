@@ -40,6 +40,8 @@ const STATUS_BADGE_CLASSES = {
   'Shortlisted': styles.statusShortlisted,
   'Approved': styles.statusApproved,
   'Rejected': styles.statusRejected,
+  'Resubmitted': styles.statusResubmitted,
+  'resubmitted': styles.statusResubmitted,
 };
 
 const ApplicationsTab = ({

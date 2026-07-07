@@ -591,7 +591,16 @@ const CollegeFormViewer = ({
   };
 
   const collegeUserId = data.college_user || null;
-  const readOnly = isAdminView || status === "submitted" || backendData?.status === "submitted";
+  
+  const canEditOverride = isProfile 
+    ? (data?.can_edit_profile || backendData?.can_edit_profile)
+    : isActionPlan
+      ? (data?.can_edit_action_plan || backendData?.can_edit_action_plan)
+      : (data?.can_edit_assessment || backendData?.can_edit_assessment);
+
+  const readOnly = isAdminView || 
+    (((status === "submitted" || status === "resubmitted" || backendData?.status === "submitted" || backendData?.status === "resubmitted") && !canEditOverride));
+
   const docUpdateTrigger = data._last_doc_update || data.criteria_data?._last_doc_update || null;
 
   // Fetch documents list to evaluate Supporting Documents tab completeness

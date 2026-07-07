@@ -64,7 +64,32 @@ class AnnualActionPlanDetailView(APIView):
 			raise PermissionDenied('Access denied.')
 
 		serializer = AnnualActionPlanSerializer(plan)
-		return success_response('Action plan retrieved successfully.', serializer.data)
+		res_data = serializer.data
+
+		# Check if resubmitted and compare
+		if plan.status == 'resubmitted' or request.query_params.get('compare') == 'true':
+			college = getattr(plan.college_user, 'college', None)
+			if college:
+				from ..models import SubmissionHistory
+				from .form_configs import compute_form_diff
+				histories = SubmissionHistory.objects.filter(college=college, form_type='action_plan').order_by('submitted_at')
+				if len(histories) > 1:
+					prev_history = list(histories)[len(histories) - 2]
+					res_data['changes'] = compute_form_diff('action_plan', prev_history.data, res_data)
+				else:
+					res_data['changes'] = {}
+
+		# Inject edit permission
+		if request.user.role == User.Role.PRINCIPAL:
+			college = getattr(request.user, 'college', None)
+			if college:
+				from ..models import FormConfiguration
+				config, _ = FormConfiguration.objects.get_or_create(college=college)
+				res_data['can_edit_action_plan'] = config.can_edit_action_plan
+			else:
+				res_data['can_edit_action_plan'] = False
+
+		return success_response('Action plan retrieved successfully.', res_data)
 
 	def put(self, request, pk):
 		if request.user.role != User.Role.PRINCIPAL:
@@ -72,16 +97,24 @@ class AnnualActionPlanDetailView(APIView):
 
 		plan = self.get_object(pk)
 		if not plan:
-			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
+			return error_response('Action plan not found.', status_code=status.HTTP_444_NOT_FOUND)
 
 		if not _same_institution(plan.college_user, request.user):
 			raise PermissionDenied('You can only update action plans for your own institution.')
 
-		if plan.status == AnnualActionPlan.Status.SUBMITTED:
-			return error_response(
-				'Cannot update a submitted action plan.',
-				status_code=status.HTTP_400_BAD_REQUEST,
-			)
+		# Cannot update a submitted action plan unless temporary edit access is granted
+		if plan.status in [AnnualActionPlan.Status.SUBMITTED, 'resubmitted']:
+			college = getattr(plan.college_user, 'college', None)
+			has_permission = False
+			if college:
+				from ..models import FormConfiguration
+				config, _ = FormConfiguration.objects.get_or_create(college=college)
+				has_permission = config.can_edit_action_plan
+			if not has_permission:
+				return error_response(
+					'Cannot update a submitted action plan.',
+					status_code=status.HTTP_400_BAD_REQUEST,
+				)
 
 		serializer = AnnualActionPlanSerializer(plan, data=request.data, partial=True)
 		serializer.is_valid(raise_exception=True)
@@ -95,20 +128,64 @@ class AnnualActionPlanSubmitView(APIView):
 	def post(self, request, pk):
 		plan = _get_object_polymorphic(AnnualActionPlan, pk)
 		if not plan:
-			return error_response('Action plan not found.', status_code=status.HTTP_404_NOT_FOUND)
+			return error_response('Action plan not found.', status_code=status.HTTP_444_NOT_FOUND)
 
 		if not _same_institution(plan.college_user, request.user):
 			raise PermissionDenied('You can only submit action plans for your own institution.')
 
-		if plan.status == AnnualActionPlan.Status.SUBMITTED:
-			return error_response(
-				'Action plan has already been submitted.',
-				status_code=status.HTTP_400_BAD_REQUEST,
+		was_submitted = plan.status in [AnnualActionPlan.Status.SUBMITTED, 'resubmitted']
+		if was_submitted:
+			college = getattr(request.user, 'college', None)
+			has_permission = False
+			if college:
+				from ..models import FormConfiguration
+				config, _ = FormConfiguration.objects.get_or_create(college=college)
+				has_permission = config.can_edit_action_plan
+			if not has_permission:
+				return error_response(
+					'Action plan has already been submitted and edit access is not active.',
+					status_code=status.HTTP_400_BAD_REQUEST,
+				)
+
+		now = timezone.now()
+		plan.status = 'resubmitted' if was_submitted else AnnualActionPlan.Status.SUBMITTED
+		plan.submitted_at = now
+		plan.save(update_fields=['status', 'submitted_at'])
+
+		# Create submission history snapshot
+		from ..models import SubmissionHistory, Application
+		
+		college = getattr(request.user, 'college', None)
+		if college:
+			serialized_data = AnnualActionPlanSerializer(plan).data
+			SubmissionHistory.objects.create(
+				college=college,
+				form_type='action_plan',
+				submitted_by=request.user,
+				data=serialized_data
 			)
 
-		plan.status = AnnualActionPlan.Status.SUBMITTED
-		plan.submitted_at = timezone.now()
-		plan.save(update_fields=['status', 'submitted_at'])
+			# Revoke edit permission
+			from ..models import FormConfiguration
+			config, _ = FormConfiguration.objects.get_or_create(college=college)
+			config.can_edit_action_plan = False
+			config.save()
+
+			# Update Application status if resubmitted
+			if was_submitted:
+				app = Application.objects.filter(college_user=request.user).first()
+				if app:
+					app.status = 'resubmitted'
+					app.submitted_at = now
+					history = app.status_history or []
+					history.append({
+						'status': 'resubmitted',
+						'changed_at': now.isoformat(),
+						'changed_by': request.user.id,
+						'remarks': 'Annual Action Plan form resubmitted by principal. Temporary edit access revoked.',
+					})
+					app.status_history = history
+					app.save(update_fields=['status', 'submitted_at', 'status_history'])
 
 		serializer = AnnualActionPlanSerializer(plan)
 		return success_response('Action plan submitted successfully.', serializer.data)

@@ -543,6 +543,12 @@
   border: 1px solid #bfdbfe;
 }
 
+.statusResubmitted {
+  background-color: #f0f9ff;
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+}
+
 .statusReview {
   background-color: #fffbeb;
   color: #b45309;

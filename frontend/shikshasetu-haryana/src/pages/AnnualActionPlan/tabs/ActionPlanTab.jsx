@@ -37,6 +37,7 @@ const ActionPlanTab = ({ title, subtitle, criteria, data, onChange, readOnly, ev
                 disabled={readOnly}
                 className={`${styles.tableInput} ${colorClass}`}
                 style={{ width: "100%", minWidth: "80px" }}
+                name={`criteria_data.${key}.${subKey}`}
               />
             </div>
           );

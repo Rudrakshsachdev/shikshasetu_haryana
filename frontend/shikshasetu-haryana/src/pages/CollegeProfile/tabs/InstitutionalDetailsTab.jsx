@@ -104,25 +104,25 @@ const InstitutionalDetailsTab = ({ data, onChange, readOnly }) => {
                 <tr key={idx}>
                   <td className={styles.textCenter}>{idx + 1}</td>
                   <td>
-                    <input type="text" value={rec.authority || ""} onChange={(e) => handleRecChange(idx, "authority", e.target.value)} disabled={readOnly} className={styles.tableInput} />
+                    <input type="text" value={rec.authority || ""} onChange={(e) => handleRecChange(idx, "authority", e.target.value)} disabled={readOnly} className={styles.tableInput} name={`statutory_recognitions[${idx}].authority`} />
                   </td>
                   <td>
-                    <input type="text" value={rec.recognition_details || ""} onChange={(e) => handleRecChange(idx, "recognition_details", e.target.value)} disabled={readOnly} className={styles.tableInput} />
+                    <input type="text" value={rec.recognition_details || ""} onChange={(e) => handleRecChange(idx, "recognition_details", e.target.value)} disabled={readOnly} className={styles.tableInput} name={`statutory_recognitions[${idx}].recognition_details`} />
                   </td>
                   <td>
-                    <input type="text" value={rec.institution || ""} onChange={(e) => handleRecChange(idx, "institution", e.target.value)} disabled={readOnly} className={styles.tableInput} />
+                    <input type="text" value={rec.institution || ""} onChange={(e) => handleRecChange(idx, "institution", e.target.value)} disabled={readOnly} className={styles.tableInput} name={`statutory_recognitions[${idx}].institution`} />
                   </td>
                   <td>
-                    <input type="text" value={rec.programme || ""} onChange={(e) => handleRecChange(idx, "programme", e.target.value)} disabled={readOnly} className={styles.tableInput} />
+                    <input type="text" value={rec.programme || ""} onChange={(e) => handleRecChange(idx, "programme", e.target.value)} disabled={readOnly} className={styles.tableInput} name={`statutory_recognitions[${idx}].programme`} />
                   </td>
                   <td>
-                    <input type="date" value={rec.date || ""} onChange={(e) => handleRecChange(idx, "date", e.target.value)} disabled={readOnly} className={styles.tableInput} />
+                    <input type="date" value={rec.date || ""} onChange={(e) => handleRecChange(idx, "date", e.target.value)} disabled={readOnly} className={styles.tableInput} name={`statutory_recognitions[${idx}].date`} />
                   </td>
                   <td>
-                    <input type="text" value={rec.validity || ""} onChange={(e) => handleRecChange(idx, "validity", e.target.value)} disabled={readOnly} className={styles.tableInput} />
+                    <input type="text" value={rec.validity || ""} onChange={(e) => handleRecChange(idx, "validity", e.target.value)} disabled={readOnly} className={styles.tableInput} name={`statutory_recognitions[${idx}].validity`} />
                   </td>
                   <td>
-                    <input type="text" value={rec.remarks || ""} onChange={(e) => handleRecChange(idx, "remarks", e.target.value)} disabled={readOnly} className={styles.tableInput} />
+                    <input type="text" value={rec.remarks || ""} onChange={(e) => handleRecChange(idx, "remarks", e.target.value)} disabled={readOnly} className={styles.tableInput} name={`statutory_recognitions[${idx}].remarks`} />
                   </td>
                   {!readOnly && (
                     <td className={styles.textCenter}>

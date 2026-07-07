@@ -63,6 +63,7 @@ const StudentAdmissionsTab = ({ data, onChange, readOnly }) => {
           className={styles.input}
           placeholder="e.g. 2022-23"
           style={{ width: "150px" }}
+          name={`student_admissions[${index}].year`}
         />
       </div>
       
@@ -86,8 +87,8 @@ const StudentAdmissionsTab = ({ data, onChange, readOnly }) => {
             ].map(cat => (
               <tr key={cat.id}>
                 <td className={styles.tdLabel}>{cat.label}</td>
-                <td><input type="number" value={getValue(index, cat.id, 'male')} onChange={(e) => handleChange(index, cat.id, 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" /></td>
-                <td><input type="number" value={getValue(index, cat.id, 'female')} onChange={(e) => handleChange(index, cat.id, 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" /></td>
+                <td><input type="number" value={getValue(index, cat.id, 'male')} onChange={(e) => handleChange(index, cat.id, 'male', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={`student_admissions[${index}].${cat.id}.male`} /></td>
+                <td><input type="number" value={getValue(index, cat.id, 'female')} onChange={(e) => handleChange(index, cat.id, 'female', e.target.value)} disabled={readOnly} className={styles.tableInput} min="0" name={`student_admissions[${index}].${cat.id}.female`} /></td>
                 <td className={styles.textCenter} style={{ background: '#f8fafc', fontWeight: 'bold' }}>
                   {calculateTotal(index, cat.id)}
                 </td>

@@ -98,4 +98,8 @@ from .events_downloads import (
 from .hero import (
 	HeroSectionConfigView,
 )
+from .form_configs import (
+	AdminFormConfigurationsView,
+	compute_form_diff,
+)
 

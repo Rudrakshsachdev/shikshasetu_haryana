@@ -71,7 +71,32 @@ class CollegeProfileDetailView(APIView):
 			raise PermissionDenied('Access denied.')
 
 		serializer = CollegeProfileSerializer(profile)
-		return success_response('Profile retrieved successfully.', serializer.data)
+		res_data = serializer.data
+
+		# Check if resubmitted and compare
+		if profile.status == 'resubmitted' or request.query_params.get('compare') == 'true':
+			college = getattr(profile.college_user, 'college', None)
+			if college:
+				from ..models import SubmissionHistory
+				from .form_configs import compute_form_diff
+				histories = SubmissionHistory.objects.filter(college=college, form_type='profile').order_by('submitted_at')
+				if len(histories) > 1:
+					prev_history = list(histories)[len(histories) - 2]
+					res_data['changes'] = compute_form_diff('profile', prev_history.data, res_data)
+				else:
+					res_data['changes'] = {}
+
+		# Inject edit permission
+		if request.user.role == User.Role.PRINCIPAL:
+			college = getattr(request.user, 'college', None)
+			if college:
+				from ..models import FormConfiguration
+				config, _ = FormConfiguration.objects.get_or_create(college=college)
+				res_data['can_edit_profile'] = config.can_edit_profile
+			else:
+				res_data['can_edit_profile'] = False
+
+		return success_response('Profile retrieved successfully.', res_data)
 
 	def put(self, request, pk):
 		# Only principals can update
@@ -86,12 +111,19 @@ class CollegeProfileDetailView(APIView):
 		if not _same_institution(profile.college_user, request.user):
 			raise PermissionDenied('You can only update profiles for your own institution.')
 
-		# Cannot update a submitted profile
-		if profile.status == CollegeProfile.Status.SUBMITTED:
-			return error_response(
-				'Cannot update a submitted profile.',
-				status_code=status.HTTP_400_BAD_REQUEST,
-			)
+		# Cannot update a submitted profile unless temporary edit access is granted
+		if profile.status in [CollegeProfile.Status.SUBMITTED, 'resubmitted']:
+			college = getattr(profile.college_user, 'college', None)
+			has_permission = False
+			if college:
+				from ..models import FormConfiguration
+				config, _ = FormConfiguration.objects.get_or_create(college=college)
+				has_permission = config.can_edit_profile
+			if not has_permission:
+				return error_response(
+					'Cannot update a submitted profile.',
+					status_code=status.HTTP_400_BAD_REQUEST,
+				)
 
 		serializer = CollegeProfileSerializer(profile, data=request.data, partial=True)
 		if not serializer.is_valid():
@@ -116,15 +148,59 @@ class CollegeProfileSubmitView(APIView):
 		if not _same_institution(profile.college_user, request.user):
 			raise PermissionDenied('You can only submit profiles for your own institution.')
 
-		if profile.status == CollegeProfile.Status.SUBMITTED:
-			return error_response(
-				'Profile has already been submitted.',
-				status_code=status.HTTP_400_BAD_REQUEST,
+		was_submitted = profile.status in [CollegeProfile.Status.SUBMITTED, 'resubmitted']
+		if was_submitted:
+			college = getattr(request.user, 'college', None)
+			has_permission = False
+			if college:
+				from ..models import FormConfiguration
+				config, _ = FormConfiguration.objects.get_or_create(college=college)
+				has_permission = config.can_edit_profile
+			if not has_permission:
+				return error_response(
+					'Profile has already been submitted and edit access is not active.',
+					status_code=status.HTTP_400_BAD_REQUEST,
+				)
+
+		now = timezone.now()
+		profile.status = 'resubmitted' if was_submitted else CollegeProfile.Status.SUBMITTED
+		profile.submitted_at = now
+		profile.save(update_fields=['status', 'submitted_at'])
+
+		# Create submission history snapshot
+		from ..models import SubmissionHistory, Application
+		
+		college = getattr(request.user, 'college', None)
+		if college:
+			serialized_data = CollegeProfileSerializer(profile).data
+			SubmissionHistory.objects.create(
+				college=college,
+				form_type='profile',
+				submitted_by=request.user,
+				data=serialized_data
 			)
 
-		profile.status = CollegeProfile.Status.SUBMITTED
-		profile.submitted_at = timezone.now()
-		profile.save(update_fields=['status', 'submitted_at'])
+			# Revoke edit permission
+			from ..models import FormConfiguration
+			config, _ = FormConfiguration.objects.get_or_create(college=college)
+			config.can_edit_profile = False
+			config.save()
+
+			# Update Application status if resubmitted
+			if was_submitted:
+				app = Application.objects.filter(college_user=request.user).first()
+				if app:
+					app.status = 'resubmitted'
+					app.submitted_at = now
+					history = app.status_history or []
+					history.append({
+						'status': 'resubmitted',
+						'changed_at': now.isoformat(),
+						'changed_by': request.user.id,
+						'remarks': 'Profile form resubmitted by principal. Temporary edit access revoked.',
+					})
+					app.status_history = history
+					app.save(update_fields=['status', 'submitted_at', 'status_history'])
 
 		serializer = CollegeProfileSerializer(profile)
 		return success_response('Profile submitted successfully.', serializer.data)

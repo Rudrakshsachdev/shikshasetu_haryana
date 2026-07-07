@@ -30,6 +30,7 @@ const CommunicationTab = ({ data, onChange, readOnly }) => {
             onChange={(e) => handleChange(role, "name", e.target.value)} 
             disabled={readOnly}
             className={styles.tableInput}
+            name={`communication.${role}.name`}
           />
         </td>
         <td>
@@ -39,6 +40,7 @@ const CommunicationTab = ({ data, onChange, readOnly }) => {
             onChange={(e) => handleChange(role, "telephone", e.target.value)} 
             disabled={readOnly}
             className={styles.tableInput}
+            name={`communication.${role}.telephone`}
           />
         </td>
         <td>
@@ -48,6 +50,7 @@ const CommunicationTab = ({ data, onChange, readOnly }) => {
             onChange={(e) => handleChange(role, "mobile", e.target.value)} 
             disabled={readOnly}
             className={styles.tableInput}
+            name={`communication.${role}.mobile`}
           />
         </td>
         <td>
@@ -57,6 +60,7 @@ const CommunicationTab = ({ data, onChange, readOnly }) => {
             onChange={(e) => handleChange(role, "email", e.target.value)} 
             disabled={readOnly}
             className={styles.tableInput}
+            name={`communication.${role}.email`}
           />
         </td>
       </tr>
