@@ -39,7 +39,7 @@ const GlobalLoader = ({ onComplete }) => {
         
         <div className={styles.textContainer}>
           <h1 className={styles.mainTitle}>Government of Haryana</h1>
-          <h2 className={styles.subTitle}>Haryana State Higher Education</h2>
+          <h2 className={styles.subTitle}>Haryana State Higher Education Council</h2>
         </div>
 
         <div className={styles.loadingBarContainer}>
