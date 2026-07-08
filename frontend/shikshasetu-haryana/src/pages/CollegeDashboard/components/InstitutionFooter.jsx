@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Building2, Mail, MapPin, ShieldCheck, Phone } from "lucide-react";
+import { Building2, Mail, MapPin, ShieldCheck, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import styles from "./InstitutionFooter.module.css";
 
@@ -19,77 +19,75 @@ const InstitutionFooter = ({
       transition={{ duration: 0.4, delay: 0.2 }}
     >
       <div className={styles.inner}>
+        
+        {/* Left Section: Branding */}
         <div className={styles.leftColumn}>
           <div className={styles.brandRow}>
-            <motion.div 
-              className={styles.brandMark}
-              whileHover={{ scale: 1.08, rotate: 4 }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 15 }}
-            >
-              <Building2 size={18} />
-            </motion.div>
+            <div className={styles.brandMark}>
+              <Building2 size={18} className={styles.logoIcon} />
+            </div>
             <div>
-              <div className={styles.kicker}>Institution Dashboard</div>
+              <span className={styles.kicker}>MSCMEP — Department of Higher Education</span>
               <h3 className={styles.title}>{institutionName || "Institution"}</h3>
             </div>
           </div>
 
           <p className={styles.description}>
-            A secure, clean workspace for institutional compliance, academic planning,
-            and dashboard-level reporting.
+            A secure workspace for Sanskriti Model College compliance, academic planning,
+            and institutional data management.
           </p>
 
           <div className={styles.badgeRow}>
             {aisheCode && (
-              <motion.span 
-                className={styles.badge}
-                whileHover={{ scale: 1.04, backgroundColor: 'rgba(249, 115, 22, 0.2)' }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
+              <span className={styles.badge}>
                 AISHE: {aisheCode}
-              </motion.span>
+              </span>
             )}
             {academicYear && (
-              <motion.span 
-                className={styles.badgeMuted}
-                whileHover={{ scale: 1.04, backgroundColor: 'rgba(148, 163, 184, 0.2)' }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                {academicYear}
-              </motion.span>
+              <span className={styles.badgeMuted}>
+                Cycle: {academicYear}
+              </span>
             )}
           </div>
         </div>
 
+        {/* Middle Section: Support Links */}
         <div className={styles.middleColumn}>
-          <div className={styles.infoRow}>
-            <ShieldCheck size={16} />
-            <span>Designed for principal-level access and institutional updates.</span>
-          </div>
-          <div className={styles.infoRow}>
-            <Phone size={16} />
-            <span>0172-2570743</span>
-          </div>
-          <div className={styles.infoRow}>
-            <Mail size={16} />
-            <span>modelsanskriticollege@gmail.com</span>
-          </div>
-          <div className={styles.infoRow}>
-            <MapPin size={16} />
-            <span>Takniki Shiksha Sadan, Sector-04, Panchkula</span>
+          <h4 className={styles.sectionTitle}>Support Contacts</h4>
+          <div className={styles.contactList}>
+            <a href="tel:01722570743" className={styles.contactItem}>
+              <Phone size={15} className={styles.contactIcon} />
+              <span>0172-2570743</span>
+            </a>
+            <a href="mailto:modelsanskriticollege@gmail.com" className={styles.contactItem}>
+              <Mail size={15} className={styles.contactIcon} />
+              <span>modelsanskriticollege@gmail.com</span>
+            </a>
+            <div className={styles.contactItem}>
+              <MapPin size={15} className={styles.contactIcon} />
+              <span>Takniki Shiksha Sadan, Sector-04, Panchkula</span>
+            </div>
           </div>
         </div>
 
+        {/* Right Section: Principal Info */}
         <div className={styles.rightColumn}>
-          <div className={styles.metaLabel}>Principal</div>
-          <div className={styles.metaValue}>{principalName || "Institution Principal"}</div>
+          <div className={styles.principalCard}>
+            <div className={styles.metaLabel}>Logged in Principal</div>
+            <div className={styles.metaValue}>{principalName || "Institution Principal"}</div>
+            <div className={styles.infoRow}>
+              <ShieldCheck size={14} className={styles.verifiedIcon} />
+              <span>Authorized Principal Access</span>
+            </div>
+          </div>
         </div>
+
       </div>
 
+      {/* Bottom Bar */}
       <div className={styles.bottomBar}>
-        <span>© {currentYear} ShikshaSetu Haryana</span>
-        <span>{academicYear ? `Active cycle: ${academicYear}` : "Institution records managed securely"}</span>
+        <span>&copy; {currentYear} MSCMEP Haryana. All rights reserved.</span>
+        <span>Designed & maintained by DHE Haryana</span>
       </div>
     </motion.footer>
   );
