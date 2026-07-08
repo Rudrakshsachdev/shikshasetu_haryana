@@ -7,6 +7,7 @@ import {
   ArrowUpDown, ChevronUp, ChevronDown, Trash2
 } from 'lucide-react';
 import { fetchApplicationStatus, updateApplicationStatus } from '../../../services/api';
+import { formatToIST } from '../../../utils/date';
 import styles from './ApplicationsTab.module.css';
 
 // Technical section key to human-readable label mapping
@@ -389,7 +390,7 @@ const ApplicationsTab = ({
                       <td>
                         <div className={styles.dateDisplay}>
                           <Calendar size={14} className={styles.dateIcon} />
-                          <span>{app.submittedOn || 'N/A'}</span>
+                          <span>{formatToIST(app.submittedOn)}</span>
                         </div>
                       </td>
                       <td>

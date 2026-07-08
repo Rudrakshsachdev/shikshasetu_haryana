@@ -447,7 +447,7 @@ class AdminDashboardAPIView(APIView):
 						assessment = assessment_map.get(app.college_user_id)
 						if assessment and assessment.submitted_at:
 							sub_date = assessment.submitted_at
-				if not sub_date and app_status not in ['draft', 'not_started']:
+				if not sub_date:
 					# Check status history for any submission/review transitions
 					history = app.status_history or []
 					for h in history:
@@ -460,7 +460,7 @@ class AdminDashboardAPIView(APIView):
 									break
 							except Exception:
 								pass
-				if not sub_date and app_status not in ['draft', 'not_started']:
+				if not sub_date:
 					sub_date = app.updated_at or app.created_at
 				
 				submitted_on = sub_date.isoformat() if sub_date else None
@@ -808,7 +808,7 @@ class MentorDashboardAPIView(APIView):
 								break
 						except Exception:
 							pass
-			if not sub_date and app.status not in ['draft', 'not_started']:
+			if not sub_date:
 				sub_date = app.updated_at or app.created_at
 
 			submitted_on_val = sub_date.isoformat() if sub_date else None
