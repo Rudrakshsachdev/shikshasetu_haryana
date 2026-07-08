@@ -626,8 +626,20 @@ class ApplicationSerializer(serializers.ModelSerializer):
 				user_map[u.id] = name
 		
 		updated_history = []
+		last_status = None
+		last_remarks = None
 		for h in history:
 			h_copy = dict(h)
+			status = h_copy.get('status')
+			remarks = h_copy.get('remarks')
+			
+			# Filter out consecutive duplicate entries with identical status and remarks
+			if status == last_status and remarks == last_remarks:
+				continue
+				
+			last_status = status
+			last_remarks = remarks
+			
 			user_id = h_copy.get('changed_by')
 			h_copy['changed_by_name'] = user_map.get(user_id) if user_id else 'System'
 			updated_history.append(h_copy)
