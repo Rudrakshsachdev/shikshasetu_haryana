@@ -5,6 +5,7 @@ import {
   SlidersHorizontal, History, FolderOpen
 } from 'lucide-react';
 import styles from '../ApplicationDetail.module.css';
+import { formatToIST } from '../../../utils/date';
 
 const STATUS_CONFIG = {
   'submitted': { label: 'Submitted', icon: Clock, className: styles.statusSubmitted },
@@ -36,12 +37,7 @@ const MetadataHeader = ({
   const statusCfg = STATUS_CONFIG[status] || { label: status || 'Submitted', icon: Clock, className: styles.statusSubmitted };
   const StatusIcon = statusCfg.icon;
 
-  const formattedDate = submittedAt 
-    ? new Date(submittedAt).toLocaleDateString('en-IN', {
-        day: 'numeric', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      })
-    : 'N/A';
+  const formattedDate = formatToIST(submittedAt);
 
   const tabs = [
     { id: 'college-profile', label: '1. College Profile', icon: Building2, active: tabIds.profileId !== null },

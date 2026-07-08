@@ -9,6 +9,7 @@ import { fetchMentorDashboard, updateApplicationStatus, saveMentorReview, getMen
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { getRoleRoutePrefix } from "../../../utils/auth";
+import { formatToIST } from "../../../utils/date";
 import styles from "../MentorDashboard.module.css";
 
 const STAT_COLORS = ["#f97316", "#3b82f6", "#22c55e", "#ef4444"];
@@ -296,7 +297,7 @@ const MentorDashboardTab = ({ setActiveNav }) => {
                   </div>
                 </td>
                 <td>{app.district}</td>
-                <td>{app.submittedOn}</td>
+                <td>{formatToIST(app.submittedOn)}</td>
                 <td>
                   {(() => {
                     const statusStyle = STATUS_STYLES[app.status] || STATUS_STYLES['Not Started'];

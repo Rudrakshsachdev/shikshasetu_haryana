@@ -448,9 +448,22 @@ class AdminDashboardAPIView(APIView):
 						if assessment and assessment.submitted_at:
 							sub_date = assessment.submitted_at
 				if not sub_date and app_status not in ['draft', 'not_started']:
+					# Check status history for any submission/review transitions
+					history = app.status_history or []
+					for h in history:
+						if h.get('status') not in ['draft', 'not_started'] and h.get('changed_at'):
+							try:
+								from django.utils.dateparse import parse_datetime
+								parsed = parse_datetime(h.get('changed_at'))
+								if parsed:
+									sub_date = parsed
+									break
+							except Exception:
+								pass
+				if not sub_date and app_status not in ['draft', 'not_started']:
 					sub_date = app.updated_at or app.created_at
 				
-				submitted_on = sub_date.strftime('%d %b %Y') if sub_date else "N/A"
+				submitted_on = sub_date.isoformat() if sub_date else None
 				college_user_id = app.college_user_id
 			else:
 				district = college.district or "Not Specified"
@@ -774,13 +787,39 @@ class MentorDashboardAPIView(APIView):
 			review = reviews_map.get(app.id)
 			review_status = review.get_status_display() if review else 'Not Started'
 
+			# Smart fallback for submission date
+			sub_date = app.submitted_at
+			if not sub_date:
+				if profile and profile.submitted_at:
+					sub_date = profile.submitted_at
+				elif assessment and assessment.submitted_at:
+					sub_date = assessment.submitted_at
+				elif action_plan and action_plan.submitted_at:
+					sub_date = action_plan.submitted_at
+			if not sub_date and app.status not in ['draft', 'not_started']:
+				history = app.status_history or []
+				for h in history:
+					if h.get('status') not in ['draft', 'not_started'] and h.get('changed_at'):
+						try:
+							from django.utils.dateparse import parse_datetime
+							parsed = parse_datetime(h.get('changed_at'))
+							if parsed:
+								sub_date = parsed
+								break
+						except Exception:
+							pass
+			if not sub_date and app.status not in ['draft', 'not_started']:
+				sub_date = app.updated_at or app.created_at
+
+			submitted_on_val = sub_date.isoformat() if sub_date else None
+
 			mentor_assignments.append({
 				'collegeId': app.display_application_id if app else None,
 				'collegeUserId': app.college_user_id,
 				'collegeCode': college_code,
 				'collegeName': app.college_name,
 				'district': district,
-				'submittedOn': app.submitted_at.strftime('%d %b %Y') if app.submitted_at else 'N/A',
+				'submittedOn': submitted_on_val,
 				'score': '-',
 				'status': status_label_map.get(app.status, app.get_status_display()),
 				'applicationStatus': app.status,
