@@ -582,6 +582,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 	college_code = serializers.SerializerMethodField()
 	submitted_at = serializers.SerializerMethodField()
 	district = serializers.SerializerMethodField()
+	status_history = serializers.SerializerMethodField()
 
 	class Meta:
 		model = Application
@@ -605,6 +606,33 @@ class ApplicationSerializer(serializers.ModelSerializer):
 			'created_at', 'updated_at', 'last_updated',
 			'district',
 		)
+
+	def get_status_history(self, obj):
+		history = obj.status_history or []
+		user_ids = set()
+		for h in history:
+			if h.get('changed_by'):
+				user_ids.add(h.get('changed_by'))
+		
+		user_map = {}
+		if user_ids:
+			from django.contrib.auth import get_user_model
+			User = get_user_model()
+			users = User.objects.filter(id__in=user_ids)
+			for u in users:
+				name = f"{u.first_name} {u.last_name}".strip()
+				if not name:
+					name = u.email
+				user_map[u.id] = name
+		
+		updated_history = []
+		for h in history:
+			h_copy = dict(h)
+			user_id = h_copy.get('changed_by')
+			h_copy['changed_by_name'] = user_map.get(user_id) if user_id else 'System'
+			updated_history.append(h_copy)
+			
+		return updated_history
 
 	def get_college_profile_id(self, obj):
 		if obj.college_user and obj.college_user.college:

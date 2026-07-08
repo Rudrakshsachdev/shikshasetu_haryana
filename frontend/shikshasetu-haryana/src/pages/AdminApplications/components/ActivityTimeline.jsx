@@ -67,7 +67,7 @@ const ActivityTimeline = ({ history = [] }) => {
                   )}
                   <div className={styles.timelineMetaRow}>
                     <User size={12} />
-                    <span>Reviewer ID: User #{item.changed_by || 'System'}</span>
+                    <span>Reviewer: {item.changed_by_name || (item.changed_by ? `User #${item.changed_by}` : 'System')}</span>
                   </div>
                 </div>
               </div>
