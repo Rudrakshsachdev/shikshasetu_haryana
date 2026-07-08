@@ -1,3 +1,4 @@
+import React from "react";
 import { Building2, Mail, MapPin, ShieldCheck, Lock, FileDown, Phone } from "lucide-react";
 import styles from "./AdminFooter.module.css";
 
@@ -9,100 +10,76 @@ const AdminFooter = ({
 
   return (
     <footer className={styles.footer}>
-      <div className={styles.glowEffect} />
-      <div className={styles.inner}>
-        {/* Left Column: Brand & Description */}
-        <div className={styles.leftColumn}>
-          <div className={styles.brandRow}>
-            <div className={styles.brandMark}>
-              <Building2 size={20} />
+      <div className={styles.container}>
+        
+        {/* Left Section: Branding & Badges */}
+        <div className={styles.brandSection}>
+          <div className={styles.brandHeader}>
+            <div className={styles.logoBadge}>
+              <Building2 size={20} className={styles.logoIcon} />
             </div>
             <div>
-              <div className={styles.kicker}>Administrative Control Center</div>
-              <h3 className={styles.title}>ShikshaSetu Admin Portal</h3>
+              <span className={styles.kicker}>Department of Higher Education</span>
+              <h3 className={styles.title}>MSCMEP</h3>
             </div>
           </div>
           <p className={styles.description}>
-            Statewide compliance monitoring system for higher education. Tracking performance metrics, action plans, and quality benchmarks for colleges across Haryana.
+            Statewide compliance, performance monitoring, and quality benchmark tracking portal for Sanskriti Model Colleges across Haryana.
           </p>
-          <div className={styles.badgeRow}>
+          <div className={styles.badgeGroup}>
             {academicYear && (
-              <span className={styles.badge}>
-                <Lock size={12} className={styles.badgeIcon} />
+              <span className={styles.pillBadge}>
+                <Lock size={12} />
                 Cycle: {academicYear}
               </span>
             )}
-            <span className={styles.badgeVerified}>
-              <ShieldCheck size={12} className={styles.badgeIcon} />
+            <span className={`${styles.pillBadge} ${styles.verified}`}>
+              <ShieldCheck size={12} />
               DHE Verified
             </span>
           </div>
         </div>
 
-        {/* Middle Column: Support & Contact Details */}
-        <div className={styles.middleColumn}>
-          <h4 className={styles.sectionHeading}>System Channels</h4>
-          <div className={styles.linkList}>
-            <a href="tel:01722570743" className={styles.infoRow}>
-              <div className={styles.iconWrapper}>
-                <Phone size={15} />
-              </div>
-              <div className={styles.infoContent}>
-                <span className={styles.infoLabel}>Contact Number</span>
-                <span className={styles.infoValue}>0172-2570743</span>
+        {/* Middle Section: Support Info */}
+        <div className={styles.contactSection}>
+          <h4 className={styles.sectionTitle}>Support & Assistance</h4>
+          <div className={styles.contactGrid}>
+            <a href="tel:01722570743" className={styles.contactItem}>
+              <Phone size={15} className={styles.contactIcon} />
+              <div>
+                <span className={styles.contactLabel}>Helpline</span>
+                <span className={styles.contactValue}>0172-2570743</span>
               </div>
             </a>
-            <a href="mailto:modelsanskriticollege@gmail.com" className={styles.infoRow}>
-              <div className={styles.iconWrapper}>
-                <Mail size={15} />
-              </div>
-              <div className={styles.infoContent}>
-                <span className={styles.infoLabel}>Technical Support</span>
-                <span className={styles.infoValue}>modelsanskriticollege@gmail.com</span>
+            
+            <a href="mailto:modelsanskriticollege@gmail.com" className={styles.contactItem}>
+              <Mail size={15} className={styles.contactIcon} />
+              <div>
+                <span className={styles.contactLabel}>Technical Helpdesk</span>
+                <span className={styles.contactValue}>modelsanskriticollege@gmail.com</span>
               </div>
             </a>
-            <div className={styles.infoRow}>
-              <div className={styles.iconWrapper}>
-                <MapPin size={15} />
-              </div>
-              <div className={styles.infoContent}>
-                <span className={styles.infoLabel}>Department HQ</span>
-                <span className={styles.infoValue}>Takniki Shiksha Sadan, Sector-04, Panchkula</span>
+
+            <div className={styles.contactItem}>
+              <MapPin size={15} className={styles.contactIcon} />
+              <div>
+                <span className={styles.contactLabel}>Headquarters</span>
+                <span className={styles.contactValue}>Takniki Shiksha Sadan, Sector-04, Panchkula</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Administrator & Export Card */}
-        <div className={styles.rightColumn}>
-          <div className={styles.adminCard}>
-            <div className={styles.adminHeader}>
-              <div className={styles.adminIndicator} />
-              <span className={styles.adminLabel}>Logged in as</span>
-            </div>
-            <div className={styles.adminEmail} title={adminEmail}>{adminEmail}</div>
-            
-            <button className={styles.exportButton} type="button">
-              <span className={styles.exportText}>Review Dashboard Report</span>
-              <div className={styles.exportIconWrapper}>
-                <FileDown size={14} />
-              </div>
-            </button>
-          </div>
-        </div>
       </div>
 
-      {/* Bottom bar */}
+      {/* Bottom Bar */}
       <div className={styles.bottomBar}>
-        <div className={styles.copyright}>
-          © {currentYear} Department of Higher Education (DHE), Government of Haryana. All rights reserved.
-        </div>
-        <div className={styles.bottomLinks}>
-          <span className={styles.systemStatus}>
-            <span className={styles.statusPulse} />
-            Secure Portal Session
-          </span>
-        </div>
+        <span className={styles.copyright}>
+          &copy; {currentYear} Government of Haryana. All rights reserved.
+        </span>
+        <span className={styles.disclaimer}>
+          Designed & maintained by DHE Haryana
+        </span>
       </div>
     </footer>
   );

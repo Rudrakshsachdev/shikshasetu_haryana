@@ -1,244 +1,199 @@
 /* ============================================================
-   AdminFooter.module.css (Premium Design System)
+   AdminFooter.module.css (Modern Light Redesign)
    ============================================================ */
 
 .footer {
-  margin: 0 28px 24px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, #0b0f19 0%, #111827 100%);
-  color: #94a3b8;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-  position: relative;
+  margin: 32px 28px 24px;
+  border-radius: 16px;
+  background-color: #ffffff;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+  font-family: 'Inter', system-ui, sans-serif;
   overflow: hidden;
-  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .footer:hover {
-  border-color: rgba(234, 88, 12, 0.15);
-  box-shadow: 0 24px 60px rgba(234, 88, 12, 0.06), 0 20px 50px rgba(0, 0, 0, 0.3);
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
 }
 
-/* Background Radial Glow */
-.glowEffect {
-  position: absolute;
-  top: -150px;
-  right: -150px;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(234, 88, 12, 0.12) 0%, rgba(234, 88, 12, 0) 70%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.inner {
+.container {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 32px;
-  padding: 32px 36px 24px;
-  position: relative;
-  z-index: 2;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+  padding: 36px 36px 28px;
 }
 
-.leftColumn,
-.middleColumn,
-.rightColumn {
-  min-width: 0;
+.brandSection,
+.contactSection {
   display: flex;
   flex-direction: column;
 }
 
-.brandRow {
+.brandHeader {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
-.brandMark {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+.logoBadge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ea580c, #fb923c);
-  color: #ffffff;
+  background-color: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
   flex-shrink: 0;
-  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.3);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.25s ease;
 }
 
-.footer:hover .brandMark {
-  transform: rotate(5deg) scale(1.05);
+.footer:hover .logoBadge {
+  transform: translateY(-2px);
+}
+
+.logoIcon {
+  stroke-width: 2;
 }
 
 .kicker {
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #f97316;
+  color: #2563eb;
   font-weight: 700;
+  display: block;
 }
 
 .title {
-  margin: 2px 0 0;
-  font-size: 19px;
+  margin: 0;
+  font-size: 18px;
   font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: -0.01em;
+  color: #0f172a;
 }
 
 .description {
-  margin: 0;
-  color: #cbd5e1;
+  margin: 0 0 20px 0;
+  color: #64748b;
   font-size: 13.5px;
-  line-height: 1.65;
-  margin-bottom: 20px;
+  line-height: 1.6;
 }
 
-.badgeRow {
+.badgeGroup {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
-.badge,
-.badgeVerified {
+.pillBadge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 11.5px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
 }
 
-.badge {
-  background: rgba(234, 88, 12, 0.08);
-  color: #fdba74;
-  border: 1px solid rgba(234, 88, 12, 0.2);
+.pillBadge.verified {
+  background-color: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #dcfce7;
 }
 
-.badgeVerified {
-  background: rgba(16, 185, 129, 0.08);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.2);
-}
-
-.badgeIcon {
-  flex-shrink: 0;
-}
-
-/* System Channels column */
-.sectionHeading {
-  font-size: 11px;
+/* Middle Support Section */
+.sectionTitle {
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #94a3b8;
-  margin: 0 0 16px;
+  letter-spacing: 0.05em;
+  color: #0f172a;
+  margin: 0 0 18px 0;
 }
 
-.linkList {
+.contactGrid {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.infoRow {
+.contactItem {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  color: #cbd5e1;
+  color: #475569;
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 
-a.infoRow:hover {
+a.contactItem:hover {
   transform: translateX(4px);
+  color: #2563eb;
 }
 
-.iconWrapper {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(30, 41, 59, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ea580c;
-  transition: all 0.2s ease;
-}
-
-a.infoRow:hover .iconWrapper {
-  background: #ea580c;
-  color: #ffffff;
-  box-shadow: 0 0 12px rgba(234, 88, 12, 0.3);
-  border-color: #ea580c;
-}
-
-.infoContent {
-  display: flex;
-  flex-direction: column;
-}
-
-.infoLabel {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
+.contactIcon {
+  margin-top: 2px;
   color: #64748b;
-  letter-spacing: 0.02em;
-}
-
-.infoValue {
-  font-size: 13px;
-  font-weight: 500;
-  color: #cbd5e1;
+  flex-shrink: 0;
   transition: color 0.2s ease;
 }
 
-a.infoRow:hover .infoValue {
-  color: #f8fafc;
+a.contactItem:hover .contactIcon {
+  color: #2563eb;
 }
 
-/* Right Column: Admin details card */
-.adminCard {
-  background: rgba(30, 41, 59, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
+.contactLabel {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #94a3b8;
+  display: block;
+}
+
+.contactValue {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Right Session Section */
+.sessionSection {
+  justify-content: center;
+}
+
+.sessionCard {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  backdrop-filter: blur(8px);
 }
 
-.adminHeader {
+.sessionStatus {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.adminIndicator {
+.statusDot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 8px #10b981;
-  animation: pulse 2s infinite;
+  background-color: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
 }
 
-@keyframes pulse {
-  0% { transform: scale(0.9); opacity: 0.6; }
-  50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 12px #10b981; }
-  100% { transform: scale(0.9); opacity: 0.6; }
-}
-
-.adminLabel {
+.sessionUserLabel {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -246,51 +201,40 @@ a.infoRow:hover .infoValue {
   letter-spacing: 0.05em;
 }
 
-.adminEmail {
+.userEmail {
   font-size: 13.5px;
   font-weight: 600;
-  color: #f8fafc;
-  white-space: nowrap;
+  color: #0f172a;
+  word-break: break-all;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Export Button */
-.exportButton {
+.reportBtn {
   margin-top: 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 10px 16px;
-  border: 1px solid rgba(234, 88, 12, 0.2);
-  border-radius: 10px;
-  background: rgba(234, 88, 12, 0.08);
-  color: #fdba74;
-  font-size: 12.5px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  outline: none;
-  transition: all 0.25s ease;
+  transition: all 0.2s ease;
 }
 
-.exportButton:hover {
-  background: #ea580c;
-  color: #ffffff;
-  border-color: #ea580c;
-  box-shadow: 0 4px 16px rgba(234, 88, 12, 0.25);
-  transform: translateY(-1px);
+.reportBtn:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
 }
 
-.exportIconWrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.25s ease;
-}
-
-.exportButton:hover .exportIconWrapper {
-  transform: translateY(1px);
+.reportBtn:active {
+  background-color: #f1f5f9;
 }
 
 /* Bottom Bar */
@@ -299,93 +243,43 @@ a.infoRow:hover .infoValue {
   justify-content: space-between;
   align-items: center;
   padding: 16px 36px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid #f1f5f9;
+  background-color: #fafafa;
   color: #64748b;
   font-size: 12px;
-  position: relative;
-  z-index: 2;
 }
 
 .copyright {
   font-weight: 500;
-  line-height: 1.4;
 }
 
-.bottomLinks {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.disclaimer {
+  font-weight: 500;
 }
 
-.systemStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  color: #64748b;
-}
-
-.statusPulse {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #10b981;
-}
-
-/* ── Responsive breakpoints ── */
+/* Responsive adjustments */
 @media (max-width: 1100px) {
-  .inner {
+  .container {
     grid-template-columns: 1.2fr 1fr;
-    gap: 28px;
-  }
-
-  .rightColumn {
-    grid-column: span 2;
-  }
-
-  .adminCard {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .exportButton {
-    width: auto;
-    min-width: 240px;
-    margin-top: 0;
+    gap: 32px;
   }
 }
 
 @media (max-width: 768px) {
   .footer {
-    margin: 0 16px 20px;
-    border-radius: 20px;
+    margin: 24px 16px 16px;
   }
 
-  .inner {
+  .container {
     grid-template-columns: 1fr;
-    padding: 24px 20px 18px;
+    padding: 24px 20px;
     gap: 24px;
-  }
-
-  .rightColumn {
-    grid-column: span 1;
-  }
-
-  .adminCard {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .exportButton {
-    width: 100%;
   }
 
   .bottomBar {
     padding: 16px 20px 20px;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 8px;
   }
 }
