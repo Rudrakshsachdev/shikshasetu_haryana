@@ -36,7 +36,15 @@ class CollegeProfileCreateView(APIView):
 
 		serializer = CollegeProfileSerializer(data=request.data)
 		serializer.is_valid(raise_exception=True)
-		serializer.save(college_user=request.user)
+		from django.db import IntegrityError
+		try:
+			serializer.save(college_user=request.user)
+		except IntegrityError as e:
+			logger.error("Integrity error creating college profile: %s", e)
+			return error_response(
+				'Profile already exists or application ID conflict.',
+				status_code=status.HTTP_400_BAD_REQUEST
+			)
 		return success_response(
 			'Profile created successfully.',
 			serializer.data,
