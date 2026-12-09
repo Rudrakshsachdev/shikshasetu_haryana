@@ -6,7 +6,7 @@ import styles from './PremiumLoader.module.css';
 
 const LOADING_PHASES = {
   dashboard: [
-    'Connecting to ShikshaSetu Haryana core servers...',
+    'Connecting to MSCMEP core servers...',
     'Synchronizing statewide institutional registries...',
     'Aggregating accreditation profiles & NIRF metrics...',
     'Compiling real-time NAAC readiness datasets...',

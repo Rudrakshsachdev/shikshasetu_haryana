@@ -64,14 +64,14 @@ const HeroV2 = () => {
           </div>
 
           {/* Layer 2: Platform Name + Main Heading */}
-          <p className={styles.platformName}>ShikshaSetu</p>
+          <p className={styles.platformName}>MSCMEP</p>
           <h1 className={styles.heading}>
             Digitizing Academic Compliance for Haryana
           </h1>
 
           {/* Layer 3: Description Paragraph */}
           <p className={styles.description}>
-            ShikshaSetu enables colleges across Haryana to submit institutional
+            MSCMEP enables colleges across Haryana to submit institutional
             data through structured online forms, facilitates automated
             evaluation of key academic parameters, and provides administrators
             with powerful tools to identify eligible institutions for government

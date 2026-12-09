@@ -6,14 +6,14 @@
   <img src="frontend/shikshasetu-haryana/src/assets/iilm-logo.png" alt="IILM University Logo" height="108" />
 </p>
 
-<h1 align="center">Model Sanskrit Colleges Monitoring and Evaluation Platform</h1>
+<h1 align="center">MSCMEP — Model Sanskrit Colleges Monitoring and Evaluation Platform</h1>
 
 <p align="center">
   <strong style="font-size:18px;">A Strategic Collaboration Between IILM University and Government of Haryana</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Model_Sanskrit_Colleges_Monitoring_and_Evaluation_Platform-0f172a?style=for-the-badge" alt="Platform Badge" />
+  <img src="https://img.shields.io/badge/Platform-MSCMEP-0f172a?style=for-the-badge" alt="Platform Badge" />
   <img src="https://img.shields.io/badge/Backend-Django-0C4B33?style=for-the-badge&logo=django&logoColor=white" alt="Django Badge" />
   <img src="https://img.shields.io/badge/Frontend-React-0A66C2?style=for-the-badge&logo=react&logoColor=white" alt="React Badge" />
   <img src="https://img.shields.io/badge/Database-SQLite-1F6FEB?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite Badge" />
@@ -24,7 +24,7 @@
 
 ## Project Overview
 
-Model Sanskrit Colleges Monitoring and Evaluation Platform is an education-governance platform built to streamline institutional data management, applications, assessments, and document workflows for higher education stakeholders in Haryana.
+MSCMEP (Model Sanskrit Colleges Monitoring and Evaluation Platform) is an education-governance platform built to streamline institutional data management, applications, assessments, and document workflows for higher education stakeholders in Haryana.
 
 ### Key Objectives
 
@@ -70,7 +70,7 @@ flowchart LR
 ## Repository Structure
 
 ```text
-ShikshaSetu_Haryana/
+MSCMEP/
 ├── backend/
 │   └── backend/
 │       ├── manage.py

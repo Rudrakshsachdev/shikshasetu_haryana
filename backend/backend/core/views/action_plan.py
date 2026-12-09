@@ -431,7 +431,7 @@ class AnnualActionPlanExportView(APIView):
 			ws_cover.column_dimensions['E'].width = 15
 			ws_cover.column_dimensions['F'].width = 20
 
-			ws_cover['B3'] = "SHIKSHA SETU - HARYANA"
+			ws_cover['B3'] = "MSCMEP"
 			ws_cover['B3'].font = Font(name="Calibri", size=18, bold=True, color="1E3A8A")
 			
 			ws_cover['B4'] = "Department of Higher Education, Government of Haryana"
@@ -978,7 +978,7 @@ class AnnualActionPlanExportView(APIView):
 		ws_cover.column_dimensions['E'].width = 15
 		ws_cover.column_dimensions['F'].width = 20
 
-		ws_cover['B3'] = "SHIKSHA SETU - HARYANA"
+		ws_cover['B3'] = "MSCMEP"
 		ws_cover['B3'].font = Font(name="Calibri", size=18, bold=True, color="1E3A8A")
 		
 		ws_cover['B4'] = "Department of Higher Education, Government of Haryana"

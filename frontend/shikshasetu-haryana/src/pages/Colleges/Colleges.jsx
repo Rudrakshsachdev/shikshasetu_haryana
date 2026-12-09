@@ -611,7 +611,7 @@ const Colleges = () => {
             <div className={styles.assistanceContent}>
               <h2 className={styles.assistanceTitle}>Is Your College Missing from the Directory?</h2>
               <p className={styles.assistanceText}>
-                If your institution is affiliated to a Haryana university and does not appear in the directory, please register on ShikshaSetu or contact the HSHEC helpdesk for assistance.
+                If your institution is affiliated to a Haryana university and does not appear in the directory, please register on MSCMEP or contact the HSHEC helpdesk for assistance.
               </p>
             </div>
             <div className={styles.assistanceBtns}>

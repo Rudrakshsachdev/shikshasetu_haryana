@@ -55,7 +55,7 @@ const ShikshaSetuHero = ({ newsNotices = [], loading = true }) => {
   return (
     <section
       className={styles.heroSection}
-      aria-label="ShikshaSetu landing section"
+      aria-label="MSCMEP landing section"
       id="shikshasetu-hero"
     >
       {/* ════════════ Announcement Bar ════════════ */}

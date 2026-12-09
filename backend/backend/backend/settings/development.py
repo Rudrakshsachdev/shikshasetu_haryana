@@ -1,5 +1,5 @@
 """
-Development settings for ShikshaSetu backend.
+Development settings for MSCMEP backend.
 SQLite, DEBUG=True, console emails, relaxed security.
 """
 

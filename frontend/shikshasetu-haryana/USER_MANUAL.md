@@ -1,8 +1,8 @@
-# ShikshaSetu Haryana User Manual
+# MSCMEP User Manual
 
 ## 1. Overview
 
-ShikshaSetu Haryana is a portal for institutions and government users to register, sign in, manage profiles, complete forms, review submissions, and monitor dashboard activity.
+MSCMEP is a portal for institutions and government users to register, sign in, manage profiles, complete forms, review submissions, and monitor dashboard activity.
 
 This manual is written from the user point of view and covers:
 

@@ -145,7 +145,7 @@ class AnnualActionPlanPDFExportView(APIView):
 		story = []
 
 		# Add Headers
-		story.append(Paragraph("SHIKSHA SETU - HARYANA", title_style))
+		story.append(Paragraph("MSCMEP", title_style))
 		story.append(Paragraph("Department of Higher Education, Government of Haryana", subtitle_style))
 		story.append(Spacer(1, 10))
 
