@@ -65,12 +65,12 @@ def validate_password_reset_token(uid, token):
 def send_password_reset_email(user, reset_link):
     """
     Send a password reset email to the user with the reset link.
-    Uses a rich HTML template matching the ShikshaSetu portal design language,
+    Uses a rich HTML template matching the MSCMEP portal design language,
     with a plain-text fallback for email clients that don't render HTML.
     """
     from django.template.loader import render_to_string
 
-    subject = 'Reset Your Password — ShikshaSetu Portal'
+    subject = 'Reset Your Password — MSCMEP Portal'
 
     # Build display name
     user_name = user.first_name or user.email.split('@')[0]
@@ -107,7 +107,7 @@ def send_password_reset_email(user, reset_link):
     # Plain-text fallback
     plain_message = (
         f"Dear {user_name},\n\n"
-        f"We received a request to reset the password for your ShikshaSetu account "
+        f"We received a request to reset the password for your MSCMEP account "
         f"registered under {college_name}.\n\n"
         f"Click the link below to reset your password:\n"
         f"{reset_link}\n\n"
@@ -117,7 +117,7 @@ def send_password_reset_email(user, reset_link):
         f"For assistance, contact our helpdesk at modelsanskriticollege@gmail.com "
         f"or call 0172-2570743.\n\n"
         f"Regards,\n"
-        f"ShikshaSetu Portal Administration Team\n"
+        f"MSCMEP Portal Administration Team\n"
         f"Haryana State Higher Education Council, Takniki Shiksha Sadan, Sector-04, Panchkula"
     )
 

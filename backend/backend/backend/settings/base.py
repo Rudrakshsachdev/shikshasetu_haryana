@@ -1,5 +1,5 @@
 """
-Base settings for ShikshaSetu backend — shared across all environments.
+Base settings for MSCMEP backend — shared across all environments.
 """
 
 import os

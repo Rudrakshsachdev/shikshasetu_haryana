@@ -32,6 +32,7 @@ class Command(BaseCommand):
             ("gcwrewari@gmail.com", "Government College for Women, Rewari", "Rewari", "gcw-rewari"),
             ("gcwgohana81@gmail.com", "Government College for Women, Gohana", "Sonipat", "gcw-gohana"),
             ("gcgohanaprincipal@yahoo.com", "Government College for Women, Gohana", "Sonipat", "gcw-gohana"),
+            ("govtcollegehansi@gmail.com", "Government College Hansi", "Hisar", "gc-hansi"),
         ]
 
         default_password = "SecureCollegePass2026!"

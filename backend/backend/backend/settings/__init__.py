@@ -1,5 +1,5 @@
 """
-Settings package for ShikshaSetu backend.
+Settings package for MSCMEP backend.
 Routes to development or production based on DJANGO_ENV env var.
 Default: development
 """

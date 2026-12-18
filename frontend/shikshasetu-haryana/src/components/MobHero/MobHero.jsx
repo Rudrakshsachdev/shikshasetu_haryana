@@ -106,14 +106,14 @@ const MobHero = () => {
           <div className={styles.accentBar} aria-hidden="true" />
           <p className={styles.officialLabel}>Official Platform — HSHEC</p>
 
-          <p className={styles.platformName}>ShikshaSetu</p>
+          <p className={styles.platformName}>MSCMEP</p>
 
           <h1 className={styles.heading}>
             Digitizing Academic Compliance for Haryana
           </h1>
 
           <p className={styles.description}>
-            ShikshaSetu enables colleges across Haryana to submit institutional
+            MSCMEP enables colleges across Haryana to submit institutional
             data through structured online forms, facilitating automated
             evaluation and government accreditation.
           </p>

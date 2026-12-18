@@ -44,7 +44,7 @@ const Schemes = ({ isPage = true }) => {
       steps: [
         {
           title: "Registration",
-          desc: "College must register on the ShikshaSetu portal.",
+          desc: "College must register on the MSCMEP portal.",
         },
         {
           title: "IDP Submission",

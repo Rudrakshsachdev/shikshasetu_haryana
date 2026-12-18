@@ -14,7 +14,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
             className={styles.emblem}
           />
 
-          <h1 className={styles.portalName}>Shiksha Setu</h1>
+          <h1 className={styles.portalName}>MSCMEP</h1>
           <div className={styles.accentLine}></div>
           <p className={styles.portalTagline}>
             Department of Higher Education
@@ -34,7 +34,7 @@ const AuthLayout = ({ children, title, subtitle }) => {
           {/* Mobile-only header */}
           <div className={styles.mobileHeader}>
             <img src={haryanaLogo} alt="Haryana Govt." className={styles.mobileLogo} />
-            <p className={styles.mobileTitle}>Shiksha Setu — Govt. of Haryana</p>
+            <p className={styles.mobileTitle}>MSCMEP — Govt. of Haryana</p>
           </div>
 
           {/* Form card */}

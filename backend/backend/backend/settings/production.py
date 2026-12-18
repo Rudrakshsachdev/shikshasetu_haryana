@@ -1,5 +1,5 @@
 """
-Production settings for ShikshaSetu backend.
+Production settings for MSCMEP backend.
 PostgreSQL, security hardened, structured logging, WhiteNoise static files.
 """
 
